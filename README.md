@@ -2,6 +2,157 @@
 
 An open-source CRM built with Laravel and Inertia. Website: [momcrm.app](https://momcrm.app).
 
+MomCRM keeps a service business in one place: the customers you look after, the tickets and projects you work on for them, what you bill them, and a portal where they can see it all.
+
+![Home: your tickets, deadlines, project progress and recent activity](.github/screenshots/home.webp)
+
+## Features
+
+- [Tickets](#tickets)
+- [Projects and planning](#projects-and-planning)
+- [Inbox and messages](#inbox-and-messages)
+- [Customers](#customers)
+- [Services and billing](#services-and-billing)
+- [Knowledge base](#knowledge-base)
+- [Customer portal](#customer-portal)
+- [Attendance](#attendance)
+- [Team and access](#team-and-access)
+- [Make it yours](#make-it-yours)
+- [Email and connectors](#email-and-connectors)
+- [Everywhere](#everywhere)
+
+### Tickets
+
+Every request and job, for customers and for your own projects. See them as a list, a board or a table, and filter, sort and group them however you like. Statuses, priorities, types and labels are your team's own, and each status counts as open or closed.
+
+![Tickets as a list, grouped by status](.github/screenshots/tickets.webp)
+
+A ticket has its customer, contact, location, project, group, due date and estimate, plus subtasks, files and linked knowledge base articles. Comments are internal notes or replies to the customer, and `@mentions` notify a teammate. Open a ticket in a drawer beside the list or as a full page.
+
+<p>
+  <img src=".github/screenshots/tickets-board.webp" alt="Tickets as a board" width="49%">
+  <img src=".github/screenshots/ticket.webp" alt="A ticket with its details and comments" width="49%">
+</p>
+
+### Projects and planning
+
+Projects for customer jobs and your own work, each with a lead, a group, milestones and its tickets, shown as a list, a board, a table, a calendar or a timeline. The Overview shows the whole workspace: every project's progress, tickets by status and each person's workload.
+
+<p>
+  <img src=".github/screenshots/project.webp" alt="A project with its progress, upcoming tickets and milestones" width="49%">
+  <img src=".github/screenshots/overview.webp" alt="The workspace overview" width="49%">
+</p>
+
+The calendar puts tickets on the day they're due and shows who is on leave; drag a ticket to reschedule it. The timeline lays out every dated ticket by project; drag a bar to move it.
+
+<p>
+  <img src=".github/screenshots/calendar.webp" alt="The calendar" width="49%">
+  <img src=".github/screenshots/timeline.webp" alt="The timeline" width="49%">
+</p>
+
+### Inbox and messages
+
+Mentions, assignments, comments and new customer tickets land in your inbox, with the ticket's conversation beside it so you can reply straight away. Message one teammate or several from the Messages tab. Each person chooses which notifications are also emailed to them, and pages update live as teammates work.
+
+<p>
+  <img src=".github/screenshots/inbox.webp" alt="The inbox with a ticket's conversation open" width="49%">
+  <img src=".github/screenshots/messages.webp" alt="Direct messages" width="49%">
+</p>
+
+### Customers
+
+The businesses you work for, with their contacts, locations, assets, services, contracts, files and secrets, plus their tickets, projects, invoices, payments and statement. Import customers and contacts from a CSV.
+
+<p>
+  <img src=".github/screenshots/customers.webp" alt="The customer list" width="49%">
+  <img src=".github/screenshots/customer.webp" alt="A customer's dashboard" width="49%">
+</p>
+
+### Services and billing
+
+Keep a list of rates, each priced in every currency you bill in, and products for one-off sales. A customer's services are billed from those rates each month, prorated when they start partway through, with payment terms and one-off charges. Bill one customer now or run billing for everyone at once.
+
+<p>
+  <img src=".github/screenshots/services.webp" alt="Services" width="49%">
+  <img src=".github/screenshots/customer-billing.webp" alt="Billing a customer's services" width="49%">
+</p>
+
+Invoices are numbered with your own prefix, emailed with a PDF, and carry your billing details and tax ID. Record payments and spread them across invoices, keep credit, and send receipts and statements.
+
+<p>
+  <img src=".github/screenshots/invoice.webp" alt="An invoice" width="49%">
+  <img src=".github/screenshots/payments.webp" alt="Payments" width="49%">
+</p>
+
+Import bank statements (CSV, OFX or BPAY) and MomCRM matches each deposit to the customer who paid it, by invoice number, customer number, payer name or your own rules. Apply a deposit and it becomes their payment.
+
+![Bank feeds: deposits matched to customers](.github/screenshots/bank-feeds.webp)
+
+### Knowledge base
+
+The how-tos and notes your team relies on, written in a rich editor with images, tables and code. Articles have categories, labels, review dates and versions you can look back through, and link to tickets, assets and services. Confidential articles are only shown to the roles that may read them, and customer articles are shared in the portal.
+
+<p>
+  <img src=".github/screenshots/knowledge-base.webp" alt="The knowledge base" width="49%">
+  <img src=".github/screenshots/article.webp" alt="An article" width="49%">
+</p>
+
+### Customer portal
+
+Your customers' contacts sign in on the same page as your team and get a portal of their own: their tickets, which they can raise, reply to and close; their invoices, receipts and statement; their services and assets; and the articles shared with them. Access rules decide what each contact role may see.
+
+<p>
+  <img src=".github/screenshots/portal-home.webp" alt="The customer portal's home page" width="49%">
+  <img src=".github/screenshots/portal-ticket.webp" alt="A ticket in the customer portal" width="49%">
+</p>
+
+### Attendance
+
+Staff clock in and out, and take breaks, from the bar at the top of every page. Set work schedules and holidays, ask for and approve leave, and send weekly timesheets to an owner or admin to approve and export.
+
+<p>
+  <img src=".github/screenshots/attendance.webp" alt="Who is working today" width="49%">
+  <img src=".github/screenshots/timesheets.webp" alt="Timesheets" width="49%">
+</p>
+
+### Team and access
+
+Invite people by email, give each a role (owner, admin or member) and put them in groups. Access rules, which owners and admins edit, decide who may change what, for staff and for customers' contacts. Every change is kept in an audit log, and each person and team has an activity feed.
+
+<p>
+  <img src=".github/screenshots/members.webp" alt="Members" width="49%">
+  <img src=".github/screenshots/access-rules.webp" alt="Access rules" width="49%">
+</p>
+
+### Make it yours
+
+Add your own fields to any built-in record, such as tickets, customers or invoices, and create your own kinds of record, like vehicles or licences, each with its own list in the sidebar and links to everything else. Ticket statuses, priorities, types, labels, contact roles and leave types are all your team's to change.
+
+![A custom object: vehicles with their own fields](.github/screenshots/custom-object.webp)
+
+<p>
+  <img src=".github/screenshots/settings-objects.webp" alt="Objects settings" width="49%">
+  <img src=".github/screenshots/settings-workflow.webp" alt="Workflow settings" width="49%">
+</p>
+
+### Email and connectors
+
+Connect a Microsoft 365 or Google mailbox, any IMAP/SMTP server or Cloudflare Email Routing, and emails sent to it become tickets. Replies go back from the same address, and an email is shown just as it was sent.
+
+![Connectors](.github/screenshots/connectors.webp)
+
+### Everywhere
+
+- Press <kbd>⌘</kbd> <kbd>K</kbd> to search everything or jump anywhere, or <kbd>G</kbd> then a letter to go straight to a page.
+- Sign in with an emailed code, a password, a passkey, Google or Microsoft, with optional two-factor authentication.
+- Light and dark themes.
+- Favorites, an archive, and more than one team per account.
+
+<p>
+  <img src=".github/screenshots/command-palette.webp" alt="The command palette" width="49%">
+  <img src=".github/screenshots/home-dark.webp" alt="Home in the dark theme" width="49%">
+</p>
+
 ## Stack
 
 - [Laravel 13](https://laravel.com) (PHP 8.4+)
