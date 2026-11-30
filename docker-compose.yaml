@@ -1,0 +1,153 @@
+# MomCRM on Coolify: create a resource from this Git repository with the
+# Docker Compose build pack. Coolify fills in the SERVICE_* values and asks
+# for ADMIN_EMAIL. See the README for running it with plain Docker Compose.
+#
+# The site, the queue worker and the scheduler run the same image, and share
+# uploaded files through the momcrm-files volume.
+
+services:
+    momcrm:
+        build:
+            context: .
+            dockerfile: docker/Dockerfile
+        command: ['web']
+        environment:
+            - SERVICE_URL_MOMCRM_8080
+            - APP_NAME=${APP_NAME:-MomCRM}
+            - APP_URL=${SERVICE_URL_MOMCRM}
+            - APP_KEY=base64:${SERVICE_REALBASE64_APPKEY}
+            - TRUSTED_PROXIES=*
+            - ADMIN_EMAIL=${ADMIN_EMAIL:?}
+            - ADMIN_FIRST_NAME=${ADMIN_FIRST_NAME:-Admin}
+            - ADMIN_LAST_NAME=${ADMIN_LAST_NAME:-User}
+            - ADMIN_PASSWORD=${SERVICE_PASSWORD_ADMIN}-Aa1
+            - DB_CONNECTION=mysql
+            - DB_HOST=mysql
+            - DB_PORT=3306
+            - DB_DATABASE=${MYSQL_DATABASE:-momcrm}
+            - DB_USERNAME=${SERVICE_USER_MYSQL}
+            - DB_PASSWORD=${SERVICE_PASSWORD_MYSQL}
+            - FILESYSTEM_DISK=${FILESYSTEM_DISK:-local}
+            - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+            - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+            - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION}
+            - AWS_BUCKET=${AWS_BUCKET}
+            - AWS_ENDPOINT=${AWS_ENDPOINT}
+            - MAIL_MAILER=${MAIL_MAILER:-log}
+            - MAIL_HOST=${MAIL_HOST}
+            - MAIL_PORT=${MAIL_PORT:-587}
+            - MAIL_USERNAME=${MAIL_USERNAME}
+            - MAIL_PASSWORD=${MAIL_PASSWORD}
+            - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS:-hello@example.com}
+        volumes:
+            - momcrm-files:/app/storage/app
+        depends_on:
+            mysql:
+                condition: service_healthy
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'php',
+                    '-r',
+                    "exit(@file_get_contents('http://127.0.0.1:8080/up') === false ? 1 : 0);",
+                ]
+            interval: 10s
+            timeout: 10s
+            retries: 10
+            start_period: 120s
+
+    worker:
+        build:
+            context: .
+            dockerfile: docker/Dockerfile
+        command: ['worker']
+        environment:
+            - APP_NAME=${APP_NAME:-MomCRM}
+            - APP_URL=${SERVICE_URL_MOMCRM}
+            - APP_KEY=base64:${SERVICE_REALBASE64_APPKEY}
+            - DB_CONNECTION=mysql
+            - DB_HOST=mysql
+            - DB_PORT=3306
+            - DB_DATABASE=${MYSQL_DATABASE:-momcrm}
+            - DB_USERNAME=${SERVICE_USER_MYSQL}
+            - DB_PASSWORD=${SERVICE_PASSWORD_MYSQL}
+            - FILESYSTEM_DISK=${FILESYSTEM_DISK:-local}
+            - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+            - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+            - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION}
+            - AWS_BUCKET=${AWS_BUCKET}
+            - AWS_ENDPOINT=${AWS_ENDPOINT}
+            - MAIL_MAILER=${MAIL_MAILER:-log}
+            - MAIL_HOST=${MAIL_HOST}
+            - MAIL_PORT=${MAIL_PORT:-587}
+            - MAIL_USERNAME=${MAIL_USERNAME}
+            - MAIL_PASSWORD=${MAIL_PASSWORD}
+            - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS:-hello@example.com}
+        volumes:
+            - momcrm-files:/app/storage/app
+        depends_on:
+            momcrm:
+                condition: service_healthy
+        healthcheck:
+            test: ['CMD', 'php', '-v']
+            interval: 30s
+
+    scheduler:
+        build:
+            context: .
+            dockerfile: docker/Dockerfile
+        command: ['scheduler']
+        environment:
+            - APP_NAME=${APP_NAME:-MomCRM}
+            - APP_URL=${SERVICE_URL_MOMCRM}
+            - APP_KEY=base64:${SERVICE_REALBASE64_APPKEY}
+            - DB_CONNECTION=mysql
+            - DB_HOST=mysql
+            - DB_PORT=3306
+            - DB_DATABASE=${MYSQL_DATABASE:-momcrm}
+            - DB_USERNAME=${SERVICE_USER_MYSQL}
+            - DB_PASSWORD=${SERVICE_PASSWORD_MYSQL}
+            - FILESYSTEM_DISK=${FILESYSTEM_DISK:-local}
+            - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+            - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+            - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION}
+            - AWS_BUCKET=${AWS_BUCKET}
+            - AWS_ENDPOINT=${AWS_ENDPOINT}
+            - MAIL_MAILER=${MAIL_MAILER:-log}
+            - MAIL_HOST=${MAIL_HOST}
+            - MAIL_PORT=${MAIL_PORT:-587}
+            - MAIL_USERNAME=${MAIL_USERNAME}
+            - MAIL_PASSWORD=${MAIL_PASSWORD}
+            - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS:-hello@example.com}
+        volumes:
+            - momcrm-files:/app/storage/app
+        depends_on:
+            momcrm:
+                condition: service_healthy
+        healthcheck:
+            test: ['CMD', 'php', '-v']
+            interval: 30s
+
+    mysql:
+        image: mysql:8.4.13
+        environment:
+            - MYSQL_DATABASE=${MYSQL_DATABASE:-momcrm}
+            - MYSQL_USER=${SERVICE_USER_MYSQL}
+            - MYSQL_PASSWORD=${SERVICE_PASSWORD_MYSQL}
+            - MYSQL_ROOT_PASSWORD=${SERVICE_PASSWORD_MYSQLROOT}
+        volumes:
+            - momcrm-mysql:/var/lib/mysql
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'mysqladmin ping -h 127.0.0.1 -u root -p"$$MYSQL_ROOT_PASSWORD"',
+                ]
+            interval: 5s
+            timeout: 20s
+            retries: 20
+
+volumes:
+    momcrm-files:
+    momcrm-mysql:

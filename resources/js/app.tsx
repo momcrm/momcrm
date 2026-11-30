@@ -12,7 +12,7 @@ import ServiceLayout from '@/layouts/service/layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { liveUpdates } from '@/lib/live';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'MomCRM';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
