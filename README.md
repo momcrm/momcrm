@@ -35,7 +35,7 @@ The app runs at http://localhost:8000.
 
 ## Deploy on Railway
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/Kb5B1S?utm_medium=integration&utm_source=button&utm_campaign=momcrm)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/momcrm?utm_medium=integration&utm_source=button&utm_campaign=momcrm)
 
 The template sets up the app, a queue worker, the scheduler, MySQL and a bucket for uploaded files. It asks for one thing: the email address of the first account.
 
