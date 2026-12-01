@@ -104,6 +104,7 @@ class HandleInertiaRequests extends Middleware
             'canManageCustomObjects' => fn (): bool => $this->allowsOnCurrentTeam($request, 'manageCustomObjects'),
             'canManageEmail' => fn (): bool => $this->allowsOnCurrentTeam($request, 'manageEmail'),
             'canManageRates' => fn (): bool => $this->allowsOnCurrentTeam($request, 'manageRates'),
+            'canManageSidebar' => fn (): bool => $this->allowsOnCurrentTeam($request, 'manageSidebar'),
             'canManageWorkflow' => fn (): bool => $this->allowsOnCurrentTeam($request, 'manageWorkflow'),
             'canManageEnvironment' => fn (): bool => $request->user() instanceof UserEloquentModel
                 && Gate::forUser($request->user())->allows('manage', EnvironmentVariables::class),

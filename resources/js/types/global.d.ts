@@ -34,6 +34,7 @@ declare module '@inertiajs/core' {
             canManageEmail?: boolean;
             canManageEnvironment?: boolean;
             canManageRates?: boolean;
+            canManageSidebar?: boolean;
             canManageWorkflow?: boolean;
             sidebarCounts?: {
                 openTickets: number;
