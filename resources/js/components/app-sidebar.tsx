@@ -1,6 +1,7 @@
 import { router, usePage } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { GettingStartedNav } from '@/components/getting-started-nav';
+import { NavFavorites } from '@/components/nav-favorites';
 import { NavGroups } from '@/components/nav-groups';
 import { NavObjects } from '@/components/nav-objects';
 import { NavProjects } from '@/components/nav-projects';
@@ -69,11 +70,10 @@ export function AppSidebar() {
                         <GettingStartedNav />
                         {workspaceNavigation(sidebarCounts).map(
                             (section, index) => (
-                                <NavSection
-                                    key={section.title ?? index}
-                                    section={section}
-                                    foldable
-                                />
+                                <Fragment key={section.title ?? index}>
+                                    <NavSection section={section} foldable />
+                                    {index === 0 && <NavFavorites />}
+                                </Fragment>
                             ),
                         )}
                         {sidebarCounts && (

@@ -1,12 +1,5 @@
-import { Link } from '@inertiajs/react';
-import {
-    Columns3,
-    GanttChart,
-    List,
-    Paperclip,
-    Plus,
-    Star,
-} from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { Columns3, GanttChart, List, Paperclip, Plus } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
     NavSectionLabel,
@@ -46,13 +39,16 @@ const views: { value: string; label: string; icon: LucideIcon }[] = [
 ];
 
 /**
- * The sidebar's Projects section: starred projects first, then recent ones,
- * each with its status. The project you're in opens out into its views, and
+ * The sidebar's Projects section: the most recently updated projects not
+ * already under Favorites, each with its status. The project you're in opens out into its views, and
  * stays when the section is folded away.
  */
 export function NavProjects({ projects }: { projects: SidebarProject[] }) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
     const fold = useNavSectionFold('Projects');
+    const hasStarredProjects = (
+        usePage().props.sidebarCounts?.favorites ?? []
+    ).some((favorite) => favorite.type === 'project');
 
     return (
         <SidebarGroup className="px-2 py-1 group-data-[collapsible=icon]:hidden">
@@ -65,7 +61,9 @@ export function NavProjects({ projects }: { projects: SidebarProject[] }) {
             <SidebarMenu className="gap-px">
                 {projects.length === 0 && !fold.isFolded && (
                     <p className="px-2 py-1 text-xs text-subtle-foreground">
-                        No projects yet.
+                        {hasStarredProjects
+                            ? 'Your projects are under Favorites.'
+                            : 'No projects yet.'}
                     </p>
                 )}
                 {projects.map((project) => {
@@ -94,9 +92,6 @@ export function NavProjects({ projects }: { projects: SidebarProject[] }) {
                                     <span className="truncate">
                                         {project.name}
                                     </span>
-                                    {project.is_favorite && (
-                                        <Star className="size-3! shrink-0 fill-amber-400 text-amber-400" />
-                                    )}
                                     <span
                                         aria-label={
                                             projectStatusOf(project.status)
@@ -113,32 +108,36 @@ export function NavProjects({ projects }: { projects: SidebarProject[] }) {
                                 </Link>
                             </SidebarMenuButton>
                             {isCurrent && (
-                                <SidebarMenuSub className="mr-0 gap-px">
-                                    {views.map((view) => (
-                                        <SidebarMenuSubItem key={view.value}>
-                                            <SidebarMenuSubButton
-                                                asChild
-                                                size="sm"
-                                            >
-                                                <Link
-                                                    href={show(project.id, {
-                                                        query: {
-                                                            view: view.value,
-                                                        },
-                                                    })}
-                                                >
-                                                    <view.icon />
-                                                    <span>{view.label}</span>
-                                                </Link>
-                                            </SidebarMenuSubButton>
-                                        </SidebarMenuSubItem>
-                                    ))}
-                                </SidebarMenuSub>
+                                <ProjectViewsSubmenu projectId={project.id} />
                             )}
                         </SidebarMenuItem>
                     );
                 })}
             </SidebarMenu>
         </SidebarGroup>
+    );
+}
+
+/**
+ * The views of the project you're in, opened out beneath its sidebar link.
+ */
+export function ProjectViewsSubmenu({ projectId }: { projectId: string }) {
+    return (
+        <SidebarMenuSub className="mr-0 gap-px">
+            {views.map((view) => (
+                <SidebarMenuSubItem key={view.value}>
+                    <SidebarMenuSubButton asChild size="sm">
+                        <Link
+                            href={show(projectId, {
+                                query: { view: view.value },
+                            })}
+                        >
+                            <view.icon />
+                            <span>{view.label}</span>
+                        </Link>
+                    </SidebarMenuSubButton>
+                </SidebarMenuSubItem>
+            ))}
+        </SidebarMenuSub>
     );
 }

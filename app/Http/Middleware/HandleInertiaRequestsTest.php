@@ -7,6 +7,8 @@ use App\Customer\CustomerEloquentModel;
 use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomObject\CustomObjectEloquentModel;
+use App\Favorite\FavoriteEloquentModel;
+use App\Project\ProjectEloquentModel;
 use App\Ticket\Notifications\TicketDueSoonNotification;
 use App\Ticket\TicketEloquentModel;
 use App\User\UserEloquentModel;
@@ -90,6 +92,33 @@ it("shares the team's live custom objects, in order, for the sidebar", function 
             ->where('sidebarCounts.objects.0.name_plural', 'Vehicles')
             ->where('sidebarCounts.objects.0.icon', 'truck')
             ->where('sidebarCounts.objects.1.name_plural', 'Licences'),
+        );
+});
+
+it('shares what the person starred in the order they starred it, and leaves starred projects out of recent ones', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create(['onboarded_at' => now()]);
+    $teamId = $user->current_team_id;
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $teamId, 'name' => 'Acme']);
+    $starredProject = ProjectEloquentModel::factory()->create(['team_id' => $teamId, 'name' => 'Website', 'hue' => 200]);
+    $recentProject = ProjectEloquentModel::factory()->create(['team_id' => $teamId, 'name' => 'Rebrand']);
+    $ticket = TicketEloquentModel::factory()->create(['team_id' => $teamId, 'customer_id' => $customer->id, 'title' => 'Printer jam']);
+    $archivedTicket = TicketEloquentModel::factory()->archived()->create(['team_id' => $teamId, 'customer_id' => $customer->id]);
+
+    FavoriteEloquentModel::factory()->forFavoritable($ticket, $user)->create(['created_at' => now()->subMinutes(3)]);
+    FavoriteEloquentModel::factory()->forFavoritable($starredProject, $user)->create(['created_at' => now()->subMinutes(2)]);
+    FavoriteEloquentModel::factory()->forFavoritable($archivedTicket, $user)->create(['created_at' => now()->subMinute()]);
+    FavoriteEloquentModel::factory()->forFavoritable($customer, $user)->create(['created_at' => now()]);
+    FavoriteEloquentModel::factory()->forFavoritable($recentProject)->create();
+
+    actingAs($user)
+        ->get(route('tickets.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('sidebarCounts.favorites', [
+                ['type' => 'ticket', 'id' => $ticket->id, 'name' => 'Printer jam', 'hue' => null],
+                ['type' => 'project', 'id' => $starredProject->id, 'name' => 'Website', 'hue' => 200],
+                ['type' => 'customer', 'id' => $customer->id, 'name' => 'Acme', 'hue' => null],
+            ])
+            ->where('sidebarCounts.projects', fn ($projects): bool => collect($projects)->pluck('name')->all() === ['Rebrand']),
         );
 });
 
