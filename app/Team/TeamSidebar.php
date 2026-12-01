@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Team;
 
+use Illuminate\Validation\Rule;
+
 /**
  * The order of a team's sidebar: its sections, each a titled list of links
  * or a block such as Favorites, and what the team has hidden.
@@ -37,6 +39,33 @@ final class TeamSidebar
                 self::block(SidebarItemEnum::ObjectsBlock),
             ],
             'hidden' => [],
+        ];
+    }
+
+    /** The longest a section's heading may be. */
+    public const int MAX_TITLE_LENGTH = 40;
+
+    /**
+     * The rules for a sidebar sent from Settings. What they let through is
+     * still read leniently by resolve().
+     *
+     * @return array<string, array<int, mixed>>
+     */
+    public static function rules(): array
+    {
+        $links = array_values(array_filter(SidebarItemEnum::cases(), fn (SidebarItemEnum $item): bool => ! $item->isBlock()));
+        $blocks = array_values(array_filter(SidebarItemEnum::cases(), fn (SidebarItemEnum $item): bool => $item->isBlock()));
+
+        return [
+            'sections' => ['required', 'array', 'max:50'],
+            'sections.*' => ['required', 'array'],
+            'sections.*.type' => ['required', Rule::in(['links', 'block'])],
+            'sections.*.title' => ['nullable', 'string', 'max:'.self::MAX_TITLE_LENGTH],
+            'sections.*.items' => ['array'],
+            'sections.*.items.*' => ['string', Rule::in(array_map(fn (SidebarItemEnum $item): string => $item->value, $links))],
+            'sections.*.key' => ['required_if:sections.*.type,block', 'nullable', 'string', Rule::in(array_map(fn (SidebarItemEnum $item): string => $item->value, $blocks))],
+            'hidden' => ['array'],
+            'hidden.*' => ['string', Rule::in(SidebarItemEnum::values())],
         ];
     }
 

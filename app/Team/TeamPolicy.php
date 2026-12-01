@@ -118,6 +118,16 @@ final class TeamPolicy
     }
 
     /**
+     * Owners and admins arrange the sidebar everyone in the team sees.
+     */
+    public function manageSidebar(UserEloquentModel $user, Team $team): Response
+    {
+        return $this->isOwnerOrAdmin($user, $team)
+            ? Response::allow()
+            : Response::deny('Only team owners and admins can arrange the sidebar.');
+    }
+
+    /**
      * Owners and admins keep the business details printed on the team's invoices.
      */
     public function manageBilling(UserEloquentModel $user, Team $team): Response

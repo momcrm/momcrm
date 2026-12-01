@@ -13,6 +13,7 @@ import {
     Mail,
     Package,
     Palette,
+    PanelLeft,
     Plug,
     Puzzle,
     Receipt,
@@ -38,6 +39,7 @@ import { index as productsIndex } from '@/routes/products';
 import { edit as editProfile } from '@/routes/profile';
 import { index as ratesIndex } from '@/routes/rates';
 import { edit as editSecurity } from '@/routes/security';
+import { edit as editSidebar } from '@/routes/sidebar-settings';
 import { edit as editTeam } from '@/routes/team';
 import { edit as editWorkflow } from '@/routes/workflow';
 import type { NavItem } from '@/types';
@@ -75,6 +77,7 @@ export function useSettingsNavigation(): NavSection[] {
         canManageEmail,
         canManageEnvironment,
         canManageRates,
+        canManageSidebar,
         canManageWorkflow,
         settingsNavigation = [],
     } = usePage().props;
@@ -112,6 +115,11 @@ export function useSettingsNavigation(): NavSection[] {
                     title: 'Access rules',
                     href: accessRulesIndex(),
                     icon: KeyRound,
+                }),
+                ...item(canManageSidebar, {
+                    title: 'Sidebar',
+                    href: editSidebar(),
+                    icon: PanelLeft,
                 }),
             ],
         },
