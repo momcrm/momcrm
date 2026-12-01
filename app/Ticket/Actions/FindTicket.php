@@ -148,6 +148,26 @@ final class FindTicket
     }
 
     /**
+     * The titles of the team's live tickets with the given ids, keyed by id.
+     *
+     * @param  array<int, string>  $ids
+     * @return array<string, string>
+     */
+    public static function titlesByIds(string $teamId, array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return self::query($teamId)
+            ->whereIn(Id::getDatabaseTableColumnName(), $ids)
+            ->whereNull(ArchivedAt::getDatabaseTableColumnName())
+            ->get([Id::getDatabaseTableColumnName(), Title::getDatabaseTableColumnName()])
+            ->mapWithKeys(fn (TicketEloquentModel $ticket): array => [$ticket->id => $ticket->title])
+            ->all();
+    }
+
+    /**
      * The team's archived tickets, most recently archived first.
      */
     public static function archivedForTeam(string $teamId): TicketCollection

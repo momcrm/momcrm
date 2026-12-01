@@ -705,7 +705,14 @@ export type SidebarProject = {
     name: string;
     hue: number | null;
     status: ProjectStatus;
-    is_favorite: boolean;
+};
+
+/** Something the signed-in member starred, as the sidebar's Favorites list it. */
+export type SidebarFavorite = {
+    type: 'project' | 'ticket' | 'customer';
+    id: string;
+    name: string;
+    hue: number | null;
 };
 
 export type ProjectOption = {

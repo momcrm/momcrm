@@ -246,6 +246,8 @@ class HandleInertiaRequests extends Middleware
             return null;
         }
 
+        $favorites = FindFavorite::forSidebar($user->current_team_id, $user->id);
+
         return [
             'openTickets' => FindTicket::countOpenForTeam($user->current_team_id),
             'myOpenTickets' => FindTicket::countOpenForTeam($user->current_team_id, $user->id),
@@ -253,10 +255,11 @@ class HandleInertiaRequests extends Middleware
             'unreadMessages' => FindConversation::countUnreadMessages($user->current_team_id, $user->id),
             'groups' => FindGroup::optionsForTeam($user->current_team_id),
             'objects' => FindCustomObject::listForTeam($user->current_team_id)->toSummaries(),
+            'favorites' => $favorites,
             'projects' => FindProject::forSidebar(
                 $user->current_team_id,
                 $user->id,
-                FindFavorite::idsForUser($user->current_team_id, $user->id, FavoritableTypeEnum::Project),
+                array_column(array_filter($favorites, fn (array $favorite): bool => $favorite['type'] === FavoritableTypeEnum::Project->value), 'id'),
             ),
         ];
     }

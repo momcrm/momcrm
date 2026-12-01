@@ -136,32 +136,57 @@ final class FindProject
     }
 
     /**
-     * The projects the sidebar lists: starred ones first, then the most
-     * recently updated, up to a handful.
+     * The projects the sidebar lists: the most recently updated, up to a
+     * handful, leaving out the ones given (those starred, which the sidebar
+     * lists under Favorites).
      *
-     * @param  array<int, string>  $favoriteIds
-     * @return Collection<int, array{id: string, name: string, hue: ?int, status: string, is_favorite: bool}>
+     * @param  array<int, string>  $exceptIds
+     * @return Collection<int, array{id: string, name: string, hue: ?int, status: string}>
      */
-    public static function forSidebar(string $teamId, string $userId, array $favoriteIds, int $limit = 6): Collection
+    public static function forSidebar(string $teamId, string $userId, array $exceptIds = [], int $limit = 6): Collection
     {
-        $live = fn (): Builder => self::visibleQuery($teamId, $userId)->whereNull(ArchivedAt::getDatabaseTableColumnName());
-
-        $starred = $live()->whereIn(Id::getDatabaseTableColumnName(), $favoriteIds)->orderBy(Name::getDatabaseTableColumnName())->limit($limit)->get();
-        $recent = $live()
-            ->whereNotIn(Id::getDatabaseTableColumnName(), $favoriteIds)
+        return self::visibleQuery($teamId, $userId)
+            ->whereNull(ArchivedAt::getDatabaseTableColumnName())
+            ->whereNotIn(Id::getDatabaseTableColumnName(), $exceptIds)
             ->orderByDesc('updated_at')
-            ->limit(max(0, $limit - $starred->count()))
-            ->get();
-
-        return $starred->concat($recent)
-            ->map(fn (ProjectEloquentModel $project): array => [
-                'id' => $project->id,
-                'name' => $project->name,
-                'hue' => $project->hue,
-                'status' => $project->status,
-                'is_favorite' => in_array($project->id, $favoriteIds, true),
-            ])
+            ->limit($limit)
+            ->get()
+            ->map(self::sidebarItem(...))
             ->values();
+    }
+
+    /**
+     * The live projects with the given ids that someone may see, keyed by id,
+     * in the sidebar's shape.
+     *
+     * @param  array<int, string>  $ids
+     * @return array<string, array{id: string, name: string, hue: ?int, status: string}>
+     */
+    public static function sidebarItemsByIds(string $teamId, string $userId, array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return self::visibleQuery($teamId, $userId)
+            ->whereNull(ArchivedAt::getDatabaseTableColumnName())
+            ->whereIn(Id::getDatabaseTableColumnName(), $ids)
+            ->get()
+            ->mapWithKeys(fn (ProjectEloquentModel $project): array => [$project->id => self::sidebarItem($project)])
+            ->all();
+    }
+
+    /**
+     * @return array{id: string, name: string, hue: ?int, status: string}
+     */
+    private static function sidebarItem(ProjectEloquentModel $project): array
+    {
+        return [
+            'id' => $project->id,
+            'name' => $project->name,
+            'hue' => $project->hue,
+            'status' => $project->status,
+        ];
     }
 
     /**

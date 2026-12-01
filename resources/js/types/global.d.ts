@@ -40,6 +40,7 @@ declare module '@inertiajs/core' {
                 myOpenTickets: number;
                 unreadNotifications: number;
                 unreadMessages: number;
+                favorites: import('./crm').SidebarFavorite[];
                 projects: import('./crm').SidebarProject[];
                 groups: {
                     id: string;

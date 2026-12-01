@@ -93,12 +93,6 @@ export function workspaceNavigation(
                     badge: counts?.myOpenTickets,
                     shortcut: 'm',
                 },
-                {
-                    title: 'Favorites',
-                    href: favoritesIndex(),
-                    icon: Star,
-                    shortcut: 'f',
-                },
             ],
         },
         {
@@ -217,11 +211,18 @@ export function settingsDestination(): NavItem {
 
 /**
  * Destinations outside the sidebar's sections that the ⌘K palette and the
- * "G then key" shortcuts also reach. Activity is a tab of the Overview, and
- * the Archive is opened from the Tickets and Projects pages.
+ * "G then key" shortcuts also reach. Activity is a tab of the Overview, the
+ * Archive is opened from the Tickets and Projects pages, and Favorites from
+ * the heading of the sidebar's Favorites section.
  */
 export function footerNavigation(): NavItem[] {
     return [
+        {
+            title: 'Favorites',
+            href: favoritesIndex(),
+            icon: Star,
+            shortcut: 'f',
+        },
         {
             title: 'Activity',
             href: activity(),
