@@ -1,12 +1,9 @@
 import { router, usePage } from '@inertiajs/react';
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { GettingStartedNav } from '@/components/getting-started-nav';
-import { NavFavorites } from '@/components/nav-favorites';
-import { NavGroups } from '@/components/nav-groups';
-import { NavObjects } from '@/components/nav-objects';
-import { NavProjects } from '@/components/nav-projects';
 import { NavSection } from '@/components/nav-section';
 import { NavSettings } from '@/components/nav-settings';
+import { NavWorkspace } from '@/components/nav-workspace';
 import { TeamSwitcher } from '@/components/team-switcher';
 import {
     Sidebar,
@@ -18,10 +15,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { isSettingsUrl } from '@/hooks/use-settings-navigation';
-import {
-    settingsDestination,
-    workspaceNavigation,
-} from '@/lib/workspace-navigation';
+import { settingsDestination } from '@/lib/workspace-navigation';
 import { dashboard } from '@/routes';
 
 /**
@@ -33,8 +27,7 @@ import { dashboard } from '@/routes';
  * avatar in the bar above the page, so the sidebar doesn't repeat it.
  */
 export function AppSidebar() {
-    const { props, url } = usePage();
-    const { sidebarCounts } = props;
+    const { url } = usePage();
     const { currentUrl } = useCurrentUrl();
     const isInSettings = isSettingsUrl(currentUrl);
     const [lastWorkspaceUrl, setLastWorkspaceUrl] = useState(dashboard().url);
@@ -68,19 +61,7 @@ export function AppSidebar() {
                 ) : (
                     <>
                         <GettingStartedNav />
-                        {workspaceNavigation(sidebarCounts).map(
-                            (section, index) => (
-                                <Fragment key={section.title ?? index}>
-                                    <NavSection section={section} foldable />
-                                    {index === 0 && <NavFavorites />}
-                                </Fragment>
-                            ),
-                        )}
-                        {sidebarCounts && (
-                            <NavProjects projects={sidebarCounts.projects} />
-                        )}
-                        {sidebarCounts && <NavGroups />}
-                        {sidebarCounts && <NavObjects />}
+                        <NavWorkspace />
                     </>
                 )}
             </SidebarContent>

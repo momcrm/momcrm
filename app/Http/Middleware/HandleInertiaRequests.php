@@ -26,6 +26,7 @@ use App\Shared\SettingsNavigation;
 use App\Team\Actions\FindTeam;
 use App\Team\SuspendedTeamAction;
 use App\Team\Team;
+use App\Team\TeamSidebar;
 use App\Ticket\Actions\FindTicket;
 use App\Ticket\Events\TicketChanged;
 use App\Ticket\TeamTicketsChannel;
@@ -35,6 +36,9 @@ use Illuminate\Support\Facades\Gate;
 use Inertia\LiveProp;
 use Inertia\Middleware;
 
+/**
+ * @phpstan-import-type Sidebar from TeamSidebar
+ */
 class HandleInertiaRequests extends Middleware
 {
     /**
@@ -106,6 +110,7 @@ class HandleInertiaRequests extends Middleware
             'settingsNavigation' => fn (): array => $this->settingsNavigation->for($request),
             'suspendedTeamAction' => fn (): ?array => $this->suspendedTeamAction($request),
             'sidebarCounts' => $this->liveSidebarCounts($request),
+            'sidebarLayout' => fn (): ?array => $this->sidebarLayout($request),
             'choices' => fn (): ?array => $this->choices($request),
             'attendanceClock' => fn (): ?array => $this->attendanceClock($request),
             'customFields' => fn (): ?array => $this->customFields($request),
@@ -262,6 +267,24 @@ class HandleInertiaRequests extends Middleware
                 array_column(array_filter($favorites, fn (array $favorite): bool => $favorite['type'] === FavoritableTypeEnum::Project->value), 'id'),
             ),
         ];
+    }
+
+    /**
+     * The order of the current team's sidebar.
+     *
+     * @return Sidebar|null
+     */
+    private function sidebarLayout(Request $request): ?array
+    {
+        $user = $request->user();
+
+        if (! $user instanceof UserEloquentModel) {
+            return null;
+        }
+
+        $team = FindTeam::byIdForMember(id: $user->current_team_id, userId: $user->id);
+
+        return $team->isNull() ? null : $team->getSidebarLayout()->toSidebar();
     }
 
     /**

@@ -50,6 +50,8 @@ declare module '@inertiajs/core' {
                 }[];
                 objects: import('./crm').CustomObject[];
             } | null;
+            /** The order of the current team's sidebar. */
+            sidebarLayout?: import('./navigation').SidebarLayout | null;
             /** Whether the signed-in staff member's email can also sign in to a customer portal. */
             canOpenPortal?: boolean;
             gettingStarted?: GettingStarted | null;

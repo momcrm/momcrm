@@ -19,6 +19,7 @@ use App\Team\Properties\IsPersonal;
 use App\Team\Properties\Name;
 use App\Team\Properties\OwnerId;
 use App\Team\Properties\PaymentDetails;
+use App\Team\Properties\SidebarLayout;
 use App\Team\Properties\SuspendedAt;
 use App\Team\Properties\TaxId;
 use App\Team\Properties\TaxIdLabel;
@@ -52,6 +53,7 @@ final class Team extends AbstractData
         public IsPersonal $isPersonal,
         public Name $name,
         public OwnerId $ownerId,
+        public SidebarLayout $sidebarLayout,
         public SuspendedAt $suspendedAt,
         public TimesheetPeriod $timesheetPeriod,
         public TimesheetStartsOn $timesheetStartsOn,
@@ -300,6 +302,18 @@ final class Team extends AbstractData
     public function setBpayBillerCode(mixed $bpayBillerCode): self
     {
         $this->bpayBillerCode = new BpayBillerCode($bpayBillerCode instanceof AbstractValue ? $bpayBillerCode->toValue() : $bpayBillerCode);
+
+        return $this;
+    }
+
+    public function getSidebarLayout(): SidebarLayout
+    {
+        return $this->sidebarLayout;
+    }
+
+    public function setSidebarLayout(mixed $sidebarLayout): self
+    {
+        $this->sidebarLayout = new SidebarLayout($sidebarLayout instanceof AbstractValue ? $sidebarLayout->toValue() : $sidebarLayout);
 
         return $this;
     }
