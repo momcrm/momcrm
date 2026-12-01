@@ -122,6 +122,22 @@ it('shares what the person starred in the order they starred it, and leaves star
         );
 });
 
+it("shares the current team's sidebar order", function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create(['onboarded_at' => now()]);
+    $user->currentTeam()->update(['sidebar_layout' => [
+        'sections' => [['type' => 'links', 'title' => 'Daily', 'items' => ['tickets', 'inbox']]],
+        'hidden' => ['home'],
+    ]]);
+
+    actingAs($user)
+        ->get(route('tickets.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('sidebarLayout.sections.0', ['type' => 'links', 'title' => 'Daily', 'items' => ['tickets', 'inbox']])
+            ->where('sidebarLayout.sections.1', ['type' => 'links', 'title' => null, 'items' => ['my-tickets']])
+            ->where('sidebarLayout.hidden', ['home']),
+        );
+});
+
 it("reloads the sidebar counts when the person's inbox or the team's tickets change", function (): void {
     $user = UserEloquentModel::factory()->withPersonalTeam()->create(['onboarded_at' => now()]);
 
