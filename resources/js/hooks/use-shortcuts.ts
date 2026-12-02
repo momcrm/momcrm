@@ -30,16 +30,18 @@ function isOverlayOpen(): boolean {
 
 /**
  * App-wide keyboard shortcuts: ⌘K / Ctrl+K toggles the command palette from
- * anywhere, even while typing; "/" opens it, and "G" followed by a letter
- * jumps to a page (G then T opens tickets). "/" and "G" don't fire while
- * typing in a field or while a dialog or menu is open.
+ * anywhere, even while typing; "/" opens it, "?" lists every shortcut, and
+ * "G" followed by a letter jumps to a page (G then T opens tickets). "/", "?"
+ * and "G" don't fire while typing in a field or while a dialog or menu is open.
  */
 export function useShortcuts({
     onOpenPalette,
     onTogglePalette,
+    onOpenShortcuts,
 }: {
     onOpenPalette: () => void;
     onTogglePalette: () => void;
+    onOpenShortcuts: () => void;
 }): void {
     useEffect(() => {
         let awaitingDestination = false;
@@ -65,6 +67,15 @@ export function useShortcuts({
             ) {
                 awaitingDestination = false;
                 clearTimeout(sequenceTimeout);
+
+                return;
+            }
+
+            if (event.key === '?' || (event.key === '/' && event.shiftKey)) {
+                event.preventDefault();
+                awaitingDestination = false;
+                clearTimeout(sequenceTimeout);
+                onOpenShortcuts();
 
                 return;
             }
@@ -110,5 +121,5 @@ export function useShortcuts({
             window.removeEventListener('keydown', handleKeyDown);
             clearTimeout(sequenceTimeout);
         };
-    }, [onOpenPalette, onTogglePalette]);
+    }, [onOpenPalette, onTogglePalette, onOpenShortcuts]);
 }

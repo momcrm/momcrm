@@ -29,6 +29,8 @@ import {
     DialogDescription,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Keys } from '@/components/keys';
+import { KeyboardShortcutsDialog } from '@/components/keyboard-shortcuts-dialog';
 import { useCreateCustomer } from '@/components/customers/create-customer-dialog';
 import { useCreateTicket } from '@/components/tickets/create-ticket-dialog';
 import { useAppearance } from '@/hooks/use-appearance';
@@ -75,6 +77,7 @@ const SEARCH_DEBOUNCE_MS = 180;
 
 const CommandPaletteContext = createContext<{
     open: () => void;
+    openShortcuts: () => void;
 } | null>(null);
 
 /**
@@ -92,33 +95,36 @@ export function useCommandPalette(): { open: () => void } {
     return context;
 }
 
-function Keys({ keys }: { keys: string[] }) {
-    return (
-        <span className="flex items-center gap-1">
-            {keys.map((key) => (
-                <kbd
-                    key={key}
-                    className="flex h-5 min-w-5 items-center justify-center rounded-sm border bg-muted px-1 font-mono text-[10px] text-muted-foreground uppercase"
-                >
-                    {key}
-                </kbd>
-            ))}
-        </span>
-    );
+/**
+ * Opens the keyboard shortcuts dialog, or null outside the app layout where
+ * there is none.
+ */
+export function useOpenKeyboardShortcuts(): (() => void) | null {
+    return useContext(CommandPaletteContext)?.openShortcuts ?? null;
 }
 
 /**
  * The command palette (⌘K or "/"): quick actions, recent tickets, navigation and a search over
- * the team's tickets, customers, contacts and invoices.
+ * the team's tickets, customers, contacts and invoices. It also holds the
+ * keyboard shortcuts dialog ("?").
  */
 export function CommandPaletteProvider({ children }: { children: ReactNode }) {
     const [isOpen, setIsOpen] = useState(false);
+    const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
     const open = useCallback(() => setIsOpen(true), []);
     const toggle = useCallback(() => setIsOpen((value) => !value), []);
+    const openShortcuts = useCallback(() => setIsShortcutsOpen(true), []);
 
-    useShortcuts({ onOpenPalette: open, onTogglePalette: toggle });
+    useShortcuts({
+        onOpenPalette: open,
+        onTogglePalette: toggle,
+        onOpenShortcuts: openShortcuts,
+    });
 
-    const context = useMemo(() => ({ open }), [open]);
+    const context = useMemo(
+        () => ({ open, openShortcuts }),
+        [open, openShortcuts],
+    );
 
     return (
         <CommandPaletteContext.Provider value={context}>
@@ -138,6 +144,10 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
                     {isOpen && <Palette onDone={() => setIsOpen(false)} />}
                 </DialogContent>
             </Dialog>
+            <KeyboardShortcutsDialog
+                open={isShortcutsOpen}
+                onOpenChange={setIsShortcutsOpen}
+            />
         </CommandPaletteContext.Provider>
     );
 }
