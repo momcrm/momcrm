@@ -36,10 +36,6 @@ import { index as projectsIndex } from '@/routes/projects';
 import { edit as teamEdit } from '@/routes/team';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
-const isMac =
-    typeof navigator !== 'undefined' &&
-    /Mac|iP(hone|ad)/.test(navigator.platform);
-
 function NewMenu() {
     const { openCreateTicket } = useCreateTicket();
     const { openCreateCustomer } = useCreateCustomer();
@@ -173,8 +169,8 @@ export function AppSidebarHeader({
                 >
                     <Search className="size-3.5" />
                     <span className="hidden md:inline">Search or jump to…</span>
-                    <kbd className="ml-auto hidden rounded-sm border bg-muted px-1 font-mono text-[10px] md:inline">
-                        {isMac ? '⌘K' : 'Ctrl K'}
+                    <kbd className="ml-auto hidden size-4 items-center justify-center rounded-sm border bg-muted font-mono text-[10px] leading-none md:flex">
+                        /
                     </kbd>
                 </button>
                 {isSidebarOutOfSight && <InboxBell />}

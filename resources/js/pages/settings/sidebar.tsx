@@ -70,8 +70,8 @@ function isBlock(key: ItemKey): key is SidebarBlockKey {
 /**
  * Settings → Sidebar: the order of the sidebar everyone in the team sees.
  * Sections and the links in them move with the arrows, a link moving past
- * the end of its section into the next one. Hidden pages stay in the ⌘K
- * palette.
+ * the end of its section into the next one. Hidden pages stay in the
+ * command palette.
  */
 export default function SidebarSettings({
     sidebar,
@@ -90,7 +90,7 @@ export default function SidebarSettings({
                 <Heading
                     variant="small"
                     title="Sidebar"
-                    description="Arrange the sidebar for everyone in the team. Favorites stay personal; hidden pages can still be opened with ⌘K."
+                    description="Arrange the sidebar for everyone in the team. Favorites stay personal; hidden pages can still be opened with the / search."
                 />
 
                 <SidebarEditor
@@ -427,7 +427,7 @@ function SidebarEditor({
                         <h2 className="text-sm font-medium">Hidden</h2>
                         <p className="text-xs text-muted-foreground">
                             Out of the sidebar for everyone. Pages can still be
-                            opened with ⌘K.
+                            opened with the / search.
                         </p>
                     </div>
                     <ul className="divide-y rounded-lg border bg-card shadow-xs">

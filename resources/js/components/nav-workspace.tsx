@@ -10,7 +10,7 @@ import type { SidebarBlockKey, SidebarSection } from '@/types';
 /**
  * The workspace's sections of the sidebar, in the order the team set in
  * Settings: titled groups of links, and blocks such as Favorites. Links the
- * team hid are left out; they stay in the ⌘K palette.
+ * team hid are left out; they stay in the command palette.
  */
 export function NavWorkspace() {
     const { sidebarCounts, sidebarLayout } = usePage().props;

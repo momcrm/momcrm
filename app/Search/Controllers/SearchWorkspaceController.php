@@ -24,7 +24,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Powers the ⌘K palette: the current team's records matching a search term,
+ * Powers the command palette: the current team's records matching a search term,
  * or the most recent tickets when there is no term yet.
  */
 final class SearchWorkspaceController

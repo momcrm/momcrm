@@ -116,7 +116,7 @@ final class FindArticle
 
     /**
      * Articles that aren't archived whose title, summary or body has the
-     * term, most recently changed first; for the ⌘K palette.
+     * term, most recently changed first; for the command palette.
      */
     public static function searchVisible(string $teamId, string $userId, string $term, int $limit): ArticleCollection
     {
