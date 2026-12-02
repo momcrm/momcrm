@@ -9,6 +9,7 @@ use App\Customer\Exceptions\CouldNotFindCustomer;
 use App\Project\Actions\FindProject;
 use App\Project\Controllers\ListProjectsController;
 use App\Project\Project;
+use App\Project\ProjectFormOptions;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -31,6 +32,7 @@ final class ListCustomerProjectsController
                 ->map(fn (Project $project): array => ListProjectsController::listItem($project, []))
                 ->values()
                 ->all(),
+            ...ProjectFormOptions::forTeam($workspace->teamId),
         ]);
     }
 }

@@ -22,7 +22,8 @@ it("lists the customer's projects", function (): void {
         ->assertInertia(fn (Assert $page) => $page
             ->component('customers/workspace/projects')
             ->has('projects', 1)
-            ->where('projects.0.name', 'Office move'),
+            ->where('projects.0.name', 'Office move')
+            ->has('projectOptions.customers'),
         );
 });
 
