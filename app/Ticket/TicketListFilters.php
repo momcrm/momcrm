@@ -14,6 +14,7 @@ use App\CustomField\CustomFieldTargetEnum;
 use App\Shared\Table;
 use App\Ticket\Actions\FindTicket;
 use App\Ticket\Properties\AssigneeId;
+use App\Ticket\Properties\CustomerId;
 use App\Ticket\Properties\GroupId;
 use App\Ticket\Properties\Number;
 use App\Ticket\Properties\PriorityId;
@@ -72,6 +73,7 @@ final readonly class TicketListFilters
         public ?string $label = null,
         public ?string $type = null,
         public ?string $group = null,
+        public ?string $customer = null,
         public string $sort = 'number',
         public string $direction = 'desc',
         public array $customFields = [],
@@ -126,6 +128,7 @@ final readonly class TicketListFilters
             label: $this->label,
             type: $this->type,
             group: $this->group,
+            customer: $this->customer,
             sort: $this->sort,
             direction: $this->direction,
             customFields: $this->customFields,
@@ -148,6 +151,7 @@ final readonly class TicketListFilters
             label: $this->label,
             type: $this->type,
             group: $this->group,
+            customer: $this->customer,
             sort: $this->sort,
             direction: $this->direction,
             customFields: $this->customFields,
@@ -156,7 +160,30 @@ final readonly class TicketListFilters
     }
 
     /**
-     * @return array{view: string, status: string, search: ?string, priority: array<int, string>, assignee: ?string, project: ?string, label: ?string, type: ?string, group: ?string, sort: string, direction: string, custom_fields: array<string, string>}
+     * The same filters, limited to one customer (the customer's tickets tab).
+     */
+    public function forCustomer(string $customerId): self
+    {
+        return new self(
+            view: $this->view,
+            status: $this->status,
+            search: $this->search,
+            priorities: $this->priorities,
+            assignee: $this->assignee,
+            project: $this->project,
+            label: $this->label,
+            type: $this->type,
+            group: $this->group,
+            customer: $customerId,
+            sort: $this->sort,
+            direction: $this->direction,
+            customFields: $this->customFields,
+            fields: $this->fields,
+        );
+    }
+
+    /**
+     * @return array{view: string, status: string, search: ?string, priority: array<int, string>, assignee: ?string, project: ?string, label: ?string, type: ?string, group: ?string, customer: ?string, sort: string, direction: string, custom_fields: array<string, string>}
      */
     public function toArray(): array
     {
@@ -170,6 +197,7 @@ final readonly class TicketListFilters
             'label' => $this->label,
             'type' => $this->type,
             'group' => $this->group,
+            'customer' => $this->customer,
             'sort' => $this->sort,
             'direction' => $this->direction,
             'custom_fields' => $this->customFields,
@@ -206,6 +234,7 @@ final readonly class TicketListFilters
             ->when($this->group, fn (Builder $query, string $group) => $group === self::NONE
                 ? $query->whereNull(GroupId::getDatabaseTableColumnName())
                 : $query->where(GroupId::getDatabaseTableColumnName(), $group))
+            ->when($this->customer, fn (Builder $query, string $customer) => $query->where(CustomerId::getDatabaseTableColumnName(), $customer))
             ->when($this->search, fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
                 ->where(Title::getDatabaseTableColumnName(), 'like', "%{$search}%")
                 ->orWhere(Number::getDatabaseTableColumnName(), ltrim($search, '#'))));
