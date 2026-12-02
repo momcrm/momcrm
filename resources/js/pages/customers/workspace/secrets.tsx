@@ -19,6 +19,7 @@ import SearchInput from '@/components/search-input';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -114,83 +115,85 @@ function SecretDialog({
                     </DialogDescription>
                 </DialogHeader>
 
-                {values ? (
-                    <dl className="divide-y rounded-lg border">
-                        {values.map((pair) => (
-                            <div
-                                key={pair.key}
-                                className="flex items-center gap-3 px-3 py-2"
-                            >
-                                <dt className="w-28 shrink-0 truncate text-xs text-muted-foreground">
-                                    {pair.key}
-                                </dt>
-                                <dd className="min-w-0 flex-1 font-mono text-[13px] break-all">
-                                    {pair.value}
-                                </dd>
-                                {isTotp(pair.key) && (
+                <DialogBody>
+                    {values ? (
+                        <dl className="divide-y rounded-lg border">
+                            {values.map((pair) => (
+                                <div
+                                    key={pair.key}
+                                    className="flex items-center gap-3 px-3 py-2"
+                                >
+                                    <dt className="w-28 shrink-0 truncate text-xs text-muted-foreground">
+                                        {pair.key}
+                                    </dt>
+                                    <dd className="min-w-0 flex-1 font-mono text-[13px] break-all">
+                                        {pair.value}
+                                    </dd>
+                                    {isTotp(pair.key) && (
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={async () => {
+                                                const code = await totpCode(
+                                                    pair.value,
+                                                );
+
+                                                if (code) {
+                                                    void copy(code, 'Code');
+                                                } else {
+                                                    toast.error(
+                                                        "This isn't a valid TOTP secret.",
+                                                    );
+                                                }
+                                            }}
+                                        >
+                                            <ShieldCheck className="size-4" />
+                                            Copy code
+                                        </Button>
+                                    )}
                                     <Button
                                         type="button"
                                         variant="ghost"
-                                        size="sm"
-                                        onClick={async () => {
-                                            const code = await totpCode(
-                                                pair.value,
-                                            );
-
-                                            if (code) {
-                                                void copy(code, 'Code');
-                                            } else {
-                                                toast.error(
-                                                    "This isn't a valid TOTP secret.",
-                                                );
-                                            }
-                                        }}
+                                        size="icon"
+                                        aria-label={`Copy ${pair.key}`}
+                                        onClick={() =>
+                                            void copy(pair.value, pair.key)
+                                        }
                                     >
-                                        <ShieldCheck className="size-4" />
-                                        Copy code
+                                        <Copy className="size-4" />
                                     </Button>
-                                )}
+                                </div>
+                            ))}
+                        </dl>
+                    ) : (
+                        <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed p-6 text-center">
+                            <p className="font-mono tracking-widest text-subtle-foreground">
+                                ••••••••••••
+                            </p>
+                            {secret.can.reveal ? (
                                 <Button
                                     type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    aria-label={`Copy ${pair.key}`}
-                                    onClick={() =>
-                                        void copy(pair.value, pair.key)
-                                    }
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={isRevealing}
+                                    onClick={() => void onReveal()}
                                 >
-                                    <Copy className="size-4" />
+                                    <Eye className="size-4" />
+                                    Reveal
                                 </Button>
-                            </div>
-                        ))}
-                    </dl>
-                ) : (
-                    <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed p-6 text-center">
-                        <p className="font-mono tracking-widest text-subtle-foreground">
-                            ••••••••••••
-                        </p>
-                        {secret.can.reveal ? (
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                disabled={isRevealing}
-                                onClick={() => void onReveal()}
-                            >
-                                <Eye className="size-4" />
-                                Reveal
-                            </Button>
-                        ) : (
-                            <p className="text-sm text-muted-foreground">
-                                Your team's access rules don't let you reveal
-                                secrets.
+                            ) : (
+                                <p className="text-sm text-muted-foreground">
+                                    Your team's access rules don't let you
+                                    reveal secrets.
+                                </p>
+                            )}
+                            <p className="text-xs text-muted-foreground">
+                                Each reveal is recorded in the audit log.
                             </p>
-                        )}
-                        <p className="text-xs text-muted-foreground">
-                            Each reveal is recorded in the audit log.
-                        </p>
-                    </div>
-                )}
+                        </div>
+                    )}
+                </DialogBody>
 
                 <DialogFooter className="sm:justify-between">
                     <div>
@@ -314,7 +317,7 @@ function SecretForm({
 
     return (
         <Dialog open onOpenChange={(isOpen) => !isOpen && onClose()}>
-            <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+            <DialogContent className="max-h-[85vh] sm:max-w-lg">
                 <form onSubmit={onSubmit} className="space-y-4">
                     <DialogHeader>
                         <DialogTitle>
@@ -326,147 +329,159 @@ function SecretForm({
                         </DialogDescription>
                     </DialogHeader>
 
-                    <FormField id="title" label="Title" error={errors.title}>
-                        <Input
-                            id="title"
-                            value={title}
-                            onChange={(event) => setTitle(event.target.value)}
-                            placeholder="Firewall admin"
-                            required
-                            autoFocus
-                        />
-                    </FormField>
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <DialogBody className="space-y-4">
                         <FormField
-                            id="description"
-                            label="Description"
-                            error={errors.description}
+                            id="title"
+                            label="Title"
+                            error={errors.title}
                         >
                             <Input
-                                id="description"
-                                value={description}
+                                id="title"
+                                value={title}
                                 onChange={(event) =>
-                                    setDescription(event.target.value)
+                                    setTitle(event.target.value)
                                 }
-                                maxLength={255}
+                                placeholder="Firewall admin"
+                                required
+                                autoFocus
                             />
                         </FormField>
-                        <FormField
-                            id="asset_id"
-                            label="Asset"
-                            error={errors.asset_id}
-                        >
-                            <NativeSelect
-                                id="asset_id"
-                                value={assetId}
-                                onChange={(event) =>
-                                    setAssetId(event.target.value)
-                                }
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <FormField
+                                id="description"
+                                label="Description"
+                                error={errors.description}
                             >
-                                <option value="">The whole customer</option>
-                                {assets.map((asset) => (
-                                    <option key={asset.id} value={asset.id}>
-                                        {asset.name}
-                                    </option>
-                                ))}
-                            </NativeSelect>
-                        </FormField>
-                    </div>
+                                <Input
+                                    id="description"
+                                    value={description}
+                                    onChange={(event) =>
+                                        setDescription(event.target.value)
+                                    }
+                                    maxLength={255}
+                                />
+                            </FormField>
+                            <FormField
+                                id="asset_id"
+                                label="Asset"
+                                error={errors.asset_id}
+                            >
+                                <NativeSelect
+                                    id="asset_id"
+                                    value={assetId}
+                                    onChange={(event) =>
+                                        setAssetId(event.target.value)
+                                    }
+                                >
+                                    <option value="">The whole customer</option>
+                                    {assets.map((asset) => (
+                                        <option key={asset.id} value={asset.id}>
+                                            {asset.name}
+                                        </option>
+                                    ))}
+                                </NativeSelect>
+                            </FormField>
+                        </div>
 
-                    <fieldset className="space-y-2">
-                        <legend className="mb-1 text-sm font-medium">
-                            Values
-                        </legend>
-                        {values ? (
-                            <>
-                                {values.map((pair, index) => (
-                                    <div key={index} className="flex gap-2">
-                                        <Input
-                                            aria-label={`Key ${index + 1}`}
-                                            value={pair.key}
-                                            placeholder="Key"
-                                            className="w-36 shrink-0"
-                                            onChange={(event) =>
-                                                setPair(index, {
-                                                    key: event.target.value,
-                                                })
-                                            }
-                                        />
-                                        <Input
-                                            aria-label={`Value ${index + 1}`}
-                                            value={pair.value}
-                                            placeholder="Value"
-                                            className="font-mono"
-                                            autoComplete="off"
-                                            onChange={(event) =>
-                                                setPair(index, {
-                                                    value: event.target.value,
-                                                })
-                                            }
-                                        />
+                        <fieldset className="space-y-2">
+                            <legend className="mb-1 text-sm font-medium">
+                                Values
+                            </legend>
+                            {values ? (
+                                <>
+                                    {values.map((pair, index) => (
+                                        <div key={index} className="flex gap-2">
+                                            <Input
+                                                aria-label={`Key ${index + 1}`}
+                                                value={pair.key}
+                                                placeholder="Key"
+                                                className="w-36 shrink-0"
+                                                onChange={(event) =>
+                                                    setPair(index, {
+                                                        key: event.target.value,
+                                                    })
+                                                }
+                                            />
+                                            <Input
+                                                aria-label={`Value ${index + 1}`}
+                                                value={pair.value}
+                                                placeholder="Value"
+                                                className="font-mono"
+                                                autoComplete="off"
+                                                onChange={(event) =>
+                                                    setPair(index, {
+                                                        value: event.target
+                                                            .value,
+                                                    })
+                                                }
+                                            />
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                aria-label={`Remove ${pair.key || 'row'}`}
+                                                disabled={values.length === 1}
+                                                onClick={() =>
+                                                    setValues(
+                                                        values.filter(
+                                                            (_, at) =>
+                                                                at !== index,
+                                                        ),
+                                                    )
+                                                }
+                                            >
+                                                <Trash2 className="size-4" />
+                                            </Button>
+                                        </div>
+                                    ))}
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() =>
+                                            setValues([
+                                                ...values,
+                                                { key: '', value: '' },
+                                            ])
+                                        }
+                                    >
+                                        <Plus className="size-4" />
+                                        Add value
+                                    </Button>
+                                    <p className="text-xs text-muted-foreground">
+                                        Name a key “totp” to copy one-time codes
+                                        from it.
+                                    </p>
+                                </>
+                            ) : (
+                                <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed px-3 py-2.5 text-sm text-muted-foreground">
+                                    The values stay as they are.
+                                    {canReveal && secret && (
                                         <Button
                                             type="button"
-                                            variant="ghost"
-                                            size="icon"
-                                            aria-label={`Remove ${pair.key || 'row'}`}
-                                            disabled={values.length === 1}
-                                            onClick={() =>
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={async () =>
                                                 setValues(
-                                                    values.filter(
-                                                        (_, at) => at !== index,
+                                                    await revealValues(
+                                                        secret.id,
                                                     ),
                                                 )
                                             }
                                         >
-                                            <Trash2 className="size-4" />
+                                            <Eye className="size-4" />
+                                            Reveal to change
                                         </Button>
-                                    </div>
-                                ))}
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() =>
-                                        setValues([
-                                            ...values,
-                                            { key: '', value: '' },
-                                        ])
-                                    }
-                                >
-                                    <Plus className="size-4" />
-                                    Add value
-                                </Button>
-                                <p className="text-xs text-muted-foreground">
-                                    Name a key “totp” to copy one-time codes
-                                    from it.
+                                    )}
+                                </div>
+                            )}
+                            {valueErrors.length > 0 && (
+                                <p className="text-sm text-destructive">
+                                    {valueErrors[0]}
                                 </p>
-                            </>
-                        ) : (
-                            <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed px-3 py-2.5 text-sm text-muted-foreground">
-                                The values stay as they are.
-                                {canReveal && secret && (
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={async () =>
-                                            setValues(
-                                                await revealValues(secret.id),
-                                            )
-                                        }
-                                    >
-                                        <Eye className="size-4" />
-                                        Reveal to change
-                                    </Button>
-                                )}
-                            </div>
-                        )}
-                        {valueErrors.length > 0 && (
-                            <p className="text-sm text-destructive">
-                                {valueErrors[0]}
-                            </p>
-                        )}
-                    </fieldset>
+                            )}
+                        </fieldset>
+                    </DialogBody>
 
                     <DialogFooter>
                         <Button type="button" variant="ghost" onClick={onClose}>

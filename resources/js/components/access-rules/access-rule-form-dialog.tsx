@@ -7,6 +7,7 @@ import NativeSelect from '@/components/native-select';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -164,7 +165,7 @@ export default function AccessRuleFormDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+            <DialogContent className="max-h-[90vh] sm:max-w-xl">
                 <DialogTitle>{rule ? 'Edit rule' : 'New rule'}</DialogTitle>
                 <DialogDescription>
                     A rule applies when all its conditions hold. Deny rules win
@@ -187,267 +188,138 @@ export default function AccessRuleFormDialog({
                     })}
                     options={{ preserveScroll: true }}
                     onSuccess={() => onOpenChange(false)}
-                    className="space-y-5"
+                    className="gap-5"
                 >
                     {({ errors, processing }) => (
                         <>
-                            <FormField
-                                id="rule-name"
-                                label="Name"
-                                error={errors.name}
-                            >
-                                <Input
+                            <DialogBody className="space-y-5">
+                                <FormField
                                     id="rule-name"
-                                    value={name}
-                                    onChange={(event) =>
-                                        setName(event.target.value)
-                                    }
-                                    placeholder={
-                                        audience === 'contact'
-                                            ? 'Billing contacts can see invoices'
-                                            : "Leads can archive their project's tickets"
-                                    }
-                                    required
-                                />
-                            </FormField>
-
-                            <FormField
-                                id="rule-effect"
-                                label="Effect"
-                                error={errors.effect}
-                            >
-                                <NativeSelect
-                                    id="rule-effect"
-                                    value={effect}
-                                    onChange={(event) =>
-                                        setEffect(event.target.value)
-                                    }
+                                    label="Name"
+                                    error={errors.name}
                                 >
-                                    {options.effects.map((option) => (
-                                        <option
-                                            key={option.value}
-                                            value={option.value}
-                                        >
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
-                            </FormField>
+                                    <Input
+                                        id="rule-name"
+                                        value={name}
+                                        onChange={(event) =>
+                                            setName(event.target.value)
+                                        }
+                                        placeholder={
+                                            audience === 'contact'
+                                                ? 'Billing contacts can see invoices'
+                                                : "Leads can archive their project's tickets"
+                                        }
+                                        required
+                                    />
+                                </FormField>
 
-                            <div className="grid gap-2">
-                                <span className="text-sm font-medium">
-                                    Records
-                                </span>
-                                <Chips
-                                    choices={options.resources}
-                                    selected={resources}
-                                    onChange={changeResources}
-                                />
-                                <p className="text-xs text-muted-foreground">
-                                    {resources.length === 0
-                                        ? 'None picked: the rule covers every kind of record.'
-                                        : 'Conditions on a record are available when one kind is picked.'}
-                                </p>
-                                <InputError message={errors.resources} />
-                            </div>
+                                <FormField
+                                    id="rule-effect"
+                                    label="Effect"
+                                    error={errors.effect}
+                                >
+                                    <NativeSelect
+                                        id="rule-effect"
+                                        value={effect}
+                                        onChange={(event) =>
+                                            setEffect(event.target.value)
+                                        }
+                                    >
+                                        {options.effects.map((option) => (
+                                            <option
+                                                key={option.value}
+                                                value={option.value}
+                                            >
+                                                {option.label}
+                                            </option>
+                                        ))}
+                                    </NativeSelect>
+                                </FormField>
 
-                            <div className="grid gap-2">
-                                <span className="text-sm font-medium">
-                                    Actions
-                                </span>
-                                <Chips
-                                    choices={availableActions}
-                                    selected={actions}
-                                    onChange={setActions}
-                                />
-                                <p className="text-xs text-muted-foreground">
-                                    {actions.length === 0
-                                        ? 'None picked: the rule covers every action.'
-                                        : null}
-                                </p>
-                                <InputError message={errors.actions} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <span className="text-sm font-medium">
-                                    Conditions
-                                </span>
-                                {conditions.length === 0 && (
+                                <div className="grid gap-2">
+                                    <span className="text-sm font-medium">
+                                        Records
+                                    </span>
+                                    <Chips
+                                        choices={options.resources}
+                                        selected={resources}
+                                        onChange={changeResources}
+                                    />
                                     <p className="text-xs text-muted-foreground">
-                                        No conditions: the rule applies to
-                                        {audience === 'contact'
-                                            ? ' every contact with portal access.'
-                                            : ' everyone.'}
+                                        {resources.length === 0
+                                            ? 'None picked: the rule covers every kind of record.'
+                                            : 'Conditions on a record are available when one kind is picked.'}
                                     </p>
-                                )}
-                                {conditions.map((condition, index) => {
-                                    const attribute = attributeFor(
-                                        condition.attribute,
-                                    );
-                                    const takesList =
-                                        condition.operator === 'in' ||
-                                        condition.operator === 'not_in';
+                                    <InputError message={errors.resources} />
+                                </div>
 
-                                    return (
-                                        <div
-                                            key={index}
-                                            className="space-y-2 rounded-md border p-2.5"
-                                        >
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <NativeSelect
-                                                    aria-label="Attribute"
-                                                    className="min-w-0 flex-1"
-                                                    value={condition.attribute}
-                                                    onChange={(event) => {
-                                                        const next =
-                                                            attributeFor(
-                                                                event.target
-                                                                    .value,
-                                                            );
+                                <div className="grid gap-2">
+                                    <span className="text-sm font-medium">
+                                        Actions
+                                    </span>
+                                    <Chips
+                                        choices={availableActions}
+                                        selected={actions}
+                                        onChange={setActions}
+                                    />
+                                    <p className="text-xs text-muted-foreground">
+                                        {actions.length === 0
+                                            ? 'None picked: the rule covers every action.'
+                                            : null}
+                                    </p>
+                                    <InputError message={errors.actions} />
+                                </div>
 
-                                                        if (next) {
-                                                            changeCondition(
-                                                                index,
-                                                                blankCondition(
-                                                                    next,
-                                                                ),
-                                                            );
-                                                        }
-                                                    }}
-                                                >
-                                                    {attributes.map(
-                                                        (option) => (
-                                                            <option
-                                                                key={
-                                                                    option.value
-                                                                }
-                                                                value={
-                                                                    option.value
-                                                                }
-                                                            >
-                                                                {option.label}
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </NativeSelect>
-                                                <NativeSelect
-                                                    aria-label="Comparison"
-                                                    className="w-36"
-                                                    value={condition.operator}
-                                                    onChange={(event) => {
-                                                        const operator =
-                                                            event.target.value;
-                                                        const list =
-                                                            operator === 'in' ||
-                                                            operator ===
-                                                                'not_in';
-                                                        const current = [
-                                                            condition.value,
-                                                        ]
-                                                            .flat()
-                                                            .filter(
-                                                                (
-                                                                    value,
-                                                                ): value is string =>
-                                                                    typeof value ===
-                                                                        'string' &&
-                                                                    value !==
-                                                                        '',
-                                                            );
-                                                        changeCondition(index, {
-                                                            ...condition,
-                                                            operator,
-                                                            value:
-                                                                attribute?.type ===
-                                                                'boolean'
-                                                                    ? null
-                                                                    : list
-                                                                      ? current
-                                                                      : (current[0] ??
-                                                                        attribute
-                                                                            ?.options[0]
-                                                                            ?.value ??
-                                                                        ''),
-                                                        });
-                                                    }}
-                                                >
-                                                    {(
-                                                        attribute?.operators ??
-                                                        []
-                                                    ).map((operator) => (
-                                                        <option
-                                                            key={operator}
-                                                            value={operator}
-                                                        >
-                                                            {operatorLabel(
-                                                                operator,
-                                                            )}
-                                                        </option>
-                                                    ))}
-                                                </NativeSelect>
-                                                <Button
-                                                    type="button"
-                                                    variant="ghost"
-                                                    size="icon-sm"
-                                                    aria-label="Remove condition"
-                                                    onClick={() =>
-                                                        setConditions(
-                                                            conditions.filter(
-                                                                (_, position) =>
-                                                                    position !==
-                                                                    index,
-                                                            ),
-                                                        )
-                                                    }
-                                                >
-                                                    <X />
-                                                </Button>
-                                            </div>
-                                            {attribute?.type === 'choice' &&
-                                                (takesList ? (
-                                                    <Chips
-                                                        choices={
-                                                            attribute.options
-                                                        }
-                                                        selected={
-                                                            Array.isArray(
-                                                                condition.value,
-                                                            )
-                                                                ? condition.value
-                                                                : []
-                                                        }
-                                                        onChange={(value) =>
-                                                            changeCondition(
-                                                                index,
-                                                                {
-                                                                    ...condition,
-                                                                    value,
-                                                                },
-                                                            )
-                                                        }
-                                                    />
-                                                ) : (
+                                <div className="grid gap-2">
+                                    <span className="text-sm font-medium">
+                                        Conditions
+                                    </span>
+                                    {conditions.length === 0 && (
+                                        <p className="text-xs text-muted-foreground">
+                                            No conditions: the rule applies to
+                                            {audience === 'contact'
+                                                ? ' every contact with portal access.'
+                                                : ' everyone.'}
+                                        </p>
+                                    )}
+                                    {conditions.map((condition, index) => {
+                                        const attribute = attributeFor(
+                                            condition.attribute,
+                                        );
+                                        const takesList =
+                                            condition.operator === 'in' ||
+                                            condition.operator === 'not_in';
+
+                                        return (
+                                            <div
+                                                key={index}
+                                                className="space-y-2 rounded-md border p-2.5"
+                                            >
+                                                <div className="flex flex-wrap items-center gap-2">
                                                     <NativeSelect
-                                                        aria-label="Value"
+                                                        aria-label="Attribute"
+                                                        className="min-w-0 flex-1"
                                                         value={
-                                                            typeof condition.value ===
-                                                            'string'
-                                                                ? condition.value
-                                                                : ''
+                                                            condition.attribute
                                                         }
-                                                        onChange={(event) =>
-                                                            changeCondition(
-                                                                index,
-                                                                {
-                                                                    ...condition,
-                                                                    value: event
-                                                                        .target
+                                                        onChange={(event) => {
+                                                            const next =
+                                                                attributeFor(
+                                                                    event.target
                                                                         .value,
-                                                                },
-                                                            )
-                                                        }
+                                                                );
+
+                                                            if (next) {
+                                                                changeCondition(
+                                                                    index,
+                                                                    blankCondition(
+                                                                        next,
+                                                                    ),
+                                                                );
+                                                            }
+                                                        }}
                                                     >
-                                                        {attribute.options.map(
+                                                        {attributes.map(
                                                             (option) => (
                                                                 <option
                                                                     key={
@@ -464,43 +336,189 @@ export default function AccessRuleFormDialog({
                                                             ),
                                                         )}
                                                     </NativeSelect>
-                                                ))}
-                                            <InputError
-                                                message={
-                                                    errors[
-                                                        `conditions.${index}.attribute`
-                                                    ] ??
-                                                    errors[
-                                                        `conditions.${index}.operator`
-                                                    ] ??
-                                                    errors[
-                                                        `conditions.${index}.value`
-                                                    ]
-                                                }
-                                            />
-                                        </div>
-                                    );
-                                })}
-                                {attributes.length > 0 && (
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        className="justify-self-start"
-                                        onClick={() =>
-                                            setConditions([
-                                                ...conditions,
-                                                blankCondition(attributes[0]),
-                                            ])
-                                        }
-                                    >
-                                        <Plus />
-                                        Add condition
-                                    </Button>
-                                )}
-                                <InputError message={errors.conditions} />
-                            </div>
-
+                                                    <NativeSelect
+                                                        aria-label="Comparison"
+                                                        className="w-36"
+                                                        value={
+                                                            condition.operator
+                                                        }
+                                                        onChange={(event) => {
+                                                            const operator =
+                                                                event.target
+                                                                    .value;
+                                                            const list =
+                                                                operator ===
+                                                                    'in' ||
+                                                                operator ===
+                                                                    'not_in';
+                                                            const current = [
+                                                                condition.value,
+                                                            ]
+                                                                .flat()
+                                                                .filter(
+                                                                    (
+                                                                        value,
+                                                                    ): value is string =>
+                                                                        typeof value ===
+                                                                            'string' &&
+                                                                        value !==
+                                                                            '',
+                                                                );
+                                                            changeCondition(
+                                                                index,
+                                                                {
+                                                                    ...condition,
+                                                                    operator,
+                                                                    value:
+                                                                        attribute?.type ===
+                                                                        'boolean'
+                                                                            ? null
+                                                                            : list
+                                                                              ? current
+                                                                              : (current[0] ??
+                                                                                attribute
+                                                                                    ?.options[0]
+                                                                                    ?.value ??
+                                                                                ''),
+                                                                },
+                                                            );
+                                                        }}
+                                                    >
+                                                        {(
+                                                            attribute?.operators ??
+                                                            []
+                                                        ).map((operator) => (
+                                                            <option
+                                                                key={operator}
+                                                                value={operator}
+                                                            >
+                                                                {operatorLabel(
+                                                                    operator,
+                                                                )}
+                                                            </option>
+                                                        ))}
+                                                    </NativeSelect>
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="icon-sm"
+                                                        aria-label="Remove condition"
+                                                        onClick={() =>
+                                                            setConditions(
+                                                                conditions.filter(
+                                                                    (
+                                                                        _,
+                                                                        position,
+                                                                    ) =>
+                                                                        position !==
+                                                                        index,
+                                                                ),
+                                                            )
+                                                        }
+                                                    >
+                                                        <X />
+                                                    </Button>
+                                                </div>
+                                                {attribute?.type === 'choice' &&
+                                                    (takesList ? (
+                                                        <Chips
+                                                            choices={
+                                                                attribute.options
+                                                            }
+                                                            selected={
+                                                                Array.isArray(
+                                                                    condition.value,
+                                                                )
+                                                                    ? condition.value
+                                                                    : []
+                                                            }
+                                                            onChange={(value) =>
+                                                                changeCondition(
+                                                                    index,
+                                                                    {
+                                                                        ...condition,
+                                                                        value,
+                                                                    },
+                                                                )
+                                                            }
+                                                        />
+                                                    ) : (
+                                                        <NativeSelect
+                                                            aria-label="Value"
+                                                            value={
+                                                                typeof condition.value ===
+                                                                'string'
+                                                                    ? condition.value
+                                                                    : ''
+                                                            }
+                                                            onChange={(event) =>
+                                                                changeCondition(
+                                                                    index,
+                                                                    {
+                                                                        ...condition,
+                                                                        value: event
+                                                                            .target
+                                                                            .value,
+                                                                    },
+                                                                )
+                                                            }
+                                                        >
+                                                            {attribute.options.map(
+                                                                (option) => (
+                                                                    <option
+                                                                        key={
+                                                                            option.value
+                                                                        }
+                                                                        value={
+                                                                            option.value
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            option.label
+                                                                        }
+                                                                    </option>
+                                                                ),
+                                                            )}
+                                                        </NativeSelect>
+                                                    ))}
+                                                <InputError
+                                                    message={
+                                                        errors[
+                                                            `conditions.${index}.attribute`
+                                                        ] ??
+                                                        errors[
+                                                            `conditions.${index}.operator`
+                                                        ] ??
+                                                        errors[
+                                                            `conditions.${index}.value`
+                                                        ]
+                                                    }
+                                                />
+                                            </div>
+                                        );
+                                    })}
+                                    {attributes.length > 0 && (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            className="justify-self-start"
+                                            onClick={() =>
+                                                setConditions([
+                                                    ...conditions,
+                                                    blankCondition(
+                                                        attributes[0],
+                                                    ),
+                                                ])
+                                            }
+                                        >
+                                            <Plus />
+                                            Add condition
+                                        </Button>
+                                    )}
+                                    <InputError message={errors.conditions} />
+                                </div>
+                            </DialogBody>
                             <DialogFooter>
                                 <Button
                                     type="button"

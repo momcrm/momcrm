@@ -11,14 +11,14 @@ use App\User\UserEloquentModel;
 
 use function Pest\Laravel\actingAs;
 
-it('saves changes to a asset', function (): void {
+it('saves changes to an asset and goes back to its overview', function (): void {
     $user = UserEloquentModel::factory()->withPersonalTeam()->create();
     $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
     $asset = AssetEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'customer_id' => $customer->id]);
 
     actingAs($user)
         ->put(route('assets.update', $asset->id), ['name' => 'Reception PC', 'serial_number' => 'SN-1', 'status' => 'active'])
-        ->assertRedirectToRoute('customers.assets', $customer->id);
+        ->assertRedirectToRoute('customers.assets', [$customer->id, 'asset' => $asset->id]);
 
     expect($asset->fresh())
         ->name->toBe('Reception PC')

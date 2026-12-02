@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogClose,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -89,7 +90,7 @@ export default function ConnectorFormDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+            <DialogContent className="max-h-[90vh] sm:max-w-xl">
                 <DialogTitle>
                     {connector
                         ? `Change ${connector.account}`
@@ -102,111 +103,125 @@ export default function ConnectorFormDialog({
                     {...store.form(type.value)}
                     // A new form for each connector, so its values are not left over from the last one.
                     key={`${type.value}:${connector?.id ?? 'new'}`}
-                    className="space-y-4"
+                    className="gap-4"
                     onSuccess={() => onOpenChange(false)}
                 >
                     {({ errors, processing }) => (
                         <>
-                            {grouped(type.fields).map((group) => {
-                                const fields = (
-                                    <div className="grid gap-3 sm:grid-cols-6">
-                                        {group.fields.map((field) => (
-                                            <div
-                                                key={field.name}
-                                                className={cn(
-                                                    spans[field.span] ??
-                                                        spans[6],
-                                                )}
-                                            >
-                                                <FormField
-                                                    id={`connector-${field.name}`}
-                                                    label={field.label}
-                                                    hint={
-                                                        connector &&
-                                                        isAccount(field)
-                                                            ? 'To use another one, add it as a new connector.'
-                                                            : (field.hint ??
-                                                              undefined)
-                                                    }
-                                                    error={errors[field.name]}
-                                                >
-                                                    {field.kind === 'select' ? (
-                                                        <NativeSelect
-                                                            id={`connector-${field.name}`}
-                                                            name={field.name}
-                                                            required={
-                                                                field.required
-                                                            }
-                                                            defaultValue={startsAs(
-                                                                field,
-                                                            )}
-                                                        >
-                                                            {field.options.map(
-                                                                (option) => (
-                                                                    <option
-                                                                        key={
-                                                                            option.value
-                                                                        }
-                                                                        value={
-                                                                            option.value
-                                                                        }
-                                                                    >
-                                                                        {
-                                                                            option.label
-                                                                        }
-                                                                    </option>
-                                                                ),
-                                                            )}
-                                                        </NativeSelect>
-                                                    ) : (
-                                                        <Input
-                                                            id={`connector-${field.name}`}
-                                                            name={field.name}
-                                                            type={field.kind}
-                                                            required={
-                                                                field.required
-                                                            }
-                                                            readOnly={
-                                                                connector !==
-                                                                    null &&
-                                                                isAccount(field)
-                                                            }
-                                                            defaultValue={startsAs(
-                                                                field,
-                                                            )}
-                                                            placeholder={
-                                                                field.placeholder ??
-                                                                undefined
-                                                            }
-                                                            autoComplete={
-                                                                field.kind ===
-                                                                'password'
-                                                                    ? 'new-password'
-                                                                    : 'off'
-                                                            }
-                                                        />
+                            <DialogBody className="space-y-4">
+                                {grouped(type.fields).map((group) => {
+                                    const fields = (
+                                        <div className="grid gap-3 sm:grid-cols-6">
+                                            {group.fields.map((field) => (
+                                                <div
+                                                    key={field.name}
+                                                    className={cn(
+                                                        spans[field.span] ??
+                                                            spans[6],
                                                     )}
-                                                </FormField>
-                                            </div>
-                                        ))}
-                                    </div>
-                                );
+                                                >
+                                                    <FormField
+                                                        id={`connector-${field.name}`}
+                                                        label={field.label}
+                                                        hint={
+                                                            connector &&
+                                                            isAccount(field)
+                                                                ? 'To use another one, add it as a new connector.'
+                                                                : (field.hint ??
+                                                                  undefined)
+                                                        }
+                                                        error={
+                                                            errors[field.name]
+                                                        }
+                                                    >
+                                                        {field.kind ===
+                                                        'select' ? (
+                                                            <NativeSelect
+                                                                id={`connector-${field.name}`}
+                                                                name={
+                                                                    field.name
+                                                                }
+                                                                required={
+                                                                    field.required
+                                                                }
+                                                                defaultValue={startsAs(
+                                                                    field,
+                                                                )}
+                                                            >
+                                                                {field.options.map(
+                                                                    (
+                                                                        option,
+                                                                    ) => (
+                                                                        <option
+                                                                            key={
+                                                                                option.value
+                                                                            }
+                                                                            value={
+                                                                                option.value
+                                                                            }
+                                                                        >
+                                                                            {
+                                                                                option.label
+                                                                            }
+                                                                        </option>
+                                                                    ),
+                                                                )}
+                                                            </NativeSelect>
+                                                        ) : (
+                                                            <Input
+                                                                id={`connector-${field.name}`}
+                                                                name={
+                                                                    field.name
+                                                                }
+                                                                type={
+                                                                    field.kind
+                                                                }
+                                                                required={
+                                                                    field.required
+                                                                }
+                                                                readOnly={
+                                                                    connector !==
+                                                                        null &&
+                                                                    isAccount(
+                                                                        field,
+                                                                    )
+                                                                }
+                                                                defaultValue={startsAs(
+                                                                    field,
+                                                                )}
+                                                                placeholder={
+                                                                    field.placeholder ??
+                                                                    undefined
+                                                                }
+                                                                autoComplete={
+                                                                    field.kind ===
+                                                                    'password'
+                                                                        ? 'new-password'
+                                                                        : 'off'
+                                                                }
+                                                            />
+                                                        )}
+                                                    </FormField>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    );
 
-                                return group.title === null ? (
-                                    <div key="">{fields}</div>
-                                ) : (
-                                    <fieldset
-                                        key={group.title}
-                                        className="rounded-lg border p-3"
-                                    >
-                                        <legend className="px-1 text-sm font-medium">
-                                            {group.title}
-                                        </legend>
-                                        {fields}
-                                    </fieldset>
-                                );
-                            })}
-
+                                    return group.title === null ? (
+                                        <div key="">{fields}</div>
+                                    ) : (
+                                        <fieldset
+                                            key={group.title}
+                                            className="rounded-lg border p-3"
+                                        >
+                                            <legend className="px-1 text-sm font-medium">
+                                                {group.title}
+                                            </legend>
+                                            {fields}
+                                        </fieldset>
+                                    );
+                                })}
+                            </DialogBody>
                             <DialogFooter className="gap-2">
                                 <DialogClose asChild>
                                     <Button variant="secondary" type="button">

@@ -24,7 +24,7 @@ export default function AddServiceDialog({
 }) {
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+            <DialogContent className="max-h-[90vh] sm:max-w-2xl">
                 <DialogTitle>Add service</DialogTitle>
                 <DialogDescription>
                     What {customer.name} gets from you, priced from one of your

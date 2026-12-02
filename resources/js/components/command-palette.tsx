@@ -124,7 +124,11 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
         <CommandPaletteContext.Provider value={context}>
             {children}
             <Dialog open={isOpen} onOpenChange={setIsOpen}>
-                <DialogContent className="top-[12vh] translate-y-0 gap-0 overflow-hidden p-0 shadow-pop sm:max-w-[34rem] [&>button:last-child]:hidden">
+                <DialogContent
+                    draggable={false}
+                    resizable={false}
+                    className="top-[12vh] translate-y-0 gap-0 overflow-hidden p-0 shadow-pop sm:max-w-[34rem] [&>button:last-child]:hidden"
+                >
                     <DialogTitle className="sr-only">
                         Command palette
                     </DialogTitle>

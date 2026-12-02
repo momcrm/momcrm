@@ -5,6 +5,7 @@ import NativeSelect from '@/components/native-select';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -47,77 +48,81 @@ export default function BankRuleFormDialog({
                     {...(rule ? update.form(rule.id) : store.form())}
                     options={{ preserveScroll: true }}
                     onSuccess={() => onOpenChange(false)}
-                    className="space-y-5"
+                    className="gap-5"
                 >
                     {({ errors, processing }) => (
                         <>
-                            <FormField
-                                id="bank-rule-contains"
-                                label="When the description contains"
-                                hint="Not case sensitive."
-                                error={errors.contains}
-                            >
-                                <Input
-                                    id="bank-rule-contains"
-                                    name="contains"
-                                    defaultValue={rule?.contains ?? ''}
-                                    placeholder="HARBOUR DENTAL"
-                                    required
-                                    autoFocus
-                                />
-                            </FormField>
-                            <FormField
-                                id="bank-rule-kind"
-                                label="Then"
-                                error={errors.kind}
-                            >
-                                <NativeSelect
-                                    id="bank-rule-kind"
-                                    name="kind"
-                                    value={kind}
-                                    onChange={(event) =>
-                                        setKind(
-                                            event.target
-                                                .value as BankRule['kind'],
-                                        )
-                                    }
-                                >
-                                    {kinds.map((option) => (
-                                        <option
-                                            key={option.value}
-                                            value={option.value}
-                                        >
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
-                            </FormField>
-                            {kind === 'match' && (
+                            <DialogBody className="space-y-5">
                                 <FormField
-                                    id="bank-rule-customer"
-                                    label="Customer"
-                                    error={errors.customer_id}
+                                    id="bank-rule-contains"
+                                    label="When the description contains"
+                                    hint="Not case sensitive."
+                                    error={errors.contains}
+                                >
+                                    <Input
+                                        id="bank-rule-contains"
+                                        name="contains"
+                                        defaultValue={rule?.contains ?? ''}
+                                        placeholder="HARBOUR DENTAL"
+                                        required
+                                        autoFocus
+                                    />
+                                </FormField>
+                                <FormField
+                                    id="bank-rule-kind"
+                                    label="Then"
+                                    error={errors.kind}
                                 >
                                     <NativeSelect
-                                        id="bank-rule-customer"
-                                        name="customer_id"
-                                        defaultValue={rule?.customer_id ?? ''}
-                                        required
+                                        id="bank-rule-kind"
+                                        name="kind"
+                                        value={kind}
+                                        onChange={(event) =>
+                                            setKind(
+                                                event.target
+                                                    .value as BankRule['kind'],
+                                            )
+                                        }
                                     >
-                                        <option value="" disabled>
-                                            Choose a customer…
-                                        </option>
-                                        {customers.map((customer) => (
+                                        {kinds.map((option) => (
                                             <option
-                                                key={customer.id}
-                                                value={customer.id}
+                                                key={option.value}
+                                                value={option.value}
                                             >
-                                                {customer.name}
+                                                {option.label}
                                             </option>
                                         ))}
                                     </NativeSelect>
                                 </FormField>
-                            )}
+                                {kind === 'match' && (
+                                    <FormField
+                                        id="bank-rule-customer"
+                                        label="Customer"
+                                        error={errors.customer_id}
+                                    >
+                                        <NativeSelect
+                                            id="bank-rule-customer"
+                                            name="customer_id"
+                                            defaultValue={
+                                                rule?.customer_id ?? ''
+                                            }
+                                            required
+                                        >
+                                            <option value="" disabled>
+                                                Choose a customer…
+                                            </option>
+                                            {customers.map((customer) => (
+                                                <option
+                                                    key={customer.id}
+                                                    value={customer.id}
+                                                >
+                                                    {customer.name}
+                                                </option>
+                                            ))}
+                                        </NativeSelect>
+                                    </FormField>
+                                )}
+                            </DialogBody>
                             <DialogFooter>
                                 <Button disabled={processing}>
                                     {processing && <Spinner />}

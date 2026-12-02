@@ -24,6 +24,7 @@ import SoftBadge from '@/components/soft-badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -484,7 +485,7 @@ function FieldDialog({
 
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-h-[90vh]">
                 <DialogTitle>{field ? 'Edit field' : 'New field'}</DialogTitle>
                 <DialogDescription>
                     {field
@@ -522,136 +523,138 @@ function FieldDialog({
                 >
                     {({ errors, processing }) => (
                         <>
-                            <FormField
-                                id="field-name"
-                                label="Name"
-                                error={errors.name}
-                            >
-                                <Input
+                            <DialogBody className="space-y-5">
+                                <FormField
                                     id="field-name"
-                                    value={name}
-                                    onChange={(event) =>
-                                        setName(event.target.value)
-                                    }
-                                    maxLength={50}
-                                    placeholder="Serial number"
-                                    required
-                                    autoFocus
-                                />
-                            </FormField>
-
-                            {!field && (
-                                <FormField
-                                    id="field-type"
-                                    label="Type"
-                                    hint="This can't be changed later."
-                                    error={errors.type}
+                                    label="Name"
+                                    error={errors.name}
                                 >
-                                    <NativeSelect
-                                        id="field-type"
-                                        value={type}
+                                    <Input
+                                        id="field-name"
+                                        value={name}
                                         onChange={(event) =>
-                                            setType(
-                                                event.target
-                                                    .value as CustomFieldType,
-                                            )
+                                            setName(event.target.value)
                                         }
-                                    >
-                                        {types.map((option) => (
-                                            <option
-                                                key={option.value}
-                                                value={option.value}
-                                            >
-                                                {option.label}
-                                            </option>
-                                        ))}
-                                    </NativeSelect>
+                                        maxLength={50}
+                                        placeholder="Serial number"
+                                        required
+                                        autoFocus
+                                    />
                                 </FormField>
-                            )}
 
-                            {!field && type === 'relation' && (
-                                <FormField
-                                    id="field-relation"
-                                    label="Links to"
-                                    hint="This can't be changed later."
-                                    error={errors.relation}
-                                >
-                                    <NativeSelect
-                                        id="field-relation"
-                                        value={relation}
-                                        onChange={(event) =>
-                                            setRelation(event.target.value)
-                                        }
-                                    >
-                                        {relations.map((option) => (
-                                            <option
-                                                key={option.value}
-                                                value={option.value}
-                                            >
-                                                {option.label}
-                                            </option>
-                                        ))}
-                                    </NativeSelect>
-                                </FormField>
-                            )}
-
-                            {!field &&
-                                type === 'relation' &&
-                                relation === 'record' && (
+                                {!field && (
                                     <FormField
-                                        id="field-relation-object"
-                                        label="Which object"
-                                        hint={
-                                            objects.length === 0
-                                                ? 'Add an object in Settings → Objects first.'
-                                                : undefined
-                                        }
-                                        error={errors.relation_object_id}
+                                        id="field-type"
+                                        label="Type"
+                                        hint="This can't be changed later."
+                                        error={errors.type}
                                     >
                                         <NativeSelect
-                                            id="field-relation-object"
-                                            value={relationObjectId}
+                                            id="field-type"
+                                            value={type}
                                             onChange={(event) =>
-                                                setRelationObjectId(
-                                                    event.target.value,
+                                                setType(
+                                                    event.target
+                                                        .value as CustomFieldType,
                                                 )
                                             }
                                         >
-                                            {objects.map((object) => (
+                                            {types.map((option) => (
                                                 <option
-                                                    key={object.value}
-                                                    value={object.value}
+                                                    key={option.value}
+                                                    value={option.value}
                                                 >
-                                                    {object.label}
+                                                    {option.label}
                                                 </option>
                                             ))}
                                         </NativeSelect>
                                     </FormField>
                                 )}
 
-                            {hasOptions && (
-                                <OptionsEditor
-                                    options={options}
-                                    onChange={setOptions}
-                                    errors={errors}
-                                />
-                            )}
+                                {!field && type === 'relation' && (
+                                    <FormField
+                                        id="field-relation"
+                                        label="Links to"
+                                        hint="This can't be changed later."
+                                        error={errors.relation}
+                                    >
+                                        <NativeSelect
+                                            id="field-relation"
+                                            value={relation}
+                                            onChange={(event) =>
+                                                setRelation(event.target.value)
+                                            }
+                                        >
+                                            {relations.map((option) => (
+                                                <option
+                                                    key={option.value}
+                                                    value={option.value}
+                                                >
+                                                    {option.label}
+                                                </option>
+                                            ))}
+                                        </NativeSelect>
+                                    </FormField>
+                                )}
 
-                            <FormField
-                                id="field-description"
-                                label="Hint"
-                                hint="Optional. Shown under the field, to say what belongs in it."
-                                error={errors.description}
-                            >
-                                <Input
+                                {!field &&
+                                    type === 'relation' &&
+                                    relation === 'record' && (
+                                        <FormField
+                                            id="field-relation-object"
+                                            label="Which object"
+                                            hint={
+                                                objects.length === 0
+                                                    ? 'Add an object in Settings → Objects first.'
+                                                    : undefined
+                                            }
+                                            error={errors.relation_object_id}
+                                        >
+                                            <NativeSelect
+                                                id="field-relation-object"
+                                                value={relationObjectId}
+                                                onChange={(event) =>
+                                                    setRelationObjectId(
+                                                        event.target.value,
+                                                    )
+                                                }
+                                            >
+                                                {objects.map((object) => (
+                                                    <option
+                                                        key={object.value}
+                                                        value={object.value}
+                                                    >
+                                                        {object.label}
+                                                    </option>
+                                                ))}
+                                            </NativeSelect>
+                                        </FormField>
+                                    )}
+
+                                {hasOptions && (
+                                    <OptionsEditor
+                                        options={options}
+                                        onChange={setOptions}
+                                        errors={errors}
+                                    />
+                                )}
+
+                                <FormField
                                     id="field-description"
-                                    value={description}
-                                    onChange={(event) =>
-                                        setDescription(event.target.value)
-                                    }
-                                    maxLength={255}
-                                />
-                            </FormField>
+                                    label="Hint"
+                                    hint="Optional. Shown under the field, to say what belongs in it."
+                                    error={errors.description}
+                                >
+                                    <Input
+                                        id="field-description"
+                                        value={description}
+                                        onChange={(event) =>
+                                            setDescription(event.target.value)
+                                        }
+                                        maxLength={255}
+                                    />
+                                </FormField>
+                            </DialogBody>
 
                             <DialogFooter className="gap-2">
                                 <Button

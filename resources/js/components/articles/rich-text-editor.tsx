@@ -34,6 +34,7 @@ import type { FormEvent, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -184,14 +185,16 @@ function LinkDialog({
                 <DialogDescription>
                     Leave it empty to remove the link.
                 </DialogDescription>
-                <form onSubmit={save} className="space-y-5">
-                    <Input
-                        aria-label="Address"
-                        value={href}
-                        onChange={(event) => setHref(event.target.value)}
-                        placeholder="https://"
-                        autoFocus
-                    />
+                <form onSubmit={save} className="gap-5">
+                    <DialogBody>
+                        <Input
+                            aria-label="Address"
+                            value={href}
+                            onChange={(event) => setHref(event.target.value)}
+                            placeholder="https://"
+                            autoFocus
+                        />
+                    </DialogBody>
                     <DialogFooter>
                         <Button
                             type="button"

@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
+    DialogBody,
     DialogClose,
     DialogContent,
     DialogDescription,
@@ -831,12 +832,14 @@ export default function DesignSystem() {
                                 <DialogDescription>
                                     Invoices already sent keep the old name.
                                 </DialogDescription>
-                                <FormField id="ds-dialog-name" label="Name">
-                                    <Input
-                                        id="ds-dialog-name"
-                                        defaultValue="Harbour Dental"
-                                    />
-                                </FormField>
+                                <DialogBody>
+                                    <FormField id="ds-dialog-name" label="Name">
+                                        <Input
+                                            id="ds-dialog-name"
+                                            defaultValue="Harbour Dental"
+                                        />
+                                    </FormField>
+                                </DialogBody>
                                 <DialogFooter>
                                     <DialogClose asChild>
                                         <Button variant="outline">

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -335,80 +336,83 @@ export default function ImportStatementDialog({
                     QFX and upload it here. Deposits become lines to match to
                     customers; anything already imported is skipped.
                 </DialogDescription>
-                <form onSubmit={submit} className="space-y-5">
-                    {request && form.data.columns ? (
-                        <ColumnsStep
-                            request={request}
-                            columns={form.data.columns}
-                            onChange={(columns) =>
-                                form.setData('columns', columns)
-                            }
-                            errors={errors}
-                        />
-                    ) : (
-                        <>
-                            <FormField
-                                id="import-account"
-                                label="Account"
-                                error={errors.bank_account_id}
-                            >
-                                <NativeSelect
+                <form onSubmit={submit} className="gap-5">
+                    <DialogBody className="space-y-5">
+                        {request && form.data.columns ? (
+                            <ColumnsStep
+                                request={request}
+                                columns={form.data.columns}
+                                onChange={(columns) =>
+                                    form.setData('columns', columns)
+                                }
+                                errors={errors}
+                            />
+                        ) : (
+                            <>
+                                <FormField
                                     id="import-account"
-                                    value={form.data.bank_account_id}
-                                    onChange={(event) =>
-                                        form.setData(
-                                            'bank_account_id',
-                                            event.target.value,
-                                        )
-                                    }
+                                    label="Account"
+                                    error={errors.bank_account_id}
                                 >
-                                    {accounts.map((account) => (
-                                        <option
-                                            key={account.id}
-                                            value={account.id}
-                                        >
-                                            {account.name} · {account.currency}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
-                            </FormField>
-                            <div className="grid gap-2">
-                                <Label htmlFor="import-files">
-                                    Statement files
-                                </Label>
-                                <Input
-                                    id="import-files"
-                                    type="file"
-                                    multiple
-                                    accept=".csv,text/csv,.txt,.ofx,.qfx"
-                                    onChange={(event) =>
-                                        form.setData(
-                                            'files',
-                                            Array.from(
-                                                event.target.files ?? [],
-                                            ),
-                                        )
-                                    }
-                                    required
-                                />
-                                <p className="text-xs text-muted-foreground">
-                                    Up to {maxFiles} files of{' '}
-                                    {maxRows.toLocaleString()} rows each. We
-                                    read the columns from their headings, and
-                                    ask when we can’t.
-                                </p>
-                                <InputError message={fileError} />
-                            </div>
-                        </>
-                    )}
-                    {request && <InputError message={fileError} />}
-                    {form.progress && (
-                        <progress
-                            value={form.progress.percentage}
-                            max="100"
-                            className="w-full"
-                        />
-                    )}
+                                    <NativeSelect
+                                        id="import-account"
+                                        value={form.data.bank_account_id}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'bank_account_id',
+                                                event.target.value,
+                                            )
+                                        }
+                                    >
+                                        {accounts.map((account) => (
+                                            <option
+                                                key={account.id}
+                                                value={account.id}
+                                            >
+                                                {account.name} ·{' '}
+                                                {account.currency}
+                                            </option>
+                                        ))}
+                                    </NativeSelect>
+                                </FormField>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="import-files">
+                                        Statement files
+                                    </Label>
+                                    <Input
+                                        id="import-files"
+                                        type="file"
+                                        multiple
+                                        accept=".csv,text/csv,.txt,.ofx,.qfx"
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'files',
+                                                Array.from(
+                                                    event.target.files ?? [],
+                                                ),
+                                            )
+                                        }
+                                        required
+                                    />
+                                    <p className="text-xs text-muted-foreground">
+                                        Up to {maxFiles} files of{' '}
+                                        {maxRows.toLocaleString()} rows each. We
+                                        read the columns from their headings,
+                                        and ask when we can’t.
+                                    </p>
+                                    <InputError message={fileError} />
+                                </div>
+                            </>
+                        )}
+                        {request && <InputError message={fileError} />}
+                        {form.progress && (
+                            <progress
+                                value={form.progress.percentage}
+                                max="100"
+                                className="w-full"
+                            />
+                        )}
+                    </DialogBody>
                     <DialogFooter className="gap-2">
                         {request && (
                             <Button

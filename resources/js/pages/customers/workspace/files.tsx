@@ -21,6 +21,7 @@ import EmptyState from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogFooter,
     DialogHeader,
@@ -257,13 +258,15 @@ function NameDialog({
                     <DialogHeader>
                         <DialogTitle>{title}</DialogTitle>
                     </DialogHeader>
-                    <Input
-                        aria-label="Folder name"
-                        value={name}
-                        onChange={(event) => setName(event.target.value)}
-                        maxLength={255}
-                        autoFocus
-                    />
+                    <DialogBody>
+                        <Input
+                            aria-label="Folder name"
+                            value={name}
+                            onChange={(event) => setName(event.target.value)}
+                            maxLength={255}
+                            autoFocus
+                        />
+                    </DialogBody>
                     <DialogFooter>
                         <Button type="button" variant="ghost" onClick={onClose}>
                             Cancel
@@ -306,15 +309,19 @@ function DescriptionDialog({
                             {file.name}
                         </DialogTitle>
                     </DialogHeader>
-                    <Textarea
-                        aria-label="Description"
-                        placeholder="What this file is, such as “Signed copy, March”."
-                        rows={4}
-                        maxLength={5000}
-                        value={description}
-                        onChange={(event) => setDescription(event.target.value)}
-                        autoFocus
-                    />
+                    <DialogBody>
+                        <Textarea
+                            aria-label="Description"
+                            placeholder="What this file is, such as “Signed copy, March”."
+                            rows={4}
+                            maxLength={5000}
+                            value={description}
+                            onChange={(event) =>
+                                setDescription(event.target.value)
+                            }
+                            autoFocus
+                        />
+                    </DialogBody>
                     <DialogFooter>
                         <Button type="button" variant="ghost" onClick={onClose}>
                             Cancel

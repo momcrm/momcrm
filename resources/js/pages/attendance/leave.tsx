@@ -11,6 +11,7 @@ import { AssigneeAvatar } from '@/components/tickets/ticket-meta';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -139,16 +140,18 @@ function DeclineDialog({
                 >
                     {({ errors, processing }) => (
                         <>
-                            <Textarea
-                                name="review_note"
-                                aria-label="Note"
-                                placeholder="Why, or what would work instead (optional)"
-                                rows={3}
-                                maxLength={500}
-                            />
-                            <InputError
-                                message={errors.review_note ?? errors.leave}
-                            />
+                            <DialogBody className="space-y-4">
+                                <Textarea
+                                    name="review_note"
+                                    aria-label="Note"
+                                    placeholder="Why, or what would work instead (optional)"
+                                    rows={3}
+                                    maxLength={500}
+                                />
+                                <InputError
+                                    message={errors.review_note ?? errors.leave}
+                                />
+                            </DialogBody>
                             <DialogFooter>
                                 <Button
                                     type="button"

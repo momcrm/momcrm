@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogTitle,
@@ -279,7 +280,7 @@ export default function RecordPaymentDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-3xl">
+            <DialogContent className="max-h-[92vh] sm:max-w-3xl">
                 <DialogTitle>
                     {payment
                         ? `Apply ${payment.reference_number}`
@@ -298,304 +299,310 @@ export default function RecordPaymentDialog({
                 </DialogDescription>
 
                 {data === null ? (
-                    <div className="space-y-3">
+                    <DialogBody className="space-y-3">
                         <Skeleton className="h-9 w-full" />
                         <Skeleton className="h-9 w-full" />
                         <Skeleton className="h-32 w-full" />
-                    </div>
+                    </DialogBody>
                 ) : (
                     <form onSubmit={submit} className="mt-2 space-y-6">
-                        <InputError message={errors.allocations} />
-                        <InputError
-                            message={
-                                errors.bank_transaction_id ?? errors.customer_id
-                            }
-                        />
-                        <div
-                            className={cn(
-                                'grid gap-4 sm:grid-cols-2',
-                                isApplying && 'hidden',
-                            )}
-                        >
-                            <FormField
-                                id="payment-amount"
-                                label={`Amount (${currency})`}
-                                error={errors.amount_in_cents}
+                        <DialogBody className="space-y-6">
+                            <InputError message={errors.allocations} />
+                            <InputError
+                                message={
+                                    errors.bank_transaction_id ??
+                                    errors.customer_id
+                                }
+                            />
+                            <div
+                                className={cn(
+                                    'grid gap-4 sm:grid-cols-2',
+                                    isApplying && 'hidden',
+                                )}
                             >
-                                <Input
-                                    id="payment-amount"
-                                    type="number"
-                                    inputMode="decimal"
-                                    step="0.01"
-                                    min="0.01"
-                                    value={amount}
-                                    onChange={(event) =>
-                                        setAmount(event.target.value)
-                                    }
-                                    readOnly={bankLine !== undefined}
-                                    required
-                                    autoFocus={!isApplying && !bankLine}
-                                />
-                            </FormField>
-                            <FormField
-                                id="payment-paid-on"
-                                label="Paid on"
-                                error={errors.paid_on}
-                            >
-                                <Input
-                                    id="payment-paid-on"
-                                    type="date"
-                                    value={paidOn}
-                                    onChange={(event) =>
-                                        setPaidOn(event.target.value)
-                                    }
-                                    readOnly={bankLine !== undefined}
-                                    required
-                                />
-                            </FormField>
-                            <FormField
-                                id="payment-method"
-                                label="Method"
-                                error={errors.method}
-                            >
-                                <NativeSelect
-                                    id="payment-method"
-                                    value={method}
-                                    onChange={(event) =>
-                                        setMethod(event.target.value)
-                                    }
-                                >
-                                    {data.methods.map((option) => (
-                                        <option
-                                            key={option.value}
-                                            value={option.value}
-                                        >
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
-                            </FormField>
-                            <FormField
-                                id="payment-reference"
-                                label="Reference"
-                                hint="The bank or receipt reference, if there is one."
-                                error={errors.reference}
-                            >
-                                <Input
-                                    id="payment-reference"
-                                    value={reference}
-                                    onChange={(event) =>
-                                        setReference(event.target.value)
-                                    }
-                                />
-                            </FormField>
-                            <div className="sm:col-span-2">
                                 <FormField
-                                    id="payment-notes"
-                                    label="Notes"
-                                    error={errors.notes}
+                                    id="payment-amount"
+                                    label={`Amount (${currency})`}
+                                    error={errors.amount_in_cents}
                                 >
-                                    <Textarea
-                                        id="payment-notes"
-                                        rows={2}
-                                        value={notes}
+                                    <Input
+                                        id="payment-amount"
+                                        type="number"
+                                        inputMode="decimal"
+                                        step="0.01"
+                                        min="0.01"
+                                        value={amount}
                                         onChange={(event) =>
-                                            setNotes(event.target.value)
+                                            setAmount(event.target.value)
+                                        }
+                                        readOnly={bankLine !== undefined}
+                                        required
+                                        autoFocus={!isApplying && !bankLine}
+                                    />
+                                </FormField>
+                                <FormField
+                                    id="payment-paid-on"
+                                    label="Paid on"
+                                    error={errors.paid_on}
+                                >
+                                    <Input
+                                        id="payment-paid-on"
+                                        type="date"
+                                        value={paidOn}
+                                        onChange={(event) =>
+                                            setPaidOn(event.target.value)
+                                        }
+                                        readOnly={bankLine !== undefined}
+                                        required
+                                    />
+                                </FormField>
+                                <FormField
+                                    id="payment-method"
+                                    label="Method"
+                                    error={errors.method}
+                                >
+                                    <NativeSelect
+                                        id="payment-method"
+                                        value={method}
+                                        onChange={(event) =>
+                                            setMethod(event.target.value)
+                                        }
+                                    >
+                                        {data.methods.map((option) => (
+                                            <option
+                                                key={option.value}
+                                                value={option.value}
+                                            >
+                                                {option.label}
+                                            </option>
+                                        ))}
+                                    </NativeSelect>
+                                </FormField>
+                                <FormField
+                                    id="payment-reference"
+                                    label="Reference"
+                                    hint="The bank or receipt reference, if there is one."
+                                    error={errors.reference}
+                                >
+                                    <Input
+                                        id="payment-reference"
+                                        value={reference}
+                                        onChange={(event) =>
+                                            setReference(event.target.value)
                                         }
                                     />
                                 </FormField>
-                            </div>
-                        </div>
-
-                        <section>
-                            <h3 className="mb-2 text-sm font-medium">
-                                Invoices still owing
-                            </h3>
-                            {invoices.length === 0 ? (
-                                <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-                                    {data.customer.name} has no sent invoices
-                                    still owing.
-                                </p>
-                            ) : (
-                                <div className="overflow-x-auto rounded-lg border">
-                                    <table className="w-full text-sm">
-                                        <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
-                                            <tr>
-                                                <th className="w-10 px-3 py-2">
-                                                    <Checkbox
-                                                        aria-label="Tick every invoice"
-                                                        checked={allTicked}
-                                                        onCheckedChange={(
-                                                            checked,
-                                                        ) =>
-                                                            toggleAll(
-                                                                checked ===
-                                                                    true,
-                                                            )
-                                                        }
-                                                    />
-                                                </th>
-                                                <th className="px-3 py-2 font-medium">
-                                                    Invoice
-                                                </th>
-                                                <th className="px-3 py-2 font-medium">
-                                                    Due
-                                                </th>
-                                                <th className="px-3 py-2 text-right font-medium">
-                                                    Total
-                                                </th>
-                                                <th className="px-3 py-2 text-right font-medium">
-                                                    Owing
-                                                </th>
-                                                <th className="w-36 px-3 py-2 text-right font-medium">
-                                                    Payment
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y">
-                                            {invoices.map((invoice) => {
-                                                const isTicked = ticked.has(
-                                                    invoice.id,
-                                                );
-                                                const error =
-                                                    errors[
-                                                        `invoice.${invoice.id}`
-                                                    ];
-
-                                                return (
-                                                    <tr key={invoice.id}>
-                                                        <td className="px-3 py-2 align-top">
-                                                            <Checkbox
-                                                                aria-label={`Pay ${invoice.reference}`}
-                                                                checked={
-                                                                    isTicked
-                                                                }
-                                                                onCheckedChange={(
-                                                                    checked,
-                                                                ) =>
-                                                                    toggle(
-                                                                        invoice.id,
-                                                                        checked ===
-                                                                            true,
-                                                                    )
-                                                                }
-                                                            />
-                                                        </td>
-                                                        <td className="px-3 py-2 align-top font-mono">
-                                                            {invoice.reference}
-                                                            <InputError
-                                                                message={error}
-                                                            />
-                                                        </td>
-                                                        <td
-                                                            className={cn(
-                                                                'px-3 py-2 align-top whitespace-nowrap',
-                                                                invoice.is_overdue &&
-                                                                    'text-destructive',
-                                                            )}
-                                                        >
-                                                            {invoice.due_on
-                                                                ? dateFormatter.format(
-                                                                      new Date(
-                                                                          invoice.due_on,
-                                                                      ),
-                                                                  )
-                                                                : '—'}
-                                                        </td>
-                                                        <td className="px-3 py-2 text-right align-top tabular-nums">
-                                                            {money(
-                                                                invoice.total_in_cents,
-                                                            )}
-                                                        </td>
-                                                        <td className="px-3 py-2 text-right align-top tabular-nums">
-                                                            {money(
-                                                                invoice.balance_in_cents,
-                                                            )}
-                                                        </td>
-                                                        <td className="px-3 py-1.5 align-top">
-                                                            <Input
-                                                                aria-label={`Payment for ${invoice.reference}`}
-                                                                type="number"
-                                                                inputMode="decimal"
-                                                                step="0.01"
-                                                                min="0"
-                                                                className="h-8 text-right tabular-nums"
-                                                                disabled={
-                                                                    !isTicked
-                                                                }
-                                                                value={
-                                                                    typed[
-                                                                        invoice
-                                                                            .id
-                                                                    ] ??
-                                                                    (isTicked
-                                                                        ? toDollars(
-                                                                              applied[
-                                                                                  invoice
-                                                                                      .id
-                                                                              ] ??
-                                                                                  0,
-                                                                          )
-                                                                        : '')
-                                                                }
-                                                                onChange={(
-                                                                    event,
-                                                                ) =>
-                                                                    setTyped(
-                                                                        (
-                                                                            current,
-                                                                        ) => ({
-                                                                            ...current,
-                                                                            [invoice.id]:
-                                                                                event
-                                                                                    .target
-                                                                                    .value,
-                                                                        }),
-                                                                    )
-                                                                }
-                                                            />
-                                                        </td>
-                                                    </tr>
-                                                );
-                                            })}
-                                        </tbody>
-                                        <tfoot className="border-t bg-muted/30 text-sm">
-                                            <tr>
-                                                <td
-                                                    colSpan={4}
-                                                    className="px-3 py-2 text-right text-muted-foreground"
-                                                >
-                                                    Owing in all
-                                                </td>
-                                                <td className="px-3 py-2 text-right tabular-nums">
-                                                    {money(owingTotal)}
-                                                </td>
-                                                <td className="px-3 py-2 text-right font-medium tabular-nums">
-                                                    {money(appliedTotal)}
-                                                </td>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
+                                <div className="sm:col-span-2">
+                                    <FormField
+                                        id="payment-notes"
+                                        label="Notes"
+                                        error={errors.notes}
+                                    >
+                                        <Textarea
+                                            id="payment-notes"
+                                            rows={2}
+                                            value={notes}
+                                            onChange={(event) =>
+                                                setNotes(event.target.value)
+                                            }
+                                        />
+                                    </FormField>
                                 </div>
-                            )}
-                            {leftOver !== 0 && amountInCents > 0 && (
-                                <p
-                                    className={cn(
-                                        'mt-2 text-sm',
-                                        leftOver < 0
-                                            ? 'text-destructive'
-                                            : 'text-muted-foreground',
-                                    )}
-                                >
-                                    {leftOver < 0
-                                        ? `The invoices take ${money(-leftOver)} more than ${isApplying ? 'is left to apply' : 'the amount received'}.`
-                                        : isApplying
-                                          ? `${money(leftOver)} stays unapplied.`
-                                          : `${money(leftOver)} will be kept as credit.`}
-                                </p>
-                            )}
-                        </section>
+                            </div>
 
+                            <section>
+                                <h3 className="mb-2 text-sm font-medium">
+                                    Invoices still owing
+                                </h3>
+                                {invoices.length === 0 ? (
+                                    <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+                                        {data.customer.name} has no sent
+                                        invoices still owing.
+                                    </p>
+                                ) : (
+                                    <div className="overflow-x-auto rounded-lg border">
+                                        <table className="w-full text-sm">
+                                            <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+                                                <tr>
+                                                    <th className="w-10 px-3 py-2">
+                                                        <Checkbox
+                                                            aria-label="Tick every invoice"
+                                                            checked={allTicked}
+                                                            onCheckedChange={(
+                                                                checked,
+                                                            ) =>
+                                                                toggleAll(
+                                                                    checked ===
+                                                                        true,
+                                                                )
+                                                            }
+                                                        />
+                                                    </th>
+                                                    <th className="px-3 py-2 font-medium">
+                                                        Invoice
+                                                    </th>
+                                                    <th className="px-3 py-2 font-medium">
+                                                        Due
+                                                    </th>
+                                                    <th className="px-3 py-2 text-right font-medium">
+                                                        Total
+                                                    </th>
+                                                    <th className="px-3 py-2 text-right font-medium">
+                                                        Owing
+                                                    </th>
+                                                    <th className="w-36 px-3 py-2 text-right font-medium">
+                                                        Payment
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y">
+                                                {invoices.map((invoice) => {
+                                                    const isTicked = ticked.has(
+                                                        invoice.id,
+                                                    );
+                                                    const error =
+                                                        errors[
+                                                            `invoice.${invoice.id}`
+                                                        ];
+
+                                                    return (
+                                                        <tr key={invoice.id}>
+                                                            <td className="px-3 py-2 align-top">
+                                                                <Checkbox
+                                                                    aria-label={`Pay ${invoice.reference}`}
+                                                                    checked={
+                                                                        isTicked
+                                                                    }
+                                                                    onCheckedChange={(
+                                                                        checked,
+                                                                    ) =>
+                                                                        toggle(
+                                                                            invoice.id,
+                                                                            checked ===
+                                                                                true,
+                                                                        )
+                                                                    }
+                                                                />
+                                                            </td>
+                                                            <td className="px-3 py-2 align-top font-mono">
+                                                                {
+                                                                    invoice.reference
+                                                                }
+                                                                <InputError
+                                                                    message={
+                                                                        error
+                                                                    }
+                                                                />
+                                                            </td>
+                                                            <td
+                                                                className={cn(
+                                                                    'px-3 py-2 align-top whitespace-nowrap',
+                                                                    invoice.is_overdue &&
+                                                                        'text-destructive',
+                                                                )}
+                                                            >
+                                                                {invoice.due_on
+                                                                    ? dateFormatter.format(
+                                                                          new Date(
+                                                                              invoice.due_on,
+                                                                          ),
+                                                                      )
+                                                                    : '—'}
+                                                            </td>
+                                                            <td className="px-3 py-2 text-right align-top tabular-nums">
+                                                                {money(
+                                                                    invoice.total_in_cents,
+                                                                )}
+                                                            </td>
+                                                            <td className="px-3 py-2 text-right align-top tabular-nums">
+                                                                {money(
+                                                                    invoice.balance_in_cents,
+                                                                )}
+                                                            </td>
+                                                            <td className="px-3 py-1.5 align-top">
+                                                                <Input
+                                                                    aria-label={`Payment for ${invoice.reference}`}
+                                                                    type="number"
+                                                                    inputMode="decimal"
+                                                                    step="0.01"
+                                                                    min="0"
+                                                                    className="h-8 text-right tabular-nums"
+                                                                    disabled={
+                                                                        !isTicked
+                                                                    }
+                                                                    value={
+                                                                        typed[
+                                                                            invoice
+                                                                                .id
+                                                                        ] ??
+                                                                        (isTicked
+                                                                            ? toDollars(
+                                                                                  applied[
+                                                                                      invoice
+                                                                                          .id
+                                                                                  ] ??
+                                                                                      0,
+                                                                              )
+                                                                            : '')
+                                                                    }
+                                                                    onChange={(
+                                                                        event,
+                                                                    ) =>
+                                                                        setTyped(
+                                                                            (
+                                                                                current,
+                                                                            ) => ({
+                                                                                ...current,
+                                                                                [invoice.id]:
+                                                                                    event
+                                                                                        .target
+                                                                                        .value,
+                                                                            }),
+                                                                        )
+                                                                    }
+                                                                />
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                            <tfoot className="border-t bg-muted/30 text-sm">
+                                                <tr>
+                                                    <td
+                                                        colSpan={4}
+                                                        className="px-3 py-2 text-right text-muted-foreground"
+                                                    >
+                                                        Owing in all
+                                                    </td>
+                                                    <td className="px-3 py-2 text-right tabular-nums">
+                                                        {money(owingTotal)}
+                                                    </td>
+                                                    <td className="px-3 py-2 text-right font-medium tabular-nums">
+                                                        {money(appliedTotal)}
+                                                    </td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                )}
+                                {leftOver !== 0 && amountInCents > 0 && (
+                                    <p
+                                        className={cn(
+                                            'mt-2 text-sm',
+                                            leftOver < 0
+                                                ? 'text-destructive'
+                                                : 'text-muted-foreground',
+                                        )}
+                                    >
+                                        {leftOver < 0
+                                            ? `The invoices take ${money(-leftOver)} more than ${isApplying ? 'is left to apply' : 'the amount received'}.`
+                                            : isApplying
+                                              ? `${money(leftOver)} stays unapplied.`
+                                              : `${money(leftOver)} will be kept as credit.`}
+                                    </p>
+                                )}
+                            </section>
+                        </DialogBody>
                         <div className="flex justify-end gap-2">
                             <Button
                                 type="button"

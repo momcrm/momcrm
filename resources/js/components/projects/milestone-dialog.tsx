@@ -5,6 +5,7 @@ import FormField from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -29,7 +30,7 @@ export default function MilestoneDialog({
 }) {
     return (
         <Dialog open onOpenChange={(isOpen) => !isOpen && onClose()}>
-            <DialogContent className="max-h-[88vh] overflow-y-auto">
+            <DialogContent className="max-h-[88vh]">
                 <DialogTitle>{milestone.name}</DialogTitle>
                 <DialogDescription>
                     {canEdit
@@ -44,46 +45,49 @@ export default function MilestoneDialog({
                 >
                     {({ errors, processing }) => (
                         <>
-                            <fieldset
-                                disabled={!canEdit}
-                                className="grid gap-5 sm:grid-cols-2"
-                            >
-                                <FormField
-                                    id="milestone-name"
-                                    label="Name"
-                                    error={errors.name}
-                                >
-                                    <Input
-                                        id="milestone-name"
-                                        name="name"
-                                        defaultValue={milestone.name}
-                                        maxLength={255}
-                                        required
-                                    />
-                                </FormField>
-                                <FormField
-                                    id="milestone-due-on"
-                                    label="Due"
-                                    error={errors.due_on}
-                                >
-                                    <Input
-                                        id="milestone-due-on"
-                                        name="due_on"
-                                        type="date"
-                                        defaultValue={milestone.due_on}
-                                        required
-                                    />
-                                </FormField>
-                                <CustomFieldsFormFields
-                                    target="milestone"
-                                    values={milestone.custom_fields}
-                                    errors={errors}
+                            <DialogBody className="space-y-5">
+                                <fieldset
                                     disabled={!canEdit}
+                                    className="grid gap-5 sm:grid-cols-2"
+                                >
+                                    <FormField
+                                        id="milestone-name"
+                                        label="Name"
+                                        error={errors.name}
+                                    >
+                                        <Input
+                                            id="milestone-name"
+                                            name="name"
+                                            defaultValue={milestone.name}
+                                            maxLength={255}
+                                            required
+                                        />
+                                    </FormField>
+                                    <FormField
+                                        id="milestone-due-on"
+                                        label="Due"
+                                        error={errors.due_on}
+                                    >
+                                        <Input
+                                            id="milestone-due-on"
+                                            name="due_on"
+                                            type="date"
+                                            defaultValue={milestone.due_on}
+                                            required
+                                        />
+                                    </FormField>
+                                    <CustomFieldsFormFields
+                                        target="milestone"
+                                        values={milestone.custom_fields}
+                                        errors={errors}
+                                        disabled={!canEdit}
+                                    />
+                                </fieldset>
+
+                                <LinkedRecords
+                                    groups={milestone.linked_records}
                                 />
-                            </fieldset>
-
-                            <LinkedRecords groups={milestone.linked_records} />
-
+                            </DialogBody>
                             <DialogFooter className="gap-2">
                                 <Button
                                     type="button"

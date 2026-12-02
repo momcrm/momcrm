@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -80,101 +81,105 @@ export default function RateFormDialog({
                 >
                     {({ errors, processing }) => (
                         <>
-                            <FormField
-                                id="rate-name"
-                                label="Name"
-                                error={errors.name}
-                            >
-                                <Input
+                            <DialogBody className="space-y-5">
+                                <FormField
                                     id="rate-name"
-                                    name="name"
-                                    defaultValue={rate?.name ?? ''}
-                                    placeholder="Managed IT support, per seat"
-                                    required
-                                    autoFocus
-                                />
-                            </FormField>
-                            <FormField
-                                id="rate-parent"
-                                label="Under"
-                                hint="Groups it in the price list. Both rates can still be sold."
-                                error={errors.parent_id}
-                            >
-                                <RateCombobox
-                                    id="rate-parent"
-                                    name="parent_id"
-                                    rates={parents}
-                                    defaultValue={
-                                        (rate ? rate.parent_id : parentId) ?? ''
-                                    }
-                                    emptyLabel="Nothing, at the top"
-                                    invalid={Boolean(errors.parent_id)}
-                                />
-                            </FormField>
-                            <FormField
-                                id="rate-description"
-                                label="Description"
-                                error={errors.description}
-                            >
-                                <Input
-                                    id="rate-description"
-                                    name="description"
-                                    defaultValue={rate?.description ?? ''}
-                                />
-                            </FormField>
-                            <RatePricesField
-                                prices={rate?.prices}
-                                currencies={currencies}
-                                errors={errors}
-                            />
-                            <FormField
-                                id="rate-billing-period"
-                                label="Billed"
-                                hint="A service can bill differently."
-                                error={errors.billing_period_in_months}
-                            >
-                                <NativeSelect
-                                    id="rate-billing-period"
-                                    name="billing_period_in_months"
-                                    defaultValue={
-                                        rate?.billing_period_in_months ?? 1
-                                    }
+                                    label="Name"
+                                    error={errors.name}
                                 >
-                                    {billingPeriods.map((months) => (
-                                        <option key={months} value={months}>
-                                            {billingFrequencyLabel(months)}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
-                            </FormField>
-                            <div className="flex items-start gap-2">
-                                <input
-                                    type="hidden"
-                                    name="prorates_first_month"
-                                    value={prorates ? '1' : '0'}
+                                    <Input
+                                        id="rate-name"
+                                        name="name"
+                                        defaultValue={rate?.name ?? ''}
+                                        placeholder="Managed IT support, per seat"
+                                        required
+                                        autoFocus
+                                    />
+                                </FormField>
+                                <FormField
+                                    id="rate-parent"
+                                    label="Under"
+                                    hint="Groups it in the price list. Both rates can still be sold."
+                                    error={errors.parent_id}
+                                >
+                                    <RateCombobox
+                                        id="rate-parent"
+                                        name="parent_id"
+                                        rates={parents}
+                                        defaultValue={
+                                            (rate
+                                                ? rate.parent_id
+                                                : parentId) ?? ''
+                                        }
+                                        emptyLabel="Nothing, at the top"
+                                        invalid={Boolean(errors.parent_id)}
+                                    />
+                                </FormField>
+                                <FormField
+                                    id="rate-description"
+                                    label="Description"
+                                    error={errors.description}
+                                >
+                                    <Input
+                                        id="rate-description"
+                                        name="description"
+                                        defaultValue={rate?.description ?? ''}
+                                    />
+                                </FormField>
+                                <RatePricesField
+                                    prices={rate?.prices}
+                                    currencies={currencies}
+                                    errors={errors}
                                 />
-                                <Checkbox
-                                    id="rate-prorates"
-                                    checked={prorates}
-                                    onCheckedChange={(checked) =>
-                                        setProrates(checked === true)
-                                    }
-                                />
-                                <div className="grid gap-0.5">
-                                    <Label
-                                        htmlFor="rate-prorates"
-                                        className="font-normal"
+                                <FormField
+                                    id="rate-billing-period"
+                                    label="Billed"
+                                    hint="A service can bill differently."
+                                    error={errors.billing_period_in_months}
+                                >
+                                    <NativeSelect
+                                        id="rate-billing-period"
+                                        name="billing_period_in_months"
+                                        defaultValue={
+                                            rate?.billing_period_in_months ?? 1
+                                        }
                                     >
-                                        Charge part of the first month
-                                    </Label>
-                                    <p className="text-xs text-muted-foreground">
-                                        A service starting mid-month pays only
-                                        for the days left. Turn off for things
-                                        sold whole, such as domain names.
-                                    </p>
+                                        {billingPeriods.map((months) => (
+                                            <option key={months} value={months}>
+                                                {billingFrequencyLabel(months)}
+                                            </option>
+                                        ))}
+                                    </NativeSelect>
+                                </FormField>
+                                <div className="flex items-start gap-2">
+                                    <input
+                                        type="hidden"
+                                        name="prorates_first_month"
+                                        value={prorates ? '1' : '0'}
+                                    />
+                                    <Checkbox
+                                        id="rate-prorates"
+                                        checked={prorates}
+                                        onCheckedChange={(checked) =>
+                                            setProrates(checked === true)
+                                        }
+                                    />
+                                    <div className="grid gap-0.5">
+                                        <Label
+                                            htmlFor="rate-prorates"
+                                            className="font-normal"
+                                        >
+                                            Charge part of the first month
+                                        </Label>
+                                        <p className="text-xs text-muted-foreground">
+                                            A service starting mid-month pays
+                                            only for the days left. Turn off for
+                                            things sold whole, such as domain
+                                            names.
+                                        </p>
+                                    </div>
                                 </div>
-                            </div>
-
+                            </DialogBody>
                             <DialogFooter>
                                 <Button
                                     type="button"

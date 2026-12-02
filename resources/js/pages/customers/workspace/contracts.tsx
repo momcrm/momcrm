@@ -19,6 +19,7 @@ import StatusPill from '@/components/status-pill';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogFooter,
     DialogHeader,
@@ -233,7 +234,7 @@ function ContractDialog({
 
     return (
         <Dialog open onOpenChange={(isOpen) => !isOpen && onClose()}>
-            <DialogContent className="max-h-[88vh] overflow-y-auto sm:max-w-xl">
+            <DialogContent className="max-h-[88vh] sm:max-w-xl">
                 <form onSubmit={onSubmit} className="space-y-4">
                     <DialogHeader>
                         <DialogTitle>
@@ -241,163 +242,167 @@ function ContractDialog({
                         </DialogTitle>
                     </DialogHeader>
 
-                    <fieldset disabled={!canEdit} className="space-y-4">
-                        <FormField
-                            id="title"
-                            label="Title"
-                            error={errors.title}
-                        >
-                            <Input
+                    <DialogBody className="space-y-4">
+                        <fieldset disabled={!canEdit} className="space-y-4">
+                            <FormField
                                 id="title"
-                                value={fields.title}
-                                onChange={set('title')}
-                                placeholder="Managed services agreement"
-                                required
-                                autoFocus
-                            />
-                        </FormField>
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <FormField
-                                id="type"
-                                label="Type"
-                                error={errors.type}
+                                label="Title"
+                                error={errors.title}
                             >
-                                <NativeSelect
+                                <Input
+                                    id="title"
+                                    value={fields.title}
+                                    onChange={set('title')}
+                                    placeholder="Managed services agreement"
+                                    required
+                                    autoFocus
+                                />
+                            </FormField>
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <FormField
                                     id="type"
-                                    value={fields.type}
-                                    onChange={set('type')}
+                                    label="Type"
+                                    error={errors.type}
                                 >
-                                    {types.map((option) => (
-                                        <option
-                                            key={option.value}
-                                            value={option.value}
-                                        >
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
-                            </FormField>
-                            <FormField
-                                id="status"
-                                label="Status"
-                                error={errors.status}
-                            >
-                                <NativeSelect
+                                    <NativeSelect
+                                        id="type"
+                                        value={fields.type}
+                                        onChange={set('type')}
+                                    >
+                                        {types.map((option) => (
+                                            <option
+                                                key={option.value}
+                                                value={option.value}
+                                            >
+                                                {option.label}
+                                            </option>
+                                        ))}
+                                    </NativeSelect>
+                                </FormField>
+                                <FormField
                                     id="status"
-                                    value={fields.status}
-                                    onChange={set('status')}
+                                    label="Status"
+                                    error={errors.status}
                                 >
-                                    {statuses.map((option) => (
-                                        <option
-                                            key={option.value}
-                                            value={option.value}
-                                        >
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
-                            </FormField>
-                        </div>
-                        <div className="grid gap-4 sm:grid-cols-3">
-                            <FormField
-                                id="signed_on"
-                                label="Signed"
-                                error={errors.signed_on}
-                            >
-                                <Input
+                                    <NativeSelect
+                                        id="status"
+                                        value={fields.status}
+                                        onChange={set('status')}
+                                    >
+                                        {statuses.map((option) => (
+                                            <option
+                                                key={option.value}
+                                                value={option.value}
+                                            >
+                                                {option.label}
+                                            </option>
+                                        ))}
+                                    </NativeSelect>
+                                </FormField>
+                            </div>
+                            <div className="grid gap-4 sm:grid-cols-3">
+                                <FormField
                                     id="signed_on"
-                                    type="date"
-                                    value={fields.signed_on}
-                                    onChange={set('signed_on')}
-                                />
-                            </FormField>
-                            <FormField
-                                id="starts_on"
-                                label="Starts"
-                                error={errors.starts_on}
-                            >
-                                <Input
+                                    label="Signed"
+                                    error={errors.signed_on}
+                                >
+                                    <Input
+                                        id="signed_on"
+                                        type="date"
+                                        value={fields.signed_on}
+                                        onChange={set('signed_on')}
+                                    />
+                                </FormField>
+                                <FormField
                                     id="starts_on"
-                                    type="date"
-                                    value={fields.starts_on}
-                                    onChange={set('starts_on')}
-                                />
-                            </FormField>
-                            <FormField
-                                id="ends_on"
-                                label="Ends"
-                                error={errors.ends_on}
-                            >
-                                <Input
+                                    label="Starts"
+                                    error={errors.starts_on}
+                                >
+                                    <Input
+                                        id="starts_on"
+                                        type="date"
+                                        value={fields.starts_on}
+                                        onChange={set('starts_on')}
+                                    />
+                                </FormField>
+                                <FormField
                                     id="ends_on"
-                                    type="date"
-                                    value={fields.ends_on}
-                                    onChange={set('ends_on')}
-                                />
-                            </FormField>
-                        </div>
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <FormField
-                                id="purchase_order"
-                                label="Purchase order"
-                                error={errors.purchase_order}
-                            >
-                                <Input
+                                    label="Ends"
+                                    error={errors.ends_on}
+                                >
+                                    <Input
+                                        id="ends_on"
+                                        type="date"
+                                        value={fields.ends_on}
+                                        onChange={set('ends_on')}
+                                    />
+                                </FormField>
+                            </div>
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <FormField
                                     id="purchase_order"
-                                    value={fields.purchase_order}
-                                    onChange={set('purchase_order')}
-                                />
-                            </FormField>
-                            <FormField
-                                id="description"
-                                label="Description"
-                                error={errors.description}
-                            >
-                                <Input
+                                    label="Purchase order"
+                                    error={errors.purchase_order}
+                                >
+                                    <Input
+                                        id="purchase_order"
+                                        value={fields.purchase_order}
+                                        onChange={set('purchase_order')}
+                                    />
+                                </FormField>
+                                <FormField
                                     id="description"
-                                    value={fields.description}
-                                    onChange={set('description')}
-                                    maxLength={255}
+                                    label="Description"
+                                    error={errors.description}
+                                >
+                                    <Input
+                                        id="description"
+                                        value={fields.description}
+                                        onChange={set('description')}
+                                        maxLength={255}
+                                    />
+                                </FormField>
+                            </div>
+                            <div className="grid gap-4 empty:hidden sm:grid-cols-2">
+                                <CustomFieldsFormFields
+                                    target="contract"
+                                    values={customFieldValues}
+                                    onChange={setCustomFieldValues}
+                                    errors={errors}
+                                />
+                            </div>
+                            <FormField
+                                id="notes"
+                                label="Notes"
+                                error={errors.notes}
+                            >
+                                <Textarea
+                                    id="notes"
+                                    rows={3}
+                                    value={fields.notes}
+                                    onChange={set('notes')}
                                 />
                             </FormField>
-                        </div>
-                        <div className="grid gap-4 empty:hidden sm:grid-cols-2">
-                            <CustomFieldsFormFields
-                                target="contract"
-                                values={customFieldValues}
-                                onChange={setCustomFieldValues}
-                                errors={errors}
-                            />
-                        </div>
-                        <FormField
-                            id="notes"
-                            label="Notes"
-                            error={errors.notes}
-                        >
-                            <Textarea
-                                id="notes"
-                                rows={3}
-                                value={fields.notes}
-                                onChange={set('notes')}
-                            />
-                        </FormField>
-                    </fieldset>
+                        </fieldset>
 
-                    {contract && (
-                        <section className="space-y-2">
-                            <h3 className="text-sm font-medium">Documents</h3>
-                            <Attachments
-                                attachments={contract.documents}
-                                uploadUrl={storeDocuments.url(contract.id)}
-                                reload={RELOAD}
-                                can={documentCan}
-                            />
-                        </section>
-                    )}
+                        {contract && (
+                            <section className="space-y-2">
+                                <h3 className="text-sm font-medium">
+                                    Documents
+                                </h3>
+                                <Attachments
+                                    attachments={contract.documents}
+                                    uploadUrl={storeDocuments.url(contract.id)}
+                                    reload={RELOAD}
+                                    can={documentCan}
+                                />
+                            </section>
+                        )}
 
-                    {contract && (
-                        <LinkedRecords groups={contract.linked_records} />
-                    )}
+                        {contract && (
+                            <LinkedRecords groups={contract.linked_records} />
+                        )}
+                    </DialogBody>
 
                     <DialogFooter className="sm:justify-between">
                         <div>

@@ -41,6 +41,7 @@ import { useLabels } from '@/components/labels';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogTitle,
@@ -127,7 +128,7 @@ export function CreateTicketProvider({ children }: { children: ReactNode }) {
                 open={defaults !== null}
                 onOpenChange={(open) => !open && setDefaults(null)}
             >
-                <DialogContent className="top-[10vh] max-h-[85vh] translate-y-0 gap-0 overflow-y-auto p-0 shadow-pop sm:max-w-[34rem] [&>button:last-child]:top-3.25">
+                <DialogContent className="top-[10vh] max-h-[85vh] translate-y-0 gap-0 p-0 shadow-pop sm:max-w-[34rem] [&>[data-slot=dialog-close-button]]:top-3.25">
                     <DialogTitle className="px-4 pt-4 pb-3 text-base">
                         New ticket
                     </DialogTitle>
@@ -370,7 +371,7 @@ function CreateTicketForm({
                 submit();
             }}
         >
-            <div className="space-y-3 px-4 pb-4">
+            <DialogBody className="mx-0 my-0 space-y-3 px-4 pt-0 pb-4">
                 <div>
                     <input
                         ref={titleInput}
@@ -808,9 +809,9 @@ function CreateTicketForm({
                         ))}
                     </ul>
                 )}
-            </div>
+            </DialogBody>
 
-            <div className="flex items-center gap-2 border-t px-4 py-3">
+            <div className="flex shrink-0 items-center gap-2 border-t px-4 py-3">
                 <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
                     <button
                         type="button"

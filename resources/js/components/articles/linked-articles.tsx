@@ -8,6 +8,7 @@ import {
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogTitle,
@@ -87,38 +88,40 @@ function AttachArticleDialog({
                     placeholder="Search titles and text"
                     autoFocus
                 />
-                <ul className="-mx-2 max-h-72 overflow-y-auto">
-                    {found !== null && choices.length === 0 && (
-                        <li className="px-2 py-3 text-sm text-muted-foreground">
-                            No articles to attach
-                            {query ? ' match that.' : ' yet.'}
-                        </li>
-                    )}
-                    {choices.map((article) => (
-                        <li key={article.id}>
-                            <button
-                                type="button"
-                                onClick={() => onPick(article.id)}
-                                className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left hover:bg-muted"
-                            >
-                                <BookOpen className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                                <span className="min-w-0 flex-1">
-                                    <span className="block truncate text-sm">
-                                        {article.title}
-                                    </span>
-                                    {article.summary && (
-                                        <span className="block truncate text-xs text-muted-foreground">
-                                            {article.summary}
+                <DialogBody className="max-h-72">
+                    <ul className="-mx-2">
+                        {found !== null && choices.length === 0 && (
+                            <li className="px-2 py-3 text-sm text-muted-foreground">
+                                No articles to attach
+                                {query ? ' match that.' : ' yet.'}
+                            </li>
+                        )}
+                        {choices.map((article) => (
+                            <li key={article.id}>
+                                <button
+                                    type="button"
+                                    onClick={() => onPick(article.id)}
+                                    className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 text-left hover:bg-muted"
+                                >
+                                    <BookOpen className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                                    <span className="min-w-0 flex-1">
+                                        <span className="block truncate text-sm">
+                                            {article.title}
                                         </span>
+                                        {article.summary && (
+                                            <span className="block truncate text-xs text-muted-foreground">
+                                                {article.summary}
+                                            </span>
+                                        )}
+                                    </span>
+                                    {article.status === 'draft' && (
+                                        <ArticleStatusPill status="draft" />
                                     )}
-                                </span>
-                                {article.status === 'draft' && (
-                                    <ArticleStatusPill status="draft" />
-                                )}
-                            </button>
-                        </li>
-                    ))}
-                </ul>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </DialogBody>
             </DialogContent>
         </Dialog>
     );

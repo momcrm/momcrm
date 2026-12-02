@@ -17,6 +17,7 @@ import SoftBadge from '@/components/soft-badge';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogClose,
     DialogContent,
     DialogDescription,
@@ -199,69 +200,71 @@ function VariableDialog({
                 >
                     {({ errors, processing, submit }) => (
                         <>
-                            {!variable && (
-                                <FormField
-                                    id="environment-variable-key"
-                                    label="Key"
-                                    error={
-                                        errors.key ??
-                                        (key && !keyIsValid
-                                            ? 'Use upper case letters, digits and underscores, starting with a letter.'
-                                            : undefined)
-                                    }
-                                >
-                                    <Input
+                            <DialogBody className="space-y-4">
+                                {!variable && (
+                                    <FormField
                                         id="environment-variable-key"
-                                        value={key}
-                                        onChange={(event) =>
-                                            setKey(
-                                                event.target.value.toUpperCase(),
-                                            )
+                                        label="Key"
+                                        error={
+                                            errors.key ??
+                                            (key && !keyIsValid
+                                                ? 'Use upper case letters, digits and underscores, starting with a letter.'
+                                                : undefined)
                                         }
-                                        className="font-mono"
-                                        placeholder="MAIL_FROM_NAME"
-                                        autoComplete="off"
-                                        maxLength={128}
-                                        required
-                                        autoFocus
-                                    />
-                                </FormField>
-                            )}
-                            <FormField
-                                id="environment-variable-value"
-                                label="Value"
-                                hint="Type it unquoted; it is quoted as needed. ${OTHER_KEY} refers to another variable. Shift+Enter for a new line."
-                                error={errors.value}
-                            >
-                                {isRevealing ? (
-                                    <p className="flex h-18 items-center gap-2 text-sm text-muted-foreground">
-                                        <Spinner />
-                                        Reading the current value…
-                                    </p>
-                                ) : (
-                                    <Textarea
-                                        id="environment-variable-value"
-                                        value={value}
-                                        onChange={(event) =>
-                                            setValue(event.target.value)
-                                        }
-                                        onKeyDown={(event) => {
-                                            if (
-                                                event.key === 'Enter' &&
-                                                !event.shiftKey
-                                            ) {
-                                                event.preventDefault();
-                                                submit();
+                                    >
+                                        <Input
+                                            id="environment-variable-key"
+                                            value={key}
+                                            onChange={(event) =>
+                                                setKey(
+                                                    event.target.value.toUpperCase(),
+                                                )
                                             }
-                                        }}
-                                        className="font-mono text-xs"
-                                        placeholder="Leave empty for an empty value"
-                                        autoComplete="off"
-                                        spellCheck={false}
-                                        autoFocus={Boolean(variable)}
-                                    />
+                                            className="font-mono"
+                                            placeholder="MAIL_FROM_NAME"
+                                            autoComplete="off"
+                                            maxLength={128}
+                                            required
+                                            autoFocus
+                                        />
+                                    </FormField>
                                 )}
-                            </FormField>
+                                <FormField
+                                    id="environment-variable-value"
+                                    label="Value"
+                                    hint="Type it unquoted; it is quoted as needed. ${OTHER_KEY} refers to another variable. Shift+Enter for a new line."
+                                    error={errors.value}
+                                >
+                                    {isRevealing ? (
+                                        <p className="flex h-18 items-center gap-2 text-sm text-muted-foreground">
+                                            <Spinner />
+                                            Reading the current value…
+                                        </p>
+                                    ) : (
+                                        <Textarea
+                                            id="environment-variable-value"
+                                            value={value}
+                                            onChange={(event) =>
+                                                setValue(event.target.value)
+                                            }
+                                            onKeyDown={(event) => {
+                                                if (
+                                                    event.key === 'Enter' &&
+                                                    !event.shiftKey
+                                                ) {
+                                                    event.preventDefault();
+                                                    submit();
+                                                }
+                                            }}
+                                            className="font-mono text-xs"
+                                            placeholder="Leave empty for an empty value"
+                                            autoComplete="off"
+                                            spellCheck={false}
+                                            autoFocus={Boolean(variable)}
+                                        />
+                                    )}
+                                </FormField>
+                            </DialogBody>
                             <DialogFooter className="gap-2">
                                 <DialogClose asChild>
                                     <Button variant="secondary" type="button">
@@ -342,7 +345,7 @@ function ApplyDialog({
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
                 <DialogTitle>Apply the environment?</DialogTitle>
-                <div className="space-y-2 text-sm text-muted-foreground">
+                <DialogBody className="space-y-2 text-sm text-muted-foreground">
                     <p>
                         {meta.config_cached
                             ? "The config is cached, so it's rebuilt from the file now. Every request after that uses the new values."
@@ -362,7 +365,7 @@ function ApplyDialog({
                         </code>
                         .
                     </p>
-                </div>
+                </DialogBody>
                 <Form
                     {...apply.form()}
                     options={{ preserveScroll: true }}
