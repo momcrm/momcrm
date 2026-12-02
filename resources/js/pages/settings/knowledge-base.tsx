@@ -1,6 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
-import { Pencil, Plus } from 'lucide-react';
+import { Pencil, Plus, Check } from 'lucide-react';
 import { useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import CategorySelect, {
     categoryWithDescendants,
 } from '@/components/articles/category-select';
@@ -17,7 +18,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import { destroy, store, update } from '@/routes/article-categories';
 import type { ArticleCategory } from '@/types';
 
@@ -95,12 +95,14 @@ function CategoryDialog({
                                 >
                                     Cancel
                                 </Button>
-                                <Button disabled={processing}>
-                                    {processing && <Spinner />}
+                                <SubmitButton
+                                    icon={category ? Check : Plus}
+                                    processing={processing}
+                                >
                                     {category
                                         ? 'Save category'
                                         : 'Add category'}
-                                </Button>
+                                </SubmitButton>
                             </DialogFooter>
                         </>
                     )}

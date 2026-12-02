@@ -22,7 +22,8 @@ import {
     useRef,
     useState,
 } from 'react';
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import {
     assigneeChoices,
     defaultStatusId,
@@ -56,7 +57,6 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Spinner } from '@/components/ui/spinner';
 import { useInitials } from '@/hooks/use-initials';
 import { hueStyle } from '@/lib/colors';
 import { addDays, addMonths, parseDay, toDay } from '@/lib/dates';
@@ -345,13 +345,6 @@ function CreateTicketForm({
         );
     };
 
-    const submitOnModEnter = (event: KeyboardEvent) => {
-        if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
-            event.preventDefault();
-            submit();
-        }
-    };
-
     const otherErrors = Object.entries(errors)
         .filter(([field]) => field !== 'title')
         .map(([, message]) => message);
@@ -365,7 +358,6 @@ function CreateTicketForm({
 
     return (
         <form
-            onKeyDown={submitOnModEnter}
             onSubmit={(event) => {
                 event.preventDefault();
                 submit();
@@ -834,39 +826,27 @@ function CreateTicketForm({
                     </button>
                     Create more
                 </label>
-                <span className="ml-auto hidden items-center gap-1 sm:flex">
-                    <kbd className="flex h-5 min-w-5 items-center justify-center rounded-sm border bg-muted px-1 font-mono text-[10px] text-muted-foreground">
-                        {isMac ? '⌘' : 'Ctrl'}
-                    </kbd>
-                    <kbd className="flex h-5 min-w-5 items-center justify-center rounded-sm border bg-muted px-1 font-mono text-[10px] text-muted-foreground">
-                        ↵
-                    </kbd>
-                </span>
                 <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="max-sm:ml-auto"
+                    className="ml-auto"
                     onClick={onDone}
                 >
                     Cancel
                 </Button>
-                <Button
+                <SubmitButton
+                    icon={Plus}
+                    processing={processing}
                     size="sm"
-                    disabled={processing}
                     data-test="save-ticket-button"
                 >
-                    {processing && <Spinner />}
                     Create ticket
-                </Button>
+                </SubmitButton>
             </div>
         </form>
     );
 }
-
-const isMac =
-    typeof navigator !== 'undefined' &&
-    /Mac|iP(hone|ad)/.test(navigator.platform);
 
 function Placeholder({ children }: { children: ReactNode }) {
     return <span className="text-muted-foreground">{children}</span>;

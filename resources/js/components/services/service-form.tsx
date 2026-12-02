@@ -1,5 +1,7 @@
+import { Check, Plus } from 'lucide-react';
 import { Form } from '@inertiajs/react';
 import { useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import CustomFieldsFormFields from '@/components/custom-fields/custom-fields-form';
 import FormField from '@/components/form-field';
 import NativeSelect from '@/components/native-select';
@@ -13,7 +15,6 @@ import { DialogBody, DialogFooter } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { formatCents, priceIn } from '@/lib/money';
 import { cn } from '@/lib/utils';
@@ -323,23 +324,23 @@ export default function ServiceForm({
                             >
                                 Cancel
                             </Button>
-                            <Button
-                                disabled={processing}
+                            <SubmitButton
+                                icon={service ? Check : Plus}
+                                processing={processing}
                                 data-test="save-service-button"
                             >
-                                {processing && <Spinner />}
                                 {submitLabel}
-                            </Button>
+                            </SubmitButton>
                         </DialogFooter>
                     ) : (
                         <div className="flex items-center gap-2">
-                            <Button
-                                disabled={processing}
+                            <SubmitButton
+                                icon={service ? Check : Plus}
+                                processing={processing}
                                 data-test="save-service-button"
                             >
-                                {processing && <Spinner />}
                                 {submitLabel}
-                            </Button>
+                            </SubmitButton>
                         </div>
                     )}
                 </>

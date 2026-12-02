@@ -56,6 +56,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 [Unreleased]: https://github.com/momcrm/momcrm/commits/main
 
+- Locations are added in a dialog and open in a resizable sheet beside the company's Locations tab, like assets and contacts, with Overview, Assets and Settings tabs. The overview shows the address with buttons to copy it or open it in Maps; the Assets tab lists what is kept there, each opening its asset sheet. The old add and edit pages now open the dialog and the sheet.
+
+- Contacts open in a resizable sheet beside the company's Contacts tab, like assets, with Overview and Settings tabs. The overview shows how to reach them (copyable email and phone links), their role, custom fields, portal status with the invite and view-as-contact buttons, and what links to them. The old contact edit page now opens that sheet.
+
+- Form buttons that save or create show an icon and the ⌘↵ shortcut (Ctrl ↵ off a Mac), and the shortcut submits the form from any of its fields. It was only on the New ticket dialog before. Sign-in screens, delete confirmations and forms with no fields keep their plain buttons.
+
 ### Fixed
 
 - Skipped tests no longer crash: the class-map exclusion for co-located tests is limited to `app/`, so PHPUnit's own classes load again.

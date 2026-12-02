@@ -1,7 +1,9 @@
+import { Check } from 'lucide-react';
 import { Form, Head, Link } from '@inertiajs/react';
 import UpdateTeamController from '@/actions/App/Team/Controllers/UpdateTeamController';
 import DeleteTeamInvitationController from '@/actions/App/TeamInvitation/Controllers/DeleteTeamInvitationController';
 import StoreTeamInvitationController from '@/actions/App/TeamInvitation/Controllers/StoreTeamInvitationController';
+import { SubmitButton } from '@/components/submit-button';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import InviteForm from '@/components/invite-form';
@@ -100,12 +102,13 @@ export default function Team({
 
                             {canUpdateTeam && (
                                 <div className="flex items-center gap-4">
-                                    <Button
-                                        disabled={processing}
+                                    <SubmitButton
+                                        icon={Check}
+                                        processing={processing}
                                         data-test="update-team-button"
                                     >
                                         Save
-                                    </Button>
+                                    </SubmitButton>
                                 </div>
                             )}
                         </>

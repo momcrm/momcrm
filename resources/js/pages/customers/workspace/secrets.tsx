@@ -7,10 +7,12 @@ import {
     Plus,
     ShieldCheck,
     Trash2,
+    Check,
 } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { toast } from 'sonner';
+import { SubmitButton } from '@/components/submit-button';
 import { TabHeader } from '@/components/customers/workspace-tab';
 import EmptyState from '@/components/empty-state';
 import FormField from '@/components/form-field';
@@ -487,9 +489,9 @@ function SecretForm({
                         <Button type="button" variant="ghost" onClick={onClose}>
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={isSaving}>
+                        <SubmitButton icon={Check} processing={isSaving}>
                             Save
-                        </Button>
+                        </SubmitButton>
                     </DialogFooter>
                 </form>
             </DialogContent>

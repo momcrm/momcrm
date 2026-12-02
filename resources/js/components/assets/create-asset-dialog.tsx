@@ -1,5 +1,6 @@
 import { Form } from '@inertiajs/react';
-import { HardDrive } from 'lucide-react';
+import { HardDrive, Plus } from 'lucide-react';
+import { SubmitButton } from '@/components/submit-button';
 import { AssetFields } from '@/components/assets/asset-fields';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,7 +12,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Spinner } from '@/components/ui/spinner';
 import StoreAssetController from '@/actions/App/Asset/Controllers/StoreAssetController';
 import type { CustomerOption } from '@/types';
 
@@ -70,13 +70,13 @@ export default function CreateAssetDialog({
                                     >
                                         Cancel
                                     </Button>
-                                    <Button
-                                        disabled={processing}
+                                    <SubmitButton
+                                        icon={Plus}
+                                        processing={processing}
                                         data-test="save-asset-button"
                                     >
-                                        {processing && <Spinner />}
                                         Add asset
-                                    </Button>
+                                    </SubmitButton>
                                 </DialogFooter>
                             </>
                         )}

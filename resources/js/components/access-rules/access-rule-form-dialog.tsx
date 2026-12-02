@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
-import { Plus, X } from 'lucide-react';
+import { Plus, X, Check } from 'lucide-react';
 import { useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import FormField from '@/components/form-field';
 import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
@@ -527,9 +528,12 @@ export default function AccessRuleFormDialog({
                                 >
                                     Cancel
                                 </Button>
-                                <Button disabled={processing}>
+                                <SubmitButton
+                                    icon={rule ? Check : Plus}
+                                    processing={processing}
+                                >
                                     {rule ? 'Save rule' : 'Add rule'}
-                                </Button>
+                                </SubmitButton>
                             </DialogFooter>
                         </>
                     )}

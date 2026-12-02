@@ -1,9 +1,10 @@
 import { Form, Link, router, useHttp, usePage } from '@inertiajs/react';
-import { Download, Pencil, Trash2, X } from 'lucide-react';
+import { Download, Pencil, Trash2, X, Check } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import SendPaymentReceiptController from '@/actions/App/Payment/Controllers/SendPaymentReceiptController';
 import UpdatePaymentController from '@/actions/App/Payment/Controllers/UpdatePaymentController';
+import { SubmitButton } from '@/components/submit-button';
 import FormField from '@/components/form-field';
 import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
@@ -21,7 +22,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { formatCents } from '@/lib/money';
 import { show as showCustomer } from '@/routes/customers';
@@ -262,10 +262,9 @@ function EditPayment({
                         >
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={processing}>
-                            {processing && <Spinner />}
+                        <SubmitButton icon={Check} processing={processing}>
                             Save
-                        </Button>
+                        </SubmitButton>
                     </div>
                 </>
             )}

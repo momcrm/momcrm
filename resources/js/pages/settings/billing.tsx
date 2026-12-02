@@ -1,10 +1,11 @@
+import { Check } from 'lucide-react';
 import { Form, Head } from '@inertiajs/react';
 import { useState } from 'react';
 import UpdateBillingDetailsController from '@/actions/App/Team/Controllers/UpdateBillingDetailsController';
+import { SubmitButton } from '@/components/submit-button';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import TaxIdInputs from '@/components/tax-id-inputs';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -226,7 +227,9 @@ export default function Billing({
                                 error={errors.invoice_prefix}
                             />
 
-                            <Button disabled={processing}>Save</Button>
+                            <SubmitButton icon={Check} processing={processing}>
+                                Save
+                            </SubmitButton>
                         </>
                     )}
                 </Form>

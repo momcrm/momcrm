@@ -1,11 +1,11 @@
+import { Send } from 'lucide-react';
 import { Form } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
-import { Button } from '@/components/ui/button';
 import { DialogBody, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 
@@ -118,13 +118,13 @@ export default function InviteForm({
 
                         <Actions className="flex items-center justify-end gap-2">
                             {secondaryAction}
-                            <Button
-                                disabled={processing}
+                            <SubmitButton
+                                icon={Send}
+                                processing={processing}
                                 data-test="send-invites-button"
                             >
-                                {processing && <Spinner />}
                                 {submitLabel}
-                            </Button>
+                            </SubmitButton>
                         </Actions>
                     </>
                 );

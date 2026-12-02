@@ -1,5 +1,7 @@
+import { Plus } from 'lucide-react';
 import { usePasskeyRegister } from '@laravel/passkeys/react';
 import { useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -96,9 +98,13 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
             {error && <InputError message={error} />}
 
             <div className="flex gap-2">
-                <Button type="submit" disabled={isLoading || !name.trim()}>
+                <SubmitButton
+                    icon={Plus}
+                    processing={isLoading}
+                    disabled={isLoading || !name.trim()}
+                >
                     {isLoading ? 'Registering...' : 'Register passkey'}
-                </Button>
+                </SubmitButton>
                 <Button type="button" variant="ghost" onClick={handleCancel}>
                     Cancel
                 </Button>

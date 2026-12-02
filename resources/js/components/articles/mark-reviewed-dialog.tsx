@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
-import { CalendarCheck } from 'lucide-react';
+import { CalendarCheck, Check } from 'lucide-react';
 import { useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import FormField from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,7 +14,6 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import { review } from '@/routes/articles';
 
 /** Six months from today, as YYYY-MM-DD in the browser's time zone. */
@@ -84,10 +84,12 @@ export default function MarkReviewedDialog({
                                 >
                                     Cancel
                                 </Button>
-                                <Button disabled={processing}>
-                                    {processing && <Spinner />}
+                                <SubmitButton
+                                    icon={Check}
+                                    processing={processing}
+                                >
                                     Mark reviewed
-                                </Button>
+                                </SubmitButton>
                             </DialogFooter>
                         </>
                     )}

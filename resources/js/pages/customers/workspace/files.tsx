@@ -12,10 +12,13 @@ import {
     Pencil,
     Trash2,
     Upload,
+    Check,
+    Plus,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { DragEvent, FormEvent, ReactNode } from 'react';
 import { toast } from 'sonner';
+import { SubmitButton } from '@/components/submit-button';
 import { TabHeader } from '@/components/customers/workspace-tab';
 import EmptyState from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
@@ -271,9 +274,12 @@ function NameDialog({
                         <Button type="button" variant="ghost" onClick={onClose}>
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={!name.trim()}>
+                        <SubmitButton
+                            icon={initial ? Check : Plus}
+                            disabled={!name.trim()}
+                        >
                             {submitLabel}
-                        </Button>
+                        </SubmitButton>
                     </DialogFooter>
                 </form>
             </DialogContent>
@@ -326,7 +332,7 @@ function DescriptionDialog({
                         <Button type="button" variant="ghost" onClick={onClose}>
                             Cancel
                         </Button>
-                        <Button type="submit">Save</Button>
+                        <SubmitButton icon={Check}>Save</SubmitButton>
                     </DialogFooter>
                 </form>
             </DialogContent>

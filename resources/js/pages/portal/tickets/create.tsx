@@ -1,10 +1,11 @@
+import { Send } from 'lucide-react';
 import { Form, Head, Link } from '@inertiajs/react';
+import { SubmitButton } from '@/components/submit-button';
 import FormField from '@/components/form-field';
 import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { index, store } from '@/routes/tickets';
 import type { Option } from '@/types';
@@ -133,10 +134,9 @@ export default function PortalTicketCreate({
                         <InputError message={errors.ticket} />
 
                         <div className="flex items-center gap-2">
-                            <Button disabled={processing}>
-                                {processing && <Spinner />}
+                            <SubmitButton icon={Send} processing={processing}>
                                 Raise ticket
-                            </Button>
+                            </SubmitButton>
                             <Button variant="ghost" asChild>
                                 <Link href={index()}>Cancel</Link>
                             </Button>
