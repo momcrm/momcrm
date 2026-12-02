@@ -32,6 +32,7 @@ export default function ProjectFormDialog({
     onOpenChange,
     options,
     project,
+    customerId,
     canChangeVisibility = true,
     canManageMembers = true,
 }: {
@@ -39,6 +40,8 @@ export default function ProjectFormDialog({
     onOpenChange: (open: boolean) => void;
     options: ProjectFormOptions;
     project?: ProjectListItem;
+    /** The company a new project starts out for. */
+    customerId?: string;
     /** Without these, the fields are left out so the values stay as they are. */
     canChangeVisibility?: boolean;
     canManageMembers?: boolean;
@@ -182,7 +185,11 @@ export default function ProjectFormDialog({
                                         id="project-customer"
                                         name="customer_id"
                                         label="Company"
-                                        value={project?.customer_id ?? ''}
+                                        value={
+                                            project?.customer_id ??
+                                            customerId ??
+                                            ''
+                                        }
                                         empty="Internal project"
                                         choices={options.customers.map(
                                             (customer) => ({

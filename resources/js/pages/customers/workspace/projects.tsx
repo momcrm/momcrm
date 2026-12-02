@@ -1,28 +1,45 @@
 import { Head, Link } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
+import { useState } from 'react';
 import { TabHeader } from '@/components/customers/workspace-tab';
 import EmptyState from '@/components/empty-state';
+import ProjectFormDialog from '@/components/projects/project-form-dialog';
 import {
     ProgressBar,
     ProjectIcon,
     ProjectStatusPill,
 } from '@/components/projects/project-meta';
+import { Button } from '@/components/ui/button';
 import { useWorkspaceBreadcrumbs } from '@/layouts/customer/layout';
 import { projects as projectsTab } from '@/routes/customers';
 import { show as showProject } from '@/routes/projects';
-import type { CustomerWorkspace, ProjectListItem } from '@/types';
+import type {
+    CustomerWorkspace,
+    ProjectFormOptions,
+    ProjectListItem,
+} from '@/types';
 
 export default function CustomerProjects({
     workspace,
     projects,
+    projectOptions,
 }: {
     workspace: CustomerWorkspace;
     projects: ProjectListItem[];
+    projectOptions: ProjectFormOptions;
 }) {
     const { customer } = workspace;
     useWorkspaceBreadcrumbs(customer, {
         title: 'Projects',
         href: projectsTab(customer.id),
     });
+    const [creating, setCreating] = useState(false);
+    const add = (
+        <Button variant="outline" size="sm" onClick={() => setCreating(true)}>
+            <Plus />
+            Add project
+        </Button>
+    );
 
     return (
         <>
@@ -30,6 +47,7 @@ export default function CustomerProjects({
             <TabHeader
                 title="Projects"
                 description="Bigger pieces of work for this company, with their progress."
+                action={projects.length > 0 && add}
             />
             {projects.length > 0 ? (
                 <ul className="divide-y overflow-hidden rounded-lg border bg-card">
@@ -62,8 +80,16 @@ export default function CustomerProjects({
                 <EmptyState
                     title="No projects yet"
                     description={`Projects you run for ${customer.name} show up here, with how far along each one is.`}
+                    action={add}
                 />
             )}
+
+            <ProjectFormDialog
+                open={creating}
+                onOpenChange={setCreating}
+                options={projectOptions}
+                customerId={customer.id}
+            />
         </>
     );
 }
