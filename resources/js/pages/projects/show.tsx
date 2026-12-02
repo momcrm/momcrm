@@ -41,6 +41,7 @@ import {
     projectStatuses,
 } from '@/components/projects/project-meta';
 import TicketBoard from '@/components/tickets/ticket-board';
+import { useCreateTicket } from '@/components/tickets/create-ticket-dialog';
 import TicketDrawer from '@/components/tickets/ticket-drawer';
 import {
     TicketBulkBar,
@@ -75,6 +76,11 @@ import {
     store as storeMilestone,
     toggle as toggleMilestone,
 } from '@/routes/milestones';
+import {
+    index as customersIndex,
+    projects as customerProjects,
+    show as showCustomer,
+} from '@/routes/customers';
 import { archive, index, restore, show, update } from '@/routes/projects';
 import { store as storeAttachment } from '@/routes/projects/attachments';
 import type {
@@ -146,12 +152,25 @@ export default function ShowProject(props: Props) {
 
     setLayoutProps({
         breadcrumbs: [
-            { title: 'Projects', href: index() },
+            ...(project.customer_id && project.customer_name
+                ? [
+                      { title: 'Companies', href: customersIndex() },
+                      {
+                          title: project.customer_name,
+                          href: showCustomer(project.customer_id),
+                      },
+                      {
+                          title: 'Projects',
+                          href: customerProjects(project.customer_id),
+                      },
+                  ]
+                : [{ title: 'Projects', href: index() }]),
             { title: project.name, href: show(project.id) },
         ],
     });
     const [editing, setEditing] = useState(false);
     const isArchived = project.archived_at !== null;
+    const { openCreateTicket } = useCreateTicket();
 
     return (
         <>
@@ -250,6 +269,17 @@ export default function ShowProject(props: Props) {
                             >
                                 <Settings2 />
                                 Settings
+                            </Button>
+                        )}
+                        {!isArchived && (
+                            <Button
+                                size="sm"
+                                onClick={() =>
+                                    openCreateTicket({ projectId: project.id })
+                                }
+                            >
+                                <Plus />
+                                New ticket
                             </Button>
                         )}
                         {!isArchived && can.archive && (
@@ -380,6 +410,7 @@ function TicketTabs({
     favoriteTicketIds,
 }: Props) {
     const prefs = useTicketViewPrefs();
+    const { openCreateTicket } = useCreateTicket();
     const selection = useTicketSelection(
         tab !== 'board' && tickets && !Array.isArray(tickets)
             ? tickets.data.map((ticket) => ticket.id)
@@ -412,6 +443,20 @@ function TicketTabs({
                     <EmptyState
                         title="No tickets here"
                         description="Tickets put in this project show up here."
+                        action={
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() =>
+                                    openCreateTicket({
+                                        projectId: filters.project,
+                                    })
+                                }
+                            >
+                                <Plus />
+                                New ticket
+                            </Button>
+                        }
                     />
                 </div>
             ) : tab === 'table' ? (
