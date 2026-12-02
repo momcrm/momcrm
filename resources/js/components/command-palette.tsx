@@ -108,14 +108,15 @@ function Keys({ keys }: { keys: string[] }) {
 }
 
 /**
- * The command palette ("/"): quick actions, recent tickets, navigation and a search over
+ * The command palette (⌘K or "/"): quick actions, recent tickets, navigation and a search over
  * the team's tickets, customers, contacts and invoices.
  */
 export function CommandPaletteProvider({ children }: { children: ReactNode }) {
     const [isOpen, setIsOpen] = useState(false);
     const open = useCallback(() => setIsOpen(true), []);
+    const toggle = useCallback(() => setIsOpen((value) => !value), []);
 
-    useShortcuts({ onOpenPalette: open });
+    useShortcuts({ onOpenPalette: open, onTogglePalette: toggle });
 
     const context = useMemo(() => ({ open }), [open]);
 
