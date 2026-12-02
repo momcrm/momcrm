@@ -1,6 +1,4 @@
-import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
 
 /**
  * The title row of a customer workspace tab, with its main action.
@@ -26,16 +24,5 @@ export function TabHeader({
             </div>
             {action}
         </div>
-    );
-}
-
-/**
- * A small outlined button that links to a create page.
- */
-export function AddLink({ href, label }: { href: string; label: string }) {
-    return (
-        <Button variant="outline" size="sm" asChild>
-            <Link href={href}>{label}</Link>
-        </Button>
     );
 }
