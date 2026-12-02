@@ -57,3 +57,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Skipped tests no longer crash: the class-map exclusion for co-located tests is limited to `app/`, so PHPUnit's own classes load again.
+- Archiving a ticket from its drawer or its own page works again: closing the ticket no longer cancels the archive before it reaches the server.

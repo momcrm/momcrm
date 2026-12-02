@@ -278,10 +278,9 @@ export function TicketDetails({
                     {ticket.can.archive && (
                         <IconAction
                             label="Archive"
-                            onClick={() => {
-                                archiveTicket(ticket.id);
-                                closeTicket();
-                            }}
+                            onClick={() =>
+                                archiveTicket(ticket.id, closeTicket)
+                            }
                         >
                             <Archive />
                         </IconAction>
