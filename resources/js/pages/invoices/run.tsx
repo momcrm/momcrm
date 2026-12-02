@@ -128,7 +128,7 @@ export default function BillingRun({
             <div className="flex flex-col gap-6 p-4 pb-0 md:p-6 md:pb-0">
                 <PageHeader
                     title="Billing run"
-                    description="What every billable customer is due: service periods starting by the day below, and waiting one-off charges. The monthly run does this on the 2nd; run it here to check first, or to bill on another day."
+                    description="What every billable company is due: service periods starting by the day below, and waiting one-off charges. The monthly run does this on the 2nd; run it here to check first, or to bill on another day."
                 />
 
                 <div className="flex flex-wrap items-end gap-4">
@@ -158,7 +158,7 @@ export default function BillingRun({
                             {drafted.length === 1
                                 ? '1 invoice drafted.'
                                 : `${drafted.length} invoices drafted.`}{' '}
-                            Send them to each customer's contacts who get
+                            Send them to each company's contacts who get
                             invoices, or check them first.
                         </span>
                         <Button variant="outline" size="sm" asChild>
@@ -176,7 +176,7 @@ export default function BillingRun({
                 {customers.length === 0 ? (
                     <EmptyState
                         title="Nobody to bill"
-                        description="Every billable customer's service periods starting by that day are on an invoice already, and there are no waiting charges."
+                        description="Every billable company's service periods starting by that day are on an invoice already, and there are no waiting charges."
                     />
                 ) : (
                     <div className="space-y-3">
@@ -270,7 +270,7 @@ export default function BillingRun({
                     <div className="sticky bottom-0 z-30 -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
                         <div className="flex items-center gap-3">
                             <span className="mr-auto text-sm text-muted-foreground">
-                                {pickedCount} of {customers.length} customers,
+                                {pickedCount} of {customers.length} companies,
                                 before tax
                             </span>
                             <InputError message={error} />

@@ -20,11 +20,11 @@ const choices: { value: Choice; label: string; description: string }[] = [
         value: 'sample',
         label: 'Explore with sample data',
         description:
-            "We'll add a few example customers, contacts and tickets so you can click around. Remove them in one click.",
+            "We'll add a few example companies, contacts and tickets so you can click around. Remove them in one click.",
     },
     {
         value: 'import',
-        label: 'Bring your customers in',
+        label: 'Bring your companies in',
         description:
             "Upload a CSV from your spreadsheet or old CRM. We'll match the columns for you.",
     },

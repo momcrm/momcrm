@@ -58,14 +58,14 @@ enum AccessAttributeEnum: string
     {
         return match ($this) {
             self::AssetLabel => 'Asset has label',
-            self::ContactCustomer => 'Their customer',
-            self::ContactCustomerStatus => "Their customer's status",
-            self::ContactCustomerType => "Their customer's type",
+            self::ContactCustomer => 'Their company',
+            self::ContactCustomerStatus => "Their company's status",
+            self::ContactCustomerType => "Their company's type",
             self::ContactIs => 'They are',
             self::ContactIsPrimary => 'They are the primary contact',
             self::ContactReceivesInvoices => 'They get invoices',
             self::ContactRole => 'Their contact role',
-            self::CustomerStatus => 'Customer status',
+            self::CustomerStatus => 'Company status',
             self::GroupSubjectIsLead => 'They lead the group',
             self::GroupSubjectIsMember => 'They are in the group',
             self::InvoiceStatus => 'Invoice status',

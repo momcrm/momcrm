@@ -91,7 +91,7 @@ export default function SendToContactsDialog({
                     <DialogBody className="space-y-3.5">
                         {contacts.length === 0 ? (
                             <p className="text-sm text-muted-foreground">
-                                None of this customer's contacts has an email
+                                None of this company's contacts has an email
                                 address. Add one to a contact first.
                             </p>
                         ) : (

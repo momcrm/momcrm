@@ -22,7 +22,7 @@ enum BankRuleKindEnum: string
     public function label(): string
     {
         return match ($this) {
-            self::Match => 'Is from a customer',
+            self::Match => 'Is from a company',
             self::Hide => 'Hide it',
         };
     }

@@ -137,11 +137,11 @@ export default function CustomersIndex({
 
     return (
         <>
-            <Head title="Customers" />
+            <Head title="Companies" />
 
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 <PageHeader
-                    title="Customers"
+                    title="Companies"
                     description="The businesses and people you work for."
                     actions={
                         <>
@@ -149,7 +149,7 @@ export default function CustomersIndex({
                                 <Link href={importRoute()}>Import</Link>
                             </Button>
                             <Button onClick={() => openCreateCustomer()}>
-                                Add customer
+                                Add company
                             </Button>
                         </>
                     }
@@ -280,16 +280,16 @@ export default function CustomersIndex({
                 {customers.data.length === 0 ? (
                     isFiltered ? (
                         <EmptyState
-                            title="No matching customers"
+                            title="No matching companies"
                             description="Check the spelling, or clear a filter."
                         />
                     ) : (
                         <EmptyState
-                            title="No customers yet"
-                            description="Add the businesses and people you work for. Contacts, sites and tickets all hang off a customer."
+                            title="No companies yet"
+                            description="Add the businesses and people you work for. Contacts, sites and tickets all hang off a company."
                             action={
                                 <Button onClick={() => openCreateCustomer()}>
-                                    Add customer
+                                    Add company
                                 </Button>
                             }
                         />
@@ -317,5 +317,5 @@ export default function CustomersIndex({
 }
 
 CustomersIndex.layout = {
-    breadcrumbs: [{ title: 'Customers', href: index() }],
+    breadcrumbs: [{ title: 'Companies', href: index() }],
 };

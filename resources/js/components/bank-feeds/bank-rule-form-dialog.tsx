@@ -97,7 +97,7 @@ export default function BankRuleFormDialog({
                                 {kind === 'match' && (
                                     <FormField
                                         id="bank-rule-customer"
-                                        label="Customer"
+                                        label="Company"
                                         error={errors.customer_id}
                                     >
                                         <NativeSelect
@@ -109,7 +109,7 @@ export default function BankRuleFormDialog({
                                             required
                                         >
                                             <option value="" disabled>
-                                                Choose a customer…
+                                                Choose a company…
                                             </option>
                                             {customers.map((customer) => (
                                                 <option

@@ -55,7 +55,7 @@ it("rejects another customer's folder as the parent", function (): void {
 
     actingAs($user)
         ->patch(route('folders.update', $folder->id), ['parent_id' => $elsewhere->id])
-        ->assertSessionHasErrors(['parent_id' => "Choose one of this customer's folders."]);
+        ->assertSessionHasErrors(['parent_id' => "Choose one of this company's folders."]);
 });
 
 it("returns not found for another team's folder", function (): void {

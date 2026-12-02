@@ -77,7 +77,7 @@ export default function BankFeedsIndex({
                                 <Button
                                     size="sm"
                                     variant="outline"
-                                    title="Look again for the customer of pending lines that have none, such as after adding the customer who paid"
+                                    title="Look again for the company of pending lines that have none, such as after adding the company that paid"
                                     onClick={() =>
                                         router.post(
                                             match.url(),
@@ -133,7 +133,7 @@ export default function BankFeedsIndex({
                             ) : (
                                 <EmptyState
                                     title="Nothing imported yet"
-                                    description="Export a statement from your online banking and import it here. Each deposit in it becomes a line to match to a customer."
+                                    description="Export a statement from your online banking and import it here. Each deposit in it becomes a line to match to a company."
                                 />
                             )
                         ) : (

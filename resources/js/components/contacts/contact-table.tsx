@@ -33,7 +33,7 @@ const columns = column.columns([
         ),
     }),
     column.accessor('customer_name', {
-        header: 'Customer',
+        header: 'Company',
         cell: (info) => (
             <span className="text-muted-foreground">
                 {info.getValue() ?? '—'}

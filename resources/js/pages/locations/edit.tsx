@@ -25,7 +25,7 @@ export default function EditLocation({
 }) {
     setLayoutProps({
         breadcrumbs: [
-            { title: 'Customers', href: customersIndex() },
+            { title: 'Companies', href: customersIndex() },
             { title: customer.name, href: showCustomer(customer.id) },
             { title: 'Edit location', href: showCustomer(customer.id) },
         ],

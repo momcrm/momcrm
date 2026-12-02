@@ -25,7 +25,7 @@ enum BankTransactionMatchEnum: string
             self::Crn => 'Matched by BPAY reference',
             self::Manual => 'Picked by hand',
             self::Name => 'Matched by name',
-            self::Number => 'Matched by invoice or customer number',
+            self::Number => 'Matched by invoice or company number',
             self::Rule => 'Matched by a rule',
         };
     }

@@ -26,7 +26,7 @@ export default function ContactsIndex({
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 <PageHeader
                     title="Contacts"
-                    description="The people you deal with at each customer."
+                    description="The people you deal with at each company."
                     actions={
                         <Button onClick={() => openCreateContact()}>
                             Add contact
@@ -51,7 +51,7 @@ export default function ContactsIndex({
                     ) : (
                         <EmptyState
                             title="No contacts yet"
-                            description="Add the people you deal with at each customer, so you know who to call."
+                            description="Add the people you deal with at each company, so you know who to call."
                             action={
                                 <Button onClick={() => openCreateContact()}>
                                     Add contact

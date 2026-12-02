@@ -24,7 +24,7 @@ it('imports customers and their contacts, matching common headings', function ()
     actingAs($user)
         ->post(route('customers.import.store'), ['file' => csvFile($csv)])
         ->assertRedirectToRoute('customers.index')
-        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Imported 2 customers. 2 contacts came with them.']);
+        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Imported 2 companies. 2 contacts came with them.']);
 
     $acme = CustomerEloquentModel::query()->where('name', 'Acme IT')->sole();
     expect($acme)
@@ -61,7 +61,7 @@ it('imports nothing and names the rows when any row is invalid', function (): vo
 
     actingAs($user)
         ->post(route('customers.import.store'), ['file' => csvFile($csv)])
-        ->assertSessionHasErrors(['file' => "Row 3 has no customer name. Row 4: not-an-email isn't a valid email address."]);
+        ->assertSessionHasErrors(['file' => "Row 3 has no company name. Row 4: not-an-email isn't a valid email address."]);
 
     expect(CustomerEloquentModel::query()->exists())->toBeFalse();
 });
@@ -69,13 +69,13 @@ it('imports nothing and names the rows when any row is invalid', function (): vo
 it('needs a column for the customer name', function (): void {
     actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->post(route('customers.import.store'), ['file' => csvFile("Email,Phone\nhi@acme.test,1\n")])
-        ->assertSessionHasErrors(['file' => 'We need a column for the customer name, headed Name, Customer or Company.']);
+        ->assertSessionHasErrors(['file' => 'We need a column for the company name, headed Name, Customer or Company.']);
 });
 
 it('rejects a file with headings but no rows', function (): void {
     actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->post(route('customers.import.store'), ['file' => csvFile("Name\n")])
-        ->assertSessionHasErrors(['file' => 'That file has a heading row but no customers under it.']);
+        ->assertSessionHasErrors(['file' => 'That file has a heading row but no companies under it.']);
 });
 
 it('requires a file', function (): void {

@@ -31,7 +31,7 @@ export default function PaymentsIndex({
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 <PageHeader
                     title="Payments"
-                    description="Money your customers have paid you, and the invoices it went to. Record a payment from its customer or invoice."
+                    description="Money your customers have paid you, and the invoices it went to. Record a payment from its company or invoice."
                 />
 
                 <PaymentFilters

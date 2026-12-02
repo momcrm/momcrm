@@ -110,7 +110,7 @@ it('rejects a due date before the issue date', function (): void {
 it("rejects another team's customer", function (): void {
     actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->post(route('invoices.store'), invoicePayload(CustomerEloquentModel::factory()->create()->id))
-        ->assertSessionHasErrors(['customer_id' => 'Choose the customer to invoice.']);
+        ->assertSessionHasErrors(['customer_id' => 'Choose the company to invoice.']);
 });
 
 it('saves an invoice with its custom field values, rejecting one of the wrong type', function (): void {

@@ -72,7 +72,7 @@ final class ProjectValidationRules
     public static function messages(): array
     {
         return [
-            CustomerId::getNameForValidation().'.exists' => __('Choose one of your customers.'),
+            CustomerId::getNameForValidation().'.exists' => __('Choose one of your companies.'),
             GroupId::getNameForValidation().'.exists' => __('Choose one of your groups.'),
             LeadId::getNameForValidation().'.exists' => __('Choose someone in your team.'),
             self::MEMBER_IDS.'.*.exists' => __('Choose people in your team.'),

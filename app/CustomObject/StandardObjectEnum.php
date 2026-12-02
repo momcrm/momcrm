@@ -50,7 +50,7 @@ enum StandardObjectEnum: string
     {
         return match ($this) {
             self::Ticket => 'Tickets',
-            self::Customer => 'Customers',
+            self::Customer => 'Companies',
             self::Contact => 'Contacts',
             self::Project => 'Projects',
             self::Asset => 'Assets',
@@ -69,7 +69,7 @@ enum StandardObjectEnum: string
     {
         return match ($this) {
             self::Ticket => 'ticket',
-            self::Customer => 'customer',
+            self::Customer => 'company',
             self::Contact => 'contact',
             self::Project => 'project',
             self::Asset => 'asset',
@@ -112,7 +112,7 @@ enum StandardObjectEnum: string
         $fields = match ($this) {
             self::Ticket => [
                 'Title' => 'Text', 'Description' => 'Long text', 'Status' => 'Choice', 'Priority' => 'Choice', 'Type' => 'Choice',
-                'Assignee' => 'Team member', 'Customer' => 'Customer', 'Contact' => 'Contact', 'Location' => 'Location',
+                'Assignee' => 'Team member', 'Company' => 'Company', 'Contact' => 'Contact', 'Location' => 'Location',
                 'Project' => 'Project', 'Group' => 'Group', 'Labels' => 'Labels', 'Start date' => 'Date', 'Due date' => 'Date', 'Estimate' => 'Number',
             ],
             self::Customer => [
@@ -120,11 +120,11 @@ enum StandardObjectEnum: string
                 'Email' => 'Text', 'Phone' => 'Text', 'Website' => 'Text', 'ABN' => 'Text', 'Notes' => 'Long text',
             ],
             self::Contact => [
-                'First name' => 'Text', 'Last name' => 'Text', 'Customer' => 'Customer', 'Email' => 'Text', 'Position' => 'Text',
+                'First name' => 'Text', 'Last name' => 'Text', 'Company' => 'Company', 'Email' => 'Text', 'Position' => 'Text',
                 'Work phone' => 'Text', 'Mobile phone' => 'Text', 'Main contact' => 'Checkbox',
             ],
             self::Project => [
-                'Name' => 'Text', 'Description' => 'Long text', 'Status' => 'Choice', 'Visibility' => 'Choice', 'Customer' => 'Customer',
+                'Name' => 'Text', 'Description' => 'Long text', 'Status' => 'Choice', 'Visibility' => 'Choice', 'Company' => 'Company',
                 'Lead' => 'Team member', 'Members' => 'Team members', 'Group' => 'Group', 'Labels' => 'Labels',
                 'Start date' => 'Date', 'Due date' => 'Date', 'Colour' => 'Colour', 'Icon' => 'Icon',
             ],
@@ -144,7 +144,7 @@ enum StandardObjectEnum: string
                 'Purchase order' => 'Text', 'Description' => 'Text', 'Notes' => 'Long text',
             ],
             self::Invoice => [
-                'Number' => 'Number', 'Customer' => 'Customer', 'Status' => 'Choice', 'Issued' => 'Date', 'Due' => 'Date',
+                'Number' => 'Number', 'Company' => 'Company', 'Status' => 'Choice', 'Issued' => 'Date', 'Due' => 'Date',
                 'Tax rate' => 'Number', 'Purchase order' => 'Text', 'Line items' => 'Line items', 'Notes' => 'Long text',
             ],
             self::Milestone => [

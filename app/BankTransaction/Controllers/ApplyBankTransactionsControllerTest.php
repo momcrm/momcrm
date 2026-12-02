@@ -60,7 +60,7 @@ it('refuses lines without a customer', function (): void {
 
     actingAs($user)
         ->post(route('bank-feeds.apply'), ['bank_transaction_ids' => [$line->id]])
-        ->assertSessionHasErrors(['bank_transaction_ids' => 'Pick pending lines that have a customer.']);
+        ->assertSessionHasErrors(['bank_transaction_ids' => 'Pick pending lines that have a company.']);
 
     expect(PaymentEloquentModel::query()->count())->toBe(0);
 });

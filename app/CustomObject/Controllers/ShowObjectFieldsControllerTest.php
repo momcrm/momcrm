@@ -29,7 +29,7 @@ it("shows a built-in object's own fields and the team's custom fields on it, in 
             ->where('currentObject', null)
             ->where('builtInFields.0', ['name' => 'Title', 'type' => 'Text'])
             ->where('types.4', ['value' => 'select', 'label' => 'Select', 'has_options' => true])
-            ->where('relations.1', ['value' => 'customer', 'label' => 'A customer'])
+            ->where('relations.1', ['value' => 'customer', 'label' => 'A company'])
             ->where('objects', [['value' => $vehicles->id, 'label' => 'Vehicles']])
             ->has('fields', 2)
             ->where('fields.0.name', 'Tier')

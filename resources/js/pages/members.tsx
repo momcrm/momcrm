@@ -517,7 +517,7 @@ export default function Members({
                                 {(
                                     [
                                         [
-                                            'Create and edit customers, tickets, projects and invoices',
+                                            'Create and edit companies, tickets, projects and invoices',
                                             true,
                                             true,
                                             true,

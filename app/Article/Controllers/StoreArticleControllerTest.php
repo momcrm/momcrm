@@ -55,5 +55,5 @@ it('starts an article about a customer', function (): void {
 it("won't start an article about another team's customer", function (): void {
     actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->post(route('articles.store'), ['title' => 'Their network', 'classification' => 'internal', 'customer_id' => CustomerEloquentModel::factory()->create()->id])
-        ->assertSessionHasErrors(['customer_id' => 'Choose one of your customers.']);
+        ->assertSessionHasErrors(['customer_id' => 'Choose one of your companies.']);
 });

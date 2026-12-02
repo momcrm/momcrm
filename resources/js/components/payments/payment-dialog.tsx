@@ -502,7 +502,7 @@ export default function PaymentDialog() {
                                 </div>
                                 <dl className="mt-3 divide-y border-t text-sm">
                                     <Detail
-                                        label="Customer"
+                                        label="Company"
                                         value={
                                             <Link
                                                 href={showCustomer(
@@ -601,7 +601,7 @@ export default function PaymentDialog() {
                                         )}
                                         contacts={shown.contacts}
                                         title={`Send receipt ${payment.reference_number}`}
-                                        description={`Email the receipt to ${payment.customer_name ?? 'the customer'}'s contacts, with the PDF attached.`}
+                                        description={`Email the receipt to ${payment.customer_name ?? 'the company'}'s contacts, with the PDF attached.`}
                                         trigger="Send receipt"
                                     />
                                 )}

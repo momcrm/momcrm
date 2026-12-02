@@ -27,7 +27,7 @@ enum ArticleClassificationEnum: string
     public function label(): string
     {
         return match ($this) {
-            self::Customer => 'Customers',
+            self::Customer => 'Companies',
             self::Internal => 'Internal',
             self::Confidential => 'Confidential',
             self::StrictlyConfidential => 'Strictly confidential',
@@ -37,7 +37,7 @@ enum ArticleClassificationEnum: string
     public function description(): string
     {
         return match ($this) {
-            self::Customer => 'Everyone in the team, and customers in the portal',
+            self::Customer => 'Everyone in the team, and company contacts in the portal',
             self::Internal => 'Everyone in the team',
             self::Confidential => 'Owners and admins',
             self::StrictlyConfidential => 'Owners only',

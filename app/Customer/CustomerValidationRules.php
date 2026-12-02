@@ -99,8 +99,8 @@ final class CustomerValidationRules
     public static function messages(): array
     {
         return [
-            TypeId::getNameForValidation().'.exists' => __('Choose one of your team\'s customer types.'),
-            Prefix::getNameForValidation().'.unique' => __('Another customer already uses this prefix.'),
+            TypeId::getNameForValidation().'.exists' => __('Choose one of your team\'s company types.'),
+            Prefix::getNameForValidation().'.unique' => __('Another company already uses this prefix.'),
             Prefix::getNameForValidation().'.regex' => __('Use letters only.'),
             TaxIdLabel::getNameForValidation().'.required_with' => __('Say what their tax ID is called, e.g. ABN or VAT.'),
         ];
@@ -135,7 +135,7 @@ final class CustomerValidationRules
                     ->exists();
 
             if ($isInvoiced) {
-                $fail(__('This customer has invoices or payments in :currency, so they stay in it.', ['currency' => $current->getCurrency()->toEnum()->value]));
+                $fail(__('This company has invoices or payments in :currency, so it stays in it.', ['currency' => $current->getCurrency()->toEnum()->value]));
 
                 return;
             }

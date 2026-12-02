@@ -133,7 +133,7 @@ function AssetOverview({
 
     const details: Detail[] = [
         {
-            label: 'Customer',
+            label: 'Company',
             value: (
                 <Link
                     href={showCustomer(customer.id)}
@@ -450,7 +450,7 @@ export default function AssetSheet({
                                                 Delete asset
                                             </h3>
                                             <p className="text-sm text-muted-foreground">
-                                                Takes it off this customer for
+                                                Takes it off this company for
                                                 good.
                                             </p>
                                         </div>

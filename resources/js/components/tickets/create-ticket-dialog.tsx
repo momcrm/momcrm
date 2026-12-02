@@ -176,7 +176,7 @@ function NothingToFileUnder({ onDone }: { onDone: () => void }) {
 
     return (
         <div className="space-y-3 px-4 pb-4 text-sm text-muted-foreground">
-            <p>Every ticket is for a customer or a project. Add one first.</p>
+            <p>Every ticket is for a company or a project. Add one first.</p>
             <Button
                 size="sm"
                 onClick={() => {
@@ -184,7 +184,7 @@ function NothingToFileUnder({ onDone }: { onDone: () => void }) {
                     openCreateCustomer();
                 }}
             >
-                Add customer
+                Add company
             </Button>
         </div>
     );
@@ -430,10 +430,10 @@ function CreateTicketForm({
                     </SearchPicker>
 
                     <SearchPicker
-                        label="Customer"
-                        placeholder="Choose customer…"
+                        label="Company"
+                        placeholder="Choose company…"
                         value={customerId}
-                        empty="No customer"
+                        empty="No company"
                         choices={options.customers.map((option) => ({
                             value: option.id,
                             label: option.name,
@@ -444,7 +444,7 @@ function CreateTicketForm({
                         {customer ? (
                             <span className="truncate">{customer.name}</span>
                         ) : (
-                            <Placeholder>Customer</Placeholder>
+                            <Placeholder>Company</Placeholder>
                         )}
                     </SearchPicker>
 

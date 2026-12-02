@@ -165,7 +165,7 @@ export function workspaceNavigation(
             items: [
                 {
                     key: 'customers',
-                    title: 'Customers',
+                    title: 'Companies',
                     href: customersIndex(),
                     icon: Building2,
                     shortcut: 'c',

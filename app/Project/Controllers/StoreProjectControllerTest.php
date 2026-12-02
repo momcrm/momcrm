@@ -47,7 +47,7 @@ it('rejects another team’s customer and members', function (): void {
             'customer_id' => CustomerEloquentModel::factory()->create()->id,
             'member_ids' => [UserEloquentModel::factory()->create()->id],
         ])
-        ->assertSessionHasErrors(['customer_id' => 'Choose one of your customers.', 'member_ids.0' => 'Choose people in your team.']);
+        ->assertSessionHasErrors(['customer_id' => 'Choose one of your companies.', 'member_ids.0' => 'Choose people in your team.']);
 });
 
 it('requires a name and a known status and colour', function (): void {

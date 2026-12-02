@@ -83,7 +83,7 @@ final class UpdateRateFormRequest extends FormRequest
             ));
 
             if ($dropped !== []) {
-                $validator->errors()->add(Prices::getNameForValidation(), __('Customers on this rate are billed in :currencies, so it keeps a price in each.', [
+                $validator->errors()->add(Prices::getNameForValidation(), __('Companies on this rate are billed in :currencies, so it keeps a price in each.', [
                     'currencies' => implode(', ', array_map(fn (CurrencyEnum $currency): string => $currency->value, $dropped)),
                 ]));
             }

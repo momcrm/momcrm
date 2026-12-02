@@ -8,7 +8,7 @@ const points = [
     {
         icon: Building2,
         title: 'Know everyone.',
-        body: 'Each customer with its contacts, locations, assets and services in one view.',
+        body: 'Each company with its contacts, locations, assets and services in one view.',
     },
     {
         icon: Ticket,
@@ -59,7 +59,7 @@ export default function Welcome({
                             Every client, every ticket, one place.
                         </h1>
                         <p className="text-lg text-muted-foreground">
-                            MomCRM keeps your customers, contacts, tickets and
+                            MomCRM keeps your companies, contacts, tickets and
                             invoices together, so your team always knows what
                             each client needs next. Free and open source.
                         </p>

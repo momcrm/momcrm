@@ -33,7 +33,7 @@ final class TeamInvitationNotification extends Notification
     {
         return new MailMessage()
             ->subject(__(':inviter invited you to :team on MomCRM', ['inviter' => $this->inviterName, 'team' => $this->teamName]))
-            ->line(__(':inviter wants you to work on customers and tickets together in :team.', ['inviter' => $this->inviterName, 'team' => $this->teamName]))
+            ->line(__(':inviter wants you to work on companies and tickets together in :team.', ['inviter' => $this->inviterName, 'team' => $this->teamName]))
             ->action(__('Join :team', ['team' => $this->teamName]), $this->acceptUrl)
             ->line(__('This invitation expires in 7 days. Not expecting it? You can ignore this email.'));
     }

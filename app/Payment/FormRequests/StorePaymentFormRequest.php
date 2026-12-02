@@ -100,8 +100,8 @@ final class StorePaymentFormRequest extends FormRequest
     public function messages(): array
     {
         return [
-            CustomerId::getNameForValidation().'.required' => __('Choose the customer who paid.'),
-            CustomerId::getNameForValidation().'.exists' => __('Choose the customer who paid.'),
+            CustomerId::getNameForValidation().'.required' => __('Choose the company that paid.'),
+            CustomerId::getNameForValidation().'.exists' => __('Choose the company that paid.'),
             AmountInCents::getNameForValidation().'.required' => __('Enter the amount received.'),
             AmountInCents::getNameForValidation().'.integer' => __('Enter the amount received.'),
             AmountInCents::getNameForValidation().'.min' => __('Enter the amount received.'),

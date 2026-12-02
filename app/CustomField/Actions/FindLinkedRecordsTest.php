@@ -41,7 +41,7 @@ it('finds what links to a customer from every kind of record, grouped by field',
 
     expect(array_map(fn (array $group): array => [$group['source'], $group['field'], $group['count'], array_column($group['records'], 'title'), array_column($group['records'], 'url')], $groups))->toBe([
         ['Tickets', 'Reseller', 1, ['#3 Resold laptop'], [route('tickets.show', $ticket->id)]],
-        ['Customers', 'Parent company', 1, ['Acme Retail'], [route('customers.show', $child->id)]],
+        ['Companies', 'Parent company', 1, ['Acme Retail'], [route('customers.show', $child->id)]],
         ['Contacts', 'Also works for', 1, ['Sam Lee'], [route('contacts.edit', $contact->id)]],
         ['Projects', 'Sponsor', 1, ['Refit'], [route('projects.show', $project->id)]],
         ['Vehicles', 'Lessor', 1, ['Van'], [route('records.show', [$vehicles->id, $van->id])]],
@@ -114,5 +114,5 @@ it('finds what links to a ticket and to a project', function (): void {
     $toProject = FindLinkedRecords::to($teamId, $owner->id, CustomFieldRelationEnum::Project, $project->id);
 
     expect([$toTicket[0]['source'], $toTicket[0]['field'], $toTicket[0]['records'][0]['title']])->toBe(['Vehicles', 'Last service', 'Van'])
-        ->and([$toProject[0]['source'], $toProject[0]['field'], $toProject[0]['records'][0]['title']])->toBe(['Customers', 'Programme', 'Acme']);
+        ->and([$toProject[0]['source'], $toProject[0]['field'], $toProject[0]['records'][0]['title']])->toBe(['Companies', 'Programme', 'Acme']);
 });

@@ -334,7 +334,7 @@ export default function ImportStatementDialog({
                 <DialogDescription>
                     Export a statement from your online banking as CSV, OFX or
                     QFX and upload it here. Deposits become lines to match to
-                    customers; anything already imported is skipped.
+                    companies; anything already imported is skipped.
                 </DialogDescription>
                 <form onSubmit={submit} className="gap-5">
                     <DialogBody className="space-y-5">

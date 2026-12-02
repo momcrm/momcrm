@@ -47,7 +47,7 @@ it("refuses a contact who isn't the customer's or has no email", function (bool 
 
     actingAs($user)
         ->post(route('payments.receipt.send', $payment->id), ['contact_ids' => [$contact->id]])
-        ->assertSessionHasErrors(['contact_ids' => 'Choose contacts of this customer who have an email address.']);
+        ->assertSessionHasErrors(['contact_ids' => 'Choose contacts of this company who have an email address.']);
 
     Notification::assertNothingSent();
 })->with([

@@ -78,7 +78,7 @@ enum ActivityTypeEnum: string
     {
         return match ($this) {
             self::AttachmentAdded => 'Attached a file',
-            self::CustomersImported => 'Imported customers',
+            self::CustomersImported => 'Imported companies',
             self::EmailVerified => 'Verified email address',
             self::InvitationAccepted => 'Joined the team',
             self::InvitationSent => 'Invited someone to the team',

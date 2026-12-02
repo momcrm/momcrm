@@ -80,7 +80,7 @@ final class ServiceValidationRules
     public static function messages(): array
     {
         return [
-            ShortName::getNameForValidation().'.unique' => __('This customer already has a service with that short name.'),
+            ShortName::getNameForValidation().'.unique' => __('This company already has a service with that short name.'),
             ShortName::getNameForValidation().'.regex' => __('Use only letters, numbers and @ . _ -, as in a domain or email address.'),
             RateId::getNameForValidation().'.exists' => __('Choose one of your rates.'),
             EndsOn::getNameForValidation().'.after_or_equal' => __('It can\'t expire before billing starts.'),

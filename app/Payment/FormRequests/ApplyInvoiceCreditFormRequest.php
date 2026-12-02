@@ -65,7 +65,7 @@ final class ApplyInvoiceCreditFormRequest extends FormRequest
         $applied = ApplyCustomerCredit::toInvoice($this->invoice);
 
         if ($applied === 0) {
-            throw ValidationException::withMessages(['invoice' => __('This customer has no credit to apply.')]);
+            throw ValidationException::withMessages(['invoice' => __('This company has no credit to apply.')]);
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':amount of credit applied to :reference.', [

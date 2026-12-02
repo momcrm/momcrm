@@ -35,7 +35,7 @@ it('keeps a price in each currency its customers are billed in', function (): vo
 
     actingAs($owner)
         ->put(route('rates.update', $rate->id), ['name' => 'Support', 'prices' => [['currency' => 'AUD', 'price' => '95']], 'billing_period_in_months' => 1, 'prorates_first_month' => '1'])
-        ->assertSessionHasErrors(['prices' => 'Customers on this rate are billed in USD, so it keeps a price in each.']);
+        ->assertSessionHasErrors(['prices' => 'Companies on this rate are billed in USD, so it keeps a price in each.']);
 
     actingAs($owner)
         ->put(route('rates.update', $rate->id), ['name' => 'Support', 'prices' => [['currency' => 'USD', 'price' => '65']], 'billing_period_in_months' => 1, 'prorates_first_month' => '1'])

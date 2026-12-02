@@ -70,7 +70,7 @@ final class ArticleValidationRules
         return [
             Classification::getNameForValidation().'.in' => __('Choose a classification you can read yourself.'),
             CategoryId::getNameForValidation().'.exists' => __('Choose one of your categories.'),
-            CustomerId::getNameForValidation().'.exists' => __('Choose one of your customers.'),
+            CustomerId::getNameForValidation().'.exists' => __('Choose one of your companies.'),
         ];
     }
 

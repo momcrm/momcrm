@@ -131,8 +131,8 @@ export default function ChooseCustomerDialog({
                     <div className="relative">
                         <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
-                            aria-label="Search customers"
-                            placeholder="Search customers"
+                            aria-label="Search companies"
+                            placeholder="Search companies"
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             className="pl-8"
@@ -147,12 +147,12 @@ export default function ChooseCustomerDialog({
                         </div>
                     ) : matching.length === 0 ? (
                         <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-                            No customers billed in {line?.currency} match.
+                            No companies billed in {line?.currency} match.
                         </p>
                     ) : (
                         <ul
                             role="listbox"
-                            aria-label="Customers"
+                            aria-label="Companies"
                             className="max-h-72 divide-y overflow-y-auto rounded-lg border"
                         >
                             {matching.map((customer) => (
@@ -205,7 +205,7 @@ export default function ChooseCustomerDialog({
                 <DialogFooter>
                     <Button disabled={!picked || processing} onClick={save}>
                         {processing && <Spinner />}
-                        Choose customer
+                        Choose company
                     </Button>
                 </DialogFooter>
             </DialogContent>

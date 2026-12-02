@@ -75,8 +75,8 @@ final class UpdateCustomerFormRequest extends FormRequest
     {
         return [
             ...CustomerValidationRules::messages(),
-            self::MAIN_CONTACT_ID.'.exists' => __('Choose one of this customer\'s contacts.'),
-            self::MAIN_LOCATION_ID.'.exists' => __('Choose one of this customer\'s locations.'),
+            self::MAIN_CONTACT_ID.'.exists' => __('Choose one of this company\'s contacts.'),
+            self::MAIN_LOCATION_ID.'.exists' => __('Choose one of this company\'s locations.'),
         ];
     }
 

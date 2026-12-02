@@ -11,7 +11,7 @@ import type { Customer } from '@/types';
 export default function CreateLocation({ customer }: { customer: Customer }) {
     setLayoutProps({
         breadcrumbs: [
-            { title: 'Customers', href: customersIndex() },
+            { title: 'Companies', href: customersIndex() },
             { title: customer.name, href: showCustomer(customer.id) },
             { title: 'Add location', href: showCustomer(customer.id) },
         ],

@@ -50,8 +50,8 @@ final class StoreInvoiceFormRequest extends FormRequest
     public function messages(): array
     {
         return [
-            CustomerId::getNameForValidation().'.required' => __('Choose the customer to invoice.'),
-            CustomerId::getNameForValidation().'.exists' => __('Choose the customer to invoice.'),
+            CustomerId::getNameForValidation().'.required' => __('Choose the company to invoice.'),
+            CustomerId::getNameForValidation().'.exists' => __('Choose the company to invoice.'),
             ...InvoiceValidationRules::messages(),
         ];
     }

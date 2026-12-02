@@ -162,7 +162,7 @@ it("refuses another customer's invoice", function (): void {
 
     actingAs($user)
         ->post(route('payments.store'), paymentPayload($customer->id, [['invoice_id' => $other->id, 'amount' => '110']], ['amount' => '110']))
-        ->assertSessionHasErrors(['allocations.0.invoice_id' => "That invoice is not one of this customer's."]);
+        ->assertSessionHasErrors(['allocations.0.invoice_id' => "That invoice is not one of this company's."]);
 });
 
 it('refuses an invoice in another currency than the customer pays in', function (): void {
@@ -179,7 +179,7 @@ it('asks for the customer, amount, date and method', function (): void {
     actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->post(route('payments.store'), [])
         ->assertSessionHasErrors([
-            'customer_id' => 'Choose the customer who paid.',
+            'customer_id' => 'Choose the company that paid.',
             'amount_in_cents' => 'Enter the amount received.',
             'paid_on' => 'Enter the date it was paid.',
             'method',
@@ -192,7 +192,7 @@ it("refuses another team's customer", function (): void {
 
     actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->post(route('payments.store'), paymentPayload($customer->id, [['invoice_id' => $invoice->id, 'amount' => '110']], ['amount' => '110']))
-        ->assertSessionHasErrors(['customer_id' => 'Choose the customer who paid.']);
+        ->assertSessionHasErrors(['customer_id' => 'Choose the company that paid.']);
 
     assertDatabaseCount('payments', 0);
 });

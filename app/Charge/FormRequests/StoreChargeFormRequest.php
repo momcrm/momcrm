@@ -50,8 +50,8 @@ final class StoreChargeFormRequest extends FormRequest
     {
         return [
             ...ChargeValidationRules::messages(),
-            CustomerId::getNameForValidation().'.required' => __('Choose the customer to charge.'),
-            CustomerId::getNameForValidation().'.exists' => __('Choose the customer to charge.'),
+            CustomerId::getNameForValidation().'.required' => __('Choose the company to charge.'),
+            CustomerId::getNameForValidation().'.exists' => __('Choose the company to charge.'),
         ];
     }
 

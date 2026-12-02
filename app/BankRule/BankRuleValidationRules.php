@@ -41,8 +41,8 @@ final class BankRuleValidationRules
     public static function messages(): array
     {
         return [
-            CustomerId::getNameForValidation().'.required' => __('Choose the customer these deposits are from.'),
-            CustomerId::getNameForValidation().'.exists' => __('Choose one of your customers.'),
+            CustomerId::getNameForValidation().'.required' => __('Choose the company these deposits are from.'),
+            CustomerId::getNameForValidation().'.exists' => __('Choose one of your companies.'),
             Contains::getNameForValidation().'.min' => __('Use at least 3 characters, so the rule doesn’t catch everything.'),
         ];
     }

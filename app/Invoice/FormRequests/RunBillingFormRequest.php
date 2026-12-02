@@ -67,8 +67,8 @@ final class RunBillingFormRequest extends FormRequest
     public function messages(): array
     {
         return [
-            self::CUSTOMERS.'.required' => __('Pick at least one customer to bill.'),
-            self::CUSTOMERS.'.min' => __('Pick at least one customer to bill.'),
+            self::CUSTOMERS.'.required' => __('Pick at least one company to bill.'),
+            self::CUSTOMERS.'.min' => __('Pick at least one company to bill.'),
         ];
     }
 

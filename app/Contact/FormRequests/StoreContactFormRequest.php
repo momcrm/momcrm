@@ -66,8 +66,8 @@ final class StoreContactFormRequest extends FormRequest
     public function messages(): array
     {
         return [
-            CustomerId::getNameForValidation().'.required' => __('Choose the customer this contact works for.'),
-            CustomerId::getNameForValidation().'.exists' => __('Choose the customer this contact works for.'),
+            CustomerId::getNameForValidation().'.required' => __('Choose the company this contact works for.'),
+            CustomerId::getNameForValidation().'.exists' => __('Choose the company this contact works for.'),
             ...ContactValidationRules::messages(),
         ];
     }

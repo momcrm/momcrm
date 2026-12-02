@@ -58,7 +58,7 @@ export default function CustomerServices({
             <Head title={`${customer.name} · Services`} />
             <TabHeader
                 title="Services"
-                description="What the customer gets from you, so billing and support stay in step."
+                description="What the company gets from you, so billing and support stay in step."
                 action={services.length > 0 && add}
             />
             {services.length > 0 ? (

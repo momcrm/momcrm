@@ -108,7 +108,7 @@ final class PaymentAllocationRules
             $total += $amount;
 
             if ($invoice === null || ! $invoice->getCustomerId()->equalsTo($customer->getId()->toString())) {
-                $validator->errors()->add("allocations.{$index}.invoice_id", __('That invoice is not one of this customer\'s.'));
+                $validator->errors()->add("allocations.{$index}.invoice_id", __('That invoice is not one of this company\'s.'));
 
                 continue;
             }

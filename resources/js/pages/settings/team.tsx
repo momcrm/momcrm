@@ -58,7 +58,7 @@ export default function Team({
                     title="Your team"
                     description={
                         canUpdateTeam
-                            ? 'Everyone in a team shares the same customers, contacts and tickets.'
+                            ? 'Everyone in a team shares the same companies, contacts and tickets.'
                             : 'Only the team owner can change these settings'
                     }
                 />
@@ -117,7 +117,7 @@ export default function Team({
                 <Heading
                     variant="small"
                     title="Members"
-                    description="People who can see this team's customers and tickets."
+                    description="People who can see this team's companies and tickets."
                 />
 
                 <ul className="divide-y rounded-lg border">

@@ -159,7 +159,7 @@ function NobodyToInvoice({ onDone }: { onDone: () => void }) {
 
     return (
         <div className="space-y-3 px-5 py-5 text-sm text-muted-foreground">
-            <p>Every invoice is for a customer. Add one first.</p>
+            <p>Every invoice is for a company. Add one first.</p>
             <Button
                 size="sm"
                 onClick={() => {
@@ -167,7 +167,7 @@ function NobodyToInvoice({ onDone }: { onDone: () => void }) {
                     openCreateCustomer();
                 }}
             >
-                Add customer
+                Add company
             </Button>
         </div>
     );

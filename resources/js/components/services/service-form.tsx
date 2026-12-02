@@ -76,7 +76,7 @@ export default function ServiceForm({
                             <FormField
                                 id="name"
                                 label="Name"
-                                hint="What this customer gets from you, for example Managed IT support."
+                                hint="What this company gets from you, for example Managed IT support."
                                 error={errors.name}
                             >
                                 <Input
@@ -90,7 +90,7 @@ export default function ServiceForm({
                             <FormField
                                 id="short_name"
                                 label="Short name"
-                                hint="Unique to the customer, such as a domain. Left blank, it's made from the name."
+                                hint="Unique to the company, such as a domain. Left blank, it's made from the name."
                                 error={errors.short_name}
                             >
                                 <Input
@@ -110,7 +110,7 @@ export default function ServiceForm({
                                     hint={
                                         options.rates.length === 0
                                             ? `Add a rate with a ${options.currency} price under Settings → Rates first.`
-                                            : `Priced in ${options.currency}, the customer's currency.`
+                                            : `Priced in ${options.currency}, the company's currency.`
                                     }
                                     error={errors.rate_id}
                                 >

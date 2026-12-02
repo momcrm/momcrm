@@ -53,7 +53,7 @@ export default function CustomerArticles({
             <Head title={`${customer.name} · Articles`} />
             <TabHeader
                 title="Articles"
-                description="Knowledge base articles about this customer, such as how their network is set up."
+                description="Knowledge base articles about this company, such as how its network is set up."
                 action={
                     articleCan.create && (
                         <Button
@@ -84,7 +84,7 @@ export default function CustomerArticles({
                     />
                 ) : (
                     <EmptyState
-                        title="No articles about this customer"
+                        title="No articles about this company"
                         description="Write down what's particular to them: their network, their logins, who to call."
                     />
                 )

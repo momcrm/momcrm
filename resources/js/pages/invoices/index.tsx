@@ -105,7 +105,7 @@ export default function InvoicesIndex({
                     ) : (
                         <EmptyState
                             title="No invoices yet"
-                            description="Bill a customer for their services or a job, then mark it sent and paid."
+                            description="Bill a company for its services or a job, then mark it sent and paid."
                             action={
                                 <Button onClick={() => openCreateInvoice()}>
                                     Create invoice

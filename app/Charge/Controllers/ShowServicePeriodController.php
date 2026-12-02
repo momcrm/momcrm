@@ -49,6 +49,6 @@ final class ShowServicePeriodController
     {
         return $hasNoRate
             ? __('This service isn’t on a rate, so it has nothing to bill.')
-            : __('This service is already invoiced, or waiting to be, for every period starting by then, or its rate has no price in the customer’s currency.');
+            : __('This service is already invoiced, or waiting to be, for every period starting by then, or its rate has no price in the company’s currency.');
     }
 }

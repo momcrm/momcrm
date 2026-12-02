@@ -44,7 +44,7 @@ final class TicketReplyInPortalNotification extends Notification implements Shou
             ->greeting(__(':name replied to your ticket', ['name' => $this->authorName]))
             ->line($this->body)
             ->action(__('View the ticket'), route('tickets.show', $this->ticketId))
-            ->line(__('Reply in the customer portal to keep the conversation going.'))
+            ->line(__('Reply in the company portal to keep the conversation going.'))
             ->salutation(__('Thanks, :team', ['team' => $this->teamName]));
     }
 }

@@ -32,7 +32,7 @@ export default function TicketsIndex(props: {
                 <div className="px-4 pt-6 pb-3 md:px-6">
                     <PageHeader
                         title="Tickets"
-                        description="Every request and job, for customers and your own projects."
+                        description="Every request and job, for companies and your own projects."
                         actions={
                             <>
                                 <Button variant="outline" asChild>

@@ -61,7 +61,7 @@ it("rejects another customer's asset", function (): void {
 
     actingAs($user)
         ->post(route('secrets.store', $customer->id), ['title' => 'NAS', 'asset_id' => $elsewhere->id, 'values' => [['key' => 'password', 'value' => 'x']]])
-        ->assertSessionHasErrors(['asset_id' => "Choose one of this customer's assets."]);
+        ->assertSessionHasErrors(['asset_id' => "Choose one of this company's assets."]);
 });
 
 it("returns not found for another team's customer", function (): void {

@@ -18,7 +18,7 @@ export default function Invite() {
                 step={onboardingSteps.invite}
                 totalSteps={onboardingTotalSteps}
                 title="Invite your team"
-                description="MomCRM works best when everyone sees the same customers and tickets."
+                description="MomCRM works best when everyone sees the same companies and tickets."
             >
                 <InviteForm
                     action={SendInvitesController.form()}
