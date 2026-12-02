@@ -61,7 +61,7 @@ export type SidebarCounts = {
 };
 
 /**
- * Every place the sidebar, the ⌘K palette and the "G then key" shortcuts can
+ * Every place the sidebar, the command palette and the "G then key" shortcuts can
  * take you, grouped the way the sidebar shows them by default. The team can
  * reorder the sidebar; the palette keeps this order.
  */
@@ -241,7 +241,7 @@ export function settingsDestination(): NavItem {
 }
 
 /**
- * Destinations outside the sidebar's sections that the ⌘K palette and the
+ * Destinations outside the sidebar's sections that the command palette and the
  * "G then key" shortcuts also reach. Activity is a tab of the Overview, the
  * Archive is opened from the Tickets and Projects pages, and Favorites from
  * the heading of the sidebar's Favorites section.

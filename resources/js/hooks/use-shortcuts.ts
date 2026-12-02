@@ -17,13 +17,14 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 /**
- * App-wide keyboard shortcuts: ⌘K / Ctrl+K toggles the command palette, and
- * "G" followed by a letter jumps to a page (G then T opens tickets).
+ * App-wide keyboard shortcuts: "/" opens the command palette, and "G"
+ * followed by a letter jumps to a page (G then T opens tickets). Neither fires
+ * while typing in a field.
  */
 export function useShortcuts({
-    onTogglePalette,
+    onOpenPalette,
 }: {
-    onTogglePalette: () => void;
+    onOpenPalette: () => void;
 }): void {
     useEffect(() => {
         let awaitingDestination = false;
@@ -31,21 +32,20 @@ export function useShortcuts({
 
         const handleKeyDown = (event: KeyboardEvent) => {
             if (
-                event.key.toLowerCase() === 'k' &&
-                (event.metaKey || event.ctrlKey)
-            ) {
-                event.preventDefault();
-                onTogglePalette();
-
-                return;
-            }
-
-            if (
                 event.metaKey ||
                 event.ctrlKey ||
                 event.altKey ||
                 isTyping(event.target)
             ) {
+                return;
+            }
+
+            if (event.key === '/') {
+                event.preventDefault();
+                awaitingDestination = false;
+                clearTimeout(sequenceTimeout);
+                onOpenPalette();
+
                 return;
             }
 
@@ -81,5 +81,5 @@ export function useShortcuts({
             window.removeEventListener('keydown', handleKeyDown);
             clearTimeout(sequenceTimeout);
         };
-    }, [onTogglePalette]);
+    }, [onOpenPalette]);
 }

@@ -78,7 +78,7 @@ const CommandPaletteContext = createContext<{
 } | null>(null);
 
 /**
- * Opens the ⌘K palette from anywhere inside the app layout.
+ * Opens the command palette from anywhere inside the app layout.
  */
 export function useCommandPalette(): { open: () => void } {
     const context = useContext(CommandPaletteContext);
@@ -108,15 +108,14 @@ function Keys({ keys }: { keys: string[] }) {
 }
 
 /**
- * The ⌘K palette: quick actions, recent tickets, navigation and a search over
+ * The command palette ("/"): quick actions, recent tickets, navigation and a search over
  * the team's tickets, customers, contacts and invoices.
  */
 export function CommandPaletteProvider({ children }: { children: ReactNode }) {
     const [isOpen, setIsOpen] = useState(false);
     const open = useCallback(() => setIsOpen(true), []);
-    const toggle = useCallback(() => setIsOpen((value) => !value), []);
 
-    useShortcuts({ onTogglePalette: toggle });
+    useShortcuts({ onOpenPalette: open });
 
     const context = useMemo(() => ({ open }), [open]);
 
