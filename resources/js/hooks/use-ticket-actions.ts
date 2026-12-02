@@ -59,11 +59,20 @@ export function useTicketActions() {
         [],
     );
 
-    const archiveTicket = useCallback((id: string) => {
+    /**
+     * Anything that visits another page afterwards belongs in `onArchived`:
+     * a visit started while this one is in flight would cancel it.
+     */
+    const archiveTicket = useCallback((id: string, onArchived?: () => void) => {
         router.post(
             archive.url(id),
             {},
-            { only: RELOAD, preserveScroll: true, preserveState: true },
+            {
+                only: RELOAD,
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: onArchived,
+            },
         );
     }, []);
 
