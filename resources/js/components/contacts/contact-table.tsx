@@ -66,9 +66,12 @@ const columns = column.columns([
 export default function ContactTable({
     contacts,
     showCustomer = true,
+    contactHref = (contact) => edit.url(contact.id),
 }: {
     contacts: ContactRow[];
     showCustomer?: boolean;
+    /** Where a row opens; by default the contact's sheet on its company. */
+    contactHref?: (contact: ContactRow) => string;
 }) {
     return (
         <DataTable
@@ -77,7 +80,9 @@ export default function ContactTable({
             }
             data={contacts}
             getRowId={(contact) => contact.id}
-            onRowClick={(contact) => router.visit(edit.url(contact.id))}
+            onRowClick={(contact) =>
+                router.visit(contactHref(contact), { preserveScroll: true })
+            }
         />
     );
 }

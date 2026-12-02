@@ -1,4 +1,6 @@
 import { Head } from '@inertiajs/react';
+import ContactSheet from '@/components/contacts/contact-sheet';
+import type { OpenedContact } from '@/components/contacts/contact-sheet';
 import ContactTable from '@/components/contacts/contact-table';
 import { TabHeader } from '@/components/customers/workspace-tab';
 import { useCreateContact } from '@/components/contacts/create-contact-dialog';
@@ -11,9 +13,12 @@ import type { Contact, CustomerWorkspace } from '@/types';
 export default function CustomerContacts({
     workspace,
     contacts,
+    opened,
 }: {
     workspace: CustomerWorkspace;
     contacts: Contact[];
+    /** The contact open in its sheet, from `?contact=`. */
+    opened: OpenedContact | null;
 }) {
     const { customer } = workspace;
     useWorkspaceBreadcrumbs(customer, {
@@ -40,12 +45,27 @@ export default function CustomerContacts({
                 action={contacts.length > 0 && add}
             />
             {contacts.length > 0 ? (
-                <ContactTable contacts={contacts} showCustomer={false} />
+                <ContactTable
+                    contacts={contacts}
+                    showCustomer={false}
+                    contactHref={(contact) =>
+                        contactsTab(customer.id, {
+                            query: { contact: contact.id },
+                        }).url
+                    }
+                />
             ) : (
                 <EmptyState
                     title="No contacts yet"
                     description="Add the people you deal with at this company, so you know who to call."
                     action={add}
+                />
+            )}
+            {opened && (
+                <ContactSheet
+                    key={opened.contact.id}
+                    customer={customer}
+                    opened={opened}
                 />
             )}
         </>
