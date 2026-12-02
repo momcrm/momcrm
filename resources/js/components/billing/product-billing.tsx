@@ -1,11 +1,12 @@
+import { Plus } from 'lucide-react';
 import { Form, Link } from '@inertiajs/react';
 import { useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import BillingDone from '@/components/billing/billing-done';
 import Stepper from '@/components/billing/stepper';
 import FormField from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import { formatCents } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import { store } from '@/routes/charges';
@@ -187,10 +188,12 @@ export default function ProductBilling({
                                     Back
                                 </Button>
                                 {canCharge && (
-                                    <Button disabled={processing}>
-                                        {processing && <Spinner />}
+                                    <SubmitButton
+                                        icon={Plus}
+                                        processing={processing}
+                                    >
                                         Add to waiting lines
-                                    </Button>
+                                    </SubmitButton>
                                 )}
                             </div>
                         </>

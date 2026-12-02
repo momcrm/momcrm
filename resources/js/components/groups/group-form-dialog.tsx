@@ -1,5 +1,7 @@
+import { Check, Plus } from 'lucide-react';
 import { Form } from '@inertiajs/react';
 import { useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import HuePicker from '@/components/hue-picker';
 import FormField from '@/components/form-field';
 import NativeSelect from '@/components/native-select';
@@ -13,7 +15,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import StoreGroupController from '@/actions/App/Group/Controllers/StoreGroupController';
 import UpdateGroupController from '@/actions/App/Group/Controllers/UpdateGroupController';
@@ -220,10 +221,12 @@ export default function GroupFormDialog({
                                 >
                                     Cancel
                                 </Button>
-                                <Button disabled={processing}>
-                                    {processing && <Spinner />}
+                                <SubmitButton
+                                    icon={group ? Check : Plus}
+                                    processing={processing}
+                                >
                                     {group ? 'Save' : 'Create group'}
-                                </Button>
+                                </SubmitButton>
                             </DialogFooter>
                         </>
                     )}

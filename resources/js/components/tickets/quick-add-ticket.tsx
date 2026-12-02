@@ -1,6 +1,8 @@
+import { Plus } from 'lucide-react';
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { SubmitButton } from '@/components/submit-button';
 import NativeSelect from '@/components/native-select';
 import { Button } from '@/components/ui/button';
 import { store } from '@/routes/tickets';
@@ -144,13 +146,15 @@ export default function QuickAddTicket({
                 </NativeSelect>
             )}
             <div className="flex items-center gap-1.5">
-                <Button
+                <SubmitButton
+                    icon={Plus}
+                    processing={saving}
                     size="sm"
                     className="h-7"
                     disabled={!title.trim() || saving}
                 >
                     Add ticket
-                </Button>
+                </SubmitButton>
                 <Button
                     type="button"
                     size="sm"

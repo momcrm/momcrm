@@ -1,4 +1,6 @@
+import { Check } from 'lucide-react';
 import { Form } from '@inertiajs/react';
+import { SubmitButton } from '@/components/submit-button';
 import CustomFieldsFormFields from '@/components/custom-fields/custom-fields-form';
 import LinkedRecords from '@/components/custom-fields/linked-records';
 import FormField from '@/components/form-field';
@@ -97,7 +99,12 @@ export default function MilestoneDialog({
                                     {canEdit ? 'Cancel' : 'Close'}
                                 </Button>
                                 {canEdit && (
-                                    <Button disabled={processing}>Save</Button>
+                                    <SubmitButton
+                                        icon={Check}
+                                        processing={processing}
+                                    >
+                                        Save
+                                    </SubmitButton>
                                 )}
                             </DialogFooter>
                         </>

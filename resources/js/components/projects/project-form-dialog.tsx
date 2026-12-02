@@ -1,4 +1,6 @@
+import { Check, Plus } from 'lucide-react';
 import { Form } from '@inertiajs/react';
+import { SubmitButton } from '@/components/submit-button';
 import CustomFieldsFormFields from '@/components/custom-fields/custom-fields-form';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -17,7 +19,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import StoreProjectController from '@/actions/App/Project/Controllers/StoreProjectController';
 import UpdateProjectController from '@/actions/App/Project/Controllers/UpdateProjectController';
@@ -348,10 +349,12 @@ export default function ProjectFormDialog({
                                 >
                                     Cancel
                                 </Button>
-                                <Button disabled={processing}>
-                                    {processing && <Spinner />}
+                                <SubmitButton
+                                    icon={project ? Check : Plus}
+                                    processing={processing}
+                                >
                                     {project ? 'Save' : 'Create project'}
-                                </Button>
+                                </SubmitButton>
                             </DialogFooter>
                         </>
                     )}

@@ -1,6 +1,7 @@
 import { Form, Head, Link, router, usePage } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import ConfirmDelete from '@/components/confirm-delete';
 import FormField from '@/components/form-field';
 import Heading from '@/components/heading';
@@ -328,9 +329,12 @@ export default function Email({
                                             Cancel
                                         </Button>
                                     </DialogClose>
-                                    <Button type="submit" disabled={processing}>
+                                    <SubmitButton
+                                        icon={Plus}
+                                        processing={processing}
+                                    >
                                         Add mailbox
-                                    </Button>
+                                    </SubmitButton>
                                 </DialogFooter>
                             </>
                         )}

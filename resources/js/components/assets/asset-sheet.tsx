@@ -7,11 +7,13 @@ import {
     KeyRound,
     LayoutDashboard,
     Settings,
+    Check,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
+import { SubmitButton } from '@/components/submit-button';
 import { AssetFields } from '@/components/assets/asset-fields';
 import AssetLogsTimeline from '@/components/assets/asset-logs';
 import type { AssetLogs } from '@/components/assets/asset-logs';
@@ -33,7 +35,6 @@ import {
     SheetDescription,
     SheetTitle,
 } from '@/components/ui/sheet';
-import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
 import DeleteAssetController from '@/actions/App/Asset/Controllers/DeleteAssetController';
 import UpdateAssetController from '@/actions/App/Asset/Controllers/UpdateAssetController';
@@ -477,15 +478,14 @@ export default function AssetSheet({
                             >
                                 Close
                             </Button>
-                            <Button
-                                type="submit"
+                            <SubmitButton
+                                icon={Check}
+                                processing={isSaving}
                                 form={FORM_ID}
-                                disabled={isSaving}
                                 data-test="save-asset-button"
                             >
-                                {isSaving && <Spinner />}
                                 Save changes
-                            </Button>
+                            </SubmitButton>
                         </div>
                     )}
                 </SheetContent>

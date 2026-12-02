@@ -1,4 +1,6 @@
+import { Check, Plus } from 'lucide-react';
 import { Form, Link, usePage } from '@inertiajs/react';
+import { SubmitButton } from '@/components/submit-button';
 import CustomFieldsFormFields from '@/components/custom-fields/custom-fields-form';
 import FormField from '@/components/form-field';
 import NativeSelect from '@/components/native-select';
@@ -7,7 +9,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { DialogBody, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { liveOrInUse } from '@/components/tickets/ticket-meta';
 import type { Contact, CustomerOption } from '@/types';
 
@@ -232,23 +233,23 @@ export default function ContactForm({
                             >
                                 Cancel
                             </Button>
-                            <Button
-                                disabled={processing}
+                            <SubmitButton
+                                icon={contact ? Check : Plus}
+                                processing={processing}
                                 data-test="save-contact-button"
                             >
-                                {processing && <Spinner />}
                                 {submitLabel}
-                            </Button>
+                            </SubmitButton>
                         </DialogFooter>
                     ) : (
                         <div className="flex items-center gap-2">
-                            <Button
-                                disabled={processing}
+                            <SubmitButton
+                                icon={contact ? Check : Plus}
+                                processing={processing}
                                 data-test="save-contact-button"
                             >
-                                {processing && <Spinner />}
                                 {submitLabel}
-                            </Button>
+                            </SubmitButton>
                             <Button variant="ghost" asChild>
                                 <Link href={cancelHref ?? ''}>Cancel</Link>
                             </Button>

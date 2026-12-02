@@ -1,4 +1,6 @@
+import { Plus } from 'lucide-react';
 import { Form } from '@inertiajs/react';
+import { SubmitButton } from '@/components/submit-button';
 import CategorySelect from '@/components/articles/category-select';
 import FormField from '@/components/form-field';
 import NativeSelect from '@/components/native-select';
@@ -12,7 +14,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/articles';
 import type {
     ArticleCategory,
@@ -144,10 +145,12 @@ export default function NewArticleDialog({
                                 >
                                     Cancel
                                 </Button>
-                                <Button disabled={processing}>
-                                    {processing && <Spinner />}
+                                <SubmitButton
+                                    icon={Plus}
+                                    processing={processing}
+                                >
                                     Start writing
-                                </Button>
+                                </SubmitButton>
                             </DialogFooter>
                         </>
                     )}

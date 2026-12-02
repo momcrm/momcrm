@@ -1,7 +1,9 @@
+import { Check, Plus } from 'lucide-react';
 import { router, useHttp } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 import StorePaymentAllocationsController from '@/actions/App/Payment/Controllers/StorePaymentAllocationsController';
 import StorePaymentController from '@/actions/App/Payment/Controllers/StorePaymentController';
+import { SubmitButton } from '@/components/submit-button';
 import FormField from '@/components/form-field';
 import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
@@ -16,7 +18,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { formatCents } from '@/lib/money';
 import { cn } from '@/lib/utils';
@@ -611,10 +612,12 @@ export default function RecordPaymentDialog({
                             >
                                 Cancel
                             </Button>
-                            <Button type="submit" disabled={processing}>
-                                {processing && <Spinner />}
+                            <SubmitButton
+                                icon={isApplying ? Check : Plus}
+                                processing={processing}
+                            >
                                 {isApplying ? 'Apply' : 'Record payment'}
-                            </Button>
+                            </SubmitButton>
                         </div>
                     </form>
                 )}

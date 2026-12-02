@@ -1,4 +1,5 @@
 import { Form, Head, Link, router, usePage } from '@inertiajs/react';
+import { SubmitButton } from '@/components/submit-button';
 import { ObjectIcon } from '@/components/custom-objects/object-icon';
 import { edit as editObjects } from '@/routes/custom-objects';
 import {
@@ -12,6 +13,7 @@ import {
     Plus,
     Trash2,
     X,
+    Check,
 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -664,9 +666,12 @@ function FieldDialog({
                                 >
                                     Cancel
                                 </Button>
-                                <Button disabled={processing}>
+                                <SubmitButton
+                                    icon={field ? Check : Plus}
+                                    processing={processing}
+                                >
                                     {field ? 'Save' : 'Add field'}
-                                </Button>
+                                </SubmitButton>
                             </DialogFooter>
                         </>
                     )}

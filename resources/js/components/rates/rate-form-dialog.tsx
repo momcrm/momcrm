@@ -1,5 +1,7 @@
+import { Check, Plus } from 'lucide-react';
 import { Form } from '@inertiajs/react';
 import { useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import FormField from '@/components/form-field';
 import NativeSelect from '@/components/native-select';
 import { billingFrequencyLabel } from '@/components/rates/billing-period';
@@ -18,7 +20,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { store, update } from '@/routes/rates';
 import type { Option, Rate } from '@/types';
 
@@ -188,13 +189,13 @@ export default function RateFormDialog({
                                 >
                                     Cancel
                                 </Button>
-                                <Button
-                                    disabled={processing}
+                                <SubmitButton
+                                    icon={rate ? Check : Plus}
+                                    processing={processing}
                                     data-test="save-rate-button"
                                 >
-                                    {processing && <Spinner />}
                                     {rate ? 'Save rate' : 'Add rate'}
-                                </Button>
+                                </SubmitButton>
                             </DialogFooter>
                         </>
                     )}

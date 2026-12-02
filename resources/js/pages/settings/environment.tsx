@@ -8,9 +8,11 @@ import {
     RotateCw,
     Search,
     Trash2,
+    Check,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { SubmitButton } from '@/components/submit-button';
 import FormField from '@/components/form-field';
 import Heading from '@/components/heading';
 import SoftBadge from '@/components/soft-badge';
@@ -271,8 +273,9 @@ function VariableDialog({
                                         Cancel
                                     </Button>
                                 </DialogClose>
-                                <Button
-                                    type="submit"
+                                <SubmitButton
+                                    icon={variable ? Check : Plus}
+                                    processing={processing}
                                     disabled={
                                         processing ||
                                         isRevealing ||
@@ -280,7 +283,7 @@ function VariableDialog({
                                     }
                                 >
                                     {variable ? 'Save' : 'Add variable'}
-                                </Button>
+                                </SubmitButton>
                             </DialogFooter>
                         </>
                     )}

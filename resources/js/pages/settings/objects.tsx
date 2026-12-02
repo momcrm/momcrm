@@ -10,9 +10,11 @@ import {
     Pencil,
     Plus,
     Trash2,
+    Check,
 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { SubmitButton } from '@/components/submit-button';
 import {
     ObjectIcon,
     objectIcons,
@@ -530,9 +532,12 @@ function ObjectDialog({
                                 >
                                     Cancel
                                 </Button>
-                                <Button disabled={processing}>
+                                <SubmitButton
+                                    icon={object ? Check : Plus}
+                                    processing={processing}
+                                >
                                     {object ? 'Save' : 'Add object'}
-                                </Button>
+                                </SubmitButton>
                             </DialogFooter>
                         </>
                     )}

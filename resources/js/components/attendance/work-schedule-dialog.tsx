@@ -1,5 +1,7 @@
+import { Check, Plus } from 'lucide-react';
 import { Form } from '@inertiajs/react';
 import { useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import FormField from '@/components/form-field';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -13,7 +15,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import { formatDuration, scheduledMinutes, weekdays } from '@/lib/attendance';
 import { store, update } from '@/routes/work-schedules';
 import type { WeekdayKey, WorkScheduleDay, WorkScheduleSummary } from '@/types';
@@ -276,10 +277,12 @@ export default function WorkScheduleDialog({
                                 >
                                     Cancel
                                 </Button>
-                                <Button disabled={processing}>
-                                    {processing && <Spinner />}
+                                <SubmitButton
+                                    icon={schedule ? Check : Plus}
+                                    processing={processing}
+                                >
                                     {schedule ? 'Save' : 'Add schedule'}
-                                </Button>
+                                </SubmitButton>
                             </DialogFooter>
                         </>
                     )}

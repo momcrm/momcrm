@@ -1,3 +1,5 @@
+import { Check, Plus } from 'lucide-react';
+import { SubmitButton } from '@/components/submit-button';
 import FormField from '@/components/form-field';
 import CustomFieldsFormFields from '@/components/custom-fields/custom-fields-form';
 import type { Location } from '@/types';
@@ -6,7 +8,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Form, Link } from '@inertiajs/react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 
 type Action = { action: string; method: 'post' | 'put' };
 
@@ -117,13 +118,13 @@ export default function LocationForm({
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <Button
-                            disabled={processing}
+                        <SubmitButton
+                            icon={location ? Check : Plus}
+                            processing={processing}
                             data-test="save-location-button"
                         >
-                            {processing && <Spinner />}
                             {submitLabel}
-                        </Button>
+                        </SubmitButton>
                         <Button variant="ghost" asChild>
                             <Link href={cancelHref}>Cancel</Link>
                         </Button>

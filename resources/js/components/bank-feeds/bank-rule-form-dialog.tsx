@@ -1,8 +1,9 @@
+import { Check, Plus } from 'lucide-react';
 import { Form } from '@inertiajs/react';
 import { useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import FormField from '@/components/form-field';
 import NativeSelect from '@/components/native-select';
-import { Button } from '@/components/ui/button';
 import {
     Dialog,
     DialogBody,
@@ -12,7 +13,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import { store, update } from '@/routes/bank-rules';
 import type { BankRule, CustomerOption, Option } from '@/types';
 
@@ -124,10 +124,12 @@ export default function BankRuleFormDialog({
                                 )}
                             </DialogBody>
                             <DialogFooter>
-                                <Button disabled={processing}>
-                                    {processing && <Spinner />}
+                                <SubmitButton
+                                    icon={rule ? Check : Plus}
+                                    processing={processing}
+                                >
                                     {rule ? 'Save' : 'Add rule'}
-                                </Button>
+                                </SubmitButton>
                             </DialogFooter>
                         </>
                     )}
