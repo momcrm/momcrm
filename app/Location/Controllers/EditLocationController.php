@@ -4,41 +4,28 @@ declare(strict_types=1);
 
 namespace App\Location\Controllers;
 
-use App\AccessRule\AccessResourceEnum;
-use App\AccessRule\Engine\AccessAbilities;
-use App\Customer\Actions\FindCustomer;
-use App\CustomField\Actions\FindLinkedRecords;
-use App\CustomField\CustomFieldRelationEnum;
-use App\CustomField\CustomFieldRelationLabels;
-use App\CustomField\CustomFieldTargetEnum;
 use App\Location\Actions\FindLocation;
 use App\Location\Exceptions\CouldNotFindLocation;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 
+/**
+ * Locations are edited in a sheet on their customer's Locations tab, so this
+ * opens that tab with the location's sheet showing.
+ */
 final class EditLocationController
 {
     /**
      * @throws CouldNotFindLocation
      */
-    public function __invoke(Request $request, string $location): Response
+    public function __invoke(Request $request, string $location): RedirectResponse
     {
-        $teamId = $request->user()?->current_team_id;
-        $found = FindLocation::byIdForTeam($location, $teamId);
+        $found = FindLocation::byIdForTeam($location, $request->user()?->current_team_id);
 
         if ($found->isNull()) {
             throw CouldNotFindLocation::notFound();
         }
 
-        $customer = FindCustomer::byIdForTeam($found->getCustomerId()->toString(), $teamId);
-
-        return Inertia::render('locations/edit', [
-            'location' => $found->toSummary(),
-            'customer' => $customer->toSummary(),
-            'customFieldLabels' => CustomFieldRelationLabels::for($found->getTeamId()->toString(), CustomFieldTargetEnum::Location, $found->getCustomFields()->toValues()),
-            'linkedRecords' => FindLinkedRecords::to($found->getTeamId()->toString(), (string) $request->user()?->id, CustomFieldRelationEnum::Location, $found->getId()->toString()),
-            'can' => AccessAbilities::for($request->user(), AccessResourceEnum::Location, $found),
-        ]);
+        return to_route('customers.locations', [$found->getCustomerId()->toString(), 'location' => $found->getId()->toString()]);
     }
 }

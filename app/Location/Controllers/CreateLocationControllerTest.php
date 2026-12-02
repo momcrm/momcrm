@@ -4,18 +4,16 @@ declare(strict_types=1);
 
 use App\Customer\CustomerEloquentModel;
 use App\User\UserEloquentModel;
-use Inertia\Testing\AssertableInertia as Assert;
 
 use function Pest\Laravel\actingAs;
 
-it('shows the new location form for a customer', function (): void {
+it("opens the add-location dialog on the customer's Locations tab", function (): void {
     $user = UserEloquentModel::factory()->withPersonalTeam()->create();
-    $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'name' => 'Acme IT']);
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
 
     actingAs($user)
         ->get(route('locations.create', $customer->id))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('locations/create')->where('customer.name', 'Acme IT'));
+        ->assertRedirectToRoute('customers.locations', [$customer->id, 'new' => 1]);
 });
 
 it("returns not found for another team's customer", function (): void {
