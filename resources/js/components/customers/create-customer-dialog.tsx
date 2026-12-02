@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import { Form, useHttp } from '@inertiajs/react';
 import {
     createContext,
@@ -7,6 +8,7 @@ import {
     useState,
 } from 'react';
 import type { ReactNode } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import { useCustomerTypes } from '@/components/customers/customer-meta';
 import CustomFieldsFormFields from '@/components/custom-fields/custom-fields-form';
 import FormField from '@/components/form-field';
@@ -23,7 +25,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import StoreCustomerController from '@/actions/App/Customer/Controllers/StoreCustomerController';
 import { formOptions } from '@/routes/customers';
@@ -322,13 +323,13 @@ function CreateCustomerForm({
                         <Button type="button" variant="ghost" onClick={onDone}>
                             Cancel
                         </Button>
-                        <Button
-                            disabled={processing}
+                        <SubmitButton
+                            icon={Plus}
+                            processing={processing}
                             data-test="save-customer-button"
                         >
-                            {processing && <Spinner />}
                             Add company
-                        </Button>
+                        </SubmitButton>
                     </DialogFooter>
                 </>
             )}

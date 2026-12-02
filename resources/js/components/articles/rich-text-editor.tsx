@@ -27,10 +27,12 @@ import {
     Trash2,
     Underline,
     Undo2,
+    Check,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -203,7 +205,7 @@ function LinkDialog({
                         >
                             Cancel
                         </Button>
-                        <Button>Save link</Button>
+                        <SubmitButton icon={Check}>Save link</SubmitButton>
                     </DialogFooter>
                 </form>
             </DialogContent>

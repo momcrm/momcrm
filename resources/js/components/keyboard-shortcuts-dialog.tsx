@@ -20,6 +20,7 @@ const general: Shortcut[] = [
     { label: 'Search', keys: ['/'] },
     { label: 'Keyboard shortcuts', keys: ['?'] },
     { label: 'Toggle sidebar', keys: ['⌘', 'B'] },
+    { label: 'Save or submit a form', keys: ['⌘', '↵'] },
     { label: 'Close panel or dialog', keys: ['esc'] },
 ];
 

@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
-import { Plus, X } from 'lucide-react';
+import { Plus, X, Check } from 'lucide-react';
 import { useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import FormField from '@/components/form-field';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -13,7 +14,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import { store, update } from '@/routes/shifts';
 import type { AttendanceMember, ShiftSummary } from '@/types';
 
@@ -232,10 +232,12 @@ export default function ShiftDialog({
                                 <InputError message={errors.user_id} />
                             </DialogBody>
                             <DialogFooter>
-                                <Button disabled={processing}>
-                                    {processing && <Spinner />}
+                                <SubmitButton
+                                    icon={shift ? Check : Plus}
+                                    processing={processing}
+                                >
                                     {shift ? 'Save shift' : 'Add shift'}
-                                </Button>
+                                </SubmitButton>
                             </DialogFooter>
                         </>
                     )}

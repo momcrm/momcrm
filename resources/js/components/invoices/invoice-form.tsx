@@ -1,6 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 import { Check, ChevronDown, Plus, Repeat, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import CustomFieldsFormFields from '@/components/custom-fields/custom-fields-form';
 import FormField from '@/components/form-field';
 import InputError from '@/components/input-error';
@@ -14,7 +15,6 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { DEFAULT_CURRENCY, formatCents } from '@/lib/money';
 import { cn } from '@/lib/utils';
@@ -650,23 +650,23 @@ export default function InvoiceForm({
                             >
                                 Cancel
                             </Button>
-                            <Button
-                                disabled={processing}
+                            <SubmitButton
+                                icon={Check}
+                                processing={processing}
                                 data-test="save-invoice-button"
                             >
-                                {processing && <Spinner />}
                                 {submitLabel}
-                            </Button>
+                            </SubmitButton>
                         </div>
                     ) : (
                         <div className="flex items-center gap-2">
-                            <Button
-                                disabled={processing}
+                            <SubmitButton
+                                icon={Check}
+                                processing={processing}
                                 data-test="save-invoice-button"
                             >
-                                {processing && <Spinner />}
                                 {submitLabel}
-                            </Button>
+                            </SubmitButton>
                             {cancelHref && (
                                 <Button variant="ghost" asChild>
                                     <Link href={cancelHref}>Cancel</Link>

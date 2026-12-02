@@ -1,6 +1,7 @@
 import { Form, Head, router, setLayoutProps } from '@inertiajs/react';
 import { Columns3, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import {
     CustomFieldInput,
     isFilterableCustomField,
@@ -397,9 +398,12 @@ export default function ObjectRecords({
                                     >
                                         Cancel
                                     </Button>
-                                    <Button disabled={processing}>
+                                    <SubmitButton
+                                        icon={Plus}
+                                        processing={processing}
+                                    >
                                         Add {noun}
-                                    </Button>
+                                    </SubmitButton>
                                 </DialogFooter>
                             </>
                         )}

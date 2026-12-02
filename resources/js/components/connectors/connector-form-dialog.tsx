@@ -1,4 +1,6 @@
+import { Check, Plug } from 'lucide-react';
 import { Form } from '@inertiajs/react';
+import { SubmitButton } from '@/components/submit-button';
 import FormField from '@/components/form-field';
 import NativeSelect from '@/components/native-select';
 import { Button } from '@/components/ui/button';
@@ -228,13 +230,16 @@ export default function ConnectorFormDialog({
                                         Cancel
                                     </Button>
                                 </DialogClose>
-                                <Button type="submit" disabled={processing}>
+                                <SubmitButton
+                                    icon={connector ? Check : Plug}
+                                    processing={processing}
+                                >
                                     {processing
                                         ? 'Checking…'
                                         : connector
                                           ? 'Save'
                                           : 'Connect'}
-                                </Button>
+                                </SubmitButton>
                             </DialogFooter>
                         </>
                     )}

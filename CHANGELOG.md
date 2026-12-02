@@ -56,6 +56,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 [Unreleased]: https://github.com/momcrm/momcrm/commits/main
 
+- Form buttons that save or create show an icon and the ⌘↵ shortcut (Ctrl ↵ off a Mac), and the shortcut submits the form from any of its fields. It was only on the New ticket dialog before. Sign-in screens, delete confirmations and forms with no fields keep their plain buttons.
+
 ### Fixed
 
 - Skipped tests no longer crash: the class-map exclusion for co-located tests is limited to `app/`, so PHPUnit's own classes load again.

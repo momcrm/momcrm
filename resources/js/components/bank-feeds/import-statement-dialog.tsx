@@ -1,5 +1,7 @@
+import { Upload } from 'lucide-react';
 import { useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import FormField from '@/components/form-field';
 import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
@@ -15,7 +17,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { importMethod } from '@/routes/bank-feeds';
 import type {
     BankAccount,
@@ -426,14 +427,15 @@ export default function ImportStatementDialog({
                                 Back
                             </Button>
                         )}
-                        <Button
+                        <SubmitButton
+                            icon={Upload}
+                            processing={form.processing}
                             disabled={
                                 form.processing || form.data.files.length === 0
                             }
                         >
-                            {form.processing && <Spinner />}
                             Import
-                        </Button>
+                        </SubmitButton>
                     </DialogFooter>
                 </form>
             </DialogContent>

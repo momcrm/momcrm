@@ -1,7 +1,15 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
-import { ArrowLeft, FileText, Image, Paperclip, Upload } from 'lucide-react';
+import {
+    ArrowLeft,
+    FileText,
+    Image,
+    Paperclip,
+    Upload,
+    Send,
+} from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { SubmitButton } from '@/components/submit-button';
 import InputError from '@/components/input-error';
 import LinkedText from '@/components/linked-text';
 import SoftBadge from '@/components/soft-badge';
@@ -303,10 +311,12 @@ export default function PortalTicketShow({
                                         }
                                     />
                                     <InputError message={errors.body} />
-                                    <Button disabled={processing}>
-                                        {processing && <Spinner />}
+                                    <SubmitButton
+                                        icon={Send}
+                                        processing={processing}
+                                    >
                                         Send reply
-                                    </Button>
+                                    </SubmitButton>
                                 </>
                             )}
                         </Form>

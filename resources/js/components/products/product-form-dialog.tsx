@@ -1,4 +1,6 @@
+import { Check, Plus } from 'lucide-react';
 import { Form } from '@inertiajs/react';
+import { SubmitButton } from '@/components/submit-button';
 import FormField from '@/components/form-field';
 import RatePricesField from '@/components/rates/rate-prices-field';
 import { Button } from '@/components/ui/button';
@@ -11,7 +13,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 import { store, update } from '@/routes/products';
 import type { Option, Product } from '@/types';
 
@@ -89,10 +90,12 @@ export default function ProductFormDialog({
                                 >
                                     Cancel
                                 </Button>
-                                <Button disabled={processing}>
-                                    {processing && <Spinner />}
+                                <SubmitButton
+                                    icon={product ? Check : Plus}
+                                    processing={processing}
+                                >
                                     {product ? 'Save product' : 'Add product'}
-                                </Button>
+                                </SubmitButton>
                             </DialogFooter>
                         </>
                     )}

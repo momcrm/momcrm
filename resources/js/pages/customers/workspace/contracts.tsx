@@ -1,4 +1,6 @@
+import { Check, Plus } from 'lucide-react';
 import { Head, router } from '@inertiajs/react';
+import { SubmitButton } from '@/components/submit-button';
 import {
     pickCustomFieldValues,
     useCustomFields,
@@ -435,9 +437,12 @@ function ContractDialog({
                                 {canEdit ? 'Cancel' : 'Close'}
                             </Button>
                             {canEdit && (
-                                <Button type="submit" disabled={isSaving}>
+                                <SubmitButton
+                                    icon={contract ? Check : Plus}
+                                    processing={isSaving}
+                                >
                                     {contract ? 'Save' : 'Add contract'}
-                                </Button>
+                                </SubmitButton>
                             )}
                         </div>
                     </DialogFooter>

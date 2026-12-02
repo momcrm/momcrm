@@ -6,8 +6,10 @@ import {
     Settings2,
     TriangleAlert,
     Unplug,
+    ArrowRight,
 } from 'lucide-react';
 import { useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import ConnectorLogo from '@/components/connectors/connector-logo';
 import ConnectorFormDialog from '@/components/connectors/connector-form-dialog';
 import Heading from '@/components/heading';
@@ -198,9 +200,9 @@ export default function Connectors({
                                         Cancel
                                     </Button>
                                 </DialogClose>
-                                <Button type="submit">
+                                <SubmitButton icon={ArrowRight}>
                                     Continue to {choosing.label}
-                                </Button>
+                                </SubmitButton>
                             </DialogFooter>
                         </form>
                     )}

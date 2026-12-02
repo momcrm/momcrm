@@ -1,8 +1,8 @@
+import { Upload } from 'lucide-react';
 import { Form } from '@inertiajs/react';
+import { SubmitButton } from '@/components/submit-button';
 import InputError from '@/components/input-error';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Spinner } from '@/components/ui/spinner';
 
 type Action = { action: string; method: 'post' };
 
@@ -47,10 +47,13 @@ export default function CsvUpload({
                         {maxRows.toLocaleString()} rows; rows with the same
                         company name become one company.
                     </p>
-                    <Button disabled={processing} data-test="import-csv-button">
-                        {processing && <Spinner />}
+                    <SubmitButton
+                        icon={Upload}
+                        processing={processing}
+                        data-test="import-csv-button"
+                    >
                         {submitLabel}
-                    </Button>
+                    </SubmitButton>
                 </>
             )}
         </Form>

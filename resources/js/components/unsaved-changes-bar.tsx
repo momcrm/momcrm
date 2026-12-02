@@ -1,5 +1,7 @@
+import { Check } from 'lucide-react';
 import { router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import { SubmitButton } from '@/components/submit-button';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -9,7 +11,6 @@ import {
     DialogFooter,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { Spinner } from '@/components/ui/spinner';
 
 /**
  * How many fields differ from what was last saved. A field holding a map or
@@ -123,15 +124,14 @@ export default function UnsavedChangesBar({
                             >
                                 Reset
                             </Button>
-                            <Button
-                                type="submit"
+                            <SubmitButton
+                                icon={Check}
+                                processing={processing}
                                 size="sm"
-                                disabled={processing}
                                 data-test="save-changes-button"
                             >
-                                {processing && <Spinner />}
                                 Save
-                            </Button>
+                            </SubmitButton>
                         </span>
                     </div>
                 )}
