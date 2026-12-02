@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
 import { Button } from '@/components/ui/button';
-import { DialogFooter } from '@/components/ui/dialog';
+import { DialogBody, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
@@ -32,6 +32,7 @@ export default function InviteForm({
     inDialog?: boolean;
 }) {
     const Actions = inDialog ? DialogFooter : 'div';
+    const Fields = inDialog ? DialogBody : 'div';
 
     const hasGroups = groups !== undefined && groups.length > 0;
 
@@ -52,64 +53,68 @@ export default function InviteForm({
 
                 return (
                     <>
-                        <div className="grid gap-2">
-                            <Label htmlFor="emails">Email addresses</Label>
-                            <Textarea
-                                id="emails"
-                                name="emails"
-                                rows={3}
-                                placeholder="name@business.com, name@business.com"
-                            />
-                            <InputError message={emailError} />
-                        </div>
-
-                        <div
-                            className={cn(
-                                'grid gap-4',
-                                hasGroups && 'sm:grid-cols-2',
-                            )}
+                        <Fields
+                            className={inDialog ? 'space-y-4' : 'space-y-6'}
                         >
-                            <div className="grid content-start gap-2">
-                                <Label htmlFor="role">Role</Label>
-                                <NativeSelect
-                                    id="role"
-                                    name="role"
-                                    defaultValue="member"
-                                >
-                                    <option value="member">Member</option>
-                                    <option value="admin">Admin</option>
-                                </NativeSelect>
-                                <p className="text-sm text-muted-foreground">
-                                    Admins can invite people too.
-                                </p>
-                                <InputError message={errors.role} />
+                            <div className="grid gap-2">
+                                <Label htmlFor="emails">Email addresses</Label>
+                                <Textarea
+                                    id="emails"
+                                    name="emails"
+                                    rows={3}
+                                    placeholder="name@business.com, name@business.com"
+                                />
+                                <InputError message={emailError} />
                             </div>
 
-                            {hasGroups && (
+                            <div
+                                className={cn(
+                                    'grid gap-4',
+                                    hasGroups && 'sm:grid-cols-2',
+                                )}
+                            >
                                 <div className="grid content-start gap-2">
-                                    <Label htmlFor="group_id">Group</Label>
+                                    <Label htmlFor="role">Role</Label>
                                     <NativeSelect
-                                        id="group_id"
-                                        name="group_id"
-                                        defaultValue=""
+                                        id="role"
+                                        name="role"
+                                        defaultValue="member"
                                     >
-                                        <option value="">No group</option>
-                                        {groups.map((group) => (
-                                            <option
-                                                key={group.id}
-                                                value={group.id}
-                                            >
-                                                {group.name}
-                                            </option>
-                                        ))}
+                                        <option value="member">Member</option>
+                                        <option value="admin">Admin</option>
                                     </NativeSelect>
                                     <p className="text-sm text-muted-foreground">
-                                        They join it when they accept.
+                                        Admins can invite people too.
                                     </p>
-                                    <InputError message={errors.group_id} />
+                                    <InputError message={errors.role} />
                                 </div>
-                            )}
-                        </div>
+
+                                {hasGroups && (
+                                    <div className="grid content-start gap-2">
+                                        <Label htmlFor="group_id">Group</Label>
+                                        <NativeSelect
+                                            id="group_id"
+                                            name="group_id"
+                                            defaultValue=""
+                                        >
+                                            <option value="">No group</option>
+                                            {groups.map((group) => (
+                                                <option
+                                                    key={group.id}
+                                                    value={group.id}
+                                                >
+                                                    {group.name}
+                                                </option>
+                                            ))}
+                                        </NativeSelect>
+                                        <p className="text-sm text-muted-foreground">
+                                            They join it when they accept.
+                                        </p>
+                                        <InputError message={errors.group_id} />
+                                    </div>
+                                )}
+                            </div>
+                        </Fields>
 
                         <Actions className="flex items-center justify-end gap-2">
                             {secondaryAction}

@@ -12,6 +12,7 @@ import SendToContactsDialog from '@/components/send-to-contacts-dialog';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogClose,
     DialogContent,
     DialogDescription,
@@ -461,8 +462,8 @@ export default function PaymentDialog() {
             open={paymentId !== null}
             onOpenChange={(open) => !open && closePayment()}
         >
-            <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-xl">
-                <div className="pr-8">
+            <DialogContent className="max-h-[92vh] sm:max-w-xl">
+                <div data-dialog-drag-handle className="pr-8">
                     <DialogTitle className="font-mono text-sm">
                         {payment?.reference_number ?? 'Payment'}
                     </DialogTitle>
@@ -473,168 +474,176 @@ export default function PaymentDialog() {
                     </DialogDescription>
                 </div>
 
-                {!shown || !payment ? (
-                    <div className="space-y-3">
-                        <Skeleton className="h-16 w-full" />
-                        <Skeleton className="h-32 w-full" />
-                    </div>
-                ) : isEditing ? (
-                    <EditPayment
-                        details={shown}
-                        onDone={(saved) => {
-                            setIsEditing(false);
-
-                            if (saved) {
-                                load(payment.id);
-                            }
-                        }}
-                    />
-                ) : (
-                    <div className="space-y-6">
-                        <div className="rounded-lg bg-muted/60 p-4">
-                            <div className="text-xs text-muted-foreground">
-                                Received
-                            </div>
-                            <div className="text-2xl font-semibold tabular-nums">
-                                {money(payment.amount_in_cents)}
-                            </div>
-                            <dl className="mt-3 divide-y border-t text-sm">
-                                <Detail
-                                    label="Customer"
-                                    value={
-                                        <Link
-                                            href={showCustomer(
-                                                payment.customer_id,
-                                            )}
-                                            className="underline-offset-4 hover:underline"
-                                        >
-                                            {payment.customer_name}
-                                        </Link>
-                                    }
-                                />
-                                <Detail
-                                    label="Paid on"
-                                    value={formatDate(payment.paid_on)}
-                                />
-                                <Detail
-                                    label="Method"
-                                    value={payment.method_label}
-                                />
-                                <Detail
-                                    label="Reference"
-                                    value={payment.reference ?? '—'}
-                                />
-                                {shown.bank_transaction && (
-                                    <Detail
-                                        label="From bank feed"
-                                        value={[
-                                            shown.bank_transaction.account,
-                                            formatDate(
-                                                shown.bank_transaction
-                                                    .posted_on,
-                                            ),
-                                        ]
-                                            .filter(Boolean)
-                                            .join(' · ')}
-                                    />
-                                )}
-                                {payment.unallocated_in_cents > 0 && (
-                                    <Detail
-                                        label="Not applied (credit)"
-                                        value={money(
-                                            payment.unallocated_in_cents,
-                                        )}
-                                    />
-                                )}
-                            </dl>
-                            {payment.notes && (
-                                <p className="mt-3 border-t pt-3 text-sm whitespace-pre-line">
-                                    {payment.notes}
-                                </p>
-                            )}
+                <DialogBody>
+                    {!shown || !payment ? (
+                        <div className="space-y-3">
+                            <Skeleton className="h-16 w-full" />
+                            <Skeleton className="h-32 w-full" />
                         </div>
+                    ) : isEditing ? (
+                        <EditPayment
+                            details={shown}
+                            onDone={(saved) => {
+                                setIsEditing(false);
 
-                        <section>
-                            <h3 className="mb-2 text-sm font-medium">
-                                Invoices paid
-                            </h3>
-                            {shown.allocations.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">
-                                    Not applied to any invoice.
-                                </p>
-                            ) : (
-                                <ul className="divide-y rounded-lg border text-sm">
-                                    {shown.allocations.map((allocation) => (
-                                        <AllocationRow
-                                            key={allocation.id}
-                                            allocation={allocation}
-                                            currency={payment.currency}
-                                            canUpdate={
-                                                shown.can.update ?? false
-                                            }
-                                            onChanged={() => load(payment.id)}
+                                if (saved) {
+                                    load(payment.id);
+                                }
+                            }}
+                        />
+                    ) : (
+                        <div className="space-y-6">
+                            <div className="rounded-lg bg-muted/60 p-4">
+                                <div className="text-xs text-muted-foreground">
+                                    Received
+                                </div>
+                                <div className="text-2xl font-semibold tabular-nums">
+                                    {money(payment.amount_in_cents)}
+                                </div>
+                                <dl className="mt-3 divide-y border-t text-sm">
+                                    <Detail
+                                        label="Customer"
+                                        value={
+                                            <Link
+                                                href={showCustomer(
+                                                    payment.customer_id,
+                                                )}
+                                                className="underline-offset-4 hover:underline"
+                                            >
+                                                {payment.customer_name}
+                                            </Link>
+                                        }
+                                    />
+                                    <Detail
+                                        label="Paid on"
+                                        value={formatDate(payment.paid_on)}
+                                    />
+                                    <Detail
+                                        label="Method"
+                                        value={payment.method_label}
+                                    />
+                                    <Detail
+                                        label="Reference"
+                                        value={payment.reference ?? '—'}
+                                    />
+                                    {shown.bank_transaction && (
+                                        <Detail
+                                            label="From bank feed"
+                                            value={[
+                                                shown.bank_transaction.account,
+                                                formatDate(
+                                                    shown.bank_transaction
+                                                        .posted_on,
+                                                ),
+                                            ]
+                                                .filter(Boolean)
+                                                .join(' · ')}
                                         />
-                                    ))}
-                                </ul>
-                            )}
-                        </section>
-
-                        <div className="flex flex-wrap justify-end gap-2">
-                            <Button variant="outline" size="sm" asChild>
-                                <a
-                                    href={receipt.url(payment.id, {
-                                        query: { download: 1 },
-                                    })}
-                                >
-                                    <Download />
-                                    Receipt
-                                </a>
-                            </Button>
-                            {shown.can.update && (
-                                <SendToContactsDialog
-                                    url={SendPaymentReceiptController.url(
-                                        payment.id,
                                     )}
-                                    contacts={shown.contacts}
-                                    title={`Send receipt ${payment.reference_number}`}
-                                    description={`Email the receipt to ${payment.customer_name ?? 'the customer'}'s contacts, with the PDF attached.`}
-                                    trigger="Send receipt"
-                                />
-                            )}
-                            {shown.can.update &&
-                                payment.unallocated_in_cents > 0 && (
-                                    <>
-                                        <Button
-                                            size="sm"
-                                            onClick={() => setIsApplying(true)}
-                                        >
-                                            Apply to invoices
-                                        </Button>
-                                        <RecordPaymentDialog
-                                            customerId={payment.customer_id}
-                                            payment={payment}
-                                            open={isApplying}
-                                            onOpenChange={setIsApplying}
-                                            onRecorded={() => load(payment.id)}
+                                    {payment.unallocated_in_cents > 0 && (
+                                        <Detail
+                                            label="Not applied (credit)"
+                                            value={money(
+                                                payment.unallocated_in_cents,
+                                            )}
                                         />
-                                    </>
+                                    )}
+                                </dl>
+                                {payment.notes && (
+                                    <p className="mt-3 border-t pt-3 text-sm whitespace-pre-line">
+                                        {payment.notes}
+                                    </p>
                                 )}
-                            {shown.can.delete && (
-                                <DeletePayment details={shown} />
-                            )}
-                            {shown.can.update && (
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setIsEditing(true)}
-                                >
-                                    <Pencil />
-                                    Edit
+                            </div>
+
+                            <section>
+                                <h3 className="mb-2 text-sm font-medium">
+                                    Invoices paid
+                                </h3>
+                                {shown.allocations.length === 0 ? (
+                                    <p className="text-sm text-muted-foreground">
+                                        Not applied to any invoice.
+                                    </p>
+                                ) : (
+                                    <ul className="divide-y rounded-lg border text-sm">
+                                        {shown.allocations.map((allocation) => (
+                                            <AllocationRow
+                                                key={allocation.id}
+                                                allocation={allocation}
+                                                currency={payment.currency}
+                                                canUpdate={
+                                                    shown.can.update ?? false
+                                                }
+                                                onChanged={() =>
+                                                    load(payment.id)
+                                                }
+                                            />
+                                        ))}
+                                    </ul>
+                                )}
+                            </section>
+
+                            <div className="flex flex-wrap justify-end gap-2">
+                                <Button variant="outline" size="sm" asChild>
+                                    <a
+                                        href={receipt.url(payment.id, {
+                                            query: { download: 1 },
+                                        })}
+                                    >
+                                        <Download />
+                                        Receipt
+                                    </a>
                                 </Button>
-                            )}
+                                {shown.can.update && (
+                                    <SendToContactsDialog
+                                        url={SendPaymentReceiptController.url(
+                                            payment.id,
+                                        )}
+                                        contacts={shown.contacts}
+                                        title={`Send receipt ${payment.reference_number}`}
+                                        description={`Email the receipt to ${payment.customer_name ?? 'the customer'}'s contacts, with the PDF attached.`}
+                                        trigger="Send receipt"
+                                    />
+                                )}
+                                {shown.can.update &&
+                                    payment.unallocated_in_cents > 0 && (
+                                        <>
+                                            <Button
+                                                size="sm"
+                                                onClick={() =>
+                                                    setIsApplying(true)
+                                                }
+                                            >
+                                                Apply to invoices
+                                            </Button>
+                                            <RecordPaymentDialog
+                                                customerId={payment.customer_id}
+                                                payment={payment}
+                                                open={isApplying}
+                                                onOpenChange={setIsApplying}
+                                                onRecorded={() =>
+                                                    load(payment.id)
+                                                }
+                                            />
+                                        </>
+                                    )}
+                                {shown.can.delete && (
+                                    <DeletePayment details={shown} />
+                                )}
+                                {shown.can.update && (
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => setIsEditing(true)}
+                                    >
+                                        <Pencil />
+                                        Edit
+                                    </Button>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                )}
+                    )}
+                </DialogBody>
             </DialogContent>
         </Dialog>
     );

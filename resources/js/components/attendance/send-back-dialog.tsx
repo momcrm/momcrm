@@ -3,6 +3,7 @@ import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -37,20 +38,24 @@ export default function SendBackDialog({
                     {...reject.form(timesheetId)}
                     options={{ preserveScroll: true }}
                     onSuccess={onClose}
-                    className="space-y-4"
+                    className="gap-4"
                 >
                     {({ errors, processing }) => (
                         <>
-                            <Textarea
-                                name="review_note"
-                                aria-label="Note"
-                                placeholder="What needs fixing, such as a missing day"
-                                rows={3}
-                                maxLength={500}
-                            />
-                            <InputError
-                                message={errors.review_note ?? errors.timesheet}
-                            />
+                            <DialogBody className="space-y-4">
+                                <Textarea
+                                    name="review_note"
+                                    aria-label="Note"
+                                    placeholder="What needs fixing, such as a missing day"
+                                    rows={3}
+                                    maxLength={500}
+                                />
+                                <InputError
+                                    message={
+                                        errors.review_note ?? errors.timesheet
+                                    }
+                                />
+                            </DialogBody>
                             <DialogFooter>
                                 <Button
                                     type="button"

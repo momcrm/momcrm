@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
+    DialogBody,
     DialogClose,
     DialogContent,
     DialogDescription,
@@ -161,32 +162,36 @@ export default function Connectors({
                             method="get"
                             className="space-y-4"
                         >
-                            {choosing.options.map((option) => (
-                                <div
-                                    key={option.key}
-                                    className="flex items-start gap-2.5 rounded-lg border p-3"
-                                >
-                                    <Checkbox
-                                        id={`connector-option-${option.key}`}
-                                        name={option.key}
-                                        value="1"
-                                        className="mt-0.5"
-                                    />
-                                    <div className="grid gap-0.5">
-                                        <Label
-                                            htmlFor={`connector-option-${option.key}`}
-                                            className="text-sm font-medium"
+                            {choosing.options.length > 0 && (
+                                <DialogBody className="space-y-4">
+                                    {choosing.options.map((option) => (
+                                        <div
+                                            key={option.key}
+                                            className="flex items-start gap-2.5 rounded-lg border p-3"
                                         >
-                                            {option.label}
-                                        </Label>
-                                        {option.hint && (
-                                            <p className="text-sm text-muted-foreground">
-                                                {option.hint}
-                                            </p>
-                                        )}
-                                    </div>
-                                </div>
-                            ))}
+                                            <Checkbox
+                                                id={`connector-option-${option.key}`}
+                                                name={option.key}
+                                                value="1"
+                                                className="mt-0.5"
+                                            />
+                                            <div className="grid gap-0.5">
+                                                <Label
+                                                    htmlFor={`connector-option-${option.key}`}
+                                                    className="text-sm font-medium"
+                                                >
+                                                    {option.label}
+                                                </Label>
+                                                {option.hint && (
+                                                    <p className="text-sm text-muted-foreground">
+                                                        {option.hint}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </DialogBody>
+                            )}
                             <DialogFooter className="gap-2">
                                 <DialogClose asChild>
                                     <Button variant="secondary" type="button">

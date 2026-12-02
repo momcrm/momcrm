@@ -4,6 +4,7 @@ import NativeSelect from '@/components/native-select';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -44,74 +45,76 @@ export default function BankAccountFormDialog({
                     {...(account ? update.form(account.id) : store.form())}
                     options={{ preserveScroll: true }}
                     onSuccess={() => onOpenChange(false)}
-                    className="space-y-5"
+                    className="gap-5"
                 >
                     {({ errors, processing }) => (
                         <>
-                            <FormField
-                                id="bank-account-name"
-                                label="Name"
-                                error={errors.name}
-                            >
-                                <Input
-                                    id="bank-account-name"
-                                    name="name"
-                                    defaultValue={account?.name ?? ''}
-                                    placeholder="CBA business cheque"
-                                    required
-                                    autoFocus
-                                />
-                            </FormField>
-                            {!account && kinds.length > 1 && (
+                            <DialogBody className="space-y-5">
                                 <FormField
-                                    id="bank-account-kind"
-                                    label="Files"
-                                    error={errors.kind}
+                                    id="bank-account-name"
+                                    label="Name"
+                                    error={errors.name}
+                                >
+                                    <Input
+                                        id="bank-account-name"
+                                        name="name"
+                                        defaultValue={account?.name ?? ''}
+                                        placeholder="CBA business cheque"
+                                        required
+                                        autoFocus
+                                    />
+                                </FormField>
+                                {!account && kinds.length > 1 && (
+                                    <FormField
+                                        id="bank-account-kind"
+                                        label="Files"
+                                        error={errors.kind}
+                                    >
+                                        <NativeSelect
+                                            id="bank-account-kind"
+                                            name="kind"
+                                            defaultValue={kinds[0]?.value}
+                                        >
+                                            {kinds.map((kind) => (
+                                                <option
+                                                    key={kind.value}
+                                                    value={kind.value}
+                                                >
+                                                    {kind.label}
+                                                </option>
+                                            ))}
+                                        </NativeSelect>
+                                    </FormField>
+                                )}
+                                <FormField
+                                    id="bank-account-currency"
+                                    label="Currency"
+                                    hint={
+                                        account
+                                            ? 'Can’t change once statements are imported.'
+                                            : undefined
+                                    }
+                                    error={errors.currency}
                                 >
                                     <NativeSelect
-                                        id="bank-account-kind"
-                                        name="kind"
-                                        defaultValue={kinds[0]?.value}
+                                        id="bank-account-currency"
+                                        name="currency"
+                                        defaultValue={
+                                            account?.currency ??
+                                            currencies[0]?.value
+                                        }
                                     >
-                                        {kinds.map((kind) => (
+                                        {currencies.map((currency) => (
                                             <option
-                                                key={kind.value}
-                                                value={kind.value}
+                                                key={currency.value}
+                                                value={currency.value}
                                             >
-                                                {kind.label}
+                                                {currency.label}
                                             </option>
                                         ))}
                                     </NativeSelect>
                                 </FormField>
-                            )}
-                            <FormField
-                                id="bank-account-currency"
-                                label="Currency"
-                                hint={
-                                    account
-                                        ? 'Can’t change once statements are imported.'
-                                        : undefined
-                                }
-                                error={errors.currency}
-                            >
-                                <NativeSelect
-                                    id="bank-account-currency"
-                                    name="currency"
-                                    defaultValue={
-                                        account?.currency ??
-                                        currencies[0]?.value
-                                    }
-                                >
-                                    {currencies.map((currency) => (
-                                        <option
-                                            key={currency.value}
-                                            value={currency.value}
-                                        >
-                                            {currency.label}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
-                            </FormField>
+                            </DialogBody>
                             <DialogFooter>
                                 <Button disabled={processing}>
                                     {processing && <Spinner />}

@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
+    DialogBody,
     DialogClose,
     DialogContent,
     DialogDescription,
@@ -255,65 +256,69 @@ export default function Email({
                     >
                         {({ errors, processing }) => (
                             <>
-                                <FormField
-                                    id="mailbox-connector"
-                                    label="Connected account"
-                                    error={errors.connector_id}
-                                >
-                                    <NativeSelect
-                                        id="mailbox-connector"
-                                        name="connector_id"
-                                        value={connectorId}
-                                        onChange={(event) =>
-                                            setConnectorId(event.target.value)
-                                        }
-                                    >
-                                        {connectors.map((item) => (
-                                            <option
-                                                key={item.id}
-                                                value={item.id}
-                                            >
-                                                {item.has_own_mailbox
-                                                    ? item.account
-                                                    : item.name}{' '}
-                                                ({item.type_label})
-                                            </option>
-                                        ))}
-                                    </NativeSelect>
-                                </FormField>
-                                {connector?.shared_mailboxes ? (
+                                <DialogBody className="space-y-4">
                                     <FormField
-                                        id="mailbox-address"
-                                        label={
-                                            connector.has_own_mailbox
-                                                ? 'Shared mailbox address'
-                                                : 'Address'
-                                        }
-                                        hint={
-                                            connector.has_own_mailbox
-                                                ? `Leave empty to add ${connector.account} itself. For a shared mailbox, such as support@yourcompany.com, the account must be able to open it.`
-                                                : `An address on one of ${connector.name}'s domains, such as support@yourcompany.com. Mail sent to it becomes tickets.`
-                                        }
-                                        error={errors.address}
+                                        id="mailbox-connector"
+                                        label="Connected account"
+                                        error={errors.connector_id}
                                     >
-                                        <Input
-                                            id="mailbox-address"
-                                            name="address"
-                                            type="email"
-                                            placeholder={
-                                                connector.has_own_mailbox
-                                                    ? 'Optional'
-                                                    : 'support@yourcompany.com'
+                                        <NativeSelect
+                                            id="mailbox-connector"
+                                            name="connector_id"
+                                            value={connectorId}
+                                            onChange={(event) =>
+                                                setConnectorId(
+                                                    event.target.value,
+                                                )
                                             }
-                                            required={
-                                                !connector.has_own_mailbox
-                                            }
-                                            autoComplete="off"
-                                        />
+                                        >
+                                            {connectors.map((item) => (
+                                                <option
+                                                    key={item.id}
+                                                    value={item.id}
+                                                >
+                                                    {item.has_own_mailbox
+                                                        ? item.account
+                                                        : item.name}{' '}
+                                                    ({item.type_label})
+                                                </option>
+                                            ))}
+                                        </NativeSelect>
                                     </FormField>
-                                ) : (
-                                    <InputError message={errors.address} />
-                                )}
+                                    {connector?.shared_mailboxes ? (
+                                        <FormField
+                                            id="mailbox-address"
+                                            label={
+                                                connector.has_own_mailbox
+                                                    ? 'Shared mailbox address'
+                                                    : 'Address'
+                                            }
+                                            hint={
+                                                connector.has_own_mailbox
+                                                    ? `Leave empty to add ${connector.account} itself. For a shared mailbox, such as support@yourcompany.com, the account must be able to open it.`
+                                                    : `An address on one of ${connector.name}'s domains, such as support@yourcompany.com. Mail sent to it becomes tickets.`
+                                            }
+                                            error={errors.address}
+                                        >
+                                            <Input
+                                                id="mailbox-address"
+                                                name="address"
+                                                type="email"
+                                                placeholder={
+                                                    connector.has_own_mailbox
+                                                        ? 'Optional'
+                                                        : 'support@yourcompany.com'
+                                                }
+                                                required={
+                                                    !connector.has_own_mailbox
+                                                }
+                                                autoComplete="off"
+                                            />
+                                        </FormField>
+                                    ) : (
+                                        <InputError message={errors.address} />
+                                    )}
+                                </DialogBody>
                                 <DialogFooter className="gap-2">
                                     <DialogClose asChild>
                                         <Button

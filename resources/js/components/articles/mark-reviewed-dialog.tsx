@@ -5,6 +5,7 @@ import FormField from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -56,23 +57,25 @@ export default function MarkReviewedDialog({
                     {...review.form(articleId)}
                     options={{ preserveScroll: true }}
                     onSuccess={() => setOpen(false)}
-                    className="space-y-5"
+                    className="gap-5"
                 >
                     {({ errors, processing }) => (
                         <>
-                            <FormField
-                                id="next-review-on"
-                                label="Review again on"
-                                hint="Leave it empty to stop reminding."
-                                error={errors.next_review_on}
-                            >
-                                <Input
+                            <DialogBody className="space-y-5">
+                                <FormField
                                     id="next-review-on"
-                                    name="next_review_on"
-                                    type="date"
-                                    defaultValue={sixMonthsOn()}
-                                />
-                            </FormField>
+                                    label="Review again on"
+                                    hint="Leave it empty to stop reminding."
+                                    error={errors.next_review_on}
+                                >
+                                    <Input
+                                        id="next-review-on"
+                                        name="next_review_on"
+                                        type="date"
+                                        defaultValue={sixMonthsOn()}
+                                    />
+                                </FormField>
+                            </DialogBody>
                             <DialogFooter>
                                 <Button
                                     type="button"

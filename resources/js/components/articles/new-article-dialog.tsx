@@ -5,6 +5,7 @@ import NativeSelect from '@/components/native-select';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -49,90 +50,92 @@ export default function NewArticleDialog({
                         ? `About ${customer.name}. It starts as a draft; publish it when it's ready.`
                         : "It starts as a draft. Publish it when it's ready."}
                 </DialogDescription>
-                <Form {...store.form()} className="space-y-5">
+                <Form {...store.form()} className="gap-5">
                     {({ errors, processing }) => (
                         <>
-                            <FormField
-                                id="article-title"
-                                label="Title"
-                                error={errors.title}
-                            >
-                                <Input
-                                    id="article-title"
-                                    name="title"
-                                    placeholder="Reset a customer's router"
-                                    required
-                                    autoFocus
-                                />
-                            </FormField>
-                            <FormField
-                                id="article-classification"
-                                label="Who can read it"
-                                error={errors.classification}
-                            >
-                                <NativeSelect
-                                    id="article-classification"
-                                    name="classification"
-                                    defaultValue="internal"
-                                >
-                                    {classifications.map((option) => (
-                                        <option
-                                            key={option.value}
-                                            value={option.value}
-                                        >
-                                            {option.label} ·{' '}
-                                            {option.description}
-                                        </option>
-                                    ))}
-                                </NativeSelect>
-                            </FormField>
-                            {customer ? (
-                                <input
-                                    type="hidden"
-                                    name="customer_id"
-                                    value={customer.id}
-                                />
-                            ) : (
-                                customers.length > 0 && (
-                                    <FormField
-                                        id="article-customer"
-                                        label="About a customer"
-                                        error={errors.customer_id}
-                                    >
-                                        <NativeSelect
-                                            id="article-customer"
-                                            name="customer_id"
-                                            defaultValue=""
-                                        >
-                                            <option value="">
-                                                No, for the whole team
-                                            </option>
-                                            {customers.map((option) => (
-                                                <option
-                                                    key={option.id}
-                                                    value={option.id}
-                                                >
-                                                    {option.name}
-                                                </option>
-                                            ))}
-                                        </NativeSelect>
-                                    </FormField>
-                                )
-                            )}
-                            {categories.length > 0 && (
+                            <DialogBody className="space-y-5">
                                 <FormField
-                                    id="article-category"
-                                    label="Category"
-                                    error={errors.category_id}
+                                    id="article-title"
+                                    label="Title"
+                                    error={errors.title}
                                 >
-                                    <CategorySelect
-                                        id="article-category"
-                                        name="category_id"
-                                        categories={categories}
-                                        defaultValue=""
+                                    <Input
+                                        id="article-title"
+                                        name="title"
+                                        placeholder="Reset a customer's router"
+                                        required
+                                        autoFocus
                                     />
                                 </FormField>
-                            )}
+                                <FormField
+                                    id="article-classification"
+                                    label="Who can read it"
+                                    error={errors.classification}
+                                >
+                                    <NativeSelect
+                                        id="article-classification"
+                                        name="classification"
+                                        defaultValue="internal"
+                                    >
+                                        {classifications.map((option) => (
+                                            <option
+                                                key={option.value}
+                                                value={option.value}
+                                            >
+                                                {option.label} ·{' '}
+                                                {option.description}
+                                            </option>
+                                        ))}
+                                    </NativeSelect>
+                                </FormField>
+                                {customer ? (
+                                    <input
+                                        type="hidden"
+                                        name="customer_id"
+                                        value={customer.id}
+                                    />
+                                ) : (
+                                    customers.length > 0 && (
+                                        <FormField
+                                            id="article-customer"
+                                            label="About a customer"
+                                            error={errors.customer_id}
+                                        >
+                                            <NativeSelect
+                                                id="article-customer"
+                                                name="customer_id"
+                                                defaultValue=""
+                                            >
+                                                <option value="">
+                                                    No, for the whole team
+                                                </option>
+                                                {customers.map((option) => (
+                                                    <option
+                                                        key={option.id}
+                                                        value={option.id}
+                                                    >
+                                                        {option.name}
+                                                    </option>
+                                                ))}
+                                            </NativeSelect>
+                                        </FormField>
+                                    )
+                                )}
+                                {categories.length > 0 && (
+                                    <FormField
+                                        id="article-category"
+                                        label="Category"
+                                        error={errors.category_id}
+                                    >
+                                        <CategorySelect
+                                            id="article-category"
+                                            name="category_id"
+                                            categories={categories}
+                                            defaultValue=""
+                                        />
+                                    </FormField>
+                                )}
+                            </DialogBody>
                             <DialogFooter>
                                 <Button
                                     type="button"

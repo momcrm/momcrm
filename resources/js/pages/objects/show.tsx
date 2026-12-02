@@ -21,6 +21,7 @@ import SearchInput from '@/components/search-input';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -324,7 +325,7 @@ export default function ObjectRecords({
             </div>
 
             <Dialog open={creating} onOpenChange={setCreating}>
-                <DialogContent className="max-h-[90vh] overflow-y-auto">
+                <DialogContent className="max-h-[90vh]">
                     <DialogTitle>Add {noun}</DialogTitle>
                     <DialogDescription>
                         Only the name is needed. The rest can be filled in later
@@ -341,50 +342,53 @@ export default function ObjectRecords({
                     >
                         {({ errors, processing }) => (
                             <>
-                                <FormField
-                                    id="record-name"
-                                    label="Name"
-                                    error={errors.name}
-                                >
-                                    <Input
+                                <DialogBody className="space-y-5">
+                                    <FormField
                                         id="record-name"
-                                        name="name"
-                                        maxLength={255}
-                                        required
-                                        autoFocus
-                                    />
-                                </FormField>
-                                {fields.length > 0 && (
-                                    <div className="grid gap-5 sm:grid-cols-2">
-                                        {fields.map((field) => (
-                                            <FormField
-                                                key={field.id}
-                                                id={`record-field-${field.id}`}
-                                                label={field.name}
-                                                hint={
-                                                    field.description ??
-                                                    undefined
-                                                }
-                                                error={customFieldError(
-                                                    errors,
-                                                    field.id,
-                                                )}
-                                            >
-                                                <CustomFieldInput
+                                        label="Name"
+                                        error={errors.name}
+                                    >
+                                        <Input
+                                            id="record-name"
+                                            name="name"
+                                            maxLength={255}
+                                            required
+                                            autoFocus
+                                        />
+                                    </FormField>
+                                    {fields.length > 0 && (
+                                        <div className="grid gap-5 sm:grid-cols-2">
+                                            {fields.map((field) => (
+                                                <FormField
+                                                    key={field.id}
                                                     id={`record-field-${field.id}`}
-                                                    field={field}
-                                                    value={values[field.id]}
-                                                    onChange={(value) =>
-                                                        setValues({
-                                                            ...values,
-                                                            [field.id]: value,
-                                                        })
+                                                    label={field.name}
+                                                    hint={
+                                                        field.description ??
+                                                        undefined
                                                     }
-                                                />
-                                            </FormField>
-                                        ))}
-                                    </div>
-                                )}
+                                                    error={customFieldError(
+                                                        errors,
+                                                        field.id,
+                                                    )}
+                                                >
+                                                    <CustomFieldInput
+                                                        id={`record-field-${field.id}`}
+                                                        field={field}
+                                                        value={values[field.id]}
+                                                        onChange={(value) =>
+                                                            setValues({
+                                                                ...values,
+                                                                [field.id]:
+                                                                    value,
+                                                            })
+                                                        }
+                                                    />
+                                                </FormField>
+                                            ))}
+                                        </div>
+                                    )}
+                                </DialogBody>
                                 <DialogFooter className="gap-2">
                                     <Button
                                         type="button"

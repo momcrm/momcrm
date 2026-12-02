@@ -4,6 +4,7 @@ import RatePricesField from '@/components/rates/rate-prices-field';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -46,36 +47,40 @@ export default function ProductFormDialog({
                 >
                     {({ errors, processing }) => (
                         <>
-                            <FormField
-                                id="product-name"
-                                label="Name"
-                                error={errors.name}
-                            >
-                                <Input
+                            <DialogBody className="space-y-5">
+                                <FormField
                                     id="product-name"
-                                    name="name"
-                                    defaultValue={product?.name ?? ''}
-                                    placeholder="Business laptop setup"
-                                    required
-                                    autoFocus
-                                />
-                            </FormField>
-                            <FormField
-                                id="product-description"
-                                label="Description"
-                                error={errors.description}
-                            >
-                                <Input
+                                    label="Name"
+                                    error={errors.name}
+                                >
+                                    <Input
+                                        id="product-name"
+                                        name="name"
+                                        defaultValue={product?.name ?? ''}
+                                        placeholder="Business laptop setup"
+                                        required
+                                        autoFocus
+                                    />
+                                </FormField>
+                                <FormField
                                     id="product-description"
-                                    name="description"
-                                    defaultValue={product?.description ?? ''}
+                                    label="Description"
+                                    error={errors.description}
+                                >
+                                    <Input
+                                        id="product-description"
+                                        name="description"
+                                        defaultValue={
+                                            product?.description ?? ''
+                                        }
+                                    />
+                                </FormField>
+                                <RatePricesField
+                                    prices={product?.prices}
+                                    currencies={currencies}
+                                    errors={errors}
                                 />
-                            </FormField>
-                            <RatePricesField
-                                prices={product?.prices}
-                                currencies={currencies}
-                                errors={errors}
-                            />
+                            </DialogBody>
                             <DialogFooter>
                                 <Button
                                     type="button"

@@ -6,6 +6,7 @@ import NativeSelect from '@/components/native-select';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -85,109 +86,113 @@ export default function ChargeDialog({
                     {...(charge ? update.form(charge.id) : store.form())}
                     options={{ preserveScroll: true }}
                     onSuccess={() => onOpenChange(false)}
-                    className="space-y-5"
+                    className="gap-5"
                 >
                     {({ errors, processing }) => (
                         <>
-                            <input
-                                type="hidden"
-                                name="customer_id"
-                                value={customerId}
-                            />
-                            {priced.length > 0 && (
-                                <FormField
-                                    id="charge-product"
-                                    label="Product"
-                                    error={errors.product_id}
-                                >
-                                    <NativeSelect
-                                        id="charge-product"
-                                        name="product_id"
-                                        value={productId}
-                                        onChange={(event) =>
-                                            pickProduct(event.target.value)
-                                        }
-                                    >
-                                        <option value="">None, typed in</option>
-                                        {priced.map((product) => (
-                                            <option
-                                                key={product.id}
-                                                value={product.id}
-                                            >
-                                                {product.name}
-                                            </option>
-                                        ))}
-                                    </NativeSelect>
-                                </FormField>
-                            )}
-                            <FormField
-                                id="charge-description"
-                                label="Description"
-                                error={errors.description}
-                            >
-                                <Input
-                                    id="charge-description"
-                                    name="description"
-                                    value={description}
-                                    onChange={(event) =>
-                                        setDescription(event.target.value)
-                                    }
-                                    placeholder="Call-out, 2 hours"
-                                    required
-                                    autoFocus={priced.length === 0}
+                            <DialogBody className="space-y-5">
+                                <input
+                                    type="hidden"
+                                    name="customer_id"
+                                    value={customerId}
                                 />
-                            </FormField>
-                            <div className="grid grid-cols-3 gap-4">
+                                {priced.length > 0 && (
+                                    <FormField
+                                        id="charge-product"
+                                        label="Product"
+                                        error={errors.product_id}
+                                    >
+                                        <NativeSelect
+                                            id="charge-product"
+                                            name="product_id"
+                                            value={productId}
+                                            onChange={(event) =>
+                                                pickProduct(event.target.value)
+                                            }
+                                        >
+                                            <option value="">
+                                                None, typed in
+                                            </option>
+                                            {priced.map((product) => (
+                                                <option
+                                                    key={product.id}
+                                                    value={product.id}
+                                                >
+                                                    {product.name}
+                                                </option>
+                                            ))}
+                                        </NativeSelect>
+                                    </FormField>
+                                )}
                                 <FormField
-                                    id="charge-quantity"
-                                    label="Quantity"
-                                    error={errors.quantity}
+                                    id="charge-description"
+                                    label="Description"
+                                    error={errors.description}
                                 >
                                     <Input
-                                        id="charge-quantity"
-                                        name="quantity"
-                                        type="number"
-                                        min={1}
-                                        defaultValue={charge?.quantity ?? 1}
-                                        required
-                                    />
-                                </FormField>
-                                <FormField
-                                    id="charge-price"
-                                    label={`Price (${currency})`}
-                                    error={errors.unit_price_in_cents}
-                                >
-                                    <Input
-                                        id="charge-price"
-                                        name="unit_price"
-                                        type="number"
-                                        inputMode="decimal"
-                                        step="0.01"
-                                        min="0"
-                                        value={unitPrice}
+                                        id="charge-description"
+                                        name="description"
+                                        value={description}
                                         onChange={(event) =>
-                                            setUnitPrice(event.target.value)
+                                            setDescription(event.target.value)
                                         }
+                                        placeholder="Call-out, 2 hours"
                                         required
+                                        autoFocus={priced.length === 0}
                                     />
                                 </FormField>
-                                <FormField
-                                    id="charge-on"
-                                    label="Date"
-                                    error={errors.charged_on}
-                                >
-                                    <Input
+                                <div className="grid grid-cols-3 gap-4">
+                                    <FormField
+                                        id="charge-quantity"
+                                        label="Quantity"
+                                        error={errors.quantity}
+                                    >
+                                        <Input
+                                            id="charge-quantity"
+                                            name="quantity"
+                                            type="number"
+                                            min={1}
+                                            defaultValue={charge?.quantity ?? 1}
+                                            required
+                                        />
+                                    </FormField>
+                                    <FormField
+                                        id="charge-price"
+                                        label={`Price (${currency})`}
+                                        error={errors.unit_price_in_cents}
+                                    >
+                                        <Input
+                                            id="charge-price"
+                                            name="unit_price"
+                                            type="number"
+                                            inputMode="decimal"
+                                            step="0.01"
+                                            min="0"
+                                            value={unitPrice}
+                                            onChange={(event) =>
+                                                setUnitPrice(event.target.value)
+                                            }
+                                            required
+                                        />
+                                    </FormField>
+                                    <FormField
                                         id="charge-on"
-                                        name="charged_on"
-                                        type="date"
-                                        defaultValue={
-                                            charge?.charged_on ?? today()
-                                        }
-                                        required
-                                    />
-                                </FormField>
-                            </div>
-                            <InputError message={errors.charge} />
+                                        label="Date"
+                                        error={errors.charged_on}
+                                    >
+                                        <Input
+                                            id="charge-on"
+                                            name="charged_on"
+                                            type="date"
+                                            defaultValue={
+                                                charge?.charged_on ?? today()
+                                            }
+                                            required
+                                        />
+                                    </FormField>
+                                </div>
+                                <InputError message={errors.charge} />
+                            </DialogBody>
                             <DialogFooter>
                                 <Button disabled={processing}>
                                     {processing && <Spinner />}

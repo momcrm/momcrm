@@ -2,6 +2,7 @@ import * as SheetPrimitive from "@radix-ui/react-dialog"
 import { XIcon } from "lucide-react"
 import * as React from "react"
 
+import { trackPointer } from "@/lib/pointer"
 import { cn } from "@/lib/utils"
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
@@ -42,18 +43,129 @@ function SheetOverlay({
   )
 }
 
+const MIN_SHEET_WIDTH = 360
+/** How much of the page a widened sheet leaves showing. */
+const SHEET_GUTTER = 48
+const KEYBOARD_STEP = 32
+
+function readStoredWidth(key: string | undefined): number | null {
+  if (!key) {
+    return null
+  }
+
+  try {
+    const width = Number(window.localStorage.getItem(key))
+
+    return Number.isFinite(width) && width > 0 ? width : null
+  } catch {
+    return null
+  }
+}
+
+function storeWidth(key: string | undefined, width: number | null): void {
+  if (!key) {
+    return
+  }
+
+  try {
+    if (width === null) {
+      window.localStorage.removeItem(key)
+    } else {
+      window.localStorage.setItem(key, String(Math.round(width)))
+    }
+  } catch {
+    // The width just isn't remembered.
+  }
+}
+
+/**
+ * A panel that slides in from one side. A left or right sheet can be made
+ * `resizable`: dragging its inner edge (or using the arrow keys on it) sets
+ * its width, double-clicking the edge resets it, and `widthStorageKey`
+ * remembers the width in this browser.
+ */
 function SheetContent({
   className,
   children,
   side = "right",
+  resizable = false,
+  widthStorageKey,
+  style,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
+  resizable?: boolean
+  widthStorageKey?: string
 }) {
+  const contentRef = React.useRef<HTMLDivElement>(null)
+  const canResize = resizable && (side === "left" || side === "right")
+  const [width, setWidth] = React.useState<number | null>(() =>
+    canResize && typeof window !== "undefined"
+      ? readStoredWidth(widthStorageKey)
+      : null
+  )
+  const widthRef = React.useRef(width)
+  /** Dragging away from the page widens the sheet. */
+  const direction = side === "right" ? -1 : 1
+
+  const resizeTo = (next: number | null) => {
+    const clamped =
+      next === null
+        ? null
+        : Math.min(
+            Math.max(next, MIN_SHEET_WIDTH),
+            Math.max(MIN_SHEET_WIDTH, window.innerWidth - SHEET_GUTTER)
+          )
+
+    widthRef.current = clamped
+    setWidth(clamped)
+
+    return clamped
+  }
+
+  const startResize = (event: React.PointerEvent<HTMLDivElement>) => {
+    const content = contentRef.current
+
+    if (!content || event.button !== 0) {
+      return
+    }
+
+    event.preventDefault()
+    const startWidth = content.getBoundingClientRect().width
+
+    trackPointer(
+      event,
+      "ew-resize",
+      (dx) => resizeTo(startWidth + direction * dx),
+      () => storeWidth(widthStorageKey, widthRef.current)
+    )
+  }
+
+  const resizeWithKeys = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const content = contentRef.current
+    /** Which way the edge moves: the width follows it as when dragging. */
+    const step =
+      event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0
+
+    if (!content || step === 0) {
+      return
+    }
+
+    event.preventDefault()
+    storeWidth(
+      widthStorageKey,
+      resizeTo(
+        content.getBoundingClientRect().width +
+          direction * step * KEYBOARD_STEP
+      )
+    )
+  }
+
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
+        ref={contentRef}
         data-slot="sheet-content"
         className={cn(
           "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500",
@@ -65,8 +177,16 @@ function SheetContent({
             "data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b",
           side === "bottom" &&
             "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto border-t",
-          className
+          className,
+          canResize &&
+            width !== null &&
+            "sm:w-[min(var(--sheet-width),calc(100vw-3rem))] sm:max-w-none"
         )}
+        style={
+          canResize && width !== null
+            ? ({ ...style, "--sheet-width": `${width}px` } as React.CSSProperties)
+            : style
+        }
         {...props}
       >
         {children}
@@ -74,6 +194,27 @@ function SheetContent({
           <XIcon strokeWidth={1.8} />
           <span className="sr-only">Close</span>
         </SheetPrimitive.Close>
+        {canResize && (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize"
+            tabIndex={0}
+            data-slot="sheet-resize-handle"
+            className={cn(
+              "group absolute inset-y-0 z-20 hidden w-3 cursor-ew-resize touch-none outline-none sm:block",
+              side === "right" ? "-left-1.5" : "-right-1.5"
+            )}
+            onPointerDown={startResize}
+            onDoubleClick={() => {
+              resizeTo(null)
+              storeWidth(widthStorageKey, null)
+            }}
+            onKeyDown={resizeWithKeys}
+          >
+            <span className="bg-primary/50 mx-auto block h-full w-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100" />
+          </div>
+        )}
       </SheetPrimitive.Content>
     </SheetPortal>
   )

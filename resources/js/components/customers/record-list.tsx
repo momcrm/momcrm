@@ -12,13 +12,21 @@ export type RecordListItem = {
 /**
  * A bordered list of linked rows, used for a customer's locations, assets and services.
  */
-export default function RecordList({ items }: { items: RecordListItem[] }) {
+export default function RecordList({
+    items,
+    preserveScroll = false,
+}: {
+    items: RecordListItem[];
+    /** Keep the scroll position, for rows that open a dialog over the list. */
+    preserveScroll?: boolean;
+}) {
     return (
         <ul className="divide-y rounded-lg border">
             {items.map((item) => (
                 <li key={item.id}>
                     <Link
                         href={item.href}
+                        preserveScroll={preserveScroll}
                         className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-accent"
                     >
                         <div className="min-w-0">

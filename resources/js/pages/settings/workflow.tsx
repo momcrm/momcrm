@@ -21,6 +21,7 @@ import { priorityIcons } from '@/components/tickets/ticket-meta';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -566,20 +567,24 @@ function ArchiveChoiceDialog({
                         : `It won't be offered any more. The ${usageCount(choice.usage)} that ${choice.usage === 1 ? 'uses it keeps' : 'use it keep'} it${replacements.length > 0 ? `, unless you move ${choice.usage === 1 ? 'it' : 'them'}` : ''}.`}
                 </DialogDescription>
                 {choice.usage > 0 && replacements.length > 0 && (
-                    <NativeSelect
-                        aria-label="Tickets that use it"
-                        value={replacementId}
-                        onChange={(event) =>
-                            setReplacementId(event.target.value)
-                        }
-                    >
-                        <option value="">Leave them in {choice.name}</option>
-                        {replacements.map((item) => (
-                            <option key={item.id} value={item.id}>
-                                Move them to {item.name}
+                    <DialogBody>
+                        <NativeSelect
+                            aria-label="Tickets that use it"
+                            value={replacementId}
+                            onChange={(event) =>
+                                setReplacementId(event.target.value)
+                            }
+                        >
+                            <option value="">
+                                Leave them in {choice.name}
                             </option>
-                        ))}
-                    </NativeSelect>
+                            {replacements.map((item) => (
+                                <option key={item.id} value={item.id}>
+                                    Move them to {item.name}
+                                </option>
+                            ))}
+                        </NativeSelect>
+                    </DialogBody>
                 )}
                 <DialogFooter className="gap-2">
                     <Button variant="ghost" onClick={() => onOpenChange(false)}>

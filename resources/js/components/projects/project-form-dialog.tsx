@@ -10,6 +10,7 @@ import { LabelField } from '@/components/labels';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -55,7 +56,7 @@ export default function ProjectFormDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+            <DialogContent className="max-h-[90vh] sm:max-w-xl">
                 <DialogTitle>
                     {project ? 'Project settings' : 'New project'}
                 </DialogTitle>
@@ -75,243 +76,263 @@ export default function ProjectFormDialog({
                 >
                     {({ processing, errors }) => (
                         <>
-                            <div className="flex items-start gap-3">
-                                <ProjectIcon
-                                    icon={icon}
-                                    hue={hue ?? null}
-                                    size="lg"
-                                />
-                                <div className="flex-1">
+                            <DialogBody className="space-y-5">
+                                <div className="flex items-start gap-3">
+                                    <ProjectIcon
+                                        icon={icon}
+                                        hue={hue ?? null}
+                                        size="lg"
+                                    />
+                                    <div className="flex-1">
+                                        <FormField
+                                            id="project-name"
+                                            label="Name"
+                                            error={errors.name}
+                                        >
+                                            <Input
+                                                id="project-name"
+                                                name="name"
+                                                defaultValue={project?.name}
+                                                placeholder="Office refit"
+                                                required
+                                                autoFocus
+                                            />
+                                        </FormField>
+                                    </div>
+                                </div>
+
+                                <div className="grid gap-5 sm:grid-cols-2">
+                                    <Field label="Colour">
+                                        <HuePicker
+                                            name="hue"
+                                            value={hue}
+                                            onChange={setHue}
+                                        />
+                                    </Field>
+                                    <Field label="Icon">
+                                        <input
+                                            type="hidden"
+                                            name="icon"
+                                            value={icon}
+                                        />
+                                        <div className="flex flex-wrap gap-1">
+                                            {Object.entries(projectIcons).map(
+                                                ([name, Icon]) => (
+                                                    <button
+                                                        key={name}
+                                                        type="button"
+                                                        aria-label={name}
+                                                        aria-pressed={
+                                                            icon === name
+                                                        }
+                                                        onClick={() =>
+                                                            setIcon(name)
+                                                        }
+                                                        className={cn(
+                                                            'flex size-7 items-center justify-center rounded-md border text-muted-foreground',
+                                                            icon === name &&
+                                                                'border-primary bg-primary/8 text-foreground',
+                                                        )}
+                                                    >
+                                                        <Icon className="size-3.5" />
+                                                    </button>
+                                                ),
+                                            )}
+                                        </div>
+                                    </Field>
+                                </div>
+
+                                <FormField
+                                    id="project-description"
+                                    label="Description"
+                                    error={errors.description}
+                                >
+                                    <Textarea
+                                        id="project-description"
+                                        name="description"
+                                        rows={3}
+                                        defaultValue={
+                                            project?.description ?? ''
+                                        }
+                                    />
+                                </FormField>
+
+                                <div className="grid gap-5 sm:grid-cols-2">
+                                    <Select
+                                        id="project-status"
+                                        name="status"
+                                        label="Status"
+                                        value={project?.status ?? 'planning'}
+                                        choices={options.statuses}
+                                        error={errors.status}
+                                    />
+                                    {canChangeVisibility && (
+                                        <Select
+                                            id="project-visibility"
+                                            name="visibility"
+                                            label="Who can see it"
+                                            value={
+                                                project?.visibility ?? 'open'
+                                            }
+                                            choices={options.visibilities}
+                                            error={errors.visibility}
+                                        />
+                                    )}
+                                    <Select
+                                        id="project-customer"
+                                        name="customer_id"
+                                        label="Customer"
+                                        value={project?.customer_id ?? ''}
+                                        empty="Internal project"
+                                        choices={options.customers.map(
+                                            (customer) => ({
+                                                value: customer.id,
+                                                label: customer.name,
+                                            }),
+                                        )}
+                                        error={errors.customer_id}
+                                    />
+                                    <Select
+                                        id="project-lead"
+                                        name="lead_id"
+                                        label="Lead"
+                                        value={project?.lead_id ?? ''}
+                                        empty="Me"
+                                        choices={options.members.map(
+                                            (member) => ({
+                                                value: member.id,
+                                                label: member.name,
+                                            }),
+                                        )}
+                                        error={errors.lead_id}
+                                    />
+                                    {options.groups.length > 0 && (
+                                        <Select
+                                            id="project-group"
+                                            name="group_id"
+                                            label="Group"
+                                            value={project?.group_id ?? ''}
+                                            empty="No group"
+                                            choices={options.groups.map(
+                                                (group) => ({
+                                                    value: group.id,
+                                                    label: group.name,
+                                                }),
+                                            )}
+                                            error={errors.group_id}
+                                        />
+                                    )}
+                                </div>
+
+                                <div className="grid gap-5 sm:grid-cols-2">
                                     <FormField
-                                        id="project-name"
-                                        label="Name"
-                                        error={errors.name}
+                                        id="project-starts-on"
+                                        label="Start date"
+                                        error={errors.starts_on}
                                     >
                                         <Input
-                                            id="project-name"
-                                            name="name"
-                                            defaultValue={project?.name}
-                                            placeholder="Office refit"
-                                            required
-                                            autoFocus
+                                            id="project-starts-on"
+                                            name="starts_on"
+                                            type="date"
+                                            defaultValue={
+                                                project?.starts_on ?? ''
+                                            }
+                                        />
+                                    </FormField>
+                                    <FormField
+                                        id="project-due-on"
+                                        label="Due date"
+                                        error={errors.due_on}
+                                    >
+                                        <Input
+                                            id="project-due-on"
+                                            name="due_on"
+                                            type="date"
+                                            defaultValue={project?.due_on ?? ''}
                                         />
                                     </FormField>
                                 </div>
-                            </div>
 
-                            <div className="grid gap-5 sm:grid-cols-2">
-                                <Field label="Colour">
-                                    <HuePicker
-                                        name="hue"
-                                        value={hue}
-                                        onChange={setHue}
-                                    />
-                                </Field>
-                                <Field label="Icon">
-                                    <input
-                                        type="hidden"
-                                        name="icon"
-                                        value={icon}
-                                    />
-                                    <div className="flex flex-wrap gap-1">
-                                        {Object.entries(projectIcons).map(
-                                            ([name, Icon]) => (
-                                                <button
-                                                    key={name}
-                                                    type="button"
-                                                    aria-label={name}
-                                                    aria-pressed={icon === name}
-                                                    onClick={() =>
-                                                        setIcon(name)
-                                                    }
-                                                    className={cn(
-                                                        'flex size-7 items-center justify-center rounded-md border text-muted-foreground',
-                                                        icon === name &&
-                                                            'border-primary bg-primary/8 text-foreground',
-                                                    )}
-                                                >
-                                                    <Icon className="size-3.5" />
-                                                </button>
-                                            ),
-                                        )}
-                                    </div>
-                                </Field>
-                            </div>
-
-                            <FormField
-                                id="project-description"
-                                label="Description"
-                                error={errors.description}
-                            >
-                                <Textarea
-                                    id="project-description"
-                                    name="description"
-                                    rows={3}
-                                    defaultValue={project?.description ?? ''}
+                                <LabelField
+                                    selected={labelIds}
+                                    onChange={setLabelIds}
+                                    error={
+                                        errors.label_ids ??
+                                        errors['label_ids.0']
+                                    }
                                 />
-                            </FormField>
 
-                            <div className="grid gap-5 sm:grid-cols-2">
-                                <Select
-                                    id="project-status"
-                                    name="status"
-                                    label="Status"
-                                    value={project?.status ?? 'planning'}
-                                    choices={options.statuses}
-                                    error={errors.status}
-                                />
-                                {canChangeVisibility && (
-                                    <Select
-                                        id="project-visibility"
-                                        name="visibility"
-                                        label="Who can see it"
-                                        value={project?.visibility ?? 'open'}
-                                        choices={options.visibilities}
-                                        error={errors.visibility}
+                                <div className="grid gap-5 empty:hidden sm:grid-cols-2">
+                                    <CustomFieldsFormFields
+                                        target="project"
+                                        values={project?.custom_fields}
+                                        errors={errors}
                                     />
-                                )}
-                                <Select
-                                    id="project-customer"
-                                    name="customer_id"
-                                    label="Customer"
-                                    value={project?.customer_id ?? ''}
-                                    empty="Internal project"
-                                    choices={options.customers.map(
-                                        (customer) => ({
-                                            value: customer.id,
-                                            label: customer.name,
-                                        }),
+                                </div>
+
+                                {canManageMembers &&
+                                    options.members.length > 1 && (
+                                        <Field label="Members">
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {options.members.map(
+                                                    (member) => {
+                                                        const isMember =
+                                                            memberIds.includes(
+                                                                member.id,
+                                                            );
+
+                                                        return (
+                                                            <button
+                                                                key={member.id}
+                                                                type="button"
+                                                                aria-pressed={
+                                                                    isMember
+                                                                }
+                                                                onClick={() =>
+                                                                    setMemberIds(
+                                                                        isMember
+                                                                            ? memberIds.filter(
+                                                                                  (
+                                                                                      id,
+                                                                                  ) =>
+                                                                                      id !==
+                                                                                      member.id,
+                                                                              )
+                                                                            : [
+                                                                                  ...memberIds,
+                                                                                  member.id,
+                                                                              ],
+                                                                    )
+                                                                }
+                                                                className={cn(
+                                                                    'rounded-full border px-2.5 py-0.5 text-xs',
+                                                                    isMember
+                                                                        ? 'border-primary/30 bg-primary/8 text-foreground'
+                                                                        : 'text-muted-foreground',
+                                                                )}
+                                                            >
+                                                                {member.name}
+                                                            </button>
+                                                        );
+                                                    },
+                                                )}
+                                            </div>
+                                            <input
+                                                type="hidden"
+                                                name="members_sent"
+                                                value="1"
+                                            />
+                                            {memberIds.map((id) => (
+                                                <input
+                                                    key={id}
+                                                    type="hidden"
+                                                    name="member_ids[]"
+                                                    value={id}
+                                                />
+                                            ))}
+                                        </Field>
                                     )}
-                                    error={errors.customer_id}
-                                />
-                                <Select
-                                    id="project-lead"
-                                    name="lead_id"
-                                    label="Lead"
-                                    value={project?.lead_id ?? ''}
-                                    empty="Me"
-                                    choices={options.members.map((member) => ({
-                                        value: member.id,
-                                        label: member.name,
-                                    }))}
-                                    error={errors.lead_id}
-                                />
-                                {options.groups.length > 0 && (
-                                    <Select
-                                        id="project-group"
-                                        name="group_id"
-                                        label="Group"
-                                        value={project?.group_id ?? ''}
-                                        empty="No group"
-                                        choices={options.groups.map(
-                                            (group) => ({
-                                                value: group.id,
-                                                label: group.name,
-                                            }),
-                                        )}
-                                        error={errors.group_id}
-                                    />
-                                )}
-                            </div>
-
-                            <div className="grid gap-5 sm:grid-cols-2">
-                                <FormField
-                                    id="project-starts-on"
-                                    label="Start date"
-                                    error={errors.starts_on}
-                                >
-                                    <Input
-                                        id="project-starts-on"
-                                        name="starts_on"
-                                        type="date"
-                                        defaultValue={project?.starts_on ?? ''}
-                                    />
-                                </FormField>
-                                <FormField
-                                    id="project-due-on"
-                                    label="Due date"
-                                    error={errors.due_on}
-                                >
-                                    <Input
-                                        id="project-due-on"
-                                        name="due_on"
-                                        type="date"
-                                        defaultValue={project?.due_on ?? ''}
-                                    />
-                                </FormField>
-                            </div>
-
-                            <LabelField
-                                selected={labelIds}
-                                onChange={setLabelIds}
-                                error={
-                                    errors.label_ids ?? errors['label_ids.0']
-                                }
-                            />
-
-                            <div className="grid gap-5 empty:hidden sm:grid-cols-2">
-                                <CustomFieldsFormFields
-                                    target="project"
-                                    values={project?.custom_fields}
-                                    errors={errors}
-                                />
-                            </div>
-
-                            {canManageMembers && options.members.length > 1 && (
-                                <Field label="Members">
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {options.members.map((member) => {
-                                            const isMember = memberIds.includes(
-                                                member.id,
-                                            );
-
-                                            return (
-                                                <button
-                                                    key={member.id}
-                                                    type="button"
-                                                    aria-pressed={isMember}
-                                                    onClick={() =>
-                                                        setMemberIds(
-                                                            isMember
-                                                                ? memberIds.filter(
-                                                                      (id) =>
-                                                                          id !==
-                                                                          member.id,
-                                                                  )
-                                                                : [
-                                                                      ...memberIds,
-                                                                      member.id,
-                                                                  ],
-                                                        )
-                                                    }
-                                                    className={cn(
-                                                        'rounded-full border px-2.5 py-0.5 text-xs',
-                                                        isMember
-                                                            ? 'border-primary/30 bg-primary/8 text-foreground'
-                                                            : 'text-muted-foreground',
-                                                    )}
-                                                >
-                                                    {member.name}
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                    <input
-                                        type="hidden"
-                                        name="members_sent"
-                                        value="1"
-                                    />
-                                    {memberIds.map((id) => (
-                                        <input
-                                            key={id}
-                                            type="hidden"
-                                            name="member_ids[]"
-                                            value={id}
-                                        />
-                                    ))}
-                                </Field>
-                            )}
-
+                            </DialogBody>
                             <DialogFooter>
                                 <Button
                                     type="button"

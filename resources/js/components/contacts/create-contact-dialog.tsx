@@ -12,6 +12,7 @@ import { useCreateCustomer } from '@/components/customers/create-customer-dialog
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogTitle,
@@ -82,7 +83,7 @@ export function CreateContactProvider({ children }: { children: ReactNode }) {
                 open={defaults !== null}
                 onOpenChange={(open) => !open && close()}
             >
-                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+                <DialogContent className="max-h-[90vh] sm:max-w-xl">
                     <DialogTitle>New contact</DialogTitle>
                     <DialogDescription>
                         Add the person you deal with at a customer.
@@ -111,7 +112,7 @@ export function CreateContactProvider({ children }: { children: ReactNode }) {
 
 function LoadingBody() {
     return (
-        <div className="space-y-4">
+        <DialogBody className="space-y-4">
             <Skeleton className="h-control-md w-full" />
             <div className="grid gap-4 sm:grid-cols-2">
                 <Skeleton className="h-control-md w-full" />
@@ -119,7 +120,7 @@ function LoadingBody() {
                 <Skeleton className="h-control-md w-full" />
                 <Skeleton className="h-control-md w-full" />
             </div>
-        </div>
+        </DialogBody>
     );
 }
 
@@ -127,7 +128,7 @@ function NoCustomers({ onDone }: { onDone: () => void }) {
     const { openCreateCustomer } = useCreateCustomer();
 
     return (
-        <div className="space-y-3 text-sm text-muted-foreground">
+        <DialogBody className="space-y-3 text-sm text-muted-foreground">
             <p>Every contact works for a customer. Add one first.</p>
             <Button
                 size="sm"
@@ -138,6 +139,6 @@ function NoCustomers({ onDone }: { onDone: () => void }) {
             >
                 Add customer
             </Button>
-        </div>
+        </DialogBody>
     );
 }

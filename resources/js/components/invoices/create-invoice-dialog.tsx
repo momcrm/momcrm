@@ -100,7 +100,10 @@ export function CreateInvoiceProvider({ children }: { children: ReactNode }) {
                 onOpenChange={(open) => !open && close()}
             >
                 <DialogContent className="flex max-h-[92vh] flex-col gap-0 overflow-hidden p-0 pt-0 sm:max-w-3xl [&>[data-slot=dialog-close-button]]:top-[19.5px] [&>[data-slot=dialog-close-button]]:right-5">
-                    <div className="shrink-0 border-b px-5 py-3.5 pr-14">
+                    <div
+                        data-dialog-drag-handle
+                        className="shrink-0 border-b px-5 py-3.5 pr-14"
+                    >
                         <DialogTitle>New invoice</DialogTitle>
                         <DialogDescription>
                             It's saved as a draft until you mark it sent.

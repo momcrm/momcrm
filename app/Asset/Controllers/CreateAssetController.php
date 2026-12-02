@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace App\Asset\Controllers;
 
-use App\Asset\AssetStatusEnum;
 use App\Customer\Actions\FindCustomer;
 use App\Customer\Exceptions\CouldNotFindCustomer;
-use App\Location\Actions\FindLocation;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 
+/**
+ * Assets are added in a dialog on the customer's Assets tab, so this opens
+ * that tab with the dialog showing.
+ */
 final class CreateAssetController
 {
     /**
      * @throws CouldNotFindCustomer
      */
-    public function __invoke(Request $request, string $customer): Response
+    public function __invoke(Request $request, string $customer): RedirectResponse
     {
         $found = FindCustomer::byIdForTeam($customer, $request->user()?->current_team_id);
 
@@ -25,10 +26,6 @@ final class CreateAssetController
             throw CouldNotFindCustomer::notFound();
         }
 
-        return Inertia::render('assets/create', [
-            'customer' => $found->toSummary(),
-            'locations' => FindLocation::optionsForCustomer($found->getId()->toString(), $found->getTeamId()->toString()),
-            'statuses' => AssetStatusEnum::options(),
-        ]);
+        return to_route('customers.assets', [$found->getId()->toString(), 'new' => 1]);
     }
 }

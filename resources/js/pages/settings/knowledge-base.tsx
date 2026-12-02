@@ -10,6 +10,7 @@ import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -49,41 +50,43 @@ function CategoryDialog({
                 >
                     {({ errors, processing }) => (
                         <>
-                            <FormField
-                                id="category-name"
-                                label="Name"
-                                error={errors.name}
-                            >
-                                <Input
+                            <DialogBody className="space-y-5">
+                                <FormField
                                     id="category-name"
-                                    name="name"
-                                    defaultValue={category?.name ?? ''}
-                                    placeholder="Networking"
-                                    required
-                                    autoFocus
-                                />
-                            </FormField>
-                            <FormField
-                                id="category-parent"
-                                label="Inside"
-                                error={errors.parent_id}
-                            >
-                                <CategorySelect
+                                    label="Name"
+                                    error={errors.name}
+                                >
+                                    <Input
+                                        id="category-name"
+                                        name="name"
+                                        defaultValue={category?.name ?? ''}
+                                        placeholder="Networking"
+                                        required
+                                        autoFocus
+                                    />
+                                </FormField>
+                                <FormField
                                     id="category-parent"
-                                    name="parent_id"
-                                    categories={categories}
-                                    emptyLabel="Nothing (a top category)"
-                                    defaultValue={category?.parent_id ?? ''}
-                                    excludeIds={
-                                        category
-                                            ? categoryWithDescendants(
-                                                  category.id,
-                                                  categories,
-                                              )
-                                            : undefined
-                                    }
-                                />
-                            </FormField>
+                                    label="Inside"
+                                    error={errors.parent_id}
+                                >
+                                    <CategorySelect
+                                        id="category-parent"
+                                        name="parent_id"
+                                        categories={categories}
+                                        emptyLabel="Nothing (a top category)"
+                                        defaultValue={category?.parent_id ?? ''}
+                                        excludeIds={
+                                            category
+                                                ? categoryWithDescendants(
+                                                      category.id,
+                                                      categories,
+                                                  )
+                                                : undefined
+                                        }
+                                    />
+                                </FormField>
+                            </DialogBody>
                             <DialogFooter>
                                 <Button
                                     type="button"

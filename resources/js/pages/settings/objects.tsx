@@ -23,6 +23,7 @@ import HuePicker from '@/components/hue-picker';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -400,7 +401,7 @@ function ObjectDialog({
 
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-h-[90vh]">
                 <DialogTitle>
                     {object ? 'Edit object' : 'New object'}
                 </DialogTitle>
@@ -424,91 +425,102 @@ function ObjectDialog({
                 >
                     {({ errors, processing }) => (
                         <>
-                            <div className="grid gap-5 sm:grid-cols-2">
-                                <FormField
-                                    id="object-name"
-                                    label="One is called"
-                                    error={errors.name}
-                                >
-                                    <Input
+                            <DialogBody className="space-y-5">
+                                <div className="grid gap-5 sm:grid-cols-2">
+                                    <FormField
                                         id="object-name"
-                                        value={name}
-                                        onChange={(event) =>
-                                            setName(event.target.value)
-                                        }
-                                        maxLength={50}
-                                        placeholder="Vehicle"
-                                        required
-                                        autoFocus
-                                    />
-                                </FormField>
+                                        label="One is called"
+                                        error={errors.name}
+                                    >
+                                        <Input
+                                            id="object-name"
+                                            value={name}
+                                            onChange={(event) =>
+                                                setName(event.target.value)
+                                            }
+                                            maxLength={50}
+                                            placeholder="Vehicle"
+                                            required
+                                            autoFocus
+                                        />
+                                    </FormField>
+                                    <FormField
+                                        id="object-name-plural"
+                                        label="Several are called"
+                                        error={errors.name_plural}
+                                    >
+                                        <Input
+                                            id="object-name-plural"
+                                            value={namePlural}
+                                            onChange={(event) =>
+                                                setNamePlural(
+                                                    event.target.value,
+                                                )
+                                            }
+                                            maxLength={50}
+                                            placeholder="Vehicles"
+                                            required
+                                        />
+                                    </FormField>
+                                </div>
+
                                 <FormField
-                                    id="object-name-plural"
-                                    label="Several are called"
-                                    error={errors.name_plural}
+                                    id="object-description"
+                                    label="Description"
+                                    hint="Optional. Shown above the object's list."
+                                    error={errors.description}
                                 >
                                     <Input
-                                        id="object-name-plural"
-                                        value={namePlural}
+                                        id="object-description"
+                                        value={description}
                                         onChange={(event) =>
-                                            setNamePlural(event.target.value)
+                                            setDescription(event.target.value)
                                         }
-                                        maxLength={50}
-                                        placeholder="Vehicles"
-                                        required
+                                        maxLength={255}
                                     />
                                 </FormField>
-                            </div>
 
-                            <FormField
-                                id="object-description"
-                                label="Description"
-                                hint="Optional. Shown above the object's list."
-                                error={errors.description}
-                            >
-                                <Input
-                                    id="object-description"
-                                    value={description}
-                                    onChange={(event) =>
-                                        setDescription(event.target.value)
-                                    }
-                                    maxLength={255}
-                                />
-                            </FormField>
-
-                            <div className="grid gap-5 sm:grid-cols-2">
-                                <div className="grid content-start gap-1.5">
-                                    <span className="text-sm font-medium">
-                                        Colour
-                                    </span>
-                                    <HuePicker value={hue} onChange={setHue} />
-                                </div>
-                                <div className="grid content-start gap-1.5">
-                                    <span className="text-sm font-medium">
-                                        Icon
-                                    </span>
-                                    <div className="flex flex-wrap gap-1">
-                                        {Object.entries(objectIcons).map(
-                                            ([key, Icon]) => (
-                                                <button
-                                                    key={key}
-                                                    type="button"
-                                                    aria-label={key}
-                                                    aria-pressed={icon === key}
-                                                    onClick={() => setIcon(key)}
-                                                    className={cn(
-                                                        'flex size-7 items-center justify-center rounded-md border text-muted-foreground',
-                                                        icon === key &&
-                                                            'border-primary bg-primary/8 text-foreground',
-                                                    )}
-                                                >
-                                                    <Icon className="size-3.5" />
-                                                </button>
-                                            ),
-                                        )}
+                                <div className="grid gap-5 sm:grid-cols-2">
+                                    <div className="grid content-start gap-1.5">
+                                        <span className="text-sm font-medium">
+                                            Colour
+                                        </span>
+                                        <HuePicker
+                                            value={hue}
+                                            onChange={setHue}
+                                        />
+                                    </div>
+                                    <div className="grid content-start gap-1.5">
+                                        <span className="text-sm font-medium">
+                                            Icon
+                                        </span>
+                                        <div className="flex flex-wrap gap-1">
+                                            {Object.entries(objectIcons).map(
+                                                ([key, Icon]) => (
+                                                    <button
+                                                        key={key}
+                                                        type="button"
+                                                        aria-label={key}
+                                                        aria-pressed={
+                                                            icon === key
+                                                        }
+                                                        onClick={() =>
+                                                            setIcon(key)
+                                                        }
+                                                        className={cn(
+                                                            'flex size-7 items-center justify-center rounded-md border text-muted-foreground',
+                                                            icon === key &&
+                                                                'border-primary bg-primary/8 text-foreground',
+                                                        )}
+                                                    >
+                                                        <Icon className="size-3.5" />
+                                                    </button>
+                                                ),
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            </DialogBody>
 
                             <DialogFooter className="gap-2">
                                 <Button

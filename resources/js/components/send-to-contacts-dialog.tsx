@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
+    DialogBody,
     DialogClose,
     DialogContent,
     DialogDescription,
@@ -87,47 +88,55 @@ export default function SendToContactsDialog({
                 <DialogContent>
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>{description}</DialogDescription>
-                    {contacts.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">
-                            None of this customer's contacts has an email
-                            address. Add one to a contact first.
-                        </p>
-                    ) : (
-                        <ul className="space-y-2">
-                            {contacts.map((contact) => (
-                                <li
-                                    key={contact.id}
-                                    className="flex items-center gap-2"
-                                >
-                                    <Checkbox
-                                        id={`recipient-${contact.id}`}
-                                        checked={chosen.includes(contact.id)}
-                                        onCheckedChange={(checked) =>
-                                            setChosen((current) =>
-                                                checked === true
-                                                    ? [...current, contact.id]
-                                                    : current.filter(
-                                                          (id) =>
-                                                              id !== contact.id,
-                                                      ),
-                                            )
-                                        }
-                                    />
-                                    <Label
-                                        htmlFor={`recipient-${contact.id}`}
-                                        className="font-normal"
+                    <DialogBody className="space-y-3.5">
+                        {contacts.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">
+                                None of this customer's contacts has an email
+                                address. Add one to a contact first.
+                            </p>
+                        ) : (
+                            <ul className="space-y-2">
+                                {contacts.map((contact) => (
+                                    <li
+                                        key={contact.id}
+                                        className="flex items-center gap-2"
                                     >
-                                        {contact.name}
-                                        <span className="text-muted-foreground">
-                                            {' '}
-                                            · {contact.email}
-                                        </span>
-                                    </Label>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                    <InputError message={error} />
+                                        <Checkbox
+                                            id={`recipient-${contact.id}`}
+                                            checked={chosen.includes(
+                                                contact.id,
+                                            )}
+                                            onCheckedChange={(checked) =>
+                                                setChosen((current) =>
+                                                    checked === true
+                                                        ? [
+                                                              ...current,
+                                                              contact.id,
+                                                          ]
+                                                        : current.filter(
+                                                              (id) =>
+                                                                  id !==
+                                                                  contact.id,
+                                                          ),
+                                                )
+                                            }
+                                        />
+                                        <Label
+                                            htmlFor={`recipient-${contact.id}`}
+                                            className="font-normal"
+                                        >
+                                            {contact.name}
+                                            <span className="text-muted-foreground">
+                                                {' '}
+                                                · {contact.email}
+                                            </span>
+                                        </Label>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        <InputError message={error} />
+                    </DialogBody>
                     <DialogFooter className="gap-2">
                         <DialogClose asChild>
                             <Button variant="secondary" type="button">

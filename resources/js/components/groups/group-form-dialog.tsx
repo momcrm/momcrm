@@ -6,6 +6,7 @@ import NativeSelect from '@/components/native-select';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogContent,
     DialogDescription,
     DialogFooter,
@@ -72,135 +73,145 @@ export default function GroupFormDialog({
                 >
                     {({ processing, errors }) => (
                         <>
-                            <FormField
-                                id="group-name"
-                                label="Name"
-                                error={errors.name}
-                            >
-                                <Input
+                            <DialogBody className="space-y-5">
+                                <FormField
                                     id="group-name"
-                                    name="name"
-                                    defaultValue={group?.name}
-                                    required
-                                    autoFocus
-                                />
-                            </FormField>
-                            <div className="grid gap-2">
-                                <span className="text-sm font-medium">
-                                    Colour
-                                </span>
-                                <HuePicker
-                                    name="hue"
-                                    value={hue}
-                                    onChange={setHue}
-                                />
-                            </div>
-                            <FormField
-                                id="group-description"
-                                label="Description"
-                                error={errors.description}
-                            >
-                                <Textarea
+                                    label="Name"
+                                    error={errors.name}
+                                >
+                                    <Input
+                                        id="group-name"
+                                        name="name"
+                                        defaultValue={group?.name}
+                                        required
+                                        autoFocus
+                                    />
+                                </FormField>
+                                <div className="grid gap-2">
+                                    <span className="text-sm font-medium">
+                                        Colour
+                                    </span>
+                                    <HuePicker
+                                        name="hue"
+                                        value={hue}
+                                        onChange={setHue}
+                                    />
+                                </div>
+                                <FormField
                                     id="group-description"
-                                    name="description"
-                                    rows={2}
-                                    defaultValue={group?.description ?? ''}
-                                />
-                            </FormField>
-                            {canManageMembers && (
-                                <>
-                                    <FormField
-                                        id="group-lead"
-                                        label="Lead"
-                                        error={errors.lead_id}
-                                    >
-                                        <NativeSelect
+                                    label="Description"
+                                    error={errors.description}
+                                >
+                                    <Textarea
+                                        id="group-description"
+                                        name="description"
+                                        rows={2}
+                                        defaultValue={group?.description ?? ''}
+                                    />
+                                </FormField>
+                                {canManageMembers && (
+                                    <>
+                                        <FormField
                                             id="group-lead"
-                                            name="lead_id"
-                                            value={leadId}
-                                            onChange={(event) =>
-                                                setLeadId(event.target.value)
-                                            }
+                                            label="Lead"
+                                            error={errors.lead_id}
                                         >
-                                            <option value="">No lead</option>
-                                            {members.map((member) => (
-                                                <option
-                                                    key={member.id}
-                                                    value={member.id}
-                                                >
-                                                    {member.name}
+                                            <NativeSelect
+                                                id="group-lead"
+                                                name="lead_id"
+                                                value={leadId}
+                                                onChange={(event) =>
+                                                    setLeadId(
+                                                        event.target.value,
+                                                    )
+                                                }
+                                            >
+                                                <option value="">
+                                                    No lead
                                                 </option>
-                                            ))}
-                                        </NativeSelect>
-                                    </FormField>
-                                    <div className="grid gap-2">
-                                        <span className="text-sm font-medium">
-                                            Members
-                                        </span>
-                                        <div className="flex flex-wrap gap-1.5">
-                                            {members.map((member) => {
-                                                const isMember =
-                                                    memberIds.includes(
-                                                        member.id,
-                                                    ) || member.id === leadId;
-
-                                                return (
-                                                    <button
+                                                {members.map((member) => (
+                                                    <option
                                                         key={member.id}
-                                                        type="button"
-                                                        aria-pressed={isMember}
-                                                        disabled={
-                                                            member.id === leadId
-                                                        }
-                                                        onClick={() =>
-                                                            setMemberIds(
-                                                                isMember
-                                                                    ? memberIds.filter(
-                                                                          (
-                                                                              id,
-                                                                          ) =>
-                                                                              id !==
-                                                                              member.id,
-                                                                      )
-                                                                    : [
-                                                                          ...memberIds,
-                                                                          member.id,
-                                                                      ],
-                                                            )
-                                                        }
-                                                        className={cn(
-                                                            'rounded-full border px-2.5 py-0.5 text-xs',
-                                                            isMember
-                                                                ? 'border-primary/30 bg-primary/8 text-foreground'
-                                                                : 'text-muted-foreground',
-                                                        )}
+                                                        value={member.id}
                                                     >
                                                         {member.name}
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                        <input
-                                            type="hidden"
-                                            name="members_sent"
-                                            value="1"
-                                        />
-                                        {[
-                                            ...new Set([
-                                                ...memberIds,
-                                                ...(leadId ? [leadId] : []),
-                                            ]),
-                                        ].map((id) => (
+                                                    </option>
+                                                ))}
+                                            </NativeSelect>
+                                        </FormField>
+                                        <div className="grid gap-2">
+                                            <span className="text-sm font-medium">
+                                                Members
+                                            </span>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {members.map((member) => {
+                                                    const isMember =
+                                                        memberIds.includes(
+                                                            member.id,
+                                                        ) ||
+                                                        member.id === leadId;
+
+                                                    return (
+                                                        <button
+                                                            key={member.id}
+                                                            type="button"
+                                                            aria-pressed={
+                                                                isMember
+                                                            }
+                                                            disabled={
+                                                                member.id ===
+                                                                leadId
+                                                            }
+                                                            onClick={() =>
+                                                                setMemberIds(
+                                                                    isMember
+                                                                        ? memberIds.filter(
+                                                                              (
+                                                                                  id,
+                                                                              ) =>
+                                                                                  id !==
+                                                                                  member.id,
+                                                                          )
+                                                                        : [
+                                                                              ...memberIds,
+                                                                              member.id,
+                                                                          ],
+                                                                )
+                                                            }
+                                                            className={cn(
+                                                                'rounded-full border px-2.5 py-0.5 text-xs',
+                                                                isMember
+                                                                    ? 'border-primary/30 bg-primary/8 text-foreground'
+                                                                    : 'text-muted-foreground',
+                                                            )}
+                                                        >
+                                                            {member.name}
+                                                        </button>
+                                                    );
+                                                })}
+                                            </div>
                                             <input
-                                                key={id}
                                                 type="hidden"
-                                                name="member_ids[]"
-                                                value={id}
+                                                name="members_sent"
+                                                value="1"
                                             />
-                                        ))}
-                                    </div>
-                                </>
-                            )}
+                                            {[
+                                                ...new Set([
+                                                    ...memberIds,
+                                                    ...(leadId ? [leadId] : []),
+                                                ]),
+                                            ].map((id) => (
+                                                <input
+                                                    key={id}
+                                                    type="hidden"
+                                                    name="member_ids[]"
+                                                    value={id}
+                                                />
+                                            ))}
+                                        </div>
+                                    </>
+                                )}
+                            </DialogBody>
                             <DialogFooter>
                                 <Button
                                     type="button"

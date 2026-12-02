@@ -121,7 +121,10 @@ export default function InvoiceDialog() {
             onOpenChange={(open) => !open && closeInvoice()}
         >
             <DialogContent className="flex max-h-[92vh] flex-col gap-0 overflow-hidden p-0 pt-0 sm:max-w-3xl [&>[data-slot=dialog-close-button]]:top-[17.5px]">
-                <div className="flex shrink-0 flex-wrap items-center gap-3 border-b px-4 py-3 pr-12">
+                <div
+                    data-dialog-drag-handle
+                    className="flex shrink-0 flex-wrap items-center gap-3 border-b px-4 py-3 pr-12"
+                >
                     <div className="min-w-0 flex-1">
                         <DialogTitle className="font-mono text-sm">
                             {shown?.invoice.reference ?? 'Invoice'}

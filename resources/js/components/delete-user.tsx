@@ -9,6 +9,7 @@ import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
+    DialogBody,
     DialogClose,
     DialogContent,
     DialogDescription,
@@ -95,39 +96,41 @@ export default function DeleteUser({
                         >
                             {({ resetAndClearErrors, processing, errors }) => (
                                 <>
-                                    {hasPassword ? (
-                                        <div className="grid gap-2">
-                                            <Label
-                                                htmlFor="password"
-                                                className="sr-only"
-                                            >
-                                                Password
-                                            </Label>
+                                    <DialogBody>
+                                        {hasPassword ? (
+                                            <div className="grid gap-2">
+                                                <Label
+                                                    htmlFor="password"
+                                                    className="sr-only"
+                                                >
+                                                    Password
+                                                </Label>
 
-                                            <PasswordInput
-                                                id="password"
-                                                name="password"
-                                                ref={passwordInput}
-                                                placeholder="Password"
-                                                autoComplete="current-password"
-                                            />
+                                                <PasswordInput
+                                                    id="password"
+                                                    name="password"
+                                                    ref={passwordInput}
+                                                    placeholder="Password"
+                                                    autoComplete="current-password"
+                                                />
 
-                                            <InputError
-                                                message={errors.password}
-                                            />
-                                        </div>
-                                    ) : (
-                                        <div className="grid gap-2">
-                                            <CodeInput
-                                                value={code}
-                                                onChange={setCode}
-                                            />
-                                            <InputError
-                                                className="text-center"
-                                                message={errors.code}
-                                            />
-                                        </div>
-                                    )}
+                                                <InputError
+                                                    message={errors.password}
+                                                />
+                                            </div>
+                                        ) : (
+                                            <div className="grid gap-2">
+                                                <CodeInput
+                                                    value={code}
+                                                    onChange={setCode}
+                                                />
+                                                <InputError
+                                                    className="text-center"
+                                                    message={errors.code}
+                                                />
+                                            </div>
+                                        )}
+                                    </DialogBody>
 
                                     <DialogFooter className="gap-2">
                                         <DialogClose asChild>
