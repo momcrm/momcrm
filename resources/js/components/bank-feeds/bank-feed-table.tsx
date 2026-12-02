@@ -91,8 +91,8 @@ function LineActions({
                     >
                         <UserRound />
                         {line.customer_id
-                            ? 'Change customer…'
-                            : 'Choose customer…'}
+                            ? 'Change company…'
+                            : 'Choose company…'}
                     </DropdownMenuItem>
                 )}
                 {line.payment_id && (
@@ -249,7 +249,7 @@ function buildColumns(
             ),
         }),
         column.accessor('customer_name', {
-            header: 'Customer',
+            header: 'Company',
             meta: { className: 'hidden md:table-cell w-64' },
             cell: (info) => (
                 <CustomerCell line={info.row.original} actions={actions} />

@@ -79,7 +79,7 @@ export default function PortalChoose({
                                     {choice.customer}
                                 </span>
                                 <span className="block truncate text-xs text-muted-foreground">
-                                    Customer portal · {choice.team} · as{' '}
+                                    Company portal · {choice.team} · as{' '}
                                     {choice.name}
                                 </span>
                             </span>

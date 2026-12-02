@@ -52,7 +52,7 @@ export default function ContactForm({
                     <Body className={onCancel ? 'space-y-5' : 'space-y-6'}>
                         <FormField
                             id="contact-customer_id"
-                            label="Customer"
+                            label="Company"
                             error={errors.customer_id}
                         >
                             <NativeSelect
@@ -64,7 +64,7 @@ export default function ContactForm({
                                 required
                             >
                                 <option value="" disabled>
-                                    Choose a customer
+                                    Choose a company
                                 </option>
                                 {customers.map((customer) => (
                                     <option
@@ -187,7 +187,7 @@ export default function ContactForm({
                                 defaultChecked={contact?.is_primary}
                             />
                             <Label htmlFor="contact-is_primary">
-                                Primary contact for this customer
+                                Primary contact for this company
                             </Label>
                         </div>
 
@@ -213,10 +213,10 @@ export default function ContactForm({
                             />
                             <div className="grid gap-1">
                                 <Label htmlFor="contact-portal_access">
-                                    Can sign in to the customer portal
+                                    Can sign in to the company portal
                                 </Label>
                                 <p className="text-xs text-muted-foreground">
-                                    What they see there is set by the customer
+                                    What they see there is set by the company
                                     contact access rules.
                                 </p>
                             </div>

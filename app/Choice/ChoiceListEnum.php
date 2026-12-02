@@ -32,7 +32,7 @@ enum ChoiceListEnum: string
     {
         return match ($this) {
             self::ContactRole => 'Contact roles',
-            self::CustomerType => 'Customer types',
+            self::CustomerType => 'Company types',
             self::Label => 'Labels',
             self::LeaveType => 'Leave types',
             self::TicketPriority => 'Ticket priorities',
@@ -47,8 +47,8 @@ enum ChoiceListEnum: string
     public function description(): string
     {
         return match ($this) {
-            self::ContactRole => "What a customer's contact looks after, so portal access rules can give each role its own access.",
-            self::CustomerType => 'What kind of customer someone is, for sorting and filtering the customer list.',
+            self::ContactRole => "What a company's contact looks after, so portal access rules can give each role its own access.",
+            self::CustomerType => 'What kind of company each one is, for sorting and filtering the company list.',
             self::Label => 'Tags for sorting and finding tickets, projects, assets and articles. Each can have several.',
             self::LeaveType => 'The kinds of time off people can ask for, such as annual or sick leave.',
             self::TicketPriority => 'How urgent a ticket is, most urgent first.',

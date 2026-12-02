@@ -112,7 +112,7 @@ final class BulkUpdateCustomersFormRequest extends FormRequest
     {
         return [function (Validator $validator): void {
             if (! $this->hasAny(self::FIELDS)) {
-                $validator->errors()->add(self::CUSTOMER_IDS, __('Choose what to change on the selected customers.'));
+                $validator->errors()->add(self::CUSTOMER_IDS, __('Choose what to change on the selected companies.'));
             }
         }];
     }
@@ -125,7 +125,7 @@ final class BulkUpdateCustomersFormRequest extends FormRequest
             $this->customers->each(fn (Customer $customer): Customer => UpdateCustomer::fromCustomer($customer->setPropertyIfExists($changes)));
         });
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice('{1} 1 customer updated.|[2,*] :count customers updated.', $this->customers->count())]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice('{1} 1 company updated.|[2,*] :count companies updated.', $this->customers->count())]);
 
         return back();
     }

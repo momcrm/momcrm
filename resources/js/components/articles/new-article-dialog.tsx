@@ -98,7 +98,7 @@ export default function NewArticleDialog({
                                     customers.length > 0 && (
                                         <FormField
                                             id="article-customer"
-                                            label="About a customer"
+                                            label="About a company"
                                             error={errors.customer_id}
                                         >
                                             <NativeSelect

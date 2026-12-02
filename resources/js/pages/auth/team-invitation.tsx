@@ -40,7 +40,7 @@ export default function TeamInvitation(props: Props) {
             <Head title={`Join ${props.teamName}`} />
 
             <p className="text-center text-sm text-muted-foreground">
-                {from} to work on customers and tickets together in{' '}
+                {from} to work on companies and tickets together in{' '}
                 <span className="font-medium text-foreground">
                     {props.teamName}
                 </span>

@@ -46,7 +46,7 @@ function buildColumns(
                       meta: { className: 'w-9 pr-0' },
                       header: () => (
                           <SelectCheckbox
-                              label="Select all customers on this page"
+                              label="Select all companies on this page"
                               checked={
                                   rowIds.length > 0 &&
                                   pickedCount === rowIds.length

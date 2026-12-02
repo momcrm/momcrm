@@ -61,7 +61,7 @@ const columns = column.columns([
         cell: (info) => <ProjectStatusPill status={info.getValue()} />,
     }),
     column.accessor('customer_name', {
-        header: 'Customer',
+        header: 'Company',
         meta: { className: 'hidden md:table-cell w-44' },
         cell: (info) => (
             <span className="truncate text-muted-foreground">

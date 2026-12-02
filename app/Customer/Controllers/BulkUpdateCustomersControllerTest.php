@@ -65,5 +65,5 @@ it('asks what to change', function (): void {
 
     actingAs($user)
         ->patch(route('customers.bulk.update'), ['customer_ids' => [$customer->id]])
-        ->assertSessionHasErrors(['customer_ids' => 'Choose what to change on the selected customers.']);
+        ->assertSessionHasErrors(['customer_ids' => 'Choose what to change on the selected companies.']);
 });

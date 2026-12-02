@@ -248,7 +248,7 @@ function ListEditor({ list }: { list: WorkflowList }) {
                 {
                     label: { one: 'record', many: 'records' },
                     contact_role: { one: 'contact', many: 'contacts' },
-                    customer_type: { one: 'customer', many: 'customers' },
+                    customer_type: { one: 'company', many: 'companies' },
                     leave_type: { one: 'request', many: 'requests' },
                 }[list.value as string] ?? { one: 'ticket', many: 'tickets' }
             }

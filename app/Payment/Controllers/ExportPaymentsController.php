@@ -27,7 +27,7 @@ final class ExportPaymentsController
                 return;
             }
 
-            fputcsv($file, ['Number', 'Paid on', 'Customer', 'Amount', 'Currency', 'Applied to invoices', 'Not applied', 'Method', 'Reference', 'Notes', 'Recorded at'], escape: '');
+            fputcsv($file, ['Number', 'Paid on', 'Company', 'Amount', 'Currency', 'Applied to invoices', 'Not applied', 'Method', 'Reference', 'Notes', 'Recorded at'], escape: '');
 
             $payments->each(function (Payment $payment) use ($file, $dollars): void {
                 $summary = $payment->toSummary();

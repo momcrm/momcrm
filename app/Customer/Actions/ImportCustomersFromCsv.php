@@ -176,7 +176,7 @@ final readonly class ImportCustomersFromCsv
         if (! in_array('name', $columns, true)) {
             fclose($handle);
 
-            throw self::error(__('We need a column for the customer name, headed Name, Customer or Company.'));
+            throw self::error(__('We need a column for the company name, headed Name, Customer or Company.'));
         }
 
         $rows = [];
@@ -214,7 +214,7 @@ final readonly class ImportCustomersFromCsv
         fclose($handle);
 
         if ($rows === []) {
-            throw self::error(__('That file has a heading row but no customers under it.'));
+            throw self::error(__('That file has a heading row but no companies under it.'));
         }
 
         return $rows;
@@ -273,7 +273,7 @@ final readonly class ImportCustomersFromCsv
                 'website' => ['nullable', 'url', 'max:255'],
                 'contact_email' => ['nullable', 'email', 'max:255'],
             ], [
-                'name.required' => __('Row :line has no customer name.', ['line' => $row['line']]),
+                'name.required' => __('Row :line has no company name.', ['line' => $row['line']]),
                 'email.email' => __("Row :line: :value isn't a valid email address.", ['line' => $row['line'], 'value' => $row['email'] ?? '']),
                 'contact_email.email' => __("Row :line: :value isn't a valid email address.", ['line' => $row['line'], 'value' => $row['contact_email'] ?? '']),
                 'website.url' => __('Row :line: the website should start with https://.', ['line' => $row['line']]),

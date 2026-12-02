@@ -24,6 +24,6 @@ it('exports the payments a filter matches as CSV', function (): void {
     $rows = array_map(str_getcsv(...), explode("\n", trim($csv)));
 
     expect($rows)->toHaveCount(2)
-        ->and($rows[0])->toBe(['Number', 'Paid on', 'Customer', 'Amount', 'Currency', 'Applied to invoices', 'Not applied', 'Method', 'Reference', 'Notes', 'Recorded at'])
+        ->and($rows[0])->toBe(['Number', 'Paid on', 'Company', 'Amount', 'Currency', 'Applied to invoices', 'Not applied', 'Method', 'Reference', 'Notes', 'Recorded at'])
         ->and(array_slice($rows[1], 0, 10))->toBe(['PAY-0001', '2026-11-05', 'Acme IT', '123.45', 'AUD', '0.00', '123.45', 'Cash', 'Till 2', '']);
 });

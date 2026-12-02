@@ -23,7 +23,7 @@ enum AccessAudienceEnum: string
     public function label(): string
     {
         return match ($this) {
-            self::Contact => 'Customer contacts',
+            self::Contact => 'Company contacts',
             self::Staff => 'Staff',
         };
     }

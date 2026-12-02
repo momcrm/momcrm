@@ -78,7 +78,7 @@ final class AssignBankTransactionCustomerFormRequest extends FormRequest
             }
 
             if (! $this->transaction->isPending()) {
-                $validator->errors()->add('customer_id', __('Only a pending line’s customer can change.'));
+                $validator->errors()->add('customer_id', __('Only a pending line’s company can change.'));
 
                 return;
             }
@@ -97,7 +97,7 @@ final class AssignBankTransactionCustomerFormRequest extends FormRequest
             $currency = $this->transaction->getBankAccount()->toData()->getCurrency()->toEnum();
 
             if ($customer->isNull()) {
-                $validator->errors()->add('customer_id', __('Choose one of your customers.'));
+                $validator->errors()->add('customer_id', __('Choose one of your companies.'));
             } elseif ($customer->getCurrency()->toEnum() !== $currency) {
                 $validator->errors()->add('customer_id', __(':name is billed in :theirs, but this money is in :account.', [
                     'name' => $customer->getName()->toString(),
@@ -123,7 +123,7 @@ final class AssignBankTransactionCustomerFormRequest extends FormRequest
                     ->setCustomerId($customerId),
             );
 
-            Inertia::flash('toast', ['type' => 'success', 'message' => __('Deposits containing “:text” will be matched to this customer.', ['text' => $this->string('remember')->squish()->toString()])]);
+            Inertia::flash('toast', ['type' => 'success', 'message' => __('Deposits containing “:text” will be matched to this company.', ['text' => $this->string('remember')->squish()->toString()])]);
         }
 
         return back();

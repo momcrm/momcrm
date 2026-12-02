@@ -21,7 +21,7 @@ it('finds the customer of pending lines that have none, leaving the rest alone',
 
     actingAs($user)
         ->post(route('bank-feeds.match'))
-        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Found the customer for 1 of 2 lines.']);
+        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Found the company for 1 of 2 lines.']);
 
     expect($unmatched->fresh())->customer_id->toBe($customer->id)->matched_by->toBe('name')
         ->and($stillUnknown->fresh()->customer_id)->toBeNull()
@@ -37,7 +37,7 @@ it('hides pending lines a hide rule added since applies to', function (): void {
 
     actingAs($user)
         ->post(route('bank-feeds.match'))
-        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Found the customer for 0 of 1 lines. 1 was hidden by a rule.']);
+        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Found the company for 0 of 1 lines. 1 was hidden by a rule.']);
 
     expect($line->fresh()->hidden_at)->not->toBeNull();
 });

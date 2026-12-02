@@ -600,7 +600,7 @@ function Overview({
             <div className="flex flex-col gap-4">
                 <Panel title="Details">
                     <dl className="grid grid-cols-[6.5rem_1fr] gap-y-2 text-sm">
-                        <Detail label="Customer">
+                        <Detail label="Company">
                             {project.customer_name ?? 'Internal'}
                         </Detail>
                         <Detail label="Lead">{project.lead_name ?? '—'}</Detail>

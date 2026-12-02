@@ -34,7 +34,7 @@ it("rejects another customer's folder, and any folder for a ticket's file", func
     foreach ([$customerFile, $ticketFile] as $file) {
         actingAs($user)
             ->patch(route('attachments.update', $file->id), ['folder_id' => $elsewhere->id])
-            ->assertSessionHasErrors(['folder_id' => "Choose one of this customer's folders."]);
+            ->assertSessionHasErrors(['folder_id' => "Choose one of this company's folders."]);
 
         expect($file->refresh()->folder_id)->toBeNull();
     }

@@ -111,7 +111,7 @@ function SecretDialog({
                     <DialogDescription>
                         {[secret.description, assetName && `For ${assetName}`]
                             .filter(Boolean)
-                            .join(' · ') || 'Saved for this customer.'}
+                            .join(' · ') || 'Saved for this company.'}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -373,7 +373,7 @@ function SecretForm({
                                         setAssetId(event.target.value)
                                     }
                                 >
-                                    <option value="">The whole customer</option>
+                                    <option value="">The whole company</option>
                                     {assets.map((asset) => (
                                         <option key={asset.id} value={asset.id}>
                                             {asset.name}
@@ -538,7 +538,7 @@ export default function CustomerSecrets({
             <Head title={`${customer.name} · Secrets`} />
             <TabHeader
                 title="Secrets"
-                description="Logins, keys and codes for this customer. Values stay encrypted until revealed."
+                description="Logins, keys and codes for this company. Values stay encrypted until revealed."
                 action={add}
             />
 

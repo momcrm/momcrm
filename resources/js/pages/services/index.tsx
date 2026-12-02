@@ -89,13 +89,13 @@ export default function ServicesIndex({
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 <PageHeader
                     title="Services"
-                    description="Everything your customers get from you, and what it's billed at. Add a service from its customer."
+                    description="Everything your customers get from you, and what it's billed at. Add a service from its company."
                 />
 
                 <div className="flex flex-wrap items-center gap-2">
                     <SearchInput
                         value={filters.search}
-                        placeholder="Search by name, short name or customer"
+                        placeholder="Search by name, short name or company"
                         only={RELOAD}
                     />
                     <FilterSelect
@@ -119,11 +119,11 @@ export default function ServicesIndex({
                         className="h-8 w-56 text-[13px]"
                     />
                     <FilterSelect
-                        label="Customer"
+                        label="Company"
                         value={filters.customer}
                         onChange={filter('customer')}
                     >
-                        <option value="">Any customer</option>
+                        <option value="">Any company</option>
                         {customers.map((customer) => (
                             <option key={customer.id} value={customer.id}>
                                 {customer.name}
@@ -150,7 +150,7 @@ export default function ServicesIndex({
                     ) : (
                         <EmptyState
                             title="No services yet"
-                            description="Open a customer and add what they get from you, priced from one of your rates."
+                            description="Open a company and add what it gets from you, priced from one of your rates."
                         />
                     )
                 ) : (

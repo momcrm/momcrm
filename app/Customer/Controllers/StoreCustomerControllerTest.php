@@ -106,7 +106,7 @@ it('keeps prefixes unique within the team, whatever their case', function (): vo
 
     actingAs($user)
         ->post(route('customers.store'), ['name' => 'Copy', 'status' => 'active', 'prefix' => 'acme'])
-        ->assertSessionHasErrors(['prefix' => 'Another customer already uses this prefix.']);
+        ->assertSessionHasErrors(['prefix' => 'Another company already uses this prefix.']);
 
     actingAs($user)
         ->post(route('customers.store'), ['name' => 'Zeta', 'status' => 'active', 'prefix' => 'zeta'])
@@ -127,7 +127,7 @@ it("rejects another team's customer type and a ticket type", function (): void {
     foreach ([$otherTeams, $ticketType] as $choice) {
         actingAs($user)
             ->post(route('customers.store'), ['name' => 'Acme', 'status' => 'active', 'type_id' => $choice->id])
-            ->assertSessionHasErrors(['type_id' => "Choose one of your team's customer types."]);
+            ->assertSessionHasErrors(['type_id' => "Choose one of your team's company types."]);
     }
 
     expect(CustomerEloquentModel::query()->exists())->toBeFalse();

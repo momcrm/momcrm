@@ -341,7 +341,7 @@ export default function ArticleShow({
                                     </Fact>
                                 )}
                                 {article.customer_id && (
-                                    <Fact label="Customer">
+                                    <Fact label="Company">
                                         <Link
                                             href={customerArticles(
                                                 article.customer_id,
@@ -351,7 +351,7 @@ export default function ArticleShow({
                                             <Building2 className="size-3.5 shrink-0 text-muted-foreground" />
                                             <span className="truncate">
                                                 {article.customer_name ??
-                                                    'Customer'}
+                                                    'Company'}
                                             </span>
                                         </Link>
                                     </Fact>

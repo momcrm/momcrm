@@ -35,9 +35,9 @@ import type {
 } from '@/types';
 
 const billingDescriptions: Record<CustomerBillingType, string> = {
-    automatic: 'For customers whose invoices go out without review.',
-    manual: 'For customers whose invoices someone checks first.',
-    excluded: "For customers you don't bill.",
+    automatic: 'For companies whose invoices go out without review.',
+    manual: 'For companies whose invoices someone checks first.',
+    excluded: "For companies you don't bill.",
 };
 
 /**
@@ -158,7 +158,7 @@ export default function CustomerSettings({
             <Head title={`${customer.name} · Settings`} />
             <TabHeader
                 title="Settings"
-                description="How this customer is named, billed and reached."
+                description="How this company is named, billed and reached."
             />
 
             <form onSubmit={save} className="space-y-5">
@@ -243,7 +243,7 @@ export default function CustomerSettings({
                 >
                     <SettingsRow
                         label="Status"
-                        description="Inactive customers stay on record, marked as inactive."
+                        description="Inactive companies stay on record, marked as inactive."
                         error={form.errors.status}
                     >
                         <Segmented
@@ -414,7 +414,7 @@ export default function CustomerSettings({
                 {customFields.length > 0 && (
                     <SettingsSection
                         title="Custom fields"
-                        description="Fields your team has added to customers."
+                        description="Fields your team has added to companies."
                     >
                         <div className="grid gap-5 p-4 sm:grid-cols-2">
                             <CustomFieldsFormFields
@@ -466,7 +466,7 @@ export default function CustomerSettings({
                         <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5">
                             <div className="min-w-0 flex-1 basis-64">
                                 <p className="text-sm font-medium">
-                                    Delete this customer
+                                    Delete this company
                                 </p>
                                 <p className="mt-0.5 text-xs text-muted-foreground">
                                     Their contacts, locations, assets, services,
@@ -480,7 +480,7 @@ export default function CustomerSettings({
                                 )}
                                 title={`Delete ${customer.name}?`}
                                 description="Their contacts, locations, assets, services, contracts, files, secrets, tickets and invoices are deleted too. This can't be undone."
-                                trigger="Delete customer"
+                                trigger="Delete company"
                             />
                         </div>
                     </SettingsSection>

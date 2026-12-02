@@ -470,11 +470,11 @@ export function TicketDetails({
                             )}
                         </Picker>
                     </Property>
-                    <Property label="Customer">
+                    <Property label="Company">
                         <Picker
                             value={ticket.customer_id ?? NONE}
                             choices={[
-                                { value: NONE, label: 'No customer' },
+                                { value: NONE, label: 'No company' },
                                 ...options.customers.map((customer) => ({
                                     value: customer.id,
                                     label: customer.name,
@@ -486,7 +486,7 @@ export function TicketDetails({
                         >
                             {ticket.customer_name ?? (
                                 <span className="text-muted-foreground">
-                                    No customer
+                                    No company
                                 </span>
                             )}
                         </Picker>

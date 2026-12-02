@@ -59,7 +59,7 @@ it('rejects a contact who works for a different customer', function (): void {
 
     actingAs($user)
         ->post(route('tickets.store'), ['customer_id' => $customer->id, 'contact_id' => $otherContact->id, 'title' => 'X'])
-        ->assertSessionHasErrors(['contact_id' => 'Choose a contact who works for this customer.']);
+        ->assertSessionHasErrors(['contact_id' => 'Choose a contact who works for this company.']);
 });
 
 it('rejects an assignee who is not in the team', function (): void {
@@ -74,7 +74,7 @@ it('rejects an assignee who is not in the team', function (): void {
 it("rejects another team's customer", function (): void {
     actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->post(route('tickets.store'), ['customer_id' => CustomerEloquentModel::factory()->create()->id, 'title' => 'X'])
-        ->assertSessionHasErrors(['customer_id' => 'Choose the customer this ticket is for.']);
+        ->assertSessionHasErrors(['customer_id' => 'Choose the company this ticket is for.']);
 
     expect(TicketEloquentModel::query()->withoutGlobalScopes()->exists())->toBeFalse();
 });
@@ -119,7 +119,7 @@ it("gives a project ticket the project's customer and group when none are chosen
 it('needs a customer or a project', function (): void {
     actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->post(route('tickets.store'), ['title' => 'X'])
-        ->assertSessionHasErrors(['customer_id' => 'Choose the customer this ticket is for, or put it in a project.']);
+        ->assertSessionHasErrors(['customer_id' => 'Choose the company this ticket is for, or put it in a project.']);
 });
 
 it("rejects another team's project and an archived one", function (): void {

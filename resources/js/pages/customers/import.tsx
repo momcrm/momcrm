@@ -7,11 +7,11 @@ import { importMethod as importRoute, index } from '@/routes/customers';
 export default function ImportCustomers({ maxRows }: { maxRows: number }) {
     return (
         <>
-            <Head title="Import customers" />
+            <Head title="Import companies" />
 
             <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4 md:p-6">
                 <PageHeader
-                    title="Import customers"
+                    title="Import companies"
                     description="Upload a CSV from your spreadsheet or old CRM."
                 />
                 <CsvUpload
@@ -25,7 +25,7 @@ export default function ImportCustomers({ maxRows }: { maxRows: number }) {
 
 ImportCustomers.layout = {
     breadcrumbs: [
-        { title: 'Customers', href: index() },
+        { title: 'Companies', href: index() },
         { title: 'Import', href: importRoute() },
     ],
 };

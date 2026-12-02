@@ -41,7 +41,7 @@ final class AuthenticatePortalContact
             Auth::guard(PortalAuth::GUARD)->logout();
             $request->session()->regenerateToken();
 
-            return to_route('login')->withErrors(['email' => __('Your customer portal access has been turned off.')]);
+            return to_route('login')->withErrors(['email' => __('Your company portal access has been turned off.')]);
         }
 
         Auth::shouldUse(PortalAuth::GUARD);

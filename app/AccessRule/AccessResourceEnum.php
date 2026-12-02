@@ -47,7 +47,7 @@ enum AccessResourceEnum: string
             self::Comment => 'Comments',
             self::Contact => 'Contacts',
             self::Contract => 'Contracts',
-            self::Customer => 'Customers',
+            self::Customer => 'Companies',
             self::Group => 'Groups',
             self::Invoice => 'Invoices',
             self::Location => 'Locations',

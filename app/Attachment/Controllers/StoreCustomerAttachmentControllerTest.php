@@ -57,7 +57,7 @@ it("rejects another customer's folder and unsafe file types", function (): void 
             'files' => [UploadedFile::fake()->createWithContent('page.html', '<script>alert(1)</script>')],
         ])
         ->assertSessionHasErrors([
-            'folder_id' => "Choose one of this customer's folders.",
+            'folder_id' => "Choose one of this company's folders.",
             'files.0' => 'Upload images, PDFs, Office documents, text, CSV or zip files.',
         ]);
 

@@ -37,7 +37,7 @@ export default function BankFeedFilters({
         <div className="flex flex-wrap items-center gap-2">
             <SearchInput
                 value={filters.search}
-                placeholder="Search description, customer or amount"
+                placeholder="Search description, company or amount"
                 only={reload}
                 size="sm"
             />

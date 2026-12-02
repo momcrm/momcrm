@@ -25,7 +25,7 @@ final class LogInContact
 
         if ($contacts->count() === 0) {
             return to_route('login')->withErrors([
-                'email' => __("There's no customer portal access for :email. Ask your provider to turn it on.", ['email' => $email]),
+                'email' => __("There's no company portal access for :email. Ask your provider to turn it on.", ['email' => $email]),
             ]);
         }
 

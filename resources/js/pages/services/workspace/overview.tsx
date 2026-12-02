@@ -100,7 +100,7 @@ export default function ServiceOverview({
 
     const customer_: Detail[] = [
         {
-            label: 'Customer',
+            label: 'Company',
             value: (
                 <Link
                     href={showCustomer(customer.id)}
@@ -143,7 +143,7 @@ export default function ServiceOverview({
             <div className="@container flex flex-col gap-4">
                 <div className="grid min-w-0 gap-4 @3xl:grid-cols-2">
                     <Panel title="Billing" details={billing} />
-                    <Panel title="Customer" details={customer_} />
+                    <Panel title="Company" details={customer_} />
                 </div>
                 {service.note && (
                     <section className="rounded-xl border bg-card p-4 shadow-xs">

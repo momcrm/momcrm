@@ -66,7 +66,7 @@ final class ImportCustomersFormRequest extends FormRequest
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => trans_choice(
-            '{1} Imported 1 customer.|[2,*] Imported :count customers.',
+            '{1} Imported 1 company.|[2,*] Imported :count companies.',
             $result['customers'],
         ).($result['contacts'] > 0 ? ' '.trans_choice('{1} 1 contact came with them.|[2,*] :count contacts came with them.', $result['contacts']) : '')]);
 

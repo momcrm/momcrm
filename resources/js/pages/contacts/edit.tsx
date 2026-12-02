@@ -99,7 +99,7 @@ export default function EditContact({
                 />
                 {contact.portal_access && (
                     <p className="-mt-3 text-sm text-muted-foreground">
-                        Can sign in to the customer portal
+                        Can sign in to the company portal
                         {contact.portal_last_seen_at
                             ? ` · last there ${timeAgo(contact.portal_last_seen_at)}`
                             : ' · hasn’t signed in yet'}

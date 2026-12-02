@@ -130,10 +130,10 @@ final class TicketValidationRules
     public static function messages(): array
     {
         return [
-            CustomerId::getNameForValidation().'.required_without' => __('Choose the customer this ticket is for, or put it in a project.'),
-            CustomerId::getNameForValidation().'.exists' => __('Choose the customer this ticket is for.'),
-            ContactId::getNameForValidation().'.exists' => __('Choose a contact who works for this customer.'),
-            LocationId::getNameForValidation().'.exists' => __('Choose one of this customer\'s locations.'),
+            CustomerId::getNameForValidation().'.required_without' => __('Choose the company this ticket is for, or put it in a project.'),
+            CustomerId::getNameForValidation().'.exists' => __('Choose the company this ticket is for.'),
+            ContactId::getNameForValidation().'.exists' => __('Choose a contact who works for this company.'),
+            LocationId::getNameForValidation().'.exists' => __('Choose one of this company\'s locations.'),
             AssigneeId::getNameForValidation().'.exists' => __('Choose someone in your team.'),
             ProjectId::getNameForValidation().'.exists' => __('Choose one of your team\'s projects.'),
             PriorityId::getNameForValidation().'.exists' => __('Choose one of your team\'s priorities.'),

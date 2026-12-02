@@ -162,7 +162,7 @@ export function useWorkspaceBreadcrumbs(
 ) {
     setLayoutProps({
         breadcrumbs: [
-            { title: 'Customers', href: index() },
+            { title: 'Companies', href: index() },
             { title: customer.name, href: show(customer.id) },
             ...(tab ? [tab] : []),
         ],

@@ -35,7 +35,7 @@ final class StartWithSampleDataFormRequest extends FormRequest
 
         CompleteOnboarding::fromUser(User::fromEloquentModel($this->user()));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __("Your workspace is ready. We've added a few sample customers to explore.")]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __("Your workspace is ready. We've added a few sample companies to explore.")]);
 
         return to_route('dashboard');
     }

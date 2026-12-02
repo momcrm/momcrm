@@ -112,7 +112,7 @@ export default function LocationForm({
                             defaultChecked={location?.is_primary}
                         />
                         <Label htmlFor="is_primary">
-                            Main location for this customer
+                            Main location for this company
                         </Label>
                     </div>
 

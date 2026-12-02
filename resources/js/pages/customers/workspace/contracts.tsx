@@ -488,7 +488,7 @@ export default function CustomerContracts({
             <Head title={`${customer.name} · Contracts`} />
             <TabHeader
                 title="Contracts"
-                description="Agreements with this customer and their signed copies."
+                description="Agreements with this company and their signed copies."
                 action={add}
             />
 

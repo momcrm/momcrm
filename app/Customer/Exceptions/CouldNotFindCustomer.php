@@ -13,6 +13,6 @@ final class CouldNotFindCustomer extends NotFoundHttpException
      */
     public static function notFound(): self
     {
-        return new self('Customer not found.');
+        return new self('Company not found.');
     }
 }

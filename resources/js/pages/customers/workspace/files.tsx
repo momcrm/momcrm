@@ -452,7 +452,7 @@ export default function CustomerFiles({
             <Head title={`${customer.name} · Files`} />
             <TabHeader
                 title="Files"
-                description="Documents, photos and diagrams for this customer, sorted into folders."
+                description="Documents, photos and diagrams for this company, sorted into folders."
                 action={
                     canWrite && (
                         <div className="flex gap-1.5">
@@ -587,7 +587,7 @@ export default function CustomerFiles({
                             description={
                                 canWrite
                                     ? 'Drop files here, or use Upload. Each file can be up to 20 MB.'
-                                    : 'Files added for this customer will show up here.'
+                                    : 'Files added for this company will show up here.'
                             }
                         />
                     ) : (

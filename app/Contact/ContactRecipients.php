@@ -68,7 +68,7 @@ final class ContactRecipients
         $chosen = Types::stringList($validator->getData()[self::FIELD] ?? []);
 
         if (count(self::emails($chosen, $customerId, $teamId)) !== count($chosen)) {
-            $validator->errors()->add(self::FIELD, __('Choose contacts of this customer who have an email address.'));
+            $validator->errors()->add(self::FIELD, __('Choose contacts of this company who have an email address.'));
         }
     }
 

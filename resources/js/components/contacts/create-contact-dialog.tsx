@@ -86,7 +86,7 @@ export function CreateContactProvider({ children }: { children: ReactNode }) {
                 <DialogContent className="max-h-[90vh] sm:max-w-xl">
                     <DialogTitle>New contact</DialogTitle>
                     <DialogDescription>
-                        Add the person you deal with at a customer.
+                        Add the person you deal with at a company.
                     </DialogDescription>
                     {defaults !== null &&
                         (options === null ? (
@@ -129,7 +129,7 @@ function NoCustomers({ onDone }: { onDone: () => void }) {
 
     return (
         <DialogBody className="space-y-3 text-sm text-muted-foreground">
-            <p>Every contact works for a customer. Add one first.</p>
+            <p>Every contact works for a company. Add one first.</p>
             <Button
                 size="sm"
                 onClick={() => {
@@ -137,7 +137,7 @@ function NoCustomers({ onDone }: { onDone: () => void }) {
                     openCreateCustomer();
                 }}
             >
-                Add customer
+                Add company
             </Button>
         </DialogBody>
     );

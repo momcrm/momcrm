@@ -266,14 +266,14 @@ export default function ArticlesIndex({
                             </NativeSelect>
                             {customers.length > 0 && (
                                 <NativeSelect
-                                    aria-label="Customer"
+                                    aria-label="Company"
                                     value={filters.customer ?? ''}
                                     onChange={(event) =>
                                         filter('customer')(event.target.value)
                                     }
                                     className={FILTER_CLASS}
                                 >
-                                    <option value="">Any customer</option>
+                                    <option value="">Any company</option>
                                     {customers.map((customer) => (
                                         <option
                                             key={customer.id}

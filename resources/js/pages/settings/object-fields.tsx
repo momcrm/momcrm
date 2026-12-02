@@ -66,7 +66,7 @@ type DraftOption = { id: string | null; name: string; hue: number | null };
 
 const relationNouns: Record<CustomFieldRelation, string> = {
     member: 'a team member',
-    customer: 'a customer',
+    customer: 'a company',
     contact: 'a contact',
     ticket: 'a ticket',
     project: 'a project',

@@ -88,7 +88,7 @@ export function CreateCustomerProvider({ children }: { children: ReactNode }) {
             {children}
             <Dialog open={open} onOpenChange={setOpen}>
                 <DialogContent className="max-h-[90vh] sm:max-w-xl">
-                    <DialogTitle>New customer</DialogTitle>
+                    <DialogTitle>New company</DialogTitle>
                     <DialogDescription>
                         Start with a client you're working with this week.
                     </DialogDescription>
@@ -307,7 +307,7 @@ function CreateCustomerForm({
                         <FormField
                             id="customer-notes"
                             label="Notes"
-                            hint="Anything your team should know about this customer."
+                            hint="Anything your team should know about this company."
                             error={errors.notes}
                         >
                             <Textarea
@@ -327,7 +327,7 @@ function CreateCustomerForm({
                             data-test="save-customer-button"
                         >
                             {processing && <Spinner />}
-                            Add customer
+                            Add company
                         </Button>
                     </DialogFooter>
                 </>

@@ -74,7 +74,7 @@ export function BankFeedBulkBar({
                     <button
                         type="button"
                         className={barButton}
-                        title="Record a payment from each picked line that has a customer, paying their oldest invoices first"
+                        title="Record a payment from each picked line that has a company, paying their oldest invoices first"
                         onClick={() =>
                             router.post(
                                 apply.url(),

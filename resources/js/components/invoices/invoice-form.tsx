@@ -287,7 +287,7 @@ export default function InvoiceForm({
                                 <div className="sm:col-span-3">
                                     <FormField
                                         id="customer_id"
-                                        label="Customer"
+                                        label="Company"
                                         error={errors.customer_id}
                                     >
                                         <NativeSelect
@@ -306,7 +306,7 @@ export default function InvoiceForm({
                                             required
                                         >
                                             <option value="" disabled>
-                                                Choose a customer
+                                                Choose a company
                                             </option>
                                             {customers.map((customer) => (
                                                 <option

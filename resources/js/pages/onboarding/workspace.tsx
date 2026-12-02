@@ -21,7 +21,7 @@ export default function Workspace({ team }: { team: Team }) {
                 step={onboardingSteps.workspace}
                 totalSteps={onboardingTotalSteps}
                 title="Create your workspace"
-                description="This is where your team's customers, contacts and tickets live."
+                description="This is where your team's companies, contacts and tickets live."
             >
                 <Form
                     {...UpdateWorkspaceController.form()}

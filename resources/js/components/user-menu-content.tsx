@@ -128,7 +128,7 @@ export function UserMenuContent({ user }: Props) {
                             onClick={cleanup}
                         >
                             <ArrowLeftRight className="mr-2" />
-                            Customer portal
+                            Company portal
                         </Link>
                     </DropdownMenuItem>
                 )}

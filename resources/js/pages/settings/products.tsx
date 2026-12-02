@@ -105,7 +105,7 @@ export default function Products({
                     <Heading
                         variant="small"
                         title="Products"
-                        description="Things you sell once, such as hardware or a call-out. Charge one to a customer and it goes on their next invoice. Monthly things are rates."
+                        description="Things you sell once, such as hardware or a call-out. Charge one to a company and it goes on its next invoice. Monthly things are rates."
                     />
                     <Button
                         size="sm"

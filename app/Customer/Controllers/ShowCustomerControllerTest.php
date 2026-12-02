@@ -104,7 +104,7 @@ it('lists what links to the customer through record-link fields', function (): v
         ->get(route('customers.show', $acme->id))
         ->assertInertia(fn (Assert $page) => $page
             ->has('linkedRecords', 1)
-            ->where('linkedRecords.0.source', 'Customers')
+            ->where('linkedRecords.0.source', 'Companies')
             ->where('linkedRecords.0.field', 'Parent company')
             ->where('linkedRecords.0.records.0.title', 'Acme Retail'),
         );

@@ -30,7 +30,7 @@ final class WelcomeNotification extends Notification
             ->subject(__("You're in — here's where to start"))
             ->greeting(__('Hi :name,', ['name' => $notifiable->name]))
             ->line(__('Welcome to MomCRM. Your workspace is ready.'))
-            ->line(__("The fastest way to see what it can do: add a customer and their main contact, then open a ticket for something you're working on."))
+            ->line(__("The fastest way to see what it can do: add a company and its main contact, then open a ticket for something you're working on."))
             ->action(__('Open my dashboard'), route('dashboard'))
             ->salutation(__('— The MomCRM team. Reply to this email if you get stuck; a real person reads it.'));
     }

@@ -65,7 +65,7 @@ export function InvoiceBulkBar({ selection }: { selection: TicketSelection }) {
             <button
                 type="button"
                 disabled={isSending}
-                title="Email each invoice to its customer's contacts who get invoices, else their primary contact. Drafts are marked sent."
+                title="Email each invoice to its company's contacts who get invoices, else its primary contact. Drafts are marked sent."
                 onClick={sendAll}
                 className="flex h-[26px] items-center gap-1.5 rounded-md px-2 opacity-85 transition hover:bg-background/15 hover:opacity-100 disabled:opacity-50"
             >

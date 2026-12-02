@@ -55,8 +55,8 @@ it('keeps a customer in their currency once invoiced or paid, or while a service
 
     expect($customer->fresh()->currency)->toBe('AUD');
 })->with([
-    'invoiced' => [fn (CustomerEloquentModel $customer) => InvoiceEloquentModel::factory()->create(['team_id' => $customer->team_id, 'customer_id' => $customer->id]), 'This customer has invoices or payments in AUD, so they stay in it.'],
-    'paid' => [fn (CustomerEloquentModel $customer) => PaymentEloquentModel::factory()->create(['team_id' => $customer->team_id, 'customer_id' => $customer->id]), 'This customer has invoices or payments in AUD, so they stay in it.'],
+    'invoiced' => [fn (CustomerEloquentModel $customer) => InvoiceEloquentModel::factory()->create(['team_id' => $customer->team_id, 'customer_id' => $customer->id]), 'This company has invoices or payments in AUD, so it stays in it.'],
+    'paid' => [fn (CustomerEloquentModel $customer) => PaymentEloquentModel::factory()->create(['team_id' => $customer->team_id, 'customer_id' => $customer->id]), 'This company has invoices or payments in AUD, so it stays in it.'],
     'a service unpriced in USD' => [fn (CustomerEloquentModel $customer) => ServiceEloquentModel::factory()->create([
         'team_id' => $customer->team_id,
         'customer_id' => $customer->id,
@@ -128,7 +128,7 @@ it("rejects another customer's contact as the main contact", function (): void {
 
     actingAs($user)
         ->put(route('customers.update', $customer->id), ['name' => $customer->name, 'status' => 'active', 'main_contact_id' => $elsewhere->id, 'main_location_id' => ''])
-        ->assertSessionHasErrors(['main_contact_id' => "Choose one of this customer's contacts."]);
+        ->assertSessionHasErrors(['main_contact_id' => "Choose one of this company's contacts."]);
 
     expect($elsewhere->refresh()->is_primary)->toBeFalse();
 });

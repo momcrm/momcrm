@@ -44,7 +44,7 @@ export default function CustomerContacts({
             ) : (
                 <EmptyState
                     title="No contacts yet"
-                    description="Add the people you deal with at this customer, so you know who to call."
+                    description="Add the people you deal with at this company, so you know who to call."
                     action={add}
                 />
             )}

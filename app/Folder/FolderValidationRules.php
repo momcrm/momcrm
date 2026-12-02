@@ -26,8 +26,8 @@ final class FolderValidationRules
     public static function messages(): array
     {
         return [
-            ParentId::getNameForValidation().'.exists' => __('Choose one of this customer\'s folders.'),
-            'folder_id.exists' => __('Choose one of this customer\'s folders.'),
+            ParentId::getNameForValidation().'.exists' => __('Choose one of this company\'s folders.'),
+            'folder_id.exists' => __('Choose one of this company\'s folders.'),
         ];
     }
 }

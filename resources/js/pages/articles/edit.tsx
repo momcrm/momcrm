@@ -390,7 +390,7 @@ export default function ArticleEdit({
                             <div className="space-y-4 px-4 pb-4">
                                 <FormField
                                     id="customer_id"
-                                    label="About a customer"
+                                    label="About a company"
                                     error={form.errors.customer_id}
                                 >
                                     <NativeSelect

@@ -95,7 +95,7 @@ export default function ServiceSettings({
                     <SettingsRow
                         label="Name"
                         htmlFor="name"
-                        description="What the customer gets from you, such as Managed IT support."
+                        description="What the company gets from you, such as Managed IT support."
                         error={form.errors.name}
                     >
                         <Input {...text('name')} required />
@@ -103,7 +103,7 @@ export default function ServiceSettings({
                     <SettingsRow
                         label="Short name"
                         htmlFor="short_name"
-                        description="Unique to the customer, such as a domain. Left blank, it's made from the name."
+                        description="Unique to the company, such as a domain. Left blank, it's made from the name."
                         error={form.errors.short_name}
                     >
                         <Input
@@ -116,7 +116,7 @@ export default function ServiceSettings({
 
                 <SettingsSection
                     title="Billing"
-                    description="How much of it the customer has, and when and how often it's billed."
+                    description="How much of it the company has, and when and how often it's billed."
                 >
                     <SettingsRow
                         label="Quantity"
@@ -180,7 +180,7 @@ export default function ServiceSettings({
 
                 <SettingsSection
                     title="Where and who"
-                    description="The customer's site the service is at, and who to talk to about it."
+                    description="The company's site the service is at, and who to talk to about it."
                 >
                     <SettingsRow
                         label="Location"

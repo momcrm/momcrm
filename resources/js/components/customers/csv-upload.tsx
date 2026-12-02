@@ -41,11 +41,11 @@ export default function CsvUpload({
                     </div>
                     <p className="text-sm text-muted-foreground">
                         We'll match the columns for you. We need a{' '}
-                        <strong>Name</strong> (or Customer, Company) column, and
+                        <strong>Name</strong> (or Company, Customer) column, and
                         also read Email, Phone, Website, ABN, Contact name,
                         First name, Last name, Contact email and Mobile. Up to{' '}
                         {maxRows.toLocaleString()} rows; rows with the same
-                        customer name become one customer.
+                        company name become one company.
                     </p>
                     <Button disabled={processing} data-test="import-csv-button">
                         {processing && <Spinner />}

@@ -33,7 +33,7 @@ it('says so when there is no credit to apply', function (): void {
 
     actingAs($user)
         ->post(route('invoices.apply-credit', $invoice->id))
-        ->assertSessionHasErrors(['invoice' => 'This customer has no credit to apply.']);
+        ->assertSessionHasErrors(['invoice' => 'This company has no credit to apply.']);
 });
 
 it('only pays sent invoices', function (): void {

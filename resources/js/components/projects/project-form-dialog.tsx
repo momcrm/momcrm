@@ -181,7 +181,7 @@ export default function ProjectFormDialog({
                                     <Select
                                         id="project-customer"
                                         name="customer_id"
-                                        label="Customer"
+                                        label="Company"
                                         value={project?.customer_id ?? ''}
                                         empty="Internal project"
                                         choices={options.customers.map(

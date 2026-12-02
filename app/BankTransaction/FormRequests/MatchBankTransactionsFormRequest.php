@@ -52,8 +52,8 @@ final class MatchBankTransactionsFormRequest extends FormRequest
         $count = $this->transactions->count();
         $result = MatchBankTransactions::lines($this->transactions);
         $message = $count === 0
-            ? __('Every pending line already has a customer.')
-            : __('Found the customer for :matched of :count lines.', ['matched' => $result['matched'], 'count' => $count]);
+            ? __('Every pending line already has a company.')
+            : __('Found the company for :matched of :count lines.', ['matched' => $result['matched'], 'count' => $count]);
 
         if ($result['hidden'] > 0) {
             $message .= ' '.trans_choice(':count was hidden by a rule.|:count were hidden by a rule.', $result['hidden']);

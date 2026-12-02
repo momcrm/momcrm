@@ -29,7 +29,7 @@ export default function CustomerProjects({
             <Head title={`${customer.name} · Projects`} />
             <TabHeader
                 title="Projects"
-                description="Bigger pieces of work for this customer, with their progress."
+                description="Bigger pieces of work for this company, with their progress."
             />
             {projects.length > 0 ? (
                 <ul className="divide-y overflow-hidden rounded-lg border bg-card">

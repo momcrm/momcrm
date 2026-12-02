@@ -68,7 +68,7 @@ export function useServiceBreadcrumbs(
 
     setLayoutProps({
         breadcrumbs: [
-            { title: 'Customers', href: customersIndex() },
+            { title: 'Companies', href: customersIndex() },
             { title: customer.name, href: showCustomer(customer.id) },
             { title: 'Services', href: customerServices(customer.id) },
             { title: service.name, href: show(service.id) },

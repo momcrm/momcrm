@@ -61,7 +61,7 @@ function NewMenu() {
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => openCreateCustomer()}>
                     <Building2 />
-                    Customer
+                    Company
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => openCreateContact()}>
                     <UserRound />

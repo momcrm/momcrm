@@ -73,7 +73,7 @@ function describeCondition(
 const descriptions: Record<AccessAudience, string> = {
     staff: 'Decide who may change what. The team owner can always act; otherwise a matching deny rule refuses, a matching allow rule permits, and anything no rule allows is refused.',
     contact:
-        "Decide what customers' contacts can see and do in the customer portal. Only contacts with portal access can sign in; a matching deny rule refuses, a matching allow rule permits, and anything no rule allows is refused.",
+        "Decide what companies' contacts can see and do in the company portal. Only contacts with portal access can sign in; a matching deny rule refuses, a matching allow rule permits, and anything no rule allows is refused.",
 };
 
 const emptyMessages: Record<AccessAudience, string> = {

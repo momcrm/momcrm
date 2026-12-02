@@ -212,7 +212,7 @@ function Palette({ onDone }: { onDone: () => void }) {
             {
                 id: 'create-customer',
                 group: 'Suggestions',
-                label: 'Create customer',
+                label: 'Create company',
                 icon: Plus,
                 onSelect: () => {
                     onDone();
@@ -277,7 +277,7 @@ function Palette({ onDone }: { onDone: () => void }) {
             ...hits('Recent tickets', results.recentTickets, CircleDashed),
             ...hits('Tickets', results.tickets, CircleDashed),
             ...hits('Projects', results.projects, FolderKanban),
-            ...hits('Customers', results.customers, Building2),
+            ...hits('Companies', results.customers, Building2),
             ...hits('Contacts', results.contacts, UserRound),
             ...hits('Records', results.records, Box),
             ...hits('Articles', results.articles, BookOpen),

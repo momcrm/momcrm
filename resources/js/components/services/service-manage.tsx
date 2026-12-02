@@ -137,7 +137,7 @@ export function ServiceLifecycleSections({
                     description={
                         isActive
                             ? 'Billed on each invoice. Turning it off stops billing and auto-renew.'
-                            : 'Kept on the customer, but not billed.'
+                            : 'Kept on the company, but not billed.'
                     }
                 >
                     {can.update && !isArchived && (
@@ -221,7 +221,7 @@ export function ServiceLifecycleSections({
                         : can.archive && (
                               <ActionRow
                                   title="Archive this service"
-                                  description="Put it away: it leaves the customer's list, is never billed and stops renewing. You can restore it."
+                                  description="Put it away: it leaves the company's list, is never billed and stops renewing. You can restore it."
                               >
                                   <Button
                                       variant="outline"

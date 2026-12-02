@@ -60,7 +60,7 @@ function buildColumns(selection: TicketSelection, rowIds: string[]) {
         }),
         column.accessor('customer_name', {
             id: 'customer',
-            header: 'Customer',
+            header: 'Company',
             enableSorting: true,
             meta: { className: 'w-44' },
             cell: (info) => (

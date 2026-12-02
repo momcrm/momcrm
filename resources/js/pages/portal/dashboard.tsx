@@ -40,7 +40,7 @@ export default function PortalDashboard({ tickets, owing }: Props) {
                         Hi {portal.contact.name.split(' ')[0]}
                     </h1>
                     <p className="text-sm text-muted-foreground">
-                        This is {portal.team.name}'s customer portal for{' '}
+                        This is {portal.team.name}'s company portal for{' '}
                         {portal.customer.name}.
                     </p>
                 </div>

@@ -11,7 +11,7 @@ export const articleClassificationLabels: Record<
     ArticleClassification,
     string
 > = {
-    customer: 'Customers',
+    customer: 'Companies',
     internal: 'Internal',
     confidential: 'Confidential',
     strictly_confidential: 'Strictly confidential',

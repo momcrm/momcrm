@@ -66,7 +66,7 @@ final class ApplyBankTransactionsFormRequest extends FormRequest
                 $customer = $transaction->getCustomer()->toNullableData();
 
                 if (! $transaction->isPending() || $customer === null) {
-                    $validator->errors()->add(BankTransactionSelection::IDS, __('Pick pending lines that have a customer.'));
+                    $validator->errors()->add(BankTransactionSelection::IDS, __('Pick pending lines that have a company.'));
 
                     return;
                 }

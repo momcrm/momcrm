@@ -47,7 +47,7 @@ export default function QuickAddTicket({
         }
 
         if (!owned) {
-            toast.error('Choose the project or customer this ticket is for.');
+            toast.error('Choose the project or company this ticket is for.');
 
             return;
         }
@@ -118,7 +118,7 @@ export default function QuickAddTicket({
                     }}
                     className="h-7 text-xs"
                 >
-                    <option value="">For which project or customer?</option>
+                    <option value="">For which project or company?</option>
                     {options.projects.length > 0 && (
                         <optgroup label="Projects">
                             {options.projects.map((project) => (
@@ -131,7 +131,7 @@ export default function QuickAddTicket({
                             ))}
                         </optgroup>
                     )}
-                    <optgroup label="Customers">
+                    <optgroup label="Companies">
                         {options.customers.map((customer) => (
                             <option
                                 key={customer.id}

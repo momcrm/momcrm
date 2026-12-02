@@ -32,7 +32,7 @@ export function usePortal(): PortalShared {
     const portal = usePage().props.portal;
 
     if (!portal) {
-        throw new Error('usePortal() is only for customer portal pages.');
+        throw new Error('usePortal() is only for company portal pages.');
     }
 
     return portal;

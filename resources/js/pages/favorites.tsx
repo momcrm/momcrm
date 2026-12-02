@@ -42,13 +42,13 @@ export default function Favorites({
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 <PageHeader
                     title="Favorites"
-                    description="The projects, tickets and customers you starred."
+                    description="The projects, tickets and companies you starred."
                 />
 
                 {isEmpty ? (
                     <EmptyState
                         title="Nothing starred yet"
-                        description="Star a project, ticket or customer to keep it one click away."
+                        description="Star a project, ticket or company to keep it one click away."
                     />
                 ) : (
                     <>
@@ -84,7 +84,7 @@ export default function Favorites({
                             </Section>
                         )}
                         {customers.length > 0 && (
-                            <Section title="Customers" count={customers.length}>
+                            <Section title="Companies" count={customers.length}>
                                 <ul className="divide-y overflow-hidden rounded-lg border bg-card shadow-xs">
                                     {customers.map((customer) => (
                                         <li key={customer.id}>

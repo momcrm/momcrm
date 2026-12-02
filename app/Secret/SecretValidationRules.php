@@ -39,7 +39,7 @@ final class SecretValidationRules
     {
         return [
             ...SecretValues::messages(),
-            AssetId::getNameForValidation().'.exists' => __('Choose one of this customer\'s assets.'),
+            AssetId::getNameForValidation().'.exists' => __('Choose one of this company\'s assets.'),
         ];
     }
 }

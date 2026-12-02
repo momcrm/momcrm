@@ -73,7 +73,7 @@ it('keeps one primary contact per customer', function (): void {
 it("rejects another team's customer", function (): void {
     actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->post(route('contacts.store'), ['customer_id' => CustomerEloquentModel::factory()->create()->id, 'first_name' => 'Sam'])
-        ->assertSessionHasErrors(['customer_id' => 'Choose the customer this contact works for.']);
+        ->assertSessionHasErrors(['customer_id' => 'Choose the company this contact works for.']);
 
     expect(ContactEloquentModel::query()->withoutGlobalScopes()->exists())->toBeFalse();
 });

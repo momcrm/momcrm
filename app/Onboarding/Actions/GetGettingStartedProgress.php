@@ -45,16 +45,16 @@ final class GetGettingStartedProgress
         $steps = [
             [
                 'key' => 'customer',
-                'title' => __('Add your first customer'),
+                'title' => __('Add your first company'),
                 'description' => __("Start with a client you're working with this week."),
-                'action' => __('Add customer'),
+                'action' => __('Add company'),
                 'href' => route('customers.index'),
                 'done' => self::realCustomers($teamId)->exists(),
             ],
             [
                 'key' => 'contact',
                 'title' => __('Add a contact'),
-                'description' => __('Add the person you deal with at that customer.'),
+                'description' => __('Add the person you deal with at that company.'),
                 'action' => __('Add contact'),
                 'href' => route('contacts.index'),
                 'done' => self::forRealCustomers(ContactEloquentModel::query(), $teamId)->exists(),

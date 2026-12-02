@@ -215,7 +215,7 @@ export default function Billing({
                                 />
                                 <p className="text-sm text-muted-foreground">
                                     How long after an invoice is issued it is
-                                    due. A customer can have their own in their
+                                    due. A company can have its own in its
                                     settings.
                                 </p>
                                 <InputError message={errors.days_to_pay} />

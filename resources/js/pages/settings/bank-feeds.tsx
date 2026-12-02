@@ -61,7 +61,7 @@ export default function BankFeedSettings({
                     <Heading
                         variant="small"
                         title="Bank accounts"
-                        description="The accounts your customers pay into. Each deposit in a statement you import becomes a line to match to a customer."
+                        description="The accounts your customers pay into. Each deposit in a statement you import becomes a line to match to a company."
                     />
                     <Button
                         size="sm"
@@ -142,7 +142,7 @@ export default function BankFeedSettings({
                     {rules.length === 0 ? (
                         <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
                             No rules yet. Add one here, or tick “Remember” when
-                            you choose a deposit’s customer.
+                            you choose a deposit’s company.
                         </p>
                     ) : (
                         <ul className="divide-y rounded-lg border bg-card shadow-xs">
@@ -165,7 +165,7 @@ export default function BankFeedSettings({
                                         {rule.kind === 'hide'
                                             ? 'hide it'
                                             : (rule.customer_name ??
-                                              'a deleted customer')}
+                                              'a deleted company')}
                                     </p>
                                     <Button
                                         variant="ghost"
