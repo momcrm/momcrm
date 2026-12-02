@@ -77,7 +77,8 @@ final readonly class CustomerWorkspace
 
     /**
      * How many of each record the customer has, for the nav. Tickets count
-     * only the open ones; waiting lines are those still to be invoiced;
+     * only the open ones, as the tickets tab lists them (subtasks sit under
+     * their ticket); waiting lines are those still to be invoiced;
      * articles only those the person may read.
      *
      * @return array<string, int>
@@ -87,7 +88,7 @@ final readonly class CustomerWorkspace
         $customerId = $this->customerId();
 
         return [
-            'tickets' => FindTicket::paginateForTeam($this->teamId, FindTicket::FILTER_OPEN, customerId: $customerId, perPage: 1)->total(),
+            'tickets' => FindTicket::countOpenForTeam($this->teamId, customerId: $customerId),
             'projects' => FindProject::forCustomer($this->teamId, $this->userId, $customerId)->count(),
             'contacts' => FindContact::forCustomer($customerId, $this->teamId)->count(),
             'locations' => FindLocation::forCustomer($customerId, $this->teamId)->count(),

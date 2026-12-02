@@ -23,7 +23,8 @@ import type {
 /**
  * A ticket page's views under its header: the toolbar, then the list, board
  * or table, the bulk bar and the drawer. The tickets page shows every
- * ticket; "My tickets" fixes the assignee to the signed-in person.
+ * ticket; "My tickets" fixes the assignee to the signed-in person, and a
+ * customer's tickets tab fixes the customer (`filters.customer`).
  */
 export default function TicketViews({
     tickets,
@@ -94,6 +95,7 @@ export default function TicketViews({
                     favoriteIds={favoriteTicketIds}
                     options={options}
                     projectId={projectId}
+                    customerId={filters.customer}
                 />
             ) : filters.view === 'table' ? (
                 <>
@@ -129,6 +131,7 @@ export default function TicketViews({
                     collapseClosed={filters.status === 'all'}
                     selection={selection}
                     projectId={projectId}
+                    customerId={filters.customer}
                 />
             )}
 

@@ -50,6 +50,7 @@ export default function TicketList({
     groupBy,
     collapseClosed = false,
     projectId = null,
+    customerId = null,
     selection,
 }: {
     tickets: TicketListItem[];
@@ -58,6 +59,8 @@ export default function TicketList({
     groupBy: TicketGroupBy;
     collapseClosed?: boolean;
     projectId?: string | null;
+    /** On one customer's list, new tickets are for that customer. */
+    customerId?: string | null;
     /** Adds checkboxes for picking tickets to change together. */
     selection?: TicketSelection;
 }) {
@@ -101,6 +104,7 @@ export default function TicketList({
                     favoriteIds={favoriteIds}
                     options={options}
                     projectId={projectId}
+                    customerId={customerId}
                     selection={selection}
                 />
             ))}
@@ -113,12 +117,14 @@ function Section({
     favoriteIds,
     options,
     projectId,
+    customerId,
     selection,
 }: {
     section: TicketSection;
     favoriteIds: string[];
     options: TicketPickerOptions;
     projectId: string | null;
+    customerId: string | null;
     selection?: TicketSelection;
 }) {
     const [isCollapsed, setIsCollapsed] = useState(section.collapsed);
@@ -183,6 +189,7 @@ function Section({
                                         statusId={section.statusId}
                                         options={options}
                                         projectId={projectId}
+                                        customerId={customerId}
                                         onClose={() => setIsAdding(false)}
                                     />
                                 </div>

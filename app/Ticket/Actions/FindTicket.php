@@ -183,15 +183,16 @@ final class FindTicket
 
     /**
      * How many open tickets (not subtasks) the team has, optionally only those
-     * assigned to one person.
+     * assigned to one person or for one customer.
      */
-    public static function countOpenForTeam(string $teamId, ?string $assigneeId = null): int
+    public static function countOpenForTeam(string $teamId, ?string $assigneeId = null, ?string $customerId = null): int
     {
         return self::query($teamId)
             ->whereNull(ArchivedAt::getDatabaseTableColumnName())
             ->whereNull(ParentId::getDatabaseTableColumnName())
             ->whereIn(StatusId::getDatabaseTableColumnName(), TicketStatusCategoryEnum::Open->statusIds())
             ->when($assigneeId, fn (Builder $query, string $assigneeId) => $query->where(AssigneeId::getDatabaseTableColumnName(), $assigneeId))
+            ->when($customerId, fn (Builder $query, string $customerId) => $query->where(CustomerId::getDatabaseTableColumnName(), $customerId))
             ->count();
     }
 

@@ -639,6 +639,8 @@ export type TicketFilters = {
     label: string | null;
     type: string | null;
     group: string | null;
+    /** The customer the page is fixed to, on a customer's tickets tab. */
+    customer: string | null;
     sort: string;
     direction: 'asc' | 'desc';
     /** Filters on custom fields, by field id. */

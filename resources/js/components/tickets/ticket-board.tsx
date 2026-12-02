@@ -21,12 +21,15 @@ export default function TicketBoard({
     favoriteIds,
     options,
     projectId = null,
+    customerId = null,
 }: {
     tickets: TicketListItem[];
     favoriteIds: string[];
     options: TicketPickerOptions;
     /** On one project's board, new tickets go in that project. */
     projectId?: string | null;
+    /** On one customer's board, new tickets are for that customer. */
+    customerId?: string | null;
 }) {
     const [addingTo, setAddingTo] = useState<string | null>(null);
     const { openTicket, moveTicket } = useTicketActions();
@@ -177,6 +180,7 @@ export default function TicketBoard({
                                 statusId={column.id}
                                 options={options}
                                 projectId={projectId}
+                                customerId={customerId}
                                 onClose={() => setAddingTo(null)}
                             />
                         </div>

@@ -8,19 +8,27 @@ import type { TicketPickerOptions } from '@/types';
 
 /**
  * Adds a ticket straight into a board column: a title and, unless the board is
- * one project's, the project or customer it's for. Stays open for the next one.
+ * one project's or one customer's, the project or customer it's for. Stays
+ * open for the next one.
  */
 export default function QuickAddTicket({
     statusId,
     options,
     projectId,
+    customerId = null,
     onClose,
 }: {
     statusId: string;
     options: TicketPickerOptions;
     projectId: string | null;
+    customerId?: string | null;
     onClose: () => void;
 }) {
+    const fixedOwner = projectId
+        ? `project:${projectId}`
+        : customerId
+          ? `customer:${customerId}`
+          : null;
     const [title, setTitle] = useState('');
     const [owner, setOwner] = useState(() => {
         try {
@@ -32,7 +40,7 @@ export default function QuickAddTicket({
     const [saving, setSaving] = useState(false);
 
     const submit = () => {
-        const owned = projectId ? `project:${projectId}` : owner;
+        const owned = fixedOwner ?? owner;
 
         if (!title.trim() || saving) {
             return;
@@ -93,7 +101,7 @@ export default function QuickAddTicket({
                 aria-label="Ticket title"
                 className="block w-full resize-none bg-transparent text-sm outline-none placeholder:text-subtle-foreground"
             />
-            {!projectId && (
+            {!fixedOwner && (
                 <NativeSelect
                     aria-label="For"
                     value={owner}

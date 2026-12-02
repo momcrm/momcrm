@@ -51,6 +51,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Backend code is organised by domain (`app/User`, `app/Team`, `app/TeamUser`) with mom/data DTOs, single-action controllers and actions, replacing the starter kit's `app/Models`, `app/Http/Controllers/Settings`, `app/Http/Requests`, `app/Actions` and `app/Concerns`.
 - MomCRM has its own logo, a mother holding a baby, in place of the Laravel one: in the app, the browser tab icon and the home-screen icon.
 - Emails have MomCRM's own look in place of Laravel's: the app's warm neutrals and indigo, a white card on a soft background, left-aligned buttons and a dark mode. Emails a team sends its customers (invoices, receipts, statements, portal invitations and ticket replies) carry the team's name instead of MomCRM's, and show the amount up front. Sign-in codes are shown large and spaced out.
+- A customer's Tickets tab has the tickets page's views: the list, board and table, with the same search, filters, sort, grouping and columns, bulk changes, stars and the side drawer, limited to that customer. It updates as tickets change, and a ticket added from a list section or a board column is for that customer. Subtasks sit under their ticket, so the tab's count leaves them out. Links that used `?show=closed` now use `?status=closed`.
 
 [Unreleased]: https://github.com/momcrm/momcrm/commits/main
 
