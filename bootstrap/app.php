@@ -5,6 +5,7 @@ use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Installation\InstallCommand;
 use App\Portal\PortalAuth;
+use App\Release\UpdateCommand;
 use App\Team\Middleware\EnsureCurrentTeam;
 use App\Team\Middleware\KeepSuspendedTeamReadOnly;
 use Illuminate\Foundation\Application;
@@ -20,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         channels: __DIR__.'/../routes/channels.php',
         health: '/up',
     )
-    ->withCommands([InstallCommand::class])
+    ->withCommands([InstallCommand::class, UpdateCommand::class])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 

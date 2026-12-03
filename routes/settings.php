@@ -71,6 +71,10 @@ use App\Rate\Controllers\RestoreRateController;
 use App\Rate\Controllers\StoreRateController;
 use App\Rate\Controllers\UpdateRateController;
 use App\Release\Controllers\CheckForUpdatesController;
+use App\Release\Controllers\ConnectCoolifyController;
+use App\Release\Controllers\ConnectRailwayController;
+use App\Release\Controllers\DisconnectUpdateHostController;
+use App\Release\Controllers\StartUpdateController;
 use App\Team\Controllers\EditBillingDetailsController;
 use App\Team\Controllers\EditSidebarController;
 use App\Team\Controllers\EditTeamController;
@@ -211,6 +215,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('settings/environment', ShowEnvironmentController::class)->name('environment.edit');
     Route::post('settings/environment/check-for-updates', CheckForUpdatesController::class)->name('environment.check-for-updates');
+    Route::post('settings/environment/update', StartUpdateController::class)->name('environment.update.start');
+    Route::post('settings/environment/update/railway', ConnectRailwayController::class)->name('environment.update.railway');
+    Route::post('settings/environment/update/coolify', ConnectCoolifyController::class)->name('environment.update.coolify');
+    Route::delete('settings/environment/update/{method}', DisconnectUpdateHostController::class)->whereIn('method', ['railway', 'coolify'])->name('environment.update.disconnect');
     Route::post('settings/environment/apply', ApplyEnvironmentController::class)->name('environment.apply');
     Route::post('settings/environment/variables', StoreEnvironmentVariableController::class)->name('environment.variables.store');
     Route::patch('settings/environment/variables/{variable}', UpdateEnvironmentVariableController::class)->where('variable', '[A-Za-z_][A-Za-z0-9_.]*')->name('environment.variables.update');

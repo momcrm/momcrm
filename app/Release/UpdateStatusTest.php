@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Release\UpdateStatus;
+use App\UpdateConnection\UpdateConnectionEloquentModel;
 
 it('offers a newer release', function (): void {
     installedVersion('0.1.0');
@@ -65,3 +66,14 @@ it('says how this copy was installed', function (?string $installedWith, string 
     'a git checkout' => ['git', 'git'],
     'anything else' => ['kubernetes', 'git'],
 ]);
+
+it('says how this copy can update in one click, without giving away a token', function (): void {
+    UpdateConnectionEloquentModel::factory()->create();
+
+    $oneClick = UpdateStatus::present()['one_click'];
+
+    expect($oneClick['railway'])->toMatchArray(['method' => 'railway', 'settings' => ['project' => 'momcrm', 'environment' => 'production']])
+        ->and(json_encode($oneClick))->not->toContain('railway-token')
+        ->and($oneClick['coolify'])->toBeNull()
+        ->and($oneClick['git'])->toBe(['is_available' => false, 'unavailable_because' => 'Only a live install (APP_ENV=production) updates itself, so a development copy is never changed.']);
+});

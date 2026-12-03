@@ -230,7 +230,15 @@ Every release is published as `ghcr.io/momcrm/momcrm`, tagged with its version (
 
 ## Updating
 
-Platform admins see on Settings → Environment which release this is and, when a newer one is out, the steps to update for how MomCRM is installed. MomCRM asks GitHub for the newest release once a day and sends nothing about the installation; set `MOMCRM_CHECK_FOR_UPDATES=false` to stop it. Read the [changelog](CHANGELOG.md) before updating: a new major version comes with steps to do by hand.
+Platform admins see on Settings → Environment which release this is and, when a newer one is out, an Update button. MomCRM asks GitHub for the newest release once a day and sends nothing about the installation; set `MOMCRM_CHECK_FOR_UPDATES=false` to stop it. Read the [changelog](CHANGELOG.md) before updating: a new major version comes with steps to do by hand, so it is never updated in one click.
+
+Where MomCRM can reach its host, the update takes one click:
+
+- **Railway**: paste a project token (the project's Settings → Tokens, made for the environment MomCRM runs in) the first time. MomCRM moves every service running `ghcr.io/momcrm/momcrm` to the new release and Railway deploys them.
+- **Coolify**: paste an API token with the read, write and deploy permissions, and the application's Deploy Webhook, the first time. MomCRM points the application at the new release's tag and Coolify deploys it.
+- **A git checkout** on a live install (`APP_ENV=production`), when the web server can write to the folder: MomCRM runs `php artisan momcrm:update` in the background, which checks out the release, installs it, updates the database and restarts the queue workers. It stops if the folder has changes of its own. You can run the same command yourself.
+
+Tokens are stored encrypted and can be forgotten from the same dialog. Anywhere else, the dialog shows the steps to update by hand.
 
 ## Behind a proxy
 
