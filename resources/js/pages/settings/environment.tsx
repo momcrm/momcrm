@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import ConnectHost from '@/components/environment/connect-host';
 import ReleaseStatusCard from '@/components/environment/release-status';
 import type { ReleaseStatus } from '@/components/environment/release-status';
 import { SubmitButton } from '@/components/submit-button';
@@ -55,7 +56,39 @@ type EnvironmentMeta = {
     has_pending_changes: boolean;
 };
 
+/** Where the variables live: the `.env`, or the host MomCRM is connected to. */
+type EnvironmentSource = {
+    kind: 'file' | 'coolify' | 'railway';
+    /** `.env`, or the Coolify application's or Railway project's name. */
+    name: string;
+    /** Why the host's variables couldn't be read. */
+    error: string | null;
+    file_exists: boolean;
+    /** The host to offer connecting when there is no `.env`. */
+    connectable: 'coolify' | 'railway';
+};
+
+const hostLabels = { coolify: 'Coolify', railway: 'Railway' } as const;
+
 const keyPattern = /^[A-Z][A-Z0-9_]*$/;
+
+/** Where a change is saved, as the dialogs say it. */
+function savedTo(source: EnvironmentSource) {
+    return source.kind === 'file' ? (
+        <>
+            the <code className="font-mono">.env</code>, which is backed up
+            first
+        </>
+    ) : (
+        hostLabels[source.kind]
+    );
+}
+
+const referenceHints = {
+    file: '${OTHER_KEY} refers to another variable.',
+    coolify: '{{ project.KEY }} refers to a shared variable.',
+    railway: '${{Service.KEY}} refers to another service’s variable.',
+} as const;
 
 /**
  * Reads one value, secrets included. The value stays in the component that
@@ -159,9 +192,11 @@ function VariableValue({ variable }: { variable: EnvironmentVariable }) {
  */
 function VariableDialog({
     variable,
+    source,
     onClose,
 }: {
     variable: EnvironmentVariable | null;
+    source: EnvironmentSource;
     onClose: () => void;
 }) {
     const revealValue = useReveal();
@@ -191,9 +226,8 @@ function VariableDialog({
                     {variable ? `Edit ${variable.key}` : 'Add a variable'}
                 </DialogTitle>
                 <DialogDescription>
-                    Saved straight to the{' '}
-                    <code className="font-mono">.env</code>, which is backed up
-                    first. Nothing reads it until you apply the environment.
+                    Saved straight to {savedTo(source)}. Nothing reads it until
+                    you apply the environment.
                 </DialogDescription>
                 <Form
                     {...(variable ? update.form(variable.key) : store.form())}
@@ -236,7 +270,7 @@ function VariableDialog({
                                 <FormField
                                     id="environment-variable-value"
                                     label="Value"
-                                    hint="Type it unquoted; it is quoted as needed. ${OTHER_KEY} refers to another variable. Shift+Enter for a new line."
+                                    hint={`Type it unquoted; it is quoted as needed. ${referenceHints[source.kind]} Shift+Enter for a new line.`}
                                     error={errors.value}
                                 >
                                     {isRevealing ? (
@@ -297,9 +331,11 @@ function VariableDialog({
 
 function RemoveDialog({
     variable,
+    source,
     onClose,
 }: {
     variable: EnvironmentVariable;
+    source: EnvironmentSource;
     onClose: () => void;
 }) {
     return (
@@ -307,10 +343,16 @@ function RemoveDialog({
             <DialogContent>
                 <DialogTitle>Remove {variable.key}?</DialogTitle>
                 <DialogDescription>
-                    This removes it from the{' '}
-                    <code className="font-mono">.env</code>. Once applied, its
-                    config falls back to the default. The old file is backed up
-                    on the server.
+                    {source.kind === 'file' ? (
+                        <>
+                            This removes it from the{' '}
+                            <code className="font-mono">.env</code>. Once
+                            applied, its config falls back to the default. The
+                            old file is backed up on the server.
+                        </>
+                    ) : (
+                        `This removes it on ${hostLabels[source.kind]}. Once applied, its config falls back to the default.`
+                    )}
                 </DialogDescription>
                 <Form
                     {...destroy.form(variable.key)}
@@ -341,36 +383,53 @@ function RemoveDialog({
  */
 function ApplyDialog({
     meta,
+    source,
     onClose,
 }: {
     meta: EnvironmentMeta;
+    source: EnvironmentSource;
     onClose: () => void;
 }) {
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
                 <DialogTitle>Apply the environment?</DialogTitle>
-                <DialogBody className="space-y-2 text-sm text-muted-foreground">
-                    <p>
-                        {meta.config_cached
-                            ? "The config is cached, so it's rebuilt from the file now. Every request after that uses the new values."
-                            : "The config isn't cached, so web requests already read the file."}
-                    </p>
-                    <p>
-                        Queue workers restart after their current job.
-                        Long-running servers keep their old values until they
-                        are restarted on the server.
-                    </p>
-                    <p>
-                        A wrong database or cache value can take the app down,
-                        and with it this page. Fixing that takes SSH, where the
-                        previous files are kept in{' '}
-                        <code className="font-mono">
-                            storage/app/private/environment-backups
-                        </code>
-                        .
-                    </p>
-                </DialogBody>
+                {source.kind !== 'file' ? (
+                    <DialogBody className="space-y-2 text-sm text-muted-foreground">
+                        <p>
+                            {hostLabels[source.kind]} deploys MomCRM again with
+                            the saved variables. It takes a few minutes, and the
+                            old version answers until the new one is up.
+                        </p>
+                        <p>
+                            A wrong database or cache value can stop the new
+                            version from starting. Fix it on{' '}
+                            {hostLabels[source.kind]} and deploy again.
+                        </p>
+                    </DialogBody>
+                ) : (
+                    <DialogBody className="space-y-2 text-sm text-muted-foreground">
+                        <p>
+                            {meta.config_cached
+                                ? "The config is cached, so it's rebuilt from the file now. Every request after that uses the new values."
+                                : "The config isn't cached, so web requests already read the file."}
+                        </p>
+                        <p>
+                            Queue workers restart after their current job.
+                            Long-running servers keep their old values until
+                            they are restarted on the server.
+                        </p>
+                        <p>
+                            A wrong database or cache value can take the app
+                            down, and with it this page. Fixing that takes SSH,
+                            where the previous files are kept in{' '}
+                            <code className="font-mono">
+                                storage/app/private/environment-backups
+                            </code>
+                            .
+                        </p>
+                    </DialogBody>
+                )}
                 <Form
                     {...apply.form()}
                     options={{ preserveScroll: true }}
@@ -394,13 +453,17 @@ function ApplyDialog({
 
 export default function Environment({
     variables,
+    source,
     meta,
     release,
 }: {
     variables: EnvironmentVariable[];
+    source: EnvironmentSource;
     meta: EnvironmentMeta;
     release: ReleaseStatus;
 }) {
+    // No .env and no host to edit instead: anything added would be lost.
+    const isUnreachable = source.kind === 'file' && !source.file_exists;
     const [search, setSearch] = useState('');
     const [editing, setEditing] = useState<EnvironmentVariable | null>(null);
     const [adding, setAdding] = useState(false);
@@ -434,7 +497,11 @@ export default function Environment({
                         <Heading
                             variant="small"
                             title="Environment"
-                            description="This installation's .env, in file order. Changes are written to the file straight away, but only reach the running app once applied."
+                            description={
+                                source.kind === 'file'
+                                    ? "This installation's .env, in file order. Changes are written to the file straight away, but only reach the running app once applied."
+                                    : `The variables of ${source.name || 'MomCRM'} on ${hostLabels[source.kind]}. Changes are saved there straight away, but only reach the running app once applied, which deploys it again.`
+                            }
                         />
                         {meta.has_pending_changes ? (
                             <SoftBadge tone="warning">
@@ -450,42 +517,77 @@ export default function Environment({
                             )
                         )}
                     </div>
-                    <div className="flex shrink-0 gap-2">
-                        <Button
-                            size="sm"
-                            variant={
-                                meta.has_pending_changes ? 'default' : 'outline'
-                            }
-                            onClick={() => setApplying(true)}
-                        >
-                            <RotateCw />
-                            {meta.has_pending_changes
-                                ? 'Apply changes'
-                                : 'Apply'}
-                        </Button>
-                        <Button size="sm" onClick={() => setAdding(true)}>
-                            <Plus />
-                            Add variable
-                        </Button>
+                    {!isUnreachable && (
+                        <div className="flex shrink-0 gap-2">
+                            <Button
+                                size="sm"
+                                variant={
+                                    meta.has_pending_changes
+                                        ? 'default'
+                                        : 'outline'
+                                }
+                                onClick={() => setApplying(true)}
+                            >
+                                <RotateCw />
+                                {meta.has_pending_changes
+                                    ? 'Apply changes'
+                                    : 'Apply'}
+                            </Button>
+                            <Button size="sm" onClick={() => setAdding(true)}>
+                                <Plus />
+                                Add variable
+                            </Button>
+                        </div>
+                    )}
+                </div>
+
+                {source.error && source.kind !== 'file' && (
+                    <div className="space-y-3 rounded-lg border border-destructive/40 p-4">
+                        <p className="text-sm text-destructive">
+                            {source.error}
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                            To give MomCRM a new token, connect{' '}
+                            {hostLabels[source.kind]} again.
+                        </p>
+                        <ConnectHost host={source.kind} />
                     </div>
-                </div>
+                )}
 
-                <div className="relative">
-                    <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                        type="search"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search variables"
-                        aria-label="Search variables"
-                        className="pl-8"
-                    />
-                </div>
+                {isUnreachable && (
+                    <div className="space-y-3 rounded-lg border p-4">
+                        <p className="text-sm">
+                            There&apos;s no{' '}
+                            <code className="font-mono">.env</code> here, so
+                            MomCRM gets its variables from its host.{' '}
+                            {source.connectable === 'railway'
+                                ? 'Connect Railway once to see and edit them on this page.'
+                                : "If that's Coolify, connect it once to see and edit them on this page. Elsewhere, change them where MomCRM is deployed."}
+                        </p>
+                        <ConnectHost host={source.connectable} />
+                    </div>
+                )}
 
-                {shown.length === 0 ? (
+                {!isUnreachable && !source.error && (
+                    <div className="relative">
+                        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            type="search"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder="Search variables"
+                            aria-label="Search variables"
+                            className="pl-8"
+                        />
+                    </div>
+                )}
+
+                {isUnreachable || source.error ? null : shown.length === 0 ? (
                     <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
                         {variables.length === 0
-                            ? 'The .env file is empty or missing.'
+                            ? source.kind === 'file'
+                                ? 'The .env file is empty.'
+                                : `No variables are set on ${hostLabels[source.kind]}.`
                             : 'No variables match your search.'}
                     </p>
                 ) : (
@@ -540,6 +642,7 @@ export default function Environment({
             {(adding || editing) && (
                 <VariableDialog
                     variable={editing}
+                    source={source}
                     onClose={() => {
                         setAdding(false);
                         setEditing(null);
@@ -550,12 +653,17 @@ export default function Environment({
             {removing && (
                 <RemoveDialog
                     variable={removing}
+                    source={source}
                     onClose={() => setRemoving(null)}
                 />
             )}
 
             {applying && (
-                <ApplyDialog meta={meta} onClose={() => setApplying(false)} />
+                <ApplyDialog
+                    meta={meta}
+                    source={source}
+                    onClose={() => setApplying(false)}
+                />
             )}
         </>
     );

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Environment\FormRequests;
 
-use App\Environment\EnvironmentFile;
+use App\Environment\EnvironmentStore;
 use App\Environment\EnvironmentVariables;
 use App\Environment\Exceptions\CouldNotWriteEnvironmentFile;
 use Closure;
@@ -21,6 +21,8 @@ use Inertia\Inertia;
  */
 final class StoreEnvironmentVariableFormRequest extends FormRequest
 {
+    private ?EnvironmentStore $store = null;
+
     public function authorize(): Response
     {
         return Gate::authorize('manage', EnvironmentVariables::class);
@@ -44,7 +46,7 @@ final class StoreEnvironmentVariableFormRequest extends FormRequest
 
                     if (EnvironmentVariables::isLocked($value)) {
                         $fail(__(':key cannot be set here.', ['key' => $value]));
-                    } elseif ($this->environmentFile()->has($value)) {
+                    } elseif ($this->environment()->has($value)) {
                         $fail(__(':key is already set. Edit it instead.', ['key' => $value]));
                     }
                 },
@@ -68,7 +70,7 @@ final class StoreEnvironmentVariableFormRequest extends FormRequest
         $key = $this->string('key')->toString();
 
         try {
-            $this->environmentFile()->set($key, $this->string('value')->toString());
+            $this->environment()->set($key, $this->string('value')->toString());
         } catch (CouldNotWriteEnvironmentFile $exception) {
             Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
 
@@ -83,8 +85,12 @@ final class StoreEnvironmentVariableFormRequest extends FormRequest
         return to_route('environment.edit');
     }
 
-    private function environmentFile(): EnvironmentFile
+    /**
+     * One store for the whole request, so a host is asked for its variables
+     * once.
+     */
+    private function environment(): EnvironmentStore
     {
-        return app(EnvironmentFile::class);
+        return $this->store ??= app(EnvironmentStore::class);
     }
 }

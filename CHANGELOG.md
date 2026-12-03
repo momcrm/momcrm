@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Settings → Environment edits the variables on Coolify or Railway when MomCRM runs in a container there. Those installs have no `.env`, so the page used to be empty. Connect the host once from the page (the same token as one-click updates). Changes are saved on the host, and Apply deploys MomCRM again with them. On Coolify the API token also needs the read:sensitive and delete permissions. A `.env` is still edited in place whenever there is one.
+
+### Fixed
+
+- A one-click update on Coolify refuses an application that isn't built from MomCRM's repository or published image, such as a fork or a private deploy repository, instead of pointing it at a release tag it doesn't have.
+
 ## [0.4.0] - 2026-12-03
 
 ### Added

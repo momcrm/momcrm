@@ -131,7 +131,7 @@ it('writes the SMTP server it is given to the environment file', function (): vo
         ->expectsQuestion('Send email from', 'crm@acme.test')
         ->assertSuccessful();
 
-    expect($file->variables()->pluck('value', 'key')->only(['MAIL_MAILER', 'MAIL_HOST', 'MAIL_PORT', 'MAIL_USERNAME', 'MAIL_PASSWORD', 'MAIL_FROM_ADDRESS'])->all())->toBe([
+    expect(collect($file->variables())->pluck('value', 'key')->only(['MAIL_MAILER', 'MAIL_HOST', 'MAIL_PORT', 'MAIL_USERNAME', 'MAIL_PASSWORD', 'MAIL_FROM_ADDRESS'])->all())->toBe([
         'MAIL_MAILER' => 'smtp',
         'MAIL_HOST' => 'smtp.acme.test',
         'MAIL_PORT' => '587',

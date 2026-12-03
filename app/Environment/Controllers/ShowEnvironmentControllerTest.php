@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Environment\EnvironmentFile;
 use App\Environment\EnvironmentVariables;
+use App\UpdateConnection\UpdateConnectionEloquentModel;
 use App\User\UserEloquentModel;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 
 use function Pest\Laravel\actingAs;
@@ -69,4 +72,43 @@ it('tells only platform admins that an update is out', function (): void {
     actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->get(route('profile.edit'))
         ->assertInertia(fn (Assert $page) => $page->where('isUpdateAvailable', false));
+});
+
+it('lists the variables on the connected host when there is no .env', function (): void {
+    unlink(app(EnvironmentFile::class)->path);
+    UpdateConnectionEloquentModel::factory()->coolify()->create();
+    Http::preventStrayRequests();
+    Http::fake(['https://coolify.example.com/api/v1/applications/app-uuid/envs' => Http::response([
+        ['uuid' => 'env-1', 'key' => 'APP_NAME', 'value' => 'MomCRM', 'is_preview' => false],
+        ['uuid' => 'env-2', 'key' => 'MAIL_PASSWORD', 'value' => 'hunter2', 'is_preview' => false],
+    ])]);
+
+    actingAs(UserEloquentModel::factory()->platformAdmin()->withPersonalTeam()->create())
+        ->get(route('environment.edit'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('source.kind', 'coolify')
+            ->where('source.name', 'momcrm')
+            ->where('source.error', null)
+            ->where('source.file_exists', false)
+            ->where('variables', [
+                ['key' => 'APP_NAME', 'value' => 'MomCRM', 'is_secret' => false, 'is_locked' => false, 'is_empty' => false],
+                ['key' => 'MAIL_PASSWORD', 'value' => null, 'is_secret' => true, 'is_locked' => false, 'is_empty' => false],
+            ]),
+        );
+});
+
+it('says why the host\'s variables could not be listed', function (): void {
+    unlink(app(EnvironmentFile::class)->path);
+    UpdateConnectionEloquentModel::factory()->coolify()->create();
+    Http::preventStrayRequests();
+    Http::fake(['https://coolify.example.com/api/v1/applications/app-uuid/envs' => Http::response(['message' => 'Unauthenticated.'], 401)]);
+
+    actingAs(UserEloquentModel::factory()->platformAdmin()->withPersonalTeam()->create())
+        ->get(route('environment.edit'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('variables', [])
+            ->where('source.error', "Coolify didn't accept MomCRM's API token. Connect a new one."),
+        );
 });

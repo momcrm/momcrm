@@ -45,7 +45,7 @@ it('replaces the token it had', function (): void {
 
     actingAs(UserEloquentModel::factory()->platformAdmin()->create())
         ->post(route('environment.update.railway'), ['token' => 'new-token'])
-        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'MomCRM can now update itself on Railway.']);
+        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'MomCRM is connected to Railway.']);
 
     assertDatabaseCount('update_connections', 1);
     expect(FindUpdateConnection::forMethod(UpdateMethodEnum::Railway)?->token())->toBe('new-token');
