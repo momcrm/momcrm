@@ -23,12 +23,16 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use Throwable;
 
 /**
  * Adds a contract to a customer, with any documents, such as the signed copy,
- * sent along with it.
+ * sent along with it. All or nothing: a document that can't be stored leaves
+ * no contract behind.
  */
 final class StoreContractFormRequest extends FormRequest
 {
@@ -96,21 +100,34 @@ final class StoreContractFormRequest extends FormRequest
     public function process(): RedirectResponse
     {
         $validated = $this->validated();
-        $contract = CreateContract::fromContract(Contract::new()
-            ->setPropertyIfExists(Types::stringKeyed(Arr::except($validated, [CustomFieldValues::getNameForValidation(), AttachmentValidationRules::FILES])))
-            ->setCustomFields(CustomFieldValueRules::merge($this->customer->getTeamId()->toString(), CustomFieldTargetEnum::Contract, new CustomFieldValues(null), $validated[CustomFieldValues::getNameForValidation()] ?? []))
-            ->setTeamId($this->customer->getTeamId())
-            ->setCustomerId($this->customer->getId()));
-
         /** @var array<int, UploadedFile> $files */
         $files = $this->file(AttachmentValidationRules::FILES, []);
+        $storedPaths = [];
 
-        if ($files !== []) {
-            $model = ContractEloquentModel::query()->withoutGlobalScopes()->findOrFail($contract->getId()->toString());
+        try {
+            $contract = DB::transaction(function () use ($validated, $files, &$storedPaths): Contract {
+                $contract = CreateContract::fromContract(Contract::new()
+                    ->setPropertyIfExists(Types::stringKeyed(Arr::except($validated, [CustomFieldValues::getNameForValidation(), AttachmentValidationRules::FILES])))
+                    ->setCustomFields(CustomFieldValueRules::merge($this->customer->getTeamId()->toString(), CustomFieldTargetEnum::Contract, new CustomFieldValues(null), $validated[CustomFieldValues::getNameForValidation()] ?? []))
+                    ->setTeamId($this->customer->getTeamId())
+                    ->setCustomerId($this->customer->getId()));
 
-            foreach ($files as $file) {
-                CreateAttachment::for($file, $model, (string) $this->user()?->id);
-            }
+                if ($files !== []) {
+                    $model = ContractEloquentModel::query()->withoutGlobalScopes()->findOrFail($contract->getId()->toString());
+
+                    foreach ($files as $file) {
+                        $storedPaths[] = CreateAttachment::for($file, $model, (string) $this->user()?->id)->getPath()->toString();
+                    }
+                }
+
+                return $contract;
+            });
+        } catch (Throwable $exception) {
+            // The rollback takes back the contract and its attachment rows,
+            // but not the files already written, which nothing points at now.
+            Storage::disk(CreateAttachment::disk())->delete($storedPaths);
+
+            throw $exception;
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':title added.', ['title' => $contract->getTitle()->toString()])]);

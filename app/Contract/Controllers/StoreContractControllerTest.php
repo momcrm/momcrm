@@ -113,3 +113,25 @@ it('rejects a file it does not take and adds no contract', function (): void {
     expect(ContractEloquentModel::query()->withoutGlobalScopes()->exists())->toBeFalse()
         ->and(AttachmentEloquentModel::query()->exists())->toBeFalse();
 });
+
+it('adds no contract, and keeps none of its documents, when one of them cannot be stored', function (): void {
+    $disk = filesDiskRefusingWritesAfter(1);
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+
+    actingAs($user)
+        ->post(route('contracts.store', $customer->id), [
+            'title' => 'Managed services',
+            'type' => 'msa',
+            'status' => 'active',
+            'files' => [
+                UploadedFile::fake()->create('signed.pdf', 50, 'application/pdf'),
+                UploadedFile::fake()->create('schedule.pdf', 50, 'application/pdf'),
+            ],
+        ])
+        ->assertServerError();
+
+    expect(ContractEloquentModel::query()->withoutGlobalScopes()->exists())->toBeFalse()
+        ->and(AttachmentEloquentModel::query()->exists())->toBeFalse()
+        ->and($disk->allFiles())->toBe([]);
+});

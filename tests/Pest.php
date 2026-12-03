@@ -17,10 +17,16 @@ use App\Release\InstalledVersion;
 use App\TeamUser\TeamUserEloquentModel;
 use App\Ticket\TicketEloquentModel;
 use App\User\UserEloquentModel;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
+use League\Flysystem\Config;
+use League\Flysystem\Filesystem;
+use League\Flysystem\Local\LocalFilesystemAdapter;
+use League\Flysystem\UnableToWriteFile;
 use Mom\Connectors\Mail\MailClient;
 use Mom\Microsoft\MicrosoftMailClient;
 use Tests\TestCase;
@@ -366,4 +372,52 @@ function latestRelease(string $version): void
     ])]);
 
     CheckForUpdates::run();
+}
+
+/**
+ * Makes the files disk an empty folder that stores the first $writesAllowed
+ * files and refuses the rest, as a full or unreachable disk would. Like the
+ * real disks, it answers a refused write with false rather than throwing.
+ */
+function filesDiskRefusingWritesAfter(int $writesAllowed): FilesystemAdapter
+{
+    $root = storage_path('framework/testing/disks/refusing');
+    File::deleteDirectory($root);
+
+    Storage::extend('refusing', function () use ($root, $writesAllowed): FilesystemAdapter {
+        $adapter = new class($root, $writesAllowed) extends LocalFilesystemAdapter
+        {
+            public function __construct(string $root, private int $writesAllowed)
+            {
+                parent::__construct($root);
+            }
+
+            public function writeStream(string $path, $contents, Config $config): void
+            {
+                if ($this->writesAllowed-- <= 0) {
+                    throw UnableToWriteFile::atLocation($path, 'The disk is full.');
+                }
+
+                parent::writeStream($path, $contents, $config);
+            }
+
+            public function write(string $path, string $contents, Config $config): void
+            {
+                if ($this->writesAllowed-- <= 0) {
+                    throw UnableToWriteFile::atLocation($path, 'The disk is full.');
+                }
+
+                parent::write($path, $contents, $config);
+            }
+        };
+
+        return new FilesystemAdapter(new Filesystem($adapter), $adapter, ['throw' => false]);
+    });
+
+    config([
+        'filesystems.disks.refusing' => ['driver' => 'refusing'],
+        'filesystems.default' => 'refusing',
+    ]);
+
+    return Storage::disk('refusing');
 }
