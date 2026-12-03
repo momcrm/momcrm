@@ -7,6 +7,7 @@ use App\AuditLog\AuditLogEloquentModel;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 
 use function Pest\Laravel\artisan;
 
@@ -64,4 +65,51 @@ it('reminds members still clocked in every hour', function (): void {
 
 it('runs the clock-out reminder without errors', function (): void {
     artisan('attendance:remind')->expectsOutputToContain('Nobody to remind.')->assertSuccessful();
+});
+
+it('checks for a newer MomCRM release once a day, unless turned off', function (): void {
+    $check = collect(app(Schedule::class)->events())
+        ->first(fn (Event $event): bool => str_contains((string) $event->command, 'momcrm:check-for-updates'));
+
+    expect($check)->not->toBeNull()
+        ->and($check->expression)->toBe('17 4 * * *')
+        ->and($check->filtersPass(app()))->toBeTrue();
+
+    config()->set('app.check_for_updates', false);
+
+    expect($check->filtersPass(app()))->toBeFalse();
+});
+
+it('says when a newer MomCRM release is out', function (): void {
+    installedVersion('0.1.0');
+    Http::preventStrayRequests();
+    Http::fake([LATEST_RELEASE_URL => Http::response([
+        'tag_name' => 'v0.2.0',
+        'html_url' => 'https://github.com/momcrm/momcrm/releases/tag/v0.2.0',
+    ])]);
+
+    artisan('momcrm:check-for-updates')
+        ->expectsOutputToContain('MomCRM 0.2.0 is available. This is 0.1.0.')
+        ->assertSuccessful();
+});
+
+it('fails the update check when GitHub cannot be reached', function (): void {
+    Http::preventStrayRequests();
+    Http::fake([LATEST_RELEASE_URL => Http::response([], 502)]);
+
+    artisan('momcrm:check-for-updates')
+        ->expectsOutputToContain("Couldn't reach GitHub to check for updates.")
+        ->assertFailed();
+});
+
+it('skips the update check when it is turned off', function (): void {
+    config()->set('app.check_for_updates', false);
+    Http::preventStrayRequests();
+    Http::fake();
+
+    artisan('momcrm:check-for-updates')
+        ->expectsOutputToContain('Update checks are turned off')
+        ->assertSuccessful();
+
+    Http::assertNothingSent();
 });

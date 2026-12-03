@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Every release is published as a Docker image, `ghcr.io/momcrm/momcrm`, tagged with its version, minor version and major version, and the newest as `latest`.
+- Settings → Environment says which MomCRM release this is and, when a newer one is out, offers it with the steps to update for Railway, Docker or a git checkout. Platform admins see a badge on Environment in the Settings menu. MomCRM asks GitHub for the newest release once a day (`momcrm:check-for-updates`) and sends nothing about the installation; set `MOMCRM_CHECK_FOR_UPDATES=false` to turn it off.
 
 ### Changed
 

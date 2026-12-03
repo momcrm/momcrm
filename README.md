@@ -228,6 +228,10 @@ Then run `docker compose --env-file docker.env up -d --build`. The site listens 
 
 Every release is published as `ghcr.io/momcrm/momcrm`, tagged with its version (`0.1.0`), its minor version (`0.1`) and its major version (`0`), and the newest release as `latest`. Within a major version, an upgrade needs no steps by hand. The image runs the site on port 8080 by default; pass `worker` or `scheduler` to run the queue worker or the scheduler instead. Settings come from the environment, as in `docker-compose.yaml`.
 
+## Updating
+
+Platform admins see on Settings → Environment which release this is and, when a newer one is out, the steps to update for how MomCRM is installed. MomCRM asks GitHub for the newest release once a day and sends nothing about the installation; set `MOMCRM_CHECK_FOR_UPDATES=false` to stop it. Read the [changelog](CHANGELOG.md) before updating: a new major version comes with steps to do by hand.
+
 ## Behind a proxy
 
 When MomCRM runs behind a load balancer or a host's proxy that isn't set up above, set `TRUSTED_PROXIES` so it knows requests arrive over HTTPS. See `.env.example`.

@@ -41,7 +41,8 @@ ENV APP_ENV=production \
     LOG_CHANNEL=stderr \
     LOG_STDERR_FORMATTER=Monolog\\Formatter\\JsonFormatter \
     XDG_CONFIG_HOME=/config \
-    XDG_DATA_HOME=/data
+    XDG_DATA_HOME=/data \
+    MOMCRM_INSTALLED_WITH=docker
 
 COPY --from=build --chown=www-data:www-data /app /app
 COPY --chmod=755 docker/start.sh /usr/local/bin/start-momcrm
