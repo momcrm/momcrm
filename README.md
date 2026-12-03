@@ -190,6 +190,10 @@ The app runs at http://localhost:8000.
 
 The template sets up the app, a queue worker, the scheduler, MySQL and a bucket for uploaded files. It asks for one thing: the email address of the first account.
 
+The app, the worker and the scheduler run a release's Docker image, such as `ghcr.io/momcrm/momcrm:0.1.0`, not the latest code.
+
+- **Updating.** Read the [changelog](CHANGELOG.md), then change the image's tag on all three services to the new release. To get new releases without doing that, open each service's Settings → Source → Configure Auto Updates and choose minor updates and patches; a new major version still needs you, because it comes with steps to do by hand.
+
 - **Signing in.** The first account's password is generated. Copy `ADMIN_PASSWORD` from the MomCRM service's variables, sign in with it, then change it in the app.
 - **Email.** Emails are only written to the logs until you set `MAIL_MAILER` to `smtp` and fill in the `MAIL_*` variables. Sign-in codes and invitations need it.
 - **Your own domain.** Add it to the MomCRM service and set `APP_URL` to it.
@@ -219,6 +223,10 @@ ADMIN_EMAIL=you@example.com
 ```
 
 Then run `docker compose --env-file docker.env up -d --build`. The site listens on port 8080 inside the `momcrm` container; put your proxy in front of it.
+
+## Docker image
+
+Every release is published as `ghcr.io/momcrm/momcrm`, tagged with its version (`0.1.0`), its minor version (`0.1`) and its major version (`0`), and the newest release as `latest`. Within a major version, an upgrade needs no steps by hand. The image runs the site on port 8080 by default; pass `worker` or `scheduler` to run the queue worker or the scheduler instead. Settings come from the environment, as in `docker-compose.yaml`.
 
 ## Behind a proxy
 

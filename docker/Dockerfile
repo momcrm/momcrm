@@ -1,10 +1,12 @@
-# MomCRM's image, used by docker-compose.yaml (for Coolify or Docker
-# Compose). One image runs the site, the queue worker and the scheduler:
-# docker/start.sh picks which from its first argument.
+# MomCRM's image, built by docker-compose.yaml (for Coolify or Docker Compose)
+# and published for every release as ghcr.io/momcrm/momcrm (see
+# .github/workflows/image.yml), which the Railway template runs. One image runs
+# the site, the queue worker and the scheduler: docker/start.sh picks which
+# from its first argument.
 #
-# It lives in docker/ rather than at the root on purpose: Railway builds with
-# a root Dockerfile whenever there is one, and the Railway template is built
-# by Railpack instead.
+# It lives in docker/ rather than at the root on purpose: Railway builds with a
+# root Dockerfile whenever there is one, and installs from the Railway template
+# made before 0.1.0 still build from main with Railpack.
 
 FROM dunglas/frankenphp:1.14.0-php8.4-bookworm AS base
 
