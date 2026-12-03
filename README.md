@@ -226,7 +226,7 @@ Then run `docker compose --env-file docker.env up -d --build`. The site listens 
 
 ## Docker image
 
-Every release is published as `ghcr.io/momcrm/momcrm`, tagged with its version (`0.1.0`), its minor version (`0.1`) and its major version (`0`), and the newest release as `latest`. Within a major version, an upgrade needs no steps by hand. The image runs the site on port 8080 by default; pass `worker` or `scheduler` to run the queue worker or the scheduler instead. Settings come from the environment, as in `docker-compose.yaml`.
+Every release is published as `ghcr.io/momcrm/momcrm`, tagged with its version (`0.1.0`), its minor version (`0.1`) and its major version (`0`), and the newest release as `latest`. Within a major version, an upgrade needs no steps by hand. The image runs the site on port 8080 by default; pass `worker` or `scheduler` to run the queue worker or the scheduler instead, or `migrate` to update the database and stop. Each waits for the database rather than failing when it isn't up yet, and the worker and the scheduler wait until it is up to date. Settings come from the environment, as in `docker-compose.yaml`.
 
 ## Updating
 

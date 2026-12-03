@@ -15,6 +15,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The Railway template runs a release's Docker image instead of building the latest code, and can follow new releases with Railway's auto updates.
 
+### Fixed
+
+- A new install from the Railway template no longer fails when MomCRM starts before its database. The image's site waits for the database to answer, and the queue worker and the scheduler wait until it is up to date, instead of crashing. `start-momcrm migrate` waits the same way before updating the database.
+
 ## [0.1.0] - 2026-12-03
 
 The first release of MomCRM, an open-source CRM for service businesses built with Laravel 13, Inertia and React 19. It needs PHP 8.4+, Node.js 22+ and MySQL 8+.
