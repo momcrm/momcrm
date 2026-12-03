@@ -6,7 +6,9 @@ use App\Activity\ActivityEloquentModel;
 use App\Activity\ActivityTypeEnum;
 use App\Attachment\Actions\CreateAttachment;
 use App\Attachment\AttachmentEloquentModel;
+use App\Attachment\Exceptions\CouldNotStoreAttachment;
 use App\Ticket\TicketEloquentModel;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 it('stores a file handed over as bytes on the private disk and attaches it, naming who sent it', function (): void {
@@ -63,3 +65,14 @@ it('keeps files on whichever disk the installation made its default', function (
     Storage::disk('bucket')->assertExists($attachment->getPath()->toString());
     Storage::disk('local')->assertMissing($attachment->getPath()->toString());
 });
+
+it('saves no attachment for a file the disk refuses to store', function (Closure $attach): void {
+    filesDiskRefusingWritesAfter(0);
+    $ticket = TicketEloquentModel::factory()->create();
+
+    expect(fn () => $attach($ticket))->toThrow(CouldNotStoreAttachment::class, "Couldn't store the file quote.pdf.")
+        ->and(AttachmentEloquentModel::query()->withoutGlobalScopes()->exists())->toBeFalse();
+})->with([
+    'an upload' => [fn (TicketEloquentModel $ticket) => CreateAttachment::for(UploadedFile::fake()->create('quote.pdf', 10, 'application/pdf'), $ticket)],
+    'a file handed over as bytes' => [fn (TicketEloquentModel $ticket) => CreateAttachment::fromContents('quote.pdf', 'pdf-bytes', 'application/pdf', $ticket)],
+]);

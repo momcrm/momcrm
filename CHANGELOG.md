@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Attach the signed copy, or any other document, while adding a contract instead of after it. If a document can't be stored, the contract isn't added either.
+
+### Fixed
+
+- An upload the storage refuses, such as on a full disk or an unreachable bucket, now fails with an error instead of being attached with no file behind it.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added

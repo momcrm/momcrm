@@ -8,6 +8,7 @@ use App\Activity\Actions\RecordActivity;
 use App\Activity\ActivityTypeEnum;
 use App\Attachment\Attachment;
 use App\Attachment\AttachmentEloquentModel;
+use App\Attachment\Exceptions\CouldNotStoreAttachment;
 use App\Attachment\Properties\Id;
 use App\Shared\MorphMapKeyEnum;
 use App\Shared\Types;
@@ -19,6 +20,8 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Stores an uploaded file on the files disk under its team's folder and
  * attaches it to a ticket, project or customer (into one of its folders).
+ * A write the disk refuses throws, rather than saving an attachment with no
+ * file behind it.
  */
 final readonly class CreateAttachment
 {
@@ -45,6 +48,10 @@ final readonly class CreateAttachment
         $id = Id::generate();
         $path = $this->file->storeAs("attachments/{$teamId}", $id->toString().'.'.($this->file->guessExtension() ?? 'bin'), self::disk());
 
+        if ($path === false) {
+            throw CouldNotStoreAttachment::writeFailed($this->file->getClientOriginalName());
+        }
+
         return self::record(
             Attachment::new()
                 ->setId($id)
@@ -52,7 +59,7 @@ final readonly class CreateAttachment
                 ->setUploadedById($this->uploadedById)
                 ->setFolderId($this->folderId)
                 ->setName($this->file->getClientOriginalName())
-                ->setPath((string) $path)
+                ->setPath($path)
                 ->setSize($this->file->getSize())
                 ->setMimeType($this->file->getMimeType() ?? 'application/octet-stream'),
             $this->attachable,
@@ -75,7 +82,9 @@ final readonly class CreateAttachment
         $extension = mb_strtolower(pathinfo($name, PATHINFO_EXTENSION));
         $path = "attachments/{$teamId}/{$id->toString()}.".(preg_match('/^[a-z0-9]{1,10}$/', $extension) === 1 ? $extension : 'bin');
 
-        Storage::disk(self::disk())->put($path, $contents);
+        if (! Storage::disk(self::disk())->put($path, $contents)) {
+            throw CouldNotStoreAttachment::writeFailed($name);
+        }
 
         return self::record(
             Attachment::new()
@@ -101,6 +110,10 @@ final readonly class CreateAttachment
         $id = Id::generate();
         $path = $file->storeAs("attachments/{$teamId}", $id->toString().'.'.($file->guessExtension() ?? 'bin'), self::disk());
 
+        if ($path === false) {
+            throw CouldNotStoreAttachment::writeFailed($file->getClientOriginalName());
+        }
+
         return self::record(
             Attachment::new()
                 ->setId($id)
@@ -108,7 +121,7 @@ final readonly class CreateAttachment
                 ->setUploadedByContactId($contactId)
                 ->setSharedWithCustomer(true)
                 ->setName($file->getClientOriginalName())
-                ->setPath((string) $path)
+                ->setPath($path)
                 ->setSize($file->getSize())
                 ->setMimeType($file->getMimeType() ?? 'application/octet-stream'),
             $attachable,

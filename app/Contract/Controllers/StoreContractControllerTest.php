@@ -2,12 +2,15 @@
 
 declare(strict_types=1);
 
+use App\Attachment\AttachmentEloquentModel;
 use App\Contract\ContractEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomField\CustomFieldTypeEnum;
 use App\User\UserEloquentModel;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 use function Pest\Laravel\actingAs;
 
@@ -71,4 +74,64 @@ it('adds a contract with its custom field values, rejecting one of the wrong typ
         ->assertSessionHasNoErrors();
 
     expect(ContractEloquentModel::query()->withoutGlobalScopes()->sole()->custom_fields)->toEqual([$text->id => 'North', $number->id => 25]);
+});
+
+it('adds a contract with its signed copy attached', function (): void {
+    Storage::fake('local');
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+
+    actingAs($user)
+        ->post(route('contracts.store', $customer->id), [
+            'title' => 'Managed services',
+            'type' => 'msa',
+            'status' => 'active',
+            'files' => [UploadedFile::fake()->create('signed.pdf', 50, 'application/pdf')],
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(AttachmentEloquentModel::query()->sole())
+        ->attachable_type->toBe('contract')
+        ->attachable_id->toBe(ContractEloquentModel::query()->withoutGlobalScopes()->sole()->id)
+        ->name->toBe('signed.pdf');
+});
+
+it('rejects a file it does not take and adds no contract', function (): void {
+    Storage::fake('local');
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+
+    actingAs($user)
+        ->post(route('contracts.store', $customer->id), [
+            'title' => 'Managed services',
+            'type' => 'msa',
+            'status' => 'active',
+            'files' => [UploadedFile::fake()->create('setup.exe', 50, 'application/x-msdownload')],
+        ])
+        ->assertSessionHasErrors(['files.0' => 'Upload images, PDFs, Office documents, text, CSV or zip files.']);
+
+    expect(ContractEloquentModel::query()->withoutGlobalScopes()->exists())->toBeFalse()
+        ->and(AttachmentEloquentModel::query()->exists())->toBeFalse();
+});
+
+it('adds no contract, and keeps none of its documents, when one of them cannot be stored', function (): void {
+    $disk = filesDiskRefusingWritesAfter(1);
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+
+    actingAs($user)
+        ->post(route('contracts.store', $customer->id), [
+            'title' => 'Managed services',
+            'type' => 'msa',
+            'status' => 'active',
+            'files' => [
+                UploadedFile::fake()->create('signed.pdf', 50, 'application/pdf'),
+                UploadedFile::fake()->create('schedule.pdf', 50, 'application/pdf'),
+            ],
+        ])
+        ->assertServerError();
+
+    expect(ContractEloquentModel::query()->withoutGlobalScopes()->exists())->toBeFalse()
+        ->and(AttachmentEloquentModel::query()->exists())->toBeFalse()
+        ->and($disk->allFiles())->toBe([]);
 });
