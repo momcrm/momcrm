@@ -421,3 +421,24 @@ function filesDiskRefusingWritesAfter(int $writesAllowed): FilesystemAdapter
 
     return Storage::disk('refusing');
 }
+
+/**
+ * Railway's answer to the projectToken query, for an environment running
+ * these services.
+ *
+ * @param  array<string, ?string>  $images  Each service's image, by name.
+ * @return array<string, mixed>
+ */
+function railwayEnvironment(array $images, string $environmentId = 'env-1'): array
+{
+    $edges = [];
+
+    foreach (array_keys($images) as $index => $name) {
+        $edges[] = ['node' => ['serviceId' => "service-{$index}", 'serviceName' => $name, 'source' => $images[$name] === null ? null : ['image' => $images[$name]]]];
+    }
+
+    return ['data' => ['projectToken' => [
+        'project' => ['name' => 'momcrm'],
+        'environment' => ['id' => $environmentId, 'name' => 'production', 'serviceInstances' => ['edges' => $edges]],
+    ]]];
+}
