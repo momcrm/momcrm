@@ -14,11 +14,11 @@ use Illuminate\Support\Facades\Storage;
 
 use function Pest\Laravel\actingAs;
 
-it('adds a contract to a customer', function (): void {
+it('adds a contract to a customer and opens it on the contracts tab', function (): void {
     $user = UserEloquentModel::factory()->withPersonalTeam()->create();
     $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
 
-    actingAs($user)
+    $response = actingAs($user)
         ->post(route('contracts.store', $customer->id), [
             'title' => 'Managed services',
             'type' => 'msa',
@@ -38,6 +38,29 @@ it('adds a contract to a customer', function (): void {
         ->status->toBe('active')
         ->ends_on->toBe('2027-01-31')
         ->purchase_order->toBe('PO-1234');
+
+    $response->assertRedirect(route('customers.contracts', ['customer' => $customer->id, 'contract' => ContractEloquentModel::query()->sole()->id]))
+        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Managed services added.']);
+});
+
+it('goes back to the contracts tab with its filters kept, opening the new contract', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+
+    $response = actingAs($user)
+        ->from(route('customers.contracts', ['customer' => $customer->id, 'status' => 'active', 'sort' => 'ends_on']))
+        ->post(route('contracts.store', $customer->id), [
+            'title' => 'Draft NDA',
+            'type' => 'nda',
+            'status' => 'draft',
+        ]);
+
+    $response->assertRedirect(route('customers.contracts', [
+        'customer' => $customer->id,
+        'status' => 'active',
+        'sort' => 'ends_on',
+        'contract' => ContractEloquentModel::query()->sole()->id,
+    ]));
 });
 
 it('needs a title, type and status, and an end on or after the start', function (): void {

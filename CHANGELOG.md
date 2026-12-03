@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- A contract opens in a resizable sheet beside the company's Contracts tab, like assets, contacts and locations do: an overview of its status, term and details, its documents, and its settings, where it is edited or deleted. A contract just added opens there too, even when the tab's filters would hide it, and the filters stay as they were. Each row's ⋯ menu goes straight to a contract's documents or settings, or deletes it. Deleting a contract now asks first, and keeps the tab's filters.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added

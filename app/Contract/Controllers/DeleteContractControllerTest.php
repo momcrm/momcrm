@@ -27,6 +27,16 @@ it('deletes a contract with its documents', function (): void {
     Storage::disk('local')->assertMissing('attachments/signed.pdf');
 });
 
+it('goes back to the contracts tab with its filters kept and the deleted contract no longer open', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $contract = ContractEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+
+    actingAs($user)
+        ->from(route('customers.contracts', ['customer' => $contract->customer_id, 'status' => 'active', 'contract' => $contract->id]))
+        ->delete(route('contracts.destroy', $contract->id))
+        ->assertRedirect(route('customers.contracts', ['customer' => $contract->customer_id, 'status' => 'active']));
+});
+
 it('leaves deleting contracts to owners and admins by default', function (): void {
     $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
     $member = UserEloquentModel::factory()->inTeam($owner->current_team_id, TeamRoleEnum::Member)->create();
