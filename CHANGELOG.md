@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-03
+
 ### Added
 
 - Settings → Environment edits the variables on Coolify or Railway when MomCRM runs in a container there. Those installs have no `.env`, so the page used to be empty. Connect the host once from the page (the same token as one-click updates). Changes are saved on the host, and Apply deploys MomCRM again with them. On Coolify the API token also needs the read:sensitive and delete permissions. A `.env` is still edited in place whenever there is one.
@@ -75,7 +77,8 @@ The first release of MomCRM, an open-source CRM for service businesses built wit
 - **Installing and running.** `php artisan momcrm:install` sets up `.env`, the database and the first account, with or without questions. Deploy with the Railway template, on Coolify or with Docker Compose. Platform admins edit the `.env` from Settings. `TRUSTED_PROXIES` for running behind a proxy, uploads on any filesystem disk such as S3, structured JSON logs with a request id, and audit and activity retention pruned daily.
 - **Extending.** Packages can add pages to the Settings menu, suspend teams (a suspended team is read-only and scheduled work skips it) and link the suspended banner to what to do about it.
 
-[Unreleased]: https://github.com/momcrm/momcrm/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/momcrm/momcrm/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/momcrm/momcrm/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/momcrm/momcrm/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/momcrm/momcrm/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/momcrm/momcrm/compare/v0.1.0...v0.2.0
