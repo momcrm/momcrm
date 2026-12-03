@@ -1,0 +1,119 @@
+# Publishes MomCRM's Docker image (docker/Dockerfile) for every release tag, so
+# installs can run a release instead of whatever is on main. A tag vX.Y.Z is
+# pushed to ghcr.io/momcrm/momcrm as X.Y.Z, and also as X.Y, X and latest when
+# it is the newest release of that line: X follows every upgrade that needs no
+# manual steps (see CHANGELOG.md). A pre-release (v1.0.0-rc.1) gets only its
+# own tag.
+#
+# To build a tag again, or one pushed before this workflow existed, run it by
+# hand with the tag's name.
+
+name: image
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build, such as v0.1.0
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: image-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+
+    steps:
+      - name: Check the tag's name
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$TAG' is not a release tag such as v0.1.0."
+            exit 1
+          fi
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the tag is on main
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::Tag $TAG points to a commit that is not on main."
+            exit 1
+          fi
+
+      - name: Work out the image's tags
+        id: meta
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          version="${TAG#v}"
+          tags="$image:$version"
+
+          # The newest release (not pre-release) tag matching a pattern.
+          newest() {
+            git tag --list "$1" --sort=-v:refname | grep -v -e '-' | head -n 1
+          }
+
+          if [[ "$version" != *-* ]]; then
+            major="${version%%.*}"
+            minor="${version%.*}"
+
+            if [[ "$(newest "v$minor.*")" == "$TAG" ]]; then
+              tags+=",$image:$minor"
+            fi
+            if [[ "$(newest "v$major.*")" == "$TAG" ]]; then
+              tags+=",$image:$major"
+            fi
+            if [[ "$(newest 'v*')" == "$TAG" ]]; then
+              tags+=",$image:latest"
+            fi
+          fi
+
+          echo "Tags: $tags"
+          {
+            echo "tags=$tags"
+            echo "version=$version"
+            echo "revision=$(git rev-parse HEAD)"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: |
+            org.opencontainers.image.title=MomCRM
+            org.opencontainers.image.description=An open-source CRM for service businesses
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.version=${{ steps.meta.outputs.version }}
+            org.opencontainers.image.revision=${{ steps.meta.outputs.revision }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: false
