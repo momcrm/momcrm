@@ -1,4 +1,4 @@
-import { Check, Plus } from 'lucide-react';
+import { Check, Paperclip, Plus, X } from 'lucide-react';
 import { Head, router } from '@inertiajs/react';
 import { SubmitButton } from '@/components/submit-button';
 import {
@@ -7,7 +7,7 @@ import {
 } from '@/components/custom-fields/custom-field-input';
 import CustomFieldsFormFields from '@/components/custom-fields/custom-fields-form';
 import LinkedRecords from '@/components/custom-fields/linked-records';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import Attachments from '@/components/attachments';
 import { TabHeader } from '@/components/customers/workspace-tab';
@@ -15,6 +15,7 @@ import DataTable, { dataTableColumns } from '@/components/data-table';
 import type { DataTableSort } from '@/components/data-table';
 import EmptyState from '@/components/empty-state';
 import FormField from '@/components/form-field';
+import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
 import SoftBadge from '@/components/soft-badge';
 import StatusPill from '@/components/status-pill';
@@ -31,6 +32,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useWorkspaceBreadcrumbs } from '@/layouts/customer/layout';
 import { addDays, today } from '@/lib/dates';
+import { formatBytes } from '@/lib/format';
 import { visitWithQuery } from '@/lib/query';
 import { contracts as contractsTab } from '@/routes/customers';
 import { destroy, store, update } from '@/routes/contracts';
@@ -198,6 +200,11 @@ function ContractDialog({
     );
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [isSaving, setIsSaving] = useState(false);
+    const [files, setFiles] = useState<File[]>([]);
+    const fileInput = useRef<HTMLInputElement>(null);
+    const fileError = Object.entries(errors).find(([key]) =>
+        key.startsWith('files'),
+    )?.[1];
     const canEdit = contract ? Boolean(contractCan.update) : true;
     const set =
         (field: keyof typeof fields) =>
@@ -217,8 +224,10 @@ function ContractDialog({
                 ]),
             ),
             custom_fields: customFieldValues,
+            ...(files.length > 0 ? { files } : {}),
         };
         const options = {
+            forceFormData: files.length > 0,
             only: RELOAD,
             preserveScroll: true,
             onStart: () => setIsSaving(true),
@@ -386,6 +395,84 @@ function ContractDialog({
                                 />
                             </FormField>
                         </fieldset>
+
+                        {!contract && documentCan.create && (
+                            <section className="space-y-2">
+                                <h3 className="text-sm font-medium">
+                                    Documents
+                                </h3>
+                                {files.length > 0 && (
+                                    <ul className="space-y-0.5">
+                                        {files.map((file, index) => (
+                                            <li
+                                                key={`${index}-${file.name}`}
+                                                className="flex h-8 items-center gap-2 rounded-md px-2 text-sm hover:bg-accent/60"
+                                            >
+                                                <Paperclip className="size-3.5 shrink-0 text-subtle-foreground" />
+                                                <span className="min-w-0 flex-1 truncate">
+                                                    {file.name}
+                                                </span>
+                                                <span className="text-xs text-subtle-foreground tabular-nums">
+                                                    {formatBytes(file.size)}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Remove ${file.name}`}
+                                                    onClick={() =>
+                                                        setFiles(
+                                                            files.filter(
+                                                                (_, other) =>
+                                                                    other !==
+                                                                    index,
+                                                            ),
+                                                        )
+                                                    }
+                                                    className="text-subtle-foreground hover:text-foreground"
+                                                >
+                                                    <X className="size-3.5" />
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => fileInput.current?.click()}
+                                    onDragOver={(event) =>
+                                        event.preventDefault()
+                                    }
+                                    onDrop={(event) => {
+                                        event.preventDefault();
+                                        setFiles([
+                                            ...files,
+                                            ...Array.from(
+                                                event.dataTransfer.files,
+                                            ),
+                                        ]);
+                                    }}
+                                    className="flex h-10 w-full items-center justify-center gap-2 rounded-md border border-dashed text-sm text-muted-foreground hover:bg-accent/40 hover:text-foreground"
+                                >
+                                    <Paperclip className="size-4" />
+                                    Attach the signed copy or other documents
+                                </button>
+                                <input
+                                    ref={fileInput}
+                                    type="file"
+                                    multiple
+                                    hidden
+                                    onChange={(event) => {
+                                        setFiles([
+                                            ...files,
+                                            ...Array.from(
+                                                event.target.files ?? [],
+                                            ),
+                                        ]);
+                                        event.target.value = '';
+                                    }}
+                                />
+                                <InputError message={fileError} />
+                            </section>
+                        )}
 
                         {contract && (
                             <section className="space-y-2">

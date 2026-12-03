@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Attach the signed copy, or any other document, while adding a contract instead of after it.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added
