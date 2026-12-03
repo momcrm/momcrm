@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-03
+
 ### Added
 
 - Every release is published as a Docker image, `ghcr.io/momcrm/momcrm`, tagged with its version, minor version and major version, and the newest as `latest`.
@@ -44,5 +46,6 @@ The first release of MomCRM, an open-source CRM for service businesses built wit
 - **Installing and running.** `php artisan momcrm:install` sets up `.env`, the database and the first account, with or without questions. Deploy with the Railway template, on Coolify or with Docker Compose. Platform admins edit the `.env` from Settings. `TRUSTED_PROXIES` for running behind a proxy, uploads on any filesystem disk such as S3, structured JSON logs with a request id, and audit and activity retention pruned daily.
 - **Extending.** Packages can add pages to the Settings menu, suspend teams (a suspended team is read-only and scheduled work skips it) and link the suspended banner to what to do about it.
 
-[Unreleased]: https://github.com/momcrm/momcrm/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/momcrm/momcrm/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/momcrm/momcrm/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/momcrm/momcrm/releases/tag/v0.1.0
