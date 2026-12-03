@@ -79,6 +79,18 @@ it('says what Coolify refused', function (int $status, string $message): void {
     expect(fn () => Coolify::inspect('https://coolify.example.com', 'app-uuid', '1|token'))->toThrow(CouldNotUpdate::class, $message);
 })->with([
     'a wrong token' => [401, "Coolify didn't accept this API token."],
-    'missing permissions' => [403, 'This API token needs the read, write and deploy permissions'],
+    'missing permissions' => [403, 'Coolify refused this API token. The token needs the read, write and deploy permissions'],
     'an unknown application' => [404, "Coolify has no application with this webhook's id."],
+]);
+
+it('passes on the reason Coolify gave for refusing', function (string $reason): void {
+    Http::preventStrayRequests();
+    Http::fake([COOLIFY_APPLICATION_URL => Http::response(['success' => false, 'message' => $reason], 403)]);
+
+    expect(fn () => Coolify::inspect('https://coolify.example.com', 'app-uuid', '1|token'))
+        ->toThrow(CouldNotUpdate::class, "Coolify refused this API token. Coolify said: \"{$reason}\" The token needs");
+})->with([
+    'the IP allowlist' => ['You are not allowed to access the API.'],
+    'API access off' => ['API is disabled.'],
+    'a missing permission' => ['Missing required permissions: read'],
 ]);

@@ -141,9 +141,23 @@ final readonly class Coolify
         return match (true) {
             $response->successful() => $response,
             $response->status() === 401 => throw CouldNotUpdate::because(__("Coolify didn't accept this API token."), 'token'),
-            $response->status() === 403 => throw CouldNotUpdate::because(__('This API token needs the read, write and deploy permissions, and API access must be on in Coolify (Settings → Advanced).'), 'token'),
+            $response->status() === 403 => throw CouldNotUpdate::because(__('Coolify refused this API token.').self::reason($response).' '.__("The token needs the read, write and deploy permissions, and Coolify's Settings → Advanced must turn API access on and allow MomCRM's server's IP address."), 'token'),
             $response->status() === 404 => throw CouldNotUpdate::because(__("Coolify has no application with this webhook's id."), 'webhook_url'),
-            default => throw CouldNotUpdate::because(__('Coolify answered with an error (:status). Try again in a minute.', ['status' => $response->status()])),
+            default => throw CouldNotUpdate::because(__('Coolify answered with an error (:status).', ['status' => $response->status()]).self::reason($response).' '.__('Try again in a minute.')),
         };
+    }
+
+    /**
+     * Coolify's own words for a refusal, such as "API is disabled." or
+     * "Missing required permissions: read", ready to follow a sentence. Empty
+     * when it gave none.
+     */
+    public static function reason(Response $response): string
+    {
+        $message = $response->json('message');
+
+        return is_string($message) && mb_trim($message) !== ''
+            ? ' '.__('Coolify said: ":message"', ['message' => mb_trim($message)])
+            : '';
     }
 }

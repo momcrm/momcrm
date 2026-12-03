@@ -6,6 +6,7 @@ namespace App\Environment\Hosts;
 
 use App\Environment\EnvironmentStore;
 use App\Environment\Exceptions\CouldNotReachHost;
+use App\Release\Hosts\Coolify;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -150,9 +151,9 @@ final class CoolifyVariables implements EnvironmentStore
         return match (true) {
             $response->successful() => $response,
             $response->status() === 401 => throw CouldNotReachHost::because(__("Coolify didn't accept MomCRM's API token. Connect a new one.")),
-            $response->status() === 403 => throw CouldNotReachHost::because(__("MomCRM's Coolify API token can't do that. Editing variables needs the read, read:sensitive, write, delete and deploy permissions.")),
+            $response->status() === 403 => throw CouldNotReachHost::because(__("Coolify refused MomCRM's API token.").Coolify::reason($response).' '.__("Editing variables needs the read, read:sensitive, write, delete and deploy permissions, and Coolify's Settings → Advanced must turn API access on and allow MomCRM's server's IP address.")),
             $response->status() === 404 => throw CouldNotReachHost::because(__('Coolify has no such application or variable any more.')),
-            default => throw CouldNotReachHost::because(__('Coolify answered with an error (:status). Try again in a minute.', ['status' => $response->status()])),
+            default => throw CouldNotReachHost::because(__('Coolify answered with an error (:status).', ['status' => $response->status()]).Coolify::reason($response).' '.__('Try again in a minute.')),
         };
     }
 }
