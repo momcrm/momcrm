@@ -20,7 +20,7 @@ it('keeps the token and the application it updates', function (): void {
             'token' => '1|coolify-token',
         ])
         ->assertRedirectToRoute('environment.edit')
-        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'MomCRM can now update itself on Coolify.']);
+        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'MomCRM is connected to Coolify.']);
 
     $connection = FindUpdateConnection::forMethod(UpdateMethodEnum::Coolify);
     expect($connection?->token())->toBe('1|coolify-token')

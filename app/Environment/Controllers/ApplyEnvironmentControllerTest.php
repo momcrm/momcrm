@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use App\Environment\EnvironmentVariables;
+use App\UpdateConnection\UpdateConnectionEloquentModel;
 use App\User\UserEloquentModel;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 
 use function Pest\Laravel\actingAs;
 
@@ -29,4 +31,20 @@ it('forbids anyone who is not a platform admin', function (): void {
         ->assertForbidden();
 
     expect(EnvironmentVariables::hasPendingChanges())->toBeTrue();
+});
+
+it('redeploys MomCRM on the connected host when there is no .env', function (): void {
+    unlink(temporaryEnvironmentFile('')->path);
+    UpdateConnectionEloquentModel::factory()->coolify()->create();
+    EnvironmentVariables::markChanged();
+    $this->travel(1)->seconds();
+    Http::preventStrayRequests();
+    Http::fake(['https://coolify.example.com/api/v1/deploy?uuid=app-uuid&force=false' => Http::response(['deployments' => []])]);
+
+    actingAs(UserEloquentModel::factory()->platformAdmin()->create())
+        ->post(route('environment.apply'))
+        ->assertRedirectToRoute('environment.edit')
+        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Coolify is redeploying MomCRM with the new values. It restarts in a few minutes.']);
+
+    expect(EnvironmentVariables::hasPendingChanges())->toBeFalse();
 });

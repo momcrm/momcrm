@@ -20,7 +20,7 @@ MAIL_HOST=ignored-duplicate
 ENV;
 
 it('reads variables in file order, decoded, first definition only', function () use ($sample): void {
-    expect(temporaryEnvironmentFile($sample)->variables()->all())->toBe([
+    expect(temporaryEnvironmentFile($sample)->variables())->toBe([
         ['key' => 'APP_NAME', 'value' => 'MomCRM Staff'],
         ['key' => 'APP_DEBUG', 'value' => 'true'],
         ['key' => 'MAIL_HOST', 'value' => 'smtp.example.com'],

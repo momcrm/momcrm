@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use App\UpdateConnection\UpdateConnectionEloquentModel;
 use App\User\UserEloquentModel;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 
 use function Pest\Laravel\actingAs;
 
@@ -36,4 +39,34 @@ it('forbids anyone who is not a platform admin, before saying whether a variable
     actingAs($owner)->patch(route('environment.variables.update', 'MISSING'), ['value' => 'x'])->assertForbidden();
 
     expect($this->file->get('MAIL_HOST'))->toBe('smtp.example.com');
+});
+
+it('saves the value on the connected host when there is no .env', function (): void {
+    unlink($this->file->path);
+    UpdateConnectionEloquentModel::factory()->coolify()->create();
+    Http::preventStrayRequests();
+    Http::fake(['https://coolify.example.com/api/v1/applications/app-uuid/envs' => Http::sequence()
+        ->push([['uuid' => 'env-1', 'key' => 'MAIL_HOST', 'value' => 'smtp.example.com', 'is_preview' => false]])
+        ->push(['uuid' => 'env-1'], 201)]);
+
+    actingAs(UserEloquentModel::factory()->platformAdmin()->create())
+        ->patch(route('environment.variables.update', 'MAIL_HOST'), ['value' => 'smtp.acme.test'])
+        ->assertRedirectToRoute('environment.edit')
+        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'MAIL_HOST saved. Apply the environment for it to take effect.']);
+
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'PATCH' && $request['value'] === 'smtp.acme.test');
+});
+
+it('says why the host refused the change', function (): void {
+    unlink($this->file->path);
+    UpdateConnectionEloquentModel::factory()->coolify()->create();
+    Http::preventStrayRequests();
+    Http::fake(['https://coolify.example.com/api/v1/applications/app-uuid/envs' => Http::sequence()
+        ->push([['uuid' => 'env-1', 'key' => 'MAIL_HOST', 'value' => 'smtp.example.com', 'is_preview' => false]])
+        ->push(['message' => 'Forbidden.'], 403)]);
+
+    actingAs(UserEloquentModel::factory()->platformAdmin()->create())
+        ->patch(route('environment.variables.update', 'MAIL_HOST'), ['value' => 'smtp.acme.test'])
+        ->assertRedirectToRoute('environment.edit')
+        ->assertInertiaFlash('toast', ['type' => 'error', 'message' => "MomCRM's Coolify API token can't do that. Editing variables needs the read, read:sensitive, write, delete and deploy permissions."]);
 });

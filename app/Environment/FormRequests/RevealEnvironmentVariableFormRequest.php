@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Environment\FormRequests;
 
-use App\Environment\EnvironmentFile;
+use App\Environment\EnvironmentStore;
 use App\Environment\EnvironmentVariables;
 use App\Environment\Exceptions\CouldNotChangeEnvironmentVariable;
 use App\Environment\Exceptions\CouldNotFindEnvironmentVariable;
+use App\Environment\Exceptions\CouldNotReachHost;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\JsonResponse;
@@ -20,6 +21,8 @@ use Illuminate\Support\Facades\Log;
  */
 final class RevealEnvironmentVariableFormRequest extends FormRequest
 {
+    private ?EnvironmentStore $store = null;
+
     public string $variableKey = '';
 
     /**
@@ -33,7 +36,7 @@ final class RevealEnvironmentVariableFormRequest extends FormRequest
         $response = Gate::authorize('manage', EnvironmentVariables::class);
 
         $this->variableKey = (string) $this->route('variable');
-        EnvironmentVariables::ensureEditable($this->environmentFile(), $this->variableKey);
+        EnvironmentVariables::ensureEditable($this->environment(), $this->variableKey);
 
         return $response;
     }
@@ -52,13 +55,23 @@ final class RevealEnvironmentVariableFormRequest extends FormRequest
             Log::notice('Environment variable revealed', ['key' => $this->variableKey, 'user' => $this->user()?->getAuthIdentifier()]);
         }
 
+        $value = $this->environment()->get($this->variableKey);
+
+        if ($value === null) {
+            throw CouldNotReachHost::because(__(':key is write-only: the host never sends its value back.', ['key' => $this->variableKey]));
+        }
+
         return response()
-            ->json(['value' => $this->environmentFile()->get($this->variableKey) ?? ''])
+            ->json(['value' => $value])
             ->header('Cache-Control', 'no-store, private');
     }
 
-    private function environmentFile(): EnvironmentFile
+    /**
+     * One store for the whole request, so a host is asked for its variables
+     * once.
+     */
+    private function environment(): EnvironmentStore
     {
-        return app(EnvironmentFile::class);
+        return $this->store ??= app(EnvironmentStore::class);
     }
 }

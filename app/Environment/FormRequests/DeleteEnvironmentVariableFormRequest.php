@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Environment\FormRequests;
 
-use App\Environment\EnvironmentFile;
+use App\Environment\EnvironmentStore;
 use App\Environment\EnvironmentVariables;
 use App\Environment\Exceptions\CouldNotChangeEnvironmentVariable;
 use App\Environment\Exceptions\CouldNotFindEnvironmentVariable;
@@ -22,6 +22,8 @@ use Inertia\Inertia;
  */
 final class DeleteEnvironmentVariableFormRequest extends FormRequest
 {
+    private ?EnvironmentStore $store = null;
+
     public string $variableKey = '';
 
     /**
@@ -35,7 +37,7 @@ final class DeleteEnvironmentVariableFormRequest extends FormRequest
         $response = Gate::authorize('manage', EnvironmentVariables::class);
 
         $this->variableKey = (string) $this->route('variable');
-        EnvironmentVariables::ensureEditable($this->environmentFile(), $this->variableKey);
+        EnvironmentVariables::ensureEditable($this->environment(), $this->variableKey);
 
         return $response;
     }
@@ -51,7 +53,7 @@ final class DeleteEnvironmentVariableFormRequest extends FormRequest
     public function process(): RedirectResponse
     {
         try {
-            $this->environmentFile()->unset($this->variableKey);
+            $this->environment()->unset($this->variableKey);
         } catch (CouldNotWriteEnvironmentFile $exception) {
             Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
 
@@ -66,8 +68,12 @@ final class DeleteEnvironmentVariableFormRequest extends FormRequest
         return to_route('environment.edit');
     }
 
-    private function environmentFile(): EnvironmentFile
+    /**
+     * One store for the whole request, so a host is asked for its variables
+     * once.
+     */
+    private function environment(): EnvironmentStore
     {
-        return app(EnvironmentFile::class);
+        return $this->store ??= app(EnvironmentStore::class);
     }
 }

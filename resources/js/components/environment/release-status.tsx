@@ -411,7 +411,9 @@ function CoolifyOneClick({
                         </li>
                         <li>
                             Under Keys &amp; Tokens → API tokens, create one
-                            with the read, write and deploy permissions.
+                            with the read, read:sensitive, write, delete and
+                            deploy permissions. read:sensitive and delete let it
+                            edit its variables too.
                         </li>
                         <li>
                             Copy the Deploy Webhook from MomCRM&apos;s Webhooks
@@ -435,7 +437,7 @@ function CoolifyOneClick({
                     <FormField
                         id="coolify-token"
                         label="API token"
-                        hint="Kept encrypted, and used only to update MomCRM."
+                        hint="Kept encrypted, and used only to update MomCRM and edit its variables."
                         error={errors.token}
                     >
                         <Input

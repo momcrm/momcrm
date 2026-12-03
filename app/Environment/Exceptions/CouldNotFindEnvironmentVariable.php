@@ -10,6 +10,6 @@ final class CouldNotFindEnvironmentVariable extends NotFoundHttpException
 {
     public static function notFound(string $key): self
     {
-        return new self("{$key} is not set in the environment file.");
+        return new self("{$key} is not set in the environment.");
     }
 }

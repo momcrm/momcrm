@@ -30,7 +30,7 @@ it('points an application built from the repository at the release tag, then dep
     Http::preventStrayRequests();
     Http::fake([
         COOLIFY_APPLICATION_URL => Http::sequence()
-            ->push(['name' => 'momcrm', 'build_pack' => 'dockercompose'])
+            ->push(['name' => 'momcrm', 'build_pack' => 'dockercompose', 'git_repository' => 'https://github.com/momcrm/momcrm.git'])
             ->push(['uuid' => 'app-uuid']),
         COOLIFY_DEPLOY_URL => Http::response(['deployments' => [['deployment_uuid' => 'deployment-1']]]),
     ]);
@@ -44,11 +44,25 @@ it('points an application built from the repository at the release tag, then dep
     ]);
 });
 
+it('never points an application built from something else at a release', function (array $application): void {
+    Http::preventStrayRequests();
+    Http::fake([COOLIFY_APPLICATION_URL => Http::response(['name' => 'momcrm', ...$application])]);
+
+    expect(fn () => Coolify::update('https://coolify.example.com', 'app-uuid', '1|token', '0.4.0'))
+        ->toThrow(CouldNotUpdate::class, "This Coolify application isn't built from momcrm/momcrm");
+
+    Http::assertSentCount(1);
+})->with([
+    'a private deploy repository' => [['build_pack' => 'dockerfile', 'git_repository' => 'momcrm/hosted']],
+    'a fork' => [['build_pack' => 'dockercompose', 'git_repository' => 'git@github.com:someone/momcrm.git']],
+    'another image' => [['build_pack' => Coolify::DOCKER_IMAGE, 'docker_registry_image_name' => 'ghcr.io/momcrm/hosted']],
+]);
+
 it('gives an application that runs the published image the release\'s image tag', function (): void {
     Http::preventStrayRequests();
     Http::fake([
         COOLIFY_APPLICATION_URL => Http::sequence()
-            ->push(['name' => 'momcrm', 'build_pack' => Coolify::DOCKER_IMAGE])
+            ->push(['name' => 'momcrm', 'build_pack' => Coolify::DOCKER_IMAGE, 'docker_registry_image_name' => 'ghcr.io/momcrm/momcrm'])
             ->push(['uuid' => 'app-uuid']),
         COOLIFY_DEPLOY_URL => Http::response(['deployments' => []]),
     ]);

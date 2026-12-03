@@ -113,15 +113,36 @@ final readonly class Railway
     }
 
     /**
-     * Railway answers 200 with an `errors` list when it refuses, so both are
-     * checked.
+     * Deploys every MomCRM service again as it is, so they pick up changed
+     * variables.
      *
-     * @param  array<string, string>  $variables
+     * @return list<string> The names of the services being deployed.
+     *
+     * @throws CouldNotUpdate
+     */
+    public static function redeploy(string $token): array
+    {
+        $target = self::inspect($token);
+
+        foreach ($target['services'] as $service) {
+            self::send($token, 'mutation ($serviceId: String!, $environmentId: String!) {
+                serviceInstanceDeployV2(serviceId: $serviceId, environmentId: $environmentId)
+            }', ['serviceId' => $service['id'], 'environmentId' => $target['environment_id']]);
+        }
+
+        return array_column($target['services'], 'name');
+    }
+
+    /**
+     * Sends one query or mutation with a project token. Railway answers 200
+     * with an `errors` list when it refuses, so both are checked.
+     *
+     * @param  array<string, mixed>  $variables
      * @return array<string, mixed>
      *
      * @throws CouldNotUpdate
      */
-    private static function send(string $token, string $query, array $variables = []): array
+    public static function send(string $token, string $query, array $variables = []): array
     {
         try {
             $response = Http::acceptJson()

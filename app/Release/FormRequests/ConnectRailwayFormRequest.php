@@ -63,7 +63,7 @@ final class ConnectRailwayFormRequest extends FormRequest
         ], $user instanceof UserEloquentModel ? $user->id : null);
 
         if (! $this->boolean('update')) {
-            Inertia::flash('toast', ['type' => 'success', 'message' => __('MomCRM can now update itself on Railway.')]);
+            Inertia::flash('toast', ['type' => 'success', 'message' => __('MomCRM is connected to Railway.')]);
 
             return to_route('environment.edit');
         }

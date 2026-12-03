@@ -31,7 +31,9 @@ use App\Customer\Customer;
 use App\Customer\CustomerPolicy;
 use App\Environment\EnvironmentFile;
 use App\Environment\EnvironmentPolicy;
+use App\Environment\EnvironmentStore;
 use App\Environment\EnvironmentVariables;
+use App\Environment\HostEnvironment;
 use App\Group\Group;
 use App\Group\GroupPolicy;
 use App\Inbox\Listeners\AnnounceInboxNotification;
@@ -115,6 +117,7 @@ class AppServiceProvider extends ServiceProvider
             path: $this->app->environmentFilePath(),
             backupDirectory: storage_path('app/private/environment-backups'),
         ));
+        $this->app->bind(EnvironmentStore::class, fn (): EnvironmentStore => HostEnvironment::store($this->app->make(EnvironmentFile::class)));
     }
 
     /**

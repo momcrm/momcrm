@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Release\Hosts;
 
+use App\Release\Actions\CheckForUpdates;
 use App\Release\Exceptions\CouldNotUpdate;
+use App\Release\ReleaseImage;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -16,7 +18,8 @@ use Illuminate\Support\Facades\Http;
  * Docker Compose file) is pointed at the release's git tag; one that runs the
  * published image is given the release's image tag. The application is found
  * from its Deploy Webhook address, and the API token needs the read, write and
- * deploy permissions.
+ * deploy permissions. An application built from anything else, such as a
+ * fork or a private deploy repository, is never pointed at a release.
  */
 final readonly class Coolify
 {
@@ -52,9 +55,10 @@ final readonly class Coolify
     }
 
     /**
-     * The application's name and how it is built.
+     * The application's name, how it is built, and what from: the image it
+     * runs, or the git repository it is built from.
      *
-     * @return array{name: string, build_pack: string}
+     * @return array{name: string, build_pack: string, source: string}
      *
      * @throws CouldNotUpdate
      */
@@ -68,7 +72,13 @@ final readonly class Coolify
             throw CouldNotUpdate::because(__("Coolify didn't say how the application is built. Check that the webhook is for an application."), 'webhook_url');
         }
 
-        return ['name' => is_string($response->json('name')) ? $response->json('name') : '', 'build_pack' => $buildPack];
+        $source = $buildPack === self::DOCKER_IMAGE ? $response->json('docker_registry_image_name') : $response->json('git_repository');
+
+        return [
+            'name' => is_string($response->json('name')) ? $response->json('name') : '',
+            'build_pack' => $buildPack,
+            'source' => is_string($source) ? $source : '',
+        ];
     }
 
     /**
@@ -78,7 +88,12 @@ final readonly class Coolify
      */
     public static function update(string $url, string $application, string $token, string $version): void
     {
-        $buildPack = self::inspect($url, $application, $token)['build_pack'];
+        $target = self::inspect($url, $application, $token);
+        $buildPack = $target['build_pack'];
+
+        if (! self::isBuiltFromMomcrm($buildPack, $target['source'])) {
+            throw CouldNotUpdate::because(__("This Coolify application isn't built from :repository, so MomCRM won't point it at a release. Update it the way you deploy it.", ['repository' => CheckForUpdates::repository()]));
+        }
 
         $change = $buildPack === self::DOCKER_IMAGE
             ? ['docker_registry_image_tag' => $version]
@@ -86,6 +101,22 @@ final readonly class Coolify
 
         self::checked(self::send(fn (PendingRequest $request): Response => $request->patch("{$url}/api/v1/applications/{$application}", $change), $token));
         self::checked(self::send(fn (PendingRequest $request): Response => $request->post("{$url}/api/v1/deploy?".http_build_query(['uuid' => $application, 'force' => 'false'])), $token));
+    }
+
+    /**
+     * Whether the application runs MomCRM's published image, or is built from
+     * MomCRM's own repository, however Coolify writes its address
+     * (`momcrm/momcrm`, `https://github.com/momcrm/momcrm.git`,
+     * `git@github.com:momcrm/momcrm.git`).
+     */
+    public static function isBuiltFromMomcrm(string $buildPack, string $source): bool
+    {
+        if ($buildPack === self::DOCKER_IMAGE) {
+            return ReleaseImage::isMomcrm($source);
+        }
+
+        return preg_match('~([^/:]+/[^/:]+?)(?:\.git)?/?$~', $source, $matches) === 1
+            && mb_strtolower($matches[1]) === mb_strtolower(CheckForUpdates::repository());
     }
 
     /**

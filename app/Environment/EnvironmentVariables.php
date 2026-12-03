@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Cache;
 /**
  * The subject the environment pages authorise against, and the rules for
  * which variables they hide or refuse to touch. There is no model: the
- * variables live in the `.env` file.
+ * variables live in the `.env` file or on the host (see EnvironmentStore).
  */
 final class EnvironmentVariables
 {
@@ -40,13 +40,13 @@ final class EnvironmentVariables
      * @throws CouldNotChangeEnvironmentVariable
      * @throws CouldNotFindEnvironmentVariable
      */
-    public static function ensureEditable(EnvironmentFile $file, string $key): void
+    public static function ensureEditable(EnvironmentStore $store, string $key): void
     {
         if (self::isLocked($key)) {
             throw CouldNotChangeEnvironmentVariable::locked($key);
         }
 
-        if (! $file->has($key)) {
+        if (! $store->has($key)) {
             throw CouldNotFindEnvironmentVariable::notFound($key);
         }
     }
@@ -63,13 +63,14 @@ final class EnvironmentVariables
 
     /**
      * A variable as the page shows it: a secret's value is left out, and only
-     * whether it is empty is said.
+     * whether it is empty is said. A null value is one the host never sends
+     * back, so it is shown as a secret.
      *
      * @return array{key: string, value: ?string, is_secret: bool, is_locked: bool, is_empty: bool}
      */
-    public static function present(string $key, string $value): array
+    public static function present(string $key, ?string $value): array
     {
-        $hidden = self::isSecret($key) || self::isLocked($key);
+        $hidden = $value === null || self::isSecret($key) || self::isLocked($key);
 
         return [
             'key' => $key,

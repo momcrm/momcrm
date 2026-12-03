@@ -65,7 +65,7 @@ final class ConnectCoolifyFormRequest extends FormRequest
         ], $user instanceof UserEloquentModel ? $user->id : null);
 
         if (! $this->boolean('update')) {
-            Inertia::flash('toast', ['type' => 'success', 'message' => __('MomCRM can now update itself on Coolify.')]);
+            Inertia::flash('toast', ['type' => 'success', 'message' => __('MomCRM is connected to Coolify.')]);
 
             return to_route('environment.edit');
         }

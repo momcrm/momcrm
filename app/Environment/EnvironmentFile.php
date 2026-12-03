@@ -9,6 +9,7 @@ use Carbon\CarbonImmutable;
 use Dotenv\Exception\InvalidFileException;
 use Dotenv\Parser\Parser;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use RuntimeException;
 
@@ -23,7 +24,7 @@ use RuntimeException;
  * Laravel loads `.env` immutably, so the first definition of a key wins; a set
  * rewrites that one and drops any later duplicates, which never took effect.
  */
-final readonly class EnvironmentFile
+final readonly class EnvironmentFile implements EnvironmentStore
 {
     private const string KEY_PATTERN = '/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_.]*)\s*=\s?(.*)$/s';
 
@@ -53,12 +54,47 @@ final readonly class EnvironmentFile
         return '"'.str_replace(['\\', '"'], ['\\\\', '\\"'], $value).'"';
     }
 
+    public function source(): array
+    {
+        return ['kind' => 'file', 'name' => '.env'];
+    }
+
+    /**
+     * Whether there is a file at all. A container usually has none: its host
+     * hands it the variables instead.
+     */
+    public function exists(): bool
+    {
+        return is_file($this->path);
+    }
+
+    /**
+     * Makes the running app read the file again. A cached config (deploys
+     * cache it) is rebuilt from the file; without one, web requests already
+     * read it. Queue workers then restart after their current job.
+     * Long-running servers keep their old config until they are restarted.
+     */
+    public function apply(): string
+    {
+        $configCached = app()->configurationIsCached();
+
+        if ($configCached) {
+            Artisan::call('config:cache');
+        }
+
+        Artisan::call('queue:restart');
+
+        return $configCached
+            ? __('Config rebuilt from the environment file. Queue workers restart after their current job.')
+            : __('Web requests already read the environment file. Queue workers restart after their current job.');
+    }
+
     /**
      * Every variable in file order, first definition only.
      *
-     * @return Collection<int, array{key: string, value: string}>
+     * @return list<array{key: string, value: string}>
      */
-    public function variables(): Collection
+    public function variables(): array
     {
         $variables = [];
 
@@ -68,17 +104,17 @@ final readonly class EnvironmentFile
             }
         }
 
-        return Collection::make(array_values($variables));
+        return array_values($variables);
     }
 
     public function has(string $key): bool
     {
-        return $this->variables()->contains('key', $key);
+        return Collection::make($this->variables())->contains('key', $key);
     }
 
     public function get(string $key): ?string
     {
-        return $this->variables()->firstWhere('key', $key)['value'] ?? null;
+        return Collection::make($this->variables())->firstWhere('key', $key)['value'] ?? null;
     }
 
     public function set(string $key, string $value): void
