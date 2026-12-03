@@ -76,6 +76,7 @@ export function useSettingsNavigation(): NavSection[] {
         canManageCustomObjects,
         canManageEmail,
         canManageEnvironment,
+        isUpdateAvailable,
         canManageRates,
         canManageSidebar,
         canManageWorkflow,
@@ -195,6 +196,9 @@ export function useSettingsNavigation(): NavSection[] {
                 title: 'Environment',
                 href: editEnvironment(),
                 icon: FileCog,
+                // The page offers a newer MomCRM release.
+                badge: isUpdateAvailable ? 1 : null,
+                highlightBadge: true,
             }),
         },
     ];

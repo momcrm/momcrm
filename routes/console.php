@@ -3,6 +3,8 @@
 use App\Activity\ActivityEloquentModel;
 use App\AuditLog\AuditLogEloquentModel;
 use App\Mailbox\Actions\SyncMailboxes;
+use App\Release\Actions\CheckForUpdates;
+use App\Release\UpdateStatus;
 use App\Service\Actions\RunServiceInvoices;
 use App\Shift\Actions\RemindOpenShifts;
 use App\Ticket\Actions\RemindDueTickets;
@@ -98,3 +100,30 @@ Artisan::command('users:platform-admin {email} {--revoke : Stop them being a pla
 
     return Command::SUCCESS;
 })->purpose('Make someone a platform admin, who can manage the environment');
+
+// Asks GitHub for MomCRM's newest release, so platform admins see on the
+// Environment page when this copy is behind. MOMCRM_CHECK_FOR_UPDATES=false
+// turns it off.
+Artisan::command('momcrm:check-for-updates', function (): int {
+    if (! CheckForUpdates::isEnabled()) {
+        $this->components->info(__('Update checks are turned off with MOMCRM_CHECK_FOR_UPDATES.'));
+
+        return Command::SUCCESS;
+    }
+
+    if (! CheckForUpdates::run()) {
+        $this->components->error(__("Couldn't reach GitHub to check for updates."));
+
+        return Command::FAILURE;
+    }
+
+    $status = UpdateStatus::present();
+
+    $this->components->info($status['is_update_available']
+        ? __('MomCRM :latest is available. This is :installed.', ['latest' => $status['latest'], 'installed' => $status['installed']])
+        : __('MomCRM is up to date.'));
+
+    return Command::SUCCESS;
+})->purpose('Check GitHub for a newer MomCRM release');
+
+Schedule::command('momcrm:check-for-updates')->dailyAt('04:17')->when(fn (): bool => CheckForUpdates::isEnabled());

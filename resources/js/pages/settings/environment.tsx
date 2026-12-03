@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import ReleaseStatusCard from '@/components/environment/release-status';
+import type { ReleaseStatus } from '@/components/environment/release-status';
 import { SubmitButton } from '@/components/submit-button';
 import FormField from '@/components/form-field';
 import Heading from '@/components/heading';
@@ -393,9 +395,11 @@ function ApplyDialog({
 export default function Environment({
     variables,
     meta,
+    release,
 }: {
     variables: EnvironmentVariable[];
     meta: EnvironmentMeta;
+    release: ReleaseStatus;
 }) {
     const [search, setSearch] = useState('');
     const [editing, setEditing] = useState<EnvironmentVariable | null>(null);
@@ -423,6 +427,8 @@ export default function Environment({
             <h1 className="sr-only">Environment</h1>
 
             <div className="space-y-6">
+                <ReleaseStatusCard release={release} />
+
                 <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1.5">
                         <Heading

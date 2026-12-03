@@ -12,11 +12,14 @@ use App\Mailbox\Actions\ResolveMailClient;
 use App\Mailbox\Mailbox;
 use App\Mailbox\MailboxEloquentModel;
 use App\MailboxMessage\MailboxMessage;
+use App\Release\Actions\CheckForUpdates;
+use App\Release\InstalledVersion;
 use App\TeamUser\TeamUserEloquentModel;
 use App\Ticket\TicketEloquentModel;
 use App\User\UserEloquentModel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Mom\Connectors\Mail\MailClient;
 use Mom\Microsoft\MicrosoftMailClient;
@@ -333,4 +336,34 @@ function liveListeners(TestResponse $response, string $prop): array
         ))
         ->values()
         ->all();
+}
+
+/**
+ * Makes this copy of MomCRM the given release, through a changelog of its
+ * own. Null leaves the changelog with no release yet.
+ */
+function installedVersion(?string $version): void
+{
+    $path = sys_get_temp_dir().'/momcrm-changelog-'.bin2hex(random_bytes(4)).'.md';
+    file_put_contents($path, "# Changelog\n\n## [Unreleased]\n\n".($version === null ? '' : "## [{$version}] - 2026-12-03\n"));
+
+    app()->instance(InstalledVersion::class, new InstalledVersion($path));
+}
+
+/**
+ * The GitHub API endpoint the update check asks for the newest release.
+ */
+const LATEST_RELEASE_URL = 'https://api.github.com/repos/momcrm/momcrm/releases/latest';
+
+/**
+ * Has GitHub answer the update check with this release, and runs the check.
+ */
+function latestRelease(string $version): void
+{
+    Http::fake([LATEST_RELEASE_URL => Http::response([
+        'tag_name' => "v{$version}",
+        'html_url' => "https://github.com/momcrm/momcrm/releases/tag/v{$version}",
+    ])]);
+
+    CheckForUpdates::run();
 }

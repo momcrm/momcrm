@@ -123,4 +123,25 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Updates
+    |--------------------------------------------------------------------------
+    |
+    | Once a day MomCRM asks GitHub for its newest release, so platform admins
+    | see on the Environment page when this copy is behind. It sends nothing
+    | about the installation. Set MOMCRM_CHECK_FOR_UPDATES=false to stop it.
+    |
+    | "installed_with" picks which update steps the page shows first: Railway
+    | sets RAILWAY_PROJECT_ID, and the published Docker image sets
+    | MOMCRM_INSTALLED_WITH=docker. Anything else is a git checkout.
+    |
+    */
+
+    'check_for_updates' => (bool) env('MOMCRM_CHECK_FOR_UPDATES', true),
+
+    'releases_repository' => 'momcrm/momcrm',
+
+    'installed_with' => env('RAILWAY_PROJECT_ID') ? 'railway' : env('MOMCRM_INSTALLED_WITH', 'git'),
+
 ];

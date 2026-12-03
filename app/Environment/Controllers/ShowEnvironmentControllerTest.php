@@ -41,3 +41,32 @@ it('forbids everyone but platform admins, team owners included', function (): vo
         ->get(route('profile.edit'))
         ->assertInertia(fn (Assert $page) => $page->where('canManageEnvironment', false));
 });
+
+it('says which release this is and that a newer one is out', function (): void {
+    installedVersion('0.1.0');
+    latestRelease('0.2.0');
+    config()->set('app.installed_with', 'docker');
+
+    actingAs(UserEloquentModel::factory()->platformAdmin()->withPersonalTeam()->create())
+        ->get(route('environment.edit'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('isUpdateAvailable', true)
+            ->where('release.installed', '0.1.0')
+            ->where('release.latest', '0.2.0')
+            ->where('release.latest_url', 'https://github.com/momcrm/momcrm/releases/tag/v0.2.0')
+            ->where('release.releases_url', 'https://github.com/momcrm/momcrm/releases')
+            ->where('release.checks_enabled', true)
+            ->where('release.is_update_available', true)
+            ->where('release.is_major_update', false)
+            ->where('release.installed_with', 'docker'),
+        );
+});
+
+it('tells only platform admins that an update is out', function (): void {
+    installedVersion('0.1.0');
+    latestRelease('0.2.0');
+
+    actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
+        ->get(route('profile.edit'))
+        ->assertInertia(fn (Assert $page) => $page->where('isUpdateAvailable', false));
+});

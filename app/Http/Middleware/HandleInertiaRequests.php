@@ -22,6 +22,7 @@ use App\Portal\Actions\FindPortalContacts;
 use App\Portal\PortalAuth;
 use App\Portal\PortalProps;
 use App\Project\Actions\FindProject;
+use App\Release\UpdateStatus;
 use App\Shared\SettingsNavigation;
 use App\Team\Actions\FindTeam;
 use App\Team\SuspendedTeamAction;
@@ -108,6 +109,9 @@ class HandleInertiaRequests extends Middleware
             'canManageWorkflow' => fn (): bool => $this->allowsOnCurrentTeam($request, 'manageWorkflow'),
             'canManageEnvironment' => fn (): bool => $request->user() instanceof UserEloquentModel
                 && Gate::forUser($request->user())->allows('manage', EnvironmentVariables::class),
+            'isUpdateAvailable' => fn (): bool => $request->user() instanceof UserEloquentModel
+                && Gate::forUser($request->user())->allows('manage', EnvironmentVariables::class)
+                && UpdateStatus::isUpdateAvailable(),
             'settingsNavigation' => fn (): array => $this->settingsNavigation->for($request),
             'suspendedTeamAction' => fn (): ?array => $this->suspendedTeamAction($request),
             'sidebarCounts' => $this->liveSidebarCounts($request),
