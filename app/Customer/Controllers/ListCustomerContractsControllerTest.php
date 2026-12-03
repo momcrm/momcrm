@@ -82,3 +82,29 @@ it('sends each contract what links to it and the names its fields link to, and o
             ->where('contracts.1.linked_records', []),
         );
 });
+
+it('sends the contract the query names even when the filters leave it out, but never another customer\'s', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create(['onboarded_at' => now()]);
+    $team = ['team_id' => $user->current_team_id];
+    $customer = CustomerEloquentModel::factory()->create($team);
+    ContractEloquentModel::factory()->create([...$team, 'customer_id' => $customer->id, 'status' => 'active']);
+    $draft = ContractEloquentModel::factory()->create([...$team, 'customer_id' => $customer->id, 'status' => 'draft', 'title' => 'Draft NDA']);
+    $elsewhere = ContractEloquentModel::factory()->create([...$team, 'status' => 'draft']);
+
+    Pest\Laravel\actingAs($user)
+        ->get(route('customers.contracts', ['customer' => $customer->id, 'status' => 'active', 'contract' => $draft->id]))
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('contracts', 1)
+            ->where('opened.id', $draft->id)
+            ->where('opened.title', 'Draft NDA')
+            ->where('opened.documents', []),
+        );
+
+    Pest\Laravel\actingAs($user)
+        ->get(route('customers.contracts', ['customer' => $customer->id, 'status' => 'draft', 'contract' => $draft->id]))
+        ->assertInertia(fn (AssertableInertia $page) => $page->has('contracts', 1)->where('opened', null));
+
+    Pest\Laravel\actingAs($user)
+        ->get(route('customers.contracts', ['customer' => $customer->id, 'contract' => $elsewhere->id]))
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('opened', null));
+});
