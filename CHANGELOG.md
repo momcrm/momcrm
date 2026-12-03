@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-03
+
 ### Added
 
 - Update MomCRM in one click from Settings → Environment. On Railway, paste a project token once; on Coolify, an API token and the application's Deploy Webhook. MomCRM then moves its services to the new release and the host deploys them. A git checkout on a live install updates itself in its own folder (`php artisan momcrm:update`). Tokens are stored encrypted and can be forgotten from the same dialog. The page follows the update until the new version is running, and says why if it stopped. A new major version is still updated by hand.
@@ -64,7 +66,8 @@ The first release of MomCRM, an open-source CRM for service businesses built wit
 - **Installing and running.** `php artisan momcrm:install` sets up `.env`, the database and the first account, with or without questions. Deploy with the Railway template, on Coolify or with Docker Compose. Platform admins edit the `.env` from Settings. `TRUSTED_PROXIES` for running behind a proxy, uploads on any filesystem disk such as S3, structured JSON logs with a request id, and audit and activity retention pruned daily.
 - **Extending.** Packages can add pages to the Settings menu, suspend teams (a suspended team is read-only and scheduled work skips it) and link the suspended banner to what to do about it.
 
-[Unreleased]: https://github.com/momcrm/momcrm/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/momcrm/momcrm/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/momcrm/momcrm/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/momcrm/momcrm/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/momcrm/momcrm/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/momcrm/momcrm/releases/tag/v0.1.0
