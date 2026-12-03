@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Release;
 
 use App\Release\Actions\CheckForUpdates;
+use App\Release\Hosts\GitCheckout;
+use App\UpdateConnection\Actions\FindUpdateConnection;
 
 /**
  * Whether this copy of MomCRM is behind the newest release, as the
@@ -14,13 +16,13 @@ use App\Release\Actions\CheckForUpdates;
 final class UpdateStatus
 {
     /**
-     * @return array{installed: ?string, latest: ?string, latest_url: ?string, releases_url: string, checked_at: ?string, checks_enabled: bool, is_update_available: bool, is_major_update: bool, installed_with: string}
+     * @return array{installed: ?string, latest: ?string, latest_url: ?string, releases_url: string, checked_at: ?string, checks_enabled: bool, is_update_available: bool, is_major_update: bool, installed_with: string, one_click: array{railway: ?array{method: string, settings: array<string, mixed>, connected_at: ?string}, coolify: ?array{method: string, settings: array<string, mixed>, connected_at: ?string}, git: array{is_available: bool, unavailable_because: ?string}}, update: ?array{method: string, version: string, status: string, step: ?string, message: ?string, output: ?string, started_at: string, is_slow: bool}}
      */
     public static function present(): array
     {
         $installed = app(InstalledVersion::class)->version();
         $latest = CheckForUpdates::latest();
-        $isUpdateAvailable = self::isNewer($latest['version'] ?? null, $installed);
+        $gitUnavailableBecause = GitCheckout::unavailableBecause();
 
         return [
             'installed' => $installed,
@@ -29,16 +31,34 @@ final class UpdateStatus
             'releases_url' => 'https://github.com/'.CheckForUpdates::repository().'/releases',
             'checked_at' => $latest['checked_at'] ?? null,
             'checks_enabled' => CheckForUpdates::isEnabled(),
-            'is_update_available' => $isUpdateAvailable,
-            'is_major_update' => $isUpdateAvailable && $installed !== null && $latest !== null
-                && self::major($latest['version']) > self::major($installed),
+            'is_update_available' => self::isUpdateAvailable(),
+            'is_major_update' => self::isMajorUpdate(),
             'installed_with' => self::installedWith(),
+            'one_click' => [
+                'railway' => FindUpdateConnection::forMethod(UpdateMethodEnum::Railway)?->present(),
+                'coolify' => FindUpdateConnection::forMethod(UpdateMethodEnum::Coolify)?->present(),
+                'git' => ['is_available' => $gitUnavailableBecause === null, 'unavailable_because' => $gitUnavailableBecause],
+            ],
+            'update' => UpdateProgress::present($installed),
         ];
     }
 
     public static function isUpdateAvailable(): bool
     {
         return self::isNewer(CheckForUpdates::latest()['version'] ?? null, app(InstalledVersion::class)->version());
+    }
+
+    /**
+     * Whether the newer release is a new major version, which comes with steps
+     * to do by hand.
+     */
+    public static function isMajorUpdate(): bool
+    {
+        $installed = app(InstalledVersion::class)->version();
+        $latest = CheckForUpdates::latest()['version'] ?? null;
+
+        return $installed !== null && $latest !== null && self::isNewer($latest, $installed)
+            && self::major($latest) > self::major($installed);
     }
 
     /**

@@ -136,6 +136,9 @@ return [
     | sets RAILWAY_PROJECT_ID, and the published Docker image sets
     | MOMCRM_INSTALLED_WITH=docker. Anything else is a git checkout.
     |
+    | On Railway, a one-click update only touches the environment MomCRM runs
+    | in, which Railway names in RAILWAY_ENVIRONMENT_ID.
+    |
     */
 
     'check_for_updates' => (bool) env('MOMCRM_CHECK_FOR_UPDATES', true),
@@ -143,5 +146,7 @@ return [
     'releases_repository' => 'momcrm/momcrm',
 
     'installed_with' => env('RAILWAY_PROJECT_ID') ? 'railway' : env('MOMCRM_INSTALLED_WITH', 'git'),
+
+    'railway_environment_id' => env('RAILWAY_ENVIRONMENT_ID'),
 
 ];

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Update MomCRM in one click from Settings → Environment. On Railway, paste a project token once; on Coolify, an API token and the application's Deploy Webhook. MomCRM then moves its services to the new release and the host deploys them. A git checkout on a live install updates itself in its own folder (`php artisan momcrm:update`). Tokens are stored encrypted and can be forgotten from the same dialog. The page follows the update until the new version is running, and says why if it stopped. A new major version is still updated by hand.
+
 ## [0.3.0] - 2026-12-03
 
 ### Added
