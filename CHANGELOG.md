@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Once Railway or Coolify is connected for one-click updates, the Update dialog shows just that update. The other ways to install MomCRM and the steps to update by hand are left out. A new major version still shows that host's steps to do by hand.
+
 ### Fixed
 
 - Connecting Coolify for one-click updates now refuses an application that isn't built from MomCRM's own repository or image (a fork, or a private deploy repository) as soon as the Deploy Webhook is entered. Before, it saved the token, and the update failed only when it was started.

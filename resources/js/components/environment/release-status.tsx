@@ -526,7 +526,8 @@ const methodTitles: Record<InstalledWith, string> = {
  * How to update, starting with the way this copy seems to be installed: in
  * one click where MomCRM can reach its host (Railway and Coolify once given
  * a token, a git checkout on a live install), with the steps to do it by
- * hand below. A new major version is updated by hand only.
+ * hand below. Once a host is connected, that is how this copy runs, so only
+ * its one-click update is shown. A new major version is updated by hand only.
  */
 function UpdateDialog({
     release,
@@ -535,13 +536,25 @@ function UpdateDialog({
     release: ReleaseStatus & { latest: string };
     onClose: () => void;
 }) {
-    const methods: InstalledWith[] = [
-        release.installed_with,
-        ...(['railway', 'docker', 'git'] as const).filter(
-            (method) => method !== release.installed_with,
-        ),
+    const connectedMethods: InstalledWith[] = [
+        ...(release.one_click.railway ? (['railway'] as const) : []),
+        ...(release.one_click.coolify ? (['docker'] as const) : []),
     ];
-    const [shown, setShown] = useState<InstalledWith>(release.installed_with);
+    const methods: InstalledWith[] =
+        connectedMethods.length > 0
+            ? connectedMethods
+            : [
+                  release.installed_with,
+                  ...(['railway', 'docker', 'git'] as const).filter(
+                      (method) => method !== release.installed_with,
+                  ),
+              ];
+    const [shown, setShown] = useState<InstalledWith>(
+        methods.includes(release.installed_with)
+            ? release.installed_with
+            : methods[0],
+    );
+    const isShownConnected = connectedMethods.includes(shown);
 
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -566,32 +579,37 @@ function UpdateDialog({
                             </ExternalTextLink>
                         </p>
                     )}
+                    {methods.length > 1 && (
+                        <div
+                            role="tablist"
+                            aria-label="How MomCRM is installed"
+                            className="flex flex-wrap gap-1"
+                        >
+                            {methods.map((method) => (
+                                <Button
+                                    key={method}
+                                    role="tab"
+                                    aria-selected={shown === method}
+                                    size="sm"
+                                    variant={
+                                        shown === method ? 'secondary' : 'ghost'
+                                    }
+                                    onClick={() => setShown(method)}
+                                >
+                                    {methodTitles[method]}
+                                    {method === release.installed_with && (
+                                        <span className="text-xs text-muted-foreground">
+                                            · this copy
+                                        </span>
+                                    )}
+                                </Button>
+                            ))}
+                        </div>
+                    )}
                     <div
-                        role="tablist"
-                        aria-label="How MomCRM is installed"
-                        className="flex flex-wrap gap-1"
+                        role={methods.length > 1 ? 'tabpanel' : undefined}
+                        className="space-y-4"
                     >
-                        {methods.map((method) => (
-                            <Button
-                                key={method}
-                                role="tab"
-                                aria-selected={shown === method}
-                                size="sm"
-                                variant={
-                                    shown === method ? 'secondary' : 'ghost'
-                                }
-                                onClick={() => setShown(method)}
-                            >
-                                {methodTitles[method]}
-                                {method === release.installed_with && (
-                                    <span className="text-xs text-muted-foreground">
-                                        · this copy
-                                    </span>
-                                )}
-                            </Button>
-                        ))}
-                    </div>
-                    <div role="tabpanel" className="space-y-4">
                         {release.is_major_update ? (
                             <Steps method={shown} version={release.latest} />
                         ) : (
@@ -617,17 +635,19 @@ function UpdateDialog({
                                         onStarted={onClose}
                                     />
                                 )}
-                                <ByHand
-                                    isOpen={
-                                        shown === 'git' &&
-                                        !release.one_click.git.is_available
-                                    }
-                                >
-                                    <Steps
-                                        method={shown}
-                                        version={release.latest}
-                                    />
-                                </ByHand>
+                                {!isShownConnected && (
+                                    <ByHand
+                                        isOpen={
+                                            shown === 'git' &&
+                                            !release.one_click.git.is_available
+                                        }
+                                    >
+                                        <Steps
+                                            method={shown}
+                                            version={release.latest}
+                                        />
+                                    </ByHand>
+                                )}
                             </>
                         )}
                     </div>
