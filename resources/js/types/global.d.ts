@@ -33,8 +33,8 @@ declare module '@inertiajs/core' {
             canManageCustomObjects?: boolean;
             canManageEmail?: boolean;
             canManageEnvironment?: boolean;
-            /** A newer MomCRM release is out; only ever true for platform admins. */
-            isUpdateAvailable?: boolean;
+            /** The newer MomCRM release that is out; only ever set for platform admins. */
+            availableUpdate?: string | null;
             canManageRates?: boolean;
             canManageSidebar?: boolean;
             canManageWorkflow?: boolean;
