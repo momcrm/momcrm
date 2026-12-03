@@ -68,5 +68,5 @@ it('says why the host refused the change', function (): void {
     actingAs(UserEloquentModel::factory()->platformAdmin()->create())
         ->patch(route('environment.variables.update', 'MAIL_HOST'), ['value' => 'smtp.acme.test'])
         ->assertRedirectToRoute('environment.edit')
-        ->assertInertiaFlash('toast', ['type' => 'error', 'message' => "MomCRM's Coolify API token can't do that. Editing variables needs the read, read:sensitive, write, delete and deploy permissions."]);
+        ->assertInertiaFlash('toast', ['type' => 'error', 'message' => "Coolify refused MomCRM's API token. Coolify said: \"Forbidden.\" Editing variables needs the read, read:sensitive, write, delete and deploy permissions, and Coolify's Settings → Advanced must turn API access on and allow MomCRM's server's IP address."]);
 });

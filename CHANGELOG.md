@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- When Coolify refuses MomCRM's API token, the message now says why in Coolify's own words, such as "You are not allowed to access the API." when the server's IP address isn't on Coolify's API allowlist.
 - A one-click update on Coolify refuses an application that isn't built from MomCRM's repository or published image, such as a fork or a private deploy repository, instead of pointing it at a release tag it doesn't have.
 
 ## [0.4.0] - 2026-12-03

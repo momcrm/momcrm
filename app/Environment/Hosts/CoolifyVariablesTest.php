@@ -91,9 +91,9 @@ it('says which permissions the token is missing', function (): void {
     Http::preventStrayRequests();
     Http::fake([
         COOLIFY_ENVS_URL => Http::response([coolifyVariable('env-1', 'APP_NAME', 'MomCRM')]),
-        COOLIFY_ENVS_URL.'/env-1' => Http::response(['message' => 'Unauthorized.'], 403),
+        COOLIFY_ENVS_URL.'/env-1' => Http::response(['message' => 'Missing required permissions: delete'], 403),
     ]);
 
     expect(fn () => coolifyVariables()->unset('APP_NAME'))
-        ->toThrow(CouldNotReachHost::class, 'Editing variables needs the read, read:sensitive, write, delete and deploy permissions.');
+        ->toThrow(CouldNotReachHost::class, 'Coolify refused MomCRM\'s API token. Coolify said: "Missing required permissions: delete" Editing variables needs the read, read:sensitive, write, delete and deploy permissions');
 });
