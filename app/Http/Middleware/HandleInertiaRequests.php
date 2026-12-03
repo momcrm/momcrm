@@ -109,9 +109,10 @@ class HandleInertiaRequests extends Middleware
             'canManageWorkflow' => fn (): bool => $this->allowsOnCurrentTeam($request, 'manageWorkflow'),
             'canManageEnvironment' => fn (): bool => $request->user() instanceof UserEloquentModel
                 && Gate::forUser($request->user())->allows('manage', EnvironmentVariables::class),
-            'isUpdateAvailable' => fn (): bool => $request->user() instanceof UserEloquentModel
+            'availableUpdate' => fn (): ?string => $request->user() instanceof UserEloquentModel
                 && Gate::forUser($request->user())->allows('manage', EnvironmentVariables::class)
-                && UpdateStatus::isUpdateAvailable(),
+                ? UpdateStatus::availableVersion()
+                : null,
             'settingsNavigation' => fn (): array => $this->settingsNavigation->for($request),
             'suspendedTeamAction' => fn (): ?array => $this->suspendedTeamAction($request),
             'sidebarCounts' => $this->liveSidebarCounts($request),

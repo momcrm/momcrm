@@ -5,6 +5,7 @@ import { NavSection } from '@/components/nav-section';
 import { NavSettings } from '@/components/nav-settings';
 import { NavWorkspace } from '@/components/nav-workspace';
 import { TeamSwitcher } from '@/components/team-switcher';
+import { UpdateAvailableNav } from '@/components/update-available-nav';
 import {
     Sidebar,
     SidebarContent,
@@ -67,7 +68,8 @@ export function AppSidebar() {
             </SidebarContent>
 
             {!isInSettings && (
-                <SidebarFooter className="border-t border-sidebar-border p-2">
+                <SidebarFooter className="gap-px border-t border-sidebar-border p-2">
+                    <UpdateAvailableNav />
                     <NavSection
                         section={{ items: [settingsDestination()] }}
                         className="p-0"

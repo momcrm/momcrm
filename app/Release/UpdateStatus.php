@@ -45,7 +45,18 @@ final class UpdateStatus
 
     public static function isUpdateAvailable(): bool
     {
-        return self::isNewer(CheckForUpdates::latest()['version'] ?? null, app(InstalledVersion::class)->version());
+        return self::availableVersion() !== null;
+    }
+
+    /**
+     * The newer release this copy could be updated to, or null when it is up
+     * to date or nobody has checked yet.
+     */
+    public static function availableVersion(): ?string
+    {
+        $latest = CheckForUpdates::latest()['version'] ?? null;
+
+        return self::isNewer($latest, app(InstalledVersion::class)->version()) ? $latest : null;
     }
 
     /**
