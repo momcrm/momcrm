@@ -89,18 +89,29 @@ final readonly class Coolify
     public static function update(string $url, string $application, string $token, string $version): void
     {
         $target = self::inspect($url, $application, $token);
-        $buildPack = $target['build_pack'];
+        self::ensureBuiltFromMomcrm($target);
 
-        if (! self::isBuiltFromMomcrm($buildPack, $target['source'])) {
-            throw CouldNotUpdate::because(__("This Coolify application isn't built from :repository, so MomCRM won't point it at a release. Update it the way you deploy it.", ['repository' => CheckForUpdates::repository()]));
-        }
-
-        $change = $buildPack === self::DOCKER_IMAGE
+        $change = $target['build_pack'] === self::DOCKER_IMAGE
             ? ['docker_registry_image_tag' => $version]
             : ['git_branch' => "v{$version}"];
 
         self::checked(self::send(fn (PendingRequest $request): Response => $request->patch("{$url}/api/v1/applications/{$application}", $change), $token));
         self::checked(self::send(fn (PendingRequest $request): Response => $request->post("{$url}/api/v1/deploy?".http_build_query(['uuid' => $application, 'force' => 'false'])), $token));
+    }
+
+    /**
+     * Refuses an application MomCRM must never point at a release, before a
+     * token for it is saved as well as before it is updated.
+     *
+     * @param  array{name: string, build_pack: string, source: string}  $application
+     *
+     * @throws CouldNotUpdate
+     */
+    public static function ensureBuiltFromMomcrm(array $application): void
+    {
+        if (! self::isBuiltFromMomcrm($application['build_pack'], $application['source'])) {
+            throw CouldNotUpdate::because(__("This Coolify application isn't built from :repository, so MomCRM won't point it at a release. Update it the way you deploy it.", ['repository' => CheckForUpdates::repository()]), 'webhook_url');
+        }
     }
 
     /**
