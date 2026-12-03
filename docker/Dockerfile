@@ -2,7 +2,7 @@
 # and published for every release as ghcr.io/momcrm/momcrm (see
 # .github/workflows/image.yml), which the Railway template runs. One image runs
 # the site, the queue worker and the scheduler: docker/start.sh picks which
-# from its first argument.
+# from its first argument, and makes each wait for the database.
 #
 # It lives in docker/ rather than at the root on purpose: Railway builds with a
 # root Dockerfile whenever there is one, and installs from the Railway template
