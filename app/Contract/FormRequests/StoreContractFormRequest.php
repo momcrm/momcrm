@@ -10,6 +10,7 @@ use App\Attachment\AttachmentValidationRules;
 use App\Contract\Actions\CreateContract;
 use App\Contract\Contract;
 use App\Contract\ContractEloquentModel;
+use App\Contract\ContractsTab;
 use App\Contract\ContractValidationRules;
 use App\Customer\Actions\FindCustomer;
 use App\Customer\Customer;
@@ -132,6 +133,6 @@ final class StoreContractFormRequest extends FormRequest
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':title added.', ['title' => $contract->getTitle()->toString()])]);
 
-        return back();
+        return redirect()->to(ContractsTab::returnTo($this->customer->getId()->toString(), $contract->getId()->toString()));
     }
 }

@@ -7,6 +7,7 @@ namespace App\Contract\FormRequests;
 use App\Contract\Actions\DeleteContract;
 use App\Contract\Actions\FindContract;
 use App\Contract\Contract;
+use App\Contract\ContractsTab;
 use App\Contract\Exceptions\CouldNotFindContract;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
@@ -56,6 +57,6 @@ final class DeleteContractFormRequest extends FormRequest
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':title deleted.', ['title' => $this->contract->getTitle()->toString()])]);
 
-        return to_route('customers.contracts', $this->contract->getCustomerId()->toString());
+        return redirect()->to(ContractsTab::returnTo($this->contract->getCustomerId()->toString()));
     }
 }

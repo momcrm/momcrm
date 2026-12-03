@@ -16,7 +16,8 @@ type Action = { action: string; method: 'post' | 'delete' };
 /**
  * A delete button that asks for confirmation in a dialog first. Pass
  * `trigger={null}` with `open` and `onOpenChange` to open it from elsewhere,
- * such as a "…" menu.
+ * such as a "…" menu. `onSuccess` runs once it is deleted, to close it when
+ * the page stays as it was.
  */
 export default function ConfirmDelete({
     action,
@@ -26,6 +27,7 @@ export default function ConfirmDelete({
     confirmLabel = 'Delete',
     open,
     onOpenChange,
+    onSuccess,
 }: {
     action: Action;
     title: string;
@@ -34,6 +36,7 @@ export default function ConfirmDelete({
     confirmLabel?: string;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
+    onSuccess?: () => void;
 }) {
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
@@ -45,7 +48,7 @@ export default function ConfirmDelete({
             <DialogContent>
                 <DialogTitle>{title}</DialogTitle>
                 <DialogDescription>{description}</DialogDescription>
-                <Form {...action}>
+                <Form {...action} onSuccess={onSuccess}>
                     {({ processing }) => (
                         <DialogFooter className="gap-2">
                             <DialogClose asChild>
