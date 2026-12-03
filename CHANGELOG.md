@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Connecting Coolify for one-click updates now refuses an application that isn't built from MomCRM's own repository or image (a fork, or a private deploy repository) as soon as the Deploy Webhook is entered. Before, it saved the token, and the update failed only when it was started.
+
 ## [0.5.0] - 2026-12-03
 
 ### Added

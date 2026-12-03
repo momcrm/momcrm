@@ -20,7 +20,8 @@ use Inertia\Inertia;
 
 /**
  * Gives MomCRM a Coolify API token and the application's Deploy Webhook,
- * after checking with Coolify that the token reaches that application. With
+ * after checking with Coolify that the token reaches that application and that
+ * the application is built from MomCRM's own repository or image. With
  * `update`, the update starts straight away, so it takes one click.
  */
 final class ConnectCoolifyFormRequest extends FormRequest
@@ -52,6 +53,7 @@ final class ConnectCoolifyFormRequest extends FormRequest
         try {
             $target = Coolify::fromWebhook(mb_trim($this->string('webhook_url')->toString()));
             $application = Coolify::inspect($target['url'], $target['application'], $token);
+            Coolify::ensureBuiltFromMomcrm($application);
         } catch (CouldNotUpdate $exception) {
             throw ValidationException::withMessages([$exception->field ?? 'token' => $exception->getMessage()]);
         }

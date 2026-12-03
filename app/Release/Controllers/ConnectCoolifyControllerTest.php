@@ -12,7 +12,7 @@ use function Pest\Laravel\assertDatabaseCount;
 
 it('keeps the token and the application it updates', function (): void {
     Http::preventStrayRequests();
-    Http::fake(['https://coolify.example.com/api/v1/applications/app-uuid' => Http::response(['name' => 'momcrm', 'build_pack' => 'dockercompose'])]);
+    Http::fake(['https://coolify.example.com/api/v1/applications/app-uuid' => Http::response(['name' => 'momcrm', 'build_pack' => 'dockercompose', 'git_repository' => 'https://github.com/momcrm/momcrm.git'])]);
 
     actingAs(UserEloquentModel::factory()->platformAdmin()->create())
         ->post(route('environment.update.coolify'), [
@@ -40,6 +40,21 @@ it('says which field to fix', function (array $input, string $field, string $mes
     'not a webhook' => [['webhook_url' => 'https://coolify.example.com', 'token' => '1|token'], 'webhook_url', "That isn't a Coolify Deploy Webhook. Copy it from the application's Webhooks tab: it ends in /api/v1/deploy?uuid=…"],
     'a token Coolify refuses' => [['webhook_url' => 'https://coolify.example.com/api/v1/deploy?uuid=app-uuid', 'token' => '1|wrong'], 'token', "Coolify didn't accept this API token."],
 ]);
+
+it('refuses an application built from something else, before keeping its token', function (): void {
+    Http::preventStrayRequests();
+    Http::fake(['https://coolify.example.com/api/v1/applications/app-uuid' => Http::response(['name' => 'momcrm', 'build_pack' => 'dockerfile', 'git_repository' => 'momcrm/hosted'])]);
+
+    actingAs(UserEloquentModel::factory()->platformAdmin()->create())
+        ->post(route('environment.update.coolify'), [
+            'webhook_url' => 'https://coolify.example.com/api/v1/deploy?uuid=app-uuid&force=false',
+            'token' => '1|coolify-token',
+            'update' => true,
+        ])
+        ->assertSessionHasErrors(['webhook_url' => "This Coolify application isn't built from momcrm/momcrm, so MomCRM won't point it at a release. Update it the way you deploy it."]);
+
+    assertDatabaseCount('update_connections', 0);
+});
 
 it('forbids anyone who is not a platform admin', function (): void {
     Http::preventStrayRequests();
