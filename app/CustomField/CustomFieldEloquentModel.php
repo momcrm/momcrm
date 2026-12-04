@@ -22,7 +22,10 @@ use Illuminate\Database\Eloquent\Model;
  * @property CarbonImmutable|null $archived_at
  * @property CarbonImmutable|null $created_at
  * @property string|null $description
+ * @property string|null $icon
  * @property string $id
+ * @property string|null $inverse_icon
+ * @property string|null $inverse_name
  * @property string $name
  * @property string|null $object_id
  * @property array<int, mixed> $options

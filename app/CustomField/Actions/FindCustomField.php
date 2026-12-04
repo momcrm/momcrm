@@ -43,6 +43,24 @@ final class FindCustomField
     }
 
     /**
+     * Every field of a team, on any kind of record, archived or not, in
+     * order. Read once per request.
+     */
+    public static function allForTeam(string $teamId): CustomFieldCollection
+    {
+        return RequestMemo::remember("custom-fields.{$teamId}.all", fn (): CustomFieldCollection => CustomField::collect(
+            CustomFieldEloquentModel::query()
+                ->withoutGlobalScopes()
+                ->where(TeamId::getDatabaseTableColumnName(), $teamId)
+                ->orderBy(Position::getDatabaseTableColumnName())
+                ->orderBy(Name::getDatabaseTableColumnName())
+                ->get()
+                ->all(),
+            'fromEloquentModel',
+        ));
+    }
+
+    /**
      * How many live custom fields each of a team's objects has, keyed by the
      * built-in kind ("ticket") or the custom object's id.
      *

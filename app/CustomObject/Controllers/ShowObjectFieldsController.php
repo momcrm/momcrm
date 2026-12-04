@@ -6,7 +6,9 @@ namespace App\CustomObject\Controllers;
 
 use App\CustomField\Actions\FindCustomField;
 use App\CustomField\CustomFieldAccess;
+use App\CustomField\CustomFieldLinkEnds;
 use App\CustomField\CustomFieldRelationEnum;
+use App\CustomField\CustomFieldRelationTypeEnum;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomField\CustomFieldTypeEnum;
 use App\CustomObject\Actions\FindCustomObject;
@@ -21,7 +23,7 @@ use Inertia\Response;
 /**
  * One object's page, for owners and admins: what it is called, a built-in
  * object's own fields (read-only), the custom fields the team has added, and
- * the fields on other objects that link to it. `{object}` is a built-in kind
+ * the other ends of the links that point at it. `{object}` is a built-in kind
  * ("ticket") or a custom object's id.
  */
 final class ShowObjectFieldsController
@@ -87,7 +89,7 @@ final class ShowObjectFieldsController
                 $standard?->fields() ?? [['name' => 'Name', 'type' => 'Text']],
             ),
             'catalog' => $catalog,
-            'incomingLinks' => $this->incomingLinks($teamId, $key, array_column($catalog, 'key')),
+            'incomingLinks' => $this->incomingLinks($teamId, $key, array_column($catalog, 'label', 'key')),
             'objects' => array_values($objects->map(fn (CustomObject $custom): array => ['value' => $custom->getId()->toString(), 'label' => $custom->getNamePlural()->toString()])->all()),
             'types' => array_map(fn (CustomFieldTypeEnum $type): array => [
                 'value' => $type->value,
@@ -95,35 +97,46 @@ final class ShowObjectFieldsController
                 'has_options' => $type->hasOptions(),
             ], CustomFieldTypeEnum::cases()),
             'relations' => CustomFieldRelationEnum::options(),
+            'relationTypes' => CustomFieldRelationTypeEnum::options(),
             'fields' => FindCustomField::listForTeam($teamId, $target, withArchived: true, objectId: $custom->getId()->toNullableString())->toSummaries(),
         ]);
     }
 
     /**
-     * The fields on other objects that link to this one: which object each
-     * is on, what it is called, and whether the app or the team defined it.
-     * Fields on an archived object are left out.
+     * The other ends of the links that point at this object, each a field
+     * here in name: what it is called (the object the link is on, until
+     * someone names it), which object that is, what the link is called
+     * there, and whether the app or the team defined it. One of the team's
+     * comes with its field, archived or not, so it can be edited from this
+     * end too. Links on an archived object are left out.
      *
-     * @param  list<string>  $liveKeys  Every built-in kind and live custom object's id.
-     * @return list<array{object: string, field: string, is_standard: bool}>
+     * @param  array<string, string>  $labels  What every built-in kind and live custom object is called, by key.
+     * @return list<array{object: string, field: string, name: string, icon: ?string, is_standard: bool, custom_field: ?array<string, mixed>}>
      */
-    private function incomingLinks(string $teamId, string $key, array $liveKeys): array
+    private function incomingLinks(string $teamId, string $key, array $labels): array
     {
         $incoming = [];
 
         foreach (StandardObjectEnum::cases() as $other) {
             foreach ($other->links() as $link) {
                 if ($link['links_to'] === $key) {
-                    $incoming[] = ['object' => $other->value, 'field' => $link['name'], 'is_standard' => true];
+                    $incoming[] = ['object' => $other->value, 'field' => $link['name'], 'name' => $other->label(), 'icon' => null, 'is_standard' => true, 'custom_field' => null];
                 }
             }
         }
 
-        foreach (FindCustomField::namesForTeam($teamId) as $owner => $fields) {
-            foreach ($fields as $field) {
-                if ($field['links_to'] === $key && in_array((string) $owner, $liveKeys, true)) {
-                    $incoming[] = ['object' => (string) $owner, 'field' => $field['name'], 'is_standard' => false];
-                }
+        foreach (CustomFieldLinkEnds::pointingAt($teamId, $key) as $field) {
+            $owner = $field->objectKey();
+
+            if (array_key_exists($owner, $labels)) {
+                $incoming[] = [
+                    'object' => $owner,
+                    'field' => $field->getName()->toString(),
+                    'name' => $field->getInverseName()->toNullableString() ?? $labels[$owner],
+                    'icon' => $field->getInverseIcon()->toNullableString(),
+                    'is_standard' => false,
+                    'custom_field' => $field->toSummary(),
+                ];
             }
         }
 

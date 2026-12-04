@@ -48,6 +48,19 @@ it('finds what links to a customer from every kind of record, grouped by field',
     ]);
 });
 
+it('calls a group what the other end of its link is called, or after the kind of record until that is named', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $team = ['team_id' => $owner->current_team_id];
+    $acme = CustomerEloquentModel::factory()->create($team);
+    $reseller = CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Customer)->create([...$team, 'position' => 0, 'inverse_name' => 'Resold tickets', 'inverse_icon' => 'ticket']);
+    $payer = CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Customer)->create([...$team, 'position' => 1]);
+    TicketEloquentModel::factory()->create([...$team, 'custom_fields' => [$reseller->id => $acme->id, $payer->id => $acme->id]]);
+
+    $groups = FindLinkedRecords::to($owner->current_team_id, $owner->id, CustomFieldRelationEnum::Customer, $acme->id);
+
+    expect(array_map(fn (array $group): array => [$group['name'], $group['icon']], $groups))->toBe([['Resold tickets', 'ticket'], ['Tickets', null]]);
+});
+
 it("keeps links to another custom object's records apart", function (): void {
     $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
     $teamId = $owner->current_team_id;
