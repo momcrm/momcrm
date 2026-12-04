@@ -960,8 +960,9 @@ function RelationTypeCard({
 }
 
 /**
- * The objects a link can lead to, to tick: one for a "Has many" link, any
- * number for a "Belongs to" link. A link to team members leads nowhere else.
+ * The objects a link can lead to, in alphabetical order, to tick: one for a
+ * "Has many" link, any number for a "Belongs to" link. A link to team members
+ * leads nowhere else.
  */
 function DestinationSelect({
     id,
@@ -979,9 +980,13 @@ function DestinationSelect({
 }) {
     const [search, setSearch] = useState('');
     const searchInput = useRef<HTMLInputElement>(null);
-    const found = options.filter((option) =>
-        normalise(`${option.name} ${option.label}`).includes(normalise(search)),
-    );
+    const found = options
+        .filter((option) =>
+            normalise(`${option.name} ${option.label}`).includes(
+                normalise(search),
+            ),
+        )
+        .sort((one, other) => one.label.localeCompare(other.label));
 
     return (
         <DropdownMenu
