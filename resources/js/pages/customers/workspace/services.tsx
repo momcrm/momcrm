@@ -1,20 +1,18 @@
 import { Head, Link } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import RecordList from '@/components/customers/record-list';
 import { TabHeader } from '@/components/customers/workspace-tab';
 import EmptyState from '@/components/empty-state';
 import AddServiceDialog from '@/components/services/add-service-dialog';
-import {
-    serviceDetail,
-    serviceLifecycleLabels,
-} from '@/components/services/service-detail';
-import SoftBadge from '@/components/soft-badge';
+import ServiceTable from '@/components/services/service-table';
 import { Button } from '@/components/ui/button';
 import { useWorkspaceBreadcrumbs } from '@/layouts/customer/layout';
 import { services as servicesTab } from '@/routes/customers';
-import { show } from '@/routes/services';
-import type { CustomerWorkspace, Service, ServiceFormOptions } from '@/types';
+import type {
+    CustomerWorkspace,
+    ServiceFormOptions,
+    ServiceListItem,
+} from '@/types';
 
 export default function CustomerServices({
     workspace,
@@ -24,7 +22,7 @@ export default function CustomerServices({
     serviceForm,
 }: {
     workspace: CustomerWorkspace;
-    services: Service[];
+    services: ServiceListItem[];
     archivedCount: number;
     showsArchived: boolean;
     serviceForm: ServiceFormOptions;
@@ -63,31 +61,7 @@ export default function CustomerServices({
             />
             {services.length > 0 ? (
                 <div className="space-y-2">
-                    <RecordList
-                        items={services.map((service) => ({
-                            id: service.id,
-                            href: show(service.id).url,
-                            title: service.name,
-                            detail: [
-                                service.short_name,
-                                service.rate?.name,
-                                serviceDetail(service),
-                            ]
-                                .filter(Boolean)
-                                .join(' · '),
-                            badge: service.lifecycle !== 'active' && (
-                                <SoftBadge
-                                    tone={
-                                        service.lifecycle === 'archived'
-                                            ? 'neutral'
-                                            : 'warning'
-                                    }
-                                >
-                                    {serviceLifecycleLabels[service.lifecycle]}
-                                </SoftBadge>
-                            ),
-                        }))}
-                    />
+                    <ServiceTable services={services} withoutCustomer />
                     {archiveToggle}
                 </div>
             ) : (

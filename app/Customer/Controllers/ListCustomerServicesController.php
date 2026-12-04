@@ -30,7 +30,7 @@ final class ListCustomerServicesController
 
         return Inertia::render('customers/workspace/services', [
             ...$workspace->props($request),
-            'services' => ($showsArchived ? $services : $services->withoutArchived())->toSummaries(),
+            'services' => ($showsArchived ? $services : $services->withoutArchived())->toListItems(),
             'archivedCount' => $services->filter(fn (Service $service): bool => $service->isArchived())->count(),
             'showsArchived' => $showsArchived,
             'serviceForm' => ServiceFormOptions::for($workspace->customerId(), $workspace->teamId),
