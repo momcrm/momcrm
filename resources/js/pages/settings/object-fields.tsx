@@ -7,35 +7,21 @@ import {
     usePage,
 } from '@inertiajs/react';
 import {
-    AlignLeft,
     Archive,
     ArchiveRestore,
     ArrowDown,
     ArrowDownLeft,
     ArrowUp,
     ArrowUpRight,
-    Calendar,
     Check,
     ChevronRight,
-    CircleDollarSign,
-    Hash,
-    Link2,
-    List,
     ListTree,
     MoreVertical,
-    Palette,
     Pencil,
     Plus,
     Settings,
-    Smile,
-    SquareCheck,
-    Tag,
-    Tags,
     Trash2,
     Type,
-    UserRound,
-    UsersRound,
-    X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
@@ -55,9 +41,19 @@ import {
     ObjectSource,
     objectIcons,
 } from '@/components/custom-objects/object-icon';
+import {
+    LinkIconPicker,
+    OptionsEditor,
+    typeIcons,
+} from '@/components/custom-objects/field-parts';
+import type {
+    CatalogObject,
+    DraftOption,
+} from '@/components/custom-objects/field-parts';
 import FormField from '@/components/form-field';
-import { HeaderActions } from '@/components/header-actions';
-import HuePicker, { HUE_CHOICES, hueLabel } from '@/components/hue-picker';
+import HuePicker from '@/components/hue-picker';
+import { NewFieldDialog } from '@/components/custom-objects/new-field-dialog';
+import type { LinkPreview } from '@/components/custom-objects/new-field-dialog';
 import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
 import { SubmitButton } from '@/components/submit-button';
@@ -80,14 +76,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { hueStyle } from '@/lib/colors';
 import { cn } from '@/lib/utils';
 import {
     archive,
     destroy,
     reorder,
     restore,
-    store,
     update,
 } from '@/routes/custom-fields';
 import {
@@ -109,9 +103,6 @@ type TypeOption = {
     label: string;
     has_options: boolean;
 };
-
-/** An option being edited; one not saved yet has no id. */
-type DraftOption = { id: string | null; name: string; hue: number | null };
 
 const saveOptions = {
     preserveScroll: true,
@@ -136,16 +127,6 @@ type ObjectHeader = {
     hue: number | null;
     /** Built into the app, so it and its own fields cannot be changed. */
     is_standard: boolean;
-    /** The page that lists its records, if it has one. */
-    records_url: string | null;
-};
-
-/** An object as another object's page names it. */
-type CatalogObject = {
-    key: string;
-    label: string;
-    icon: string | null;
-    hue: number | null;
 };
 
 type BuiltInField = {
@@ -230,27 +211,6 @@ type Tab = 'fields' | 'settings';
 /** Name, where it comes from, its type, then the row's action. */
 const gridColumns = 'grid-cols-[minmax(0,1fr)_148px_148px_36px]';
 
-/** The icon for each kind of field, by what the type is called. */
-const typeIcons: Record<string, LucideIcon> = {
-    Text: Type,
-    'Long text': AlignLeft,
-    Choice: Tag,
-    Select: Tag,
-    'Multi-select': Tags,
-    Labels: Tags,
-    'Team member': UserRound,
-    'Team members': UsersRound,
-    Group: UsersRound,
-    Date: Calendar,
-    Number: Hash,
-    Money: CircleDollarSign,
-    Checkbox: SquareCheck,
-    Colour: Palette,
-    Icon: Smile,
-    'Line items': List,
-    'Record link': Link2,
-};
-
 /**
  * Tells React when the part of the address after # changes, which is where
  * the open tab is kept so a link can lead straight to Settings.
@@ -302,7 +262,9 @@ export default function ObjectFields({
     catalog,
     incomingLinks,
     types,
+    relationTypes,
     fields,
+    linkPreview,
 }: {
     object: ObjectHeader;
     current: CustomFieldTarget;
@@ -313,8 +275,13 @@ export default function ObjectFields({
     catalog: CatalogObject[];
     incomingLinks: IncomingLink[];
     types: TypeOption[];
+    relationTypes: Option[];
     fields: CustomField[];
+    /** What the preview of a new link shows. Loaded after the page. */
+    linkPreview?: LinkPreview;
 }) {
+    /** The kind of field being added, or `pick` while one is being chosen. */
+    const [adding, setAdding] = useState<CustomFieldType | 'pick' | null>(null);
     const here: CatalogObject = {
         key: object.key,
         label: object.label,
@@ -328,7 +295,6 @@ export default function ObjectFields({
     );
     const [chosenTab, setChosenTab] = useState<Tab | null>(null);
     const tab = chosenTab ?? (hash === '#settings' ? 'settings' : 'fields');
-    const [creating, setCreating] = useState<CustomFieldType | null>(null);
 
     setLayoutProps({
         breadcrumbs: [
@@ -336,8 +302,6 @@ export default function ObjectFields({
             { title: 'Objects', href: editObjects() },
             { title: object.label, href: objectPage(object.key) },
         ],
-        title: object.label,
-        titleIcon: { icon: object.icon, hue: object.hue },
         column: 'full',
     });
 
@@ -512,28 +476,6 @@ export default function ObjectFields({
 
             <h1 className="sr-only">{object.label}</h1>
 
-            <HeaderActions>
-                {object.records_url && (
-                    <Link
-                        href={object.records_url}
-                        className="hidden h-7 items-center gap-1 rounded-md px-2 text-[13px] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-foreground/[0.04] sm:inline-flex"
-                    >
-                        <ArrowUpRight className="size-3.5" strokeWidth={1.6} />
-                        See records
-                    </Link>
-                )}
-                {tab === 'fields' && (
-                    <Button
-                        size="sm"
-                        className="h-7 gap-1 px-2 text-[13px]"
-                        onClick={() => setCreating('text')}
-                    >
-                        <Plus className="size-3.5!" />
-                        New field
-                    </Button>
-                )}
-            </HeaderActions>
-
             <div
                 role="tablist"
                 className="sticky top-[46px] z-10 flex h-10 shrink-0 justify-center gap-1 border-b bg-background px-3"
@@ -592,7 +534,7 @@ export default function ObjectFields({
                             <div className="flex justify-end pt-2">
                                 <button
                                     type="button"
-                                    onClick={() => setCreating('relation')}
+                                    onClick={() => setAdding('relation')}
                                     className={cn(quietButtonClass, 'h-6')}
                                 >
                                     <Plus
@@ -622,7 +564,7 @@ export default function ObjectFields({
                             <div className="flex justify-end pt-2">
                                 <button
                                     type="button"
-                                    onClick={() => setCreating('text')}
+                                    onClick={() => setAdding('pick')}
                                     className={cn(quietButtonClass, 'h-6')}
                                 >
                                     <Plus
@@ -643,16 +585,17 @@ export default function ObjectFields({
                 )}
             </div>
 
-            {creating && (
-                <FieldDialog
-                    target={current}
-                    objectId={currentObject}
+            {adding && (
+                <NewFieldDialog
+                    key={adding}
+                    object={object}
+                    current={current}
+                    currentObject={currentObject}
                     types={types}
-                    here={here}
-                    singular={object.name}
-                    catalog={catalog}
-                    initialType={creating}
-                    onClose={() => setCreating(null)}
+                    relationTypes={relationTypes}
+                    linkPreview={linkPreview}
+                    start={adding}
+                    onClose={() => setAdding(null)}
                 />
             )}
         </>
@@ -1000,7 +943,6 @@ function FieldRow({
 
             {field && editing && (
                 <FieldDialog
-                    target={field.target}
                     types={types}
                     here={here}
                     catalog={catalog}
@@ -1267,173 +1209,93 @@ function ObjectSettings({
     );
 }
 
-/**
- * Picks the icon of one end of a link. Until one is picked, the end shows
- * the icon of the object at the other end; picking the same icon again goes
- * back to that.
- */
-function LinkIconPicker({
-    value,
-    fallback,
-    label,
-    onChange,
-}: {
-    value: string | null;
-    /** The object whose icon stands in while none is picked. */
-    fallback: CatalogObject | null;
-    label: string;
-    onChange: (icon: string | null) => void;
-}) {
-    return (
-        <DropdownMenu>
-            <DropdownMenuTrigger
-                type="button"
-                aria-label={label}
-                className="flex size-control-md shrink-0 items-center justify-center rounded-md border border-border-strong bg-card transition-colors outline-none hover:bg-accent focus-visible:border-ring"
-            >
-                <ObjectGlyph
-                    icon={value ?? fallback?.icon ?? null}
-                    hue={null}
-                />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-64 p-3">
-                <div className="flex flex-wrap gap-1">
-                    {Object.entries(objectIcons).map(([key, Icon]) => (
-                        <button
-                            key={key}
-                            type="button"
-                            aria-label={key}
-                            aria-pressed={value === key}
-                            onClick={() => onChange(value === key ? null : key)}
-                            className={cn(
-                                'flex size-7 items-center justify-center rounded-md border text-muted-foreground',
-                                value === key &&
-                                    'border-primary bg-primary/8 text-foreground',
-                            )}
-                        >
-                            <Icon className="size-3.5" />
-                        </button>
-                    ))}
-                </div>
-            </DropdownMenuContent>
-        </DropdownMenu>
-    );
-}
-
 /** What a link to a team member is filed under, among the objects. */
 const MEMBER = 'member';
 
 /**
- * Adds a field, or edits one. A field's type is chosen once: changing it
- * later would change what the stored values mean.
+ * Edits a field. Its type, and what a link points at, stay as they are:
+ * changing them would change what the stored values mean.
  *
  * A record link has two ends, each a field with its own name and icon: one
- * on this object and one on the object it links. It is added from either
- * end ("Belongs to" or "Has many") and edited from either, with this
- * object's end first.
+ * on this object and one on the object it links. It is edited from either,
+ * with this object's end first.
  */
 function FieldDialog({
-    target,
-    objectId,
     types,
     here,
-    singular,
     catalog,
     field,
     end = 'own',
     junctionOptions = [],
-    initialType = 'text',
     onClose,
 }: {
-    target: CustomFieldTarget;
-    /** The custom object a new field is for, when the target is `record`. */
-    objectId?: string | null;
     types: TypeOption[];
     /** The object whose page the dialog is opened from. */
     here: CatalogObject;
-    /** What one record of this object is called, to name the other end of a new link. */
-    singular?: string;
     catalog: CatalogObject[];
-    field?: CustomField;
-    /** Which end of the link being edited this object has. */
+    field: CustomField;
+    /** Which end of the link this object has. */
     end?: LinkEnd;
-    /** The links this end of the link being edited could skip through to. */
+    /** The links this end of the link could skip through to. */
     junctionOptions?: JunctionOption[];
-    /** The type a new field starts as. */
-    initialType?: CustomFieldType;
     onClose: () => void;
 }) {
-    const props = usePage().props;
-    const relations = (props.relations ?? []) as Option[];
-    const relationTypes = (props.relationTypes ?? []) as Option[];
+    const relationTypes = (usePage().props.relationTypes ?? []) as Option[];
 
-    /** This object's end of a link being edited, then the other object's. */
     /** Where the link's end on this object is kept, when it is edited from there. */
     const hereAt =
         end === 'other'
             ? Math.max(
                   0,
-                  field?.destinations.findIndex(
+                  field.destinations.findIndex(
                       (destination) => destination.key === here.key,
-                  ) ?? 0,
+                  ),
               )
             : 0;
+    /** This object's end of the link, then the other object's. */
     const ends =
         end === 'own'
             ? {
-                  name: field?.name ?? '',
-                  icon: field?.icon ?? null,
-                  otherName: field?.inverse_name ?? '',
-                  otherIcon: field?.inverse_icon ?? null,
+                  name: field.name,
+                  icon: field.icon,
+                  otherName: field.inverse_name ?? '',
+                  otherIcon: field.inverse_icon,
               }
             : {
-                  name: field?.destinations[hereAt]?.inverse_name ?? '',
-                  icon: field?.destinations[hereAt]?.inverse_icon ?? null,
-                  otherName: field?.name ?? '',
-                  otherIcon: field?.icon ?? null,
+                  name: field.destinations[hereAt]?.inverse_name ?? '',
+                  icon: field.destinations[hereAt]?.inverse_icon ?? null,
+                  otherName: field.name,
+                  otherIcon: field.icon,
               };
 
     const [name, setName] = useState(ends.name);
     const [icon, setIcon] = useState(ends.icon);
-    /** Null until it is typed in: a new link's other end starts named after this object. */
-    const [otherName, setOtherName] = useState<string | null>(
-        field ? ends.otherName : null,
-    );
+    const [otherValue, setOtherName] = useState(ends.otherName);
     const [otherIcon, setOtherIcon] = useState(ends.otherIcon);
-    const [type, setType] = useState<CustomFieldType>(
-        field?.type ?? initialType,
-    );
-    const [relationType, setRelationType] = useState<RelationType>(
-        end === 'own' ? 'belongs_to' : 'has_many',
-    );
-    const [destination, setDestination] = useState(
-        field
-            ? ((end === 'own'
-                  ? linkedObjectKey(field)
-                  : fieldObjectKey(field)) ?? MEMBER)
-            : (catalog.find((object) => object.key !== here.key)?.key ??
-                  MEMBER),
-    );
+    const type = field.type;
+    const relationType: RelationType =
+        end === 'own' ? 'belongs_to' : 'has_many';
+    const destination =
+        (end === 'own' ? linkedObjectKey(field) : fieldObjectKey(field)) ??
+        MEMBER;
     /** The further kinds of record the link can point at, each with its end's name and icon. */
     const [more, setMore] = useState<DraftDestination[]>(
         end === 'own'
-            ? (field?.destinations.slice(1).map((destination) => ({
+            ? field.destinations.slice(1).map((destination) => ({
                   key: destination.key ?? '',
                   name: destination.inverse_name ?? '',
                   icon: destination.inverse_icon,
-              })) ?? [])
+              }))
             : [],
     );
     /** The link on the object in between that this end skips through to, when it is a junction. */
     const [junctionFieldId, setJunctionFieldId] = useState(
         junctionOptions.find(
-            (option) => option.value === field?.junction_field_id,
+            (option) => option.value === field.junction_field_id,
         )?.value ?? null,
     );
-    const [description, setDescription] = useState(field?.description ?? '');
-    const [options, setOptions] = useState<DraftOption[]>(
-        field?.options ?? [{ id: null, name: '', hue: null }],
-    );
+    const [description, setDescription] = useState(field.description ?? '');
+    const [options, setOptions] = useState<DraftOption[]>(field.options);
     const hasOptions =
         types.find((option) => option.value === type)?.has_options ?? false;
 
@@ -1474,36 +1336,15 @@ function FieldDialog({
             : []),
     ];
 
-    /** A link that holds one record can point at more kinds of record than its first. */
-    const canHaveMore = hasOtherEnd && relationType === 'belongs_to';
-    const moreShown = canHaveMore ? more : [];
-    /** The objects no destination of the link has taken yet. */
-    const free = catalog.filter(
-        (object) =>
-            object.key !== destination &&
-            !moreShown.some((entry) => entry.key === object.key),
-    );
     const changeMore = (index: number, change: Partial<DraftDestination>) =>
         setMore(
-            moreShown.map((entry, at) =>
+            more.map((entry, at) =>
                 at === index ? { ...entry, ...change } : entry,
             ),
         );
 
-    /** What the other end goes by until it is named. */
-    const otherDefault =
-        relationType === 'belongs_to' ? here.label : (singular ?? here.label);
-    /** An existing link's unnamed end goes by the name of the object opposite it. */
-    const otherPlaceholder = field
-        ? end === 'own'
-            ? here.label
-            : 'Field name'
-        : 'Field name';
-    const otherValue = otherName ?? otherDefault;
-
-    const isStandardKind = relations.some(
-        (option) => option.value === destination,
-    );
+    /** A link's unnamed end goes by the name of the object opposite it. */
+    const otherPlaceholder = end === 'own' ? here.label : 'Field name';
 
     /** A link saved from the end that is not its field, with the ends swapped back. */
     const linkValues = () =>
@@ -1517,20 +1358,10 @@ function FieldDialog({
                             inverse_icon: otherIcon,
                         }
                       : {}),
-                  ...(moreShown.length > 0
+                  ...(more.length > 0
                       ? {
-                            more_destinations: moreShown.map((entry) => ({
-                                ...(field
-                                    ? { key: entry.key }
-                                    : relations.some(
-                                            (option) =>
-                                                option.value === entry.key,
-                                        )
-                                      ? { relation: entry.key }
-                                      : {
-                                            relation: 'record',
-                                            relation_object_id: entry.key,
-                                        }),
+                            more_destinations: more.map((entry) => ({
+                                key: entry.key,
                                 inverse_name: entry.name.trim() || null,
                                 inverse_icon: entry.icon,
                             })),
@@ -1562,43 +1393,15 @@ function FieldDialog({
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="max-h-[90vh]">
-                <DialogTitle>
-                    {field
-                        ? isLink
-                            ? 'Edit link'
-                            : 'Edit field'
-                        : isLink
-                          ? 'New link'
-                          : 'New field'}
-                </DialogTitle>
+                <DialogTitle>{isLink ? 'Edit link' : 'Edit field'}</DialogTitle>
                 <DialogDescription>
                     {isLink
-                        ? field
-                            ? 'Renaming either end keeps the records already linked.'
-                            : 'A link is a field on both objects: one holds the linked record, the other lists the records that link back.'
-                        : field
-                          ? 'Renaming a field or an option keeps the values records already have.'
-                          : 'The field appears on every record of this kind, empty until someone fills it in.'}
+                        ? 'Renaming either end keeps the records already linked.'
+                        : 'Renaming a field or an option keeps the values records already have.'}
                 </DialogDescription>
                 <Form
-                    {...(field ? update.form(field.id) : store.form())}
+                    {...update.form(field.id)}
                     transform={() => ({
-                        ...(field ? {} : { target, type }),
-                        ...(!field && target === 'record'
-                            ? { object_id: objectId }
-                            : {}),
-                        ...(!field && isLink
-                            ? {
-                                  relation_type: relationType,
-                                  relation:
-                                      destination === MEMBER || isStandardKind
-                                          ? destination
-                                          : 'record',
-                                  ...(destination !== MEMBER && !isStandardKind
-                                      ? { relation_object_id: destination }
-                                      : {}),
-                              }
-                            : {}),
                         ...(isLink ? linkValues() : { name }),
                         description: description.trim() || null,
                         ...(hasOptions
@@ -1669,35 +1472,6 @@ function FieldDialog({
                                         </div>
                                     </FormField>
 
-                                    {!field && (
-                                        <FormField
-                                            id="field-type"
-                                            label="Type"
-                                            hint="This can't be changed later."
-                                            error={errors.type}
-                                        >
-                                            <NativeSelect
-                                                id="field-type"
-                                                value={type}
-                                                onChange={(event) =>
-                                                    setType(
-                                                        event.target
-                                                            .value as CustomFieldType,
-                                                    )
-                                                }
-                                            >
-                                                {types.map((option) => (
-                                                    <option
-                                                        key={option.value}
-                                                        value={option.value}
-                                                    >
-                                                        {option.label}
-                                                    </option>
-                                                ))}
-                                            </NativeSelect>
-                                        </FormField>
-                                    )}
-
                                     {isLink && (
                                         <div className="grid gap-4 sm:grid-cols-2">
                                             <FormField
@@ -1707,30 +1481,8 @@ function FieldDialog({
                                             >
                                                 <NativeSelect
                                                     id="field-relation-type"
-                                                    value={relationType}
-                                                    disabled={
-                                                        field !== undefined
-                                                    }
-                                                    onChange={(event) => {
-                                                        const next = event
-                                                            .target
-                                                            .value as RelationType;
-
-                                                        setRelationType(next);
-
-                                                        if (
-                                                            next ===
-                                                                'has_many' &&
-                                                            destination ===
-                                                                MEMBER
-                                                        ) {
-                                                            setDestination(
-                                                                catalog[0]
-                                                                    ?.key ??
-                                                                    MEMBER,
-                                                            );
-                                                        }
-                                                    }}
+                                                    defaultValue={relationType}
+                                                    disabled
                                                 >
                                                     {relationTypes.map(
                                                         (option) => (
@@ -1758,15 +1510,8 @@ function FieldDialog({
                                             >
                                                 <NativeSelect
                                                     id="field-destination"
-                                                    value={destination}
-                                                    disabled={
-                                                        field !== undefined
-                                                    }
-                                                    onChange={(event) =>
-                                                        setDestination(
-                                                            event.target.value,
-                                                        )
-                                                    }
+                                                    defaultValue={destination}
+                                                    disabled
                                                 >
                                                     {destinations.map(
                                                         (option) => (
@@ -1794,9 +1539,7 @@ function FieldDialog({
                                             hint={
                                                 relationType === 'belongs_to'
                                                     ? `Lists the ${here.label.toLowerCase()} that link to each record there.`
-                                                    : singular
-                                                      ? `The ${singular.toLowerCase()} each record there belongs to.`
-                                                      : undefined
+                                                    : undefined
                                             }
                                             error={
                                                 otherNameError ??
@@ -1831,7 +1574,7 @@ function FieldDialog({
                                         </FormField>
                                     )}
 
-                                    {moreShown.map((entry, index) => {
+                                    {more.map((entry, index) => {
                                         const kind = catalog.find(
                                             (object) =>
                                                 object.key === entry.key,
@@ -1846,91 +1589,6 @@ function FieldDialog({
                                                 key={entry.key}
                                                 className="space-y-3 rounded-lg border p-3"
                                             >
-                                                {!field && (
-                                                    <FormField
-                                                        id={`field-more-${index}`}
-                                                        label="Also links to"
-                                                        error={
-                                                            errorAt(
-                                                                'relation',
-                                                            ) ??
-                                                            errorAt(
-                                                                'relation_object_id',
-                                                            )
-                                                        }
-                                                    >
-                                                        <div className="flex gap-2">
-                                                            <NativeSelect
-                                                                id={`field-more-${index}`}
-                                                                value={
-                                                                    entry.key
-                                                                }
-                                                                onChange={(
-                                                                    event,
-                                                                ) =>
-                                                                    changeMore(
-                                                                        index,
-                                                                        {
-                                                                            key: event
-                                                                                .target
-                                                                                .value,
-                                                                        },
-                                                                    )
-                                                                }
-                                                            >
-                                                                {catalog
-                                                                    .filter(
-                                                                        (
-                                                                            object,
-                                                                        ) =>
-                                                                            object.key ===
-                                                                                entry.key ||
-                                                                            free.includes(
-                                                                                object,
-                                                                            ),
-                                                                    )
-                                                                    .map(
-                                                                        (
-                                                                            object,
-                                                                        ) => (
-                                                                            <option
-                                                                                key={
-                                                                                    object.key
-                                                                                }
-                                                                                value={
-                                                                                    object.key
-                                                                                }
-                                                                            >
-                                                                                {
-                                                                                    object.label
-                                                                                }
-                                                                            </option>
-                                                                        ),
-                                                                    )}
-                                                            </NativeSelect>
-                                                            <Button
-                                                                type="button"
-                                                                variant="ghost"
-                                                                size="icon"
-                                                                aria-label={`Stop linking to ${kind?.label ?? 'this object'}`}
-                                                                onClick={() =>
-                                                                    setMore(
-                                                                        moreShown.filter(
-                                                                            (
-                                                                                _,
-                                                                                at,
-                                                                            ) =>
-                                                                                at !==
-                                                                                index,
-                                                                        ),
-                                                                    )
-                                                                }
-                                                            >
-                                                                <X />
-                                                            </Button>
-                                                        </div>
-                                                    </FormField>
-                                                )}
                                                 <FormField
                                                     id={`field-more-name-${index}`}
                                                     label={`Field on ${kind?.label ?? 'an archived object'}`}
@@ -1981,39 +1639,6 @@ function FieldDialog({
                                             </div>
                                         );
                                     })}
-
-                                    {!field &&
-                                        canHaveMore &&
-                                        free.length > 0 && (
-                                            <div className="space-y-1">
-                                                <Button
-                                                    type="button"
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    onClick={() =>
-                                                        setMore([
-                                                            ...moreShown,
-                                                            {
-                                                                key:
-                                                                    free[0]
-                                                                        ?.key ??
-                                                                    '',
-                                                                name: here.label,
-                                                                icon: null,
-                                                            },
-                                                        ])
-                                                    }
-                                                >
-                                                    <Plus />
-                                                    Add another destination
-                                                </Button>
-                                                <InputError
-                                                    message={
-                                                        errors.more_destinations
-                                                    }
-                                                />
-                                            </div>
-                                        )}
 
                                     {end === 'other' &&
                                         other &&
@@ -2153,165 +1778,5 @@ function FieldDialog({
                 </Form>
             </DialogContent>
         </Dialog>
-    );
-}
-
-/**
- * The options of a select, in the order they are offered.
- */
-function OptionsEditor({
-    options,
-    onChange,
-    errors,
-}: {
-    options: DraftOption[];
-    onChange: (options: DraftOption[]) => void;
-    errors: Record<string, string>;
-}) {
-    const change = (index: number, changes: Partial<DraftOption>) =>
-        onChange(
-            options.map((option, position) =>
-                position === index ? { ...option, ...changes } : option,
-            ),
-        );
-
-    const move = (index: number, direction: -1 | 1) => {
-        const next = [...options];
-        [next[index], next[index + direction]] = [
-            next[index + direction],
-            next[index],
-        ];
-        onChange(next);
-    };
-
-    return (
-        <div className="grid gap-1.5">
-            <span className="text-sm font-medium">Options</span>
-            <ul className="divide-y rounded-md border">
-                {options.map((option, index) => (
-                    <li
-                        key={option.id ?? `new-${index}`}
-                        className="flex h-10 items-center gap-1 px-2"
-                    >
-                        <DropdownMenu>
-                            <DropdownMenuTrigger
-                                type="button"
-                                aria-label={`Colour of option ${index + 1}`}
-                                className="flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-accent"
-                            >
-                                <span
-                                    className="size-2.5 rounded-full hue-dot"
-                                    style={hueStyle(option.hue)}
-                                />
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                                align="start"
-                                className="w-auto p-1.5"
-                            >
-                                <div className="grid grid-cols-5 gap-1">
-                                    {HUE_CHOICES.map((hue) => (
-                                        <DropdownMenuItem
-                                            key={hue ?? 'grey'}
-                                            aria-label={hueLabel(hue)}
-                                            onSelect={() =>
-                                                change(index, { hue })
-                                            }
-                                            className="justify-center p-1.5"
-                                        >
-                                            <span
-                                                className={cn(
-                                                    'size-4 rounded-full hue-dot',
-                                                    hue === option.hue &&
-                                                        'ring-2 ring-ring ring-offset-2 ring-offset-popover',
-                                                )}
-                                                style={hueStyle(hue)}
-                                            />
-                                        </DropdownMenuItem>
-                                    ))}
-                                </div>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                        <input
-                            value={option.name}
-                            onChange={(event) =>
-                                change(index, { name: event.target.value })
-                            }
-                            aria-label={`Option ${index + 1}`}
-                            placeholder="Option name"
-                            maxLength={50}
-                            aria-invalid={
-                                errors[`options.${index}.name`]
-                                    ? true
-                                    : undefined
-                            }
-                            className="h-8 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 text-sm hover:border-border focus:border-ring focus:outline-none aria-invalid:border-destructive"
-                        />
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="size-7"
-                            aria-label={`Move option ${index + 1} up`}
-                            disabled={index === 0}
-                            onClick={() => move(index, -1)}
-                        >
-                            <ArrowUp />
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="size-7"
-                            aria-label={`Move option ${index + 1} down`}
-                            disabled={index === options.length - 1}
-                            onClick={() => move(index, 1)}
-                        >
-                            <ArrowDown />
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="size-7"
-                            aria-label={`Remove option ${index + 1}`}
-                            disabled={options.length === 1}
-                            onClick={() =>
-                                onChange(
-                                    options.filter(
-                                        (_, position) => position !== index,
-                                    ),
-                                )
-                            }
-                        >
-                            <X />
-                        </Button>
-                    </li>
-                ))}
-            </ul>
-            <div>
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() =>
-                        onChange([
-                            ...options,
-                            { id: null, name: '', hue: null },
-                        ])
-                    }
-                >
-                    <Plus />
-                    Add option
-                </Button>
-            </div>
-            <InputError
-                message={
-                    errors.options ??
-                    Object.entries(errors).find(([key]) =>
-                        key.startsWith('options.'),
-                    )?.[1]
-                }
-            />
-        </div>
     );
 }

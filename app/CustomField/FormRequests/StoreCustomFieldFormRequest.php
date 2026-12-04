@@ -36,7 +36,8 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 /**
- * Adds a field to the bottom of one kind of record's custom fields.
+ * Adds a field to the bottom of one kind of record's custom fields, then
+ * goes to the page of the object it was added from.
  *
  * A record link has two ends, and can be added from either. "Belongs to"
  * puts the field on this kind of record, each pointing at one record of the
@@ -217,7 +218,7 @@ final class StoreCustomFieldFormRequest extends FormRequest
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name added.', ['name' => $name])]);
 
-        return back();
+        return to_route('custom-objects.fields', $this->objectKey());
     }
 
     /**

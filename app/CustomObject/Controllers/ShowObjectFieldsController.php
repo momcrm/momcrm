@@ -10,11 +10,10 @@ use App\CustomField\CustomFieldAccess;
 use App\CustomField\CustomFieldLinkEnds;
 use App\CustomField\CustomFieldRelationEnum;
 use App\CustomField\CustomFieldRelationTypeEnum;
-use App\CustomField\CustomFieldTargetEnum;
 use App\CustomField\CustomFieldTypeEnum;
-use App\CustomObject\Actions\FindCustomObject;
 use App\CustomObject\CustomObject;
 use App\CustomObject\Exceptions\CouldNotFindCustomObject;
+use App\CustomObject\ObjectPage;
 use App\CustomObject\StandardObjectEnum;
 use App\Team\Exceptions\CouldNotViewTeam;
 use Illuminate\Http\Request;
@@ -26,6 +25,9 @@ use Inertia\Response;
  * object's own fields (read-only), the custom fields the team has added, and
  * the other ends of the links that point at it. `{object}` is a built-in kind
  * ("ticket") or a custom object's id.
+ *
+ * What the preview of a new link shows, a record of every object to stand in
+ * as the linked one, is loaded after the page.
  */
 final class ShowObjectFieldsController
 {
@@ -38,60 +40,25 @@ final class ShowObjectFieldsController
         CustomFieldAccess::authorize($request);
         $teamId = CustomFieldAccess::team($request)->getId()->toString();
 
-        $objects = FindCustomObject::listForTeam($teamId);
-        $standard = StandardObjectEnum::tryFrom($object);
-        $custom = $objects->first(fn (CustomObject $custom): bool => $custom->getId()->equalsTo($object));
-
-        if ($standard === null && $custom->isNull()) {
-            throw CouldNotFindCustomObject::notFound();
-        }
-
-        $target = $standard === null ? CustomFieldTargetEnum::Record : CustomFieldTargetEnum::from($standard->value);
-        $key = $standard === null ? $custom->getId()->toString() : $standard->value;
-
-        $catalog = [
-            ...array_map(fn (StandardObjectEnum $other): array => ['key' => $other->value, 'label' => $other->label(), 'icon' => $other->icon(), 'hue' => null], StandardObjectEnum::cases()),
-            ...array_values($objects->map(fn (CustomObject $other): array => [
-                'key' => $other->getId()->toString(),
-                'label' => $other->getNamePlural()->toString(),
-                'icon' => $other->getIcon()->toNullableString(),
-                'hue' => $other->getHue()->toNullableInteger(),
-            ])->all()),
-        ];
+        $page = ObjectPage::find($teamId, $object);
+        $standard = $page->standard();
+        $key = $page->key();
+        $target = $page->target();
+        $catalog = $page->catalog();
 
         $builtInLinks = array_column($standard?->links() ?? [], 'links_to', 'name');
 
         return Inertia::render('settings/object-fields', [
-            'object' => $standard === null
-                ? [
-                    'key' => $key,
-                    'name' => $custom->getName()->toString(),
-                    'label' => $custom->getNamePlural()->toString(),
-                    'description' => $custom->getDescription()->toNullableString(),
-                    'icon' => $custom->getIcon()->toNullableString(),
-                    'hue' => $custom->getHue()->toNullableInteger(),
-                    'is_standard' => false,
-                    'records_url' => route('records.index', $key),
-                ]
-                : [
-                    'key' => $key,
-                    'name' => ucfirst($standard->labelSingular()),
-                    'label' => $standard->label(),
-                    'description' => null,
-                    'icon' => $standard->icon(),
-                    'hue' => null,
-                    'is_standard' => true,
-                    'records_url' => $standard->recordsUrl(),
-                ],
+            'object' => $page->header(),
             'current' => $target->value,
-            'currentObject' => $custom->getId()->toNullableString(),
+            'currentObject' => $page->objectId(),
             'builtInFields' => array_map(
                 fn (array $field): array => [...$field, 'links_to' => $builtInLinks[$field['name']] ?? null],
                 $standard?->fields() ?? [['name' => 'Name', 'type' => 'Text']],
             ),
             'catalog' => $catalog,
             'incomingLinks' => $this->incomingLinks($teamId, $key, array_column($catalog, 'label', 'key')),
-            'objects' => array_values($objects->map(fn (CustomObject $custom): array => ['value' => $custom->getId()->toString(), 'label' => $custom->getNamePlural()->toString()])->all()),
+            'objects' => array_values($page->objects()->map(fn (CustomObject $custom): array => ['value' => $custom->getId()->toString(), 'label' => $custom->getNamePlural()->toString()])->all()),
             'types' => array_map(fn (CustomFieldTypeEnum $type): array => [
                 'value' => $type->value,
                 'label' => $type->label(),
@@ -99,7 +66,11 @@ final class ShowObjectFieldsController
             ], CustomFieldTypeEnum::cases()),
             'relations' => CustomFieldRelationEnum::options(),
             'relationTypes' => CustomFieldRelationTypeEnum::options(),
-            'fields' => FindCustomField::listForTeam($teamId, $target, withArchived: true, objectId: $custom->getId()->toNullableString())->toSummaries(),
+            'fields' => FindCustomField::listForTeam($teamId, $target, withArchived: true, objectId: $page->objectId())->toSummaries(),
+            'linkPreview' => Inertia::defer(fn (): array => [
+                'objects' => $page->catalogWithSamples($teamId),
+                'member_sample' => ObjectPage::sample(CustomFieldRelationEnum::Member, $teamId),
+            ]),
         ]);
     }
 

@@ -18,6 +18,7 @@ it('adds a text field to the bottom of a record type', function (): void {
     actingAs($owner)
         ->post(route('custom-fields.store'), ['target' => 'ticket', 'type' => 'text', 'name' => ' Serial number ', 'description' => 'From the sticker'])
         ->assertSessionHasNoErrors()
+        ->assertRedirectToRoute('custom-objects.fields', 'ticket')
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Serial number added.']);
 
     expect(FindCustomField::listForTeam($owner->current_team_id, CustomFieldTargetEnum::Ticket)->last()?->toSummary())
@@ -174,6 +175,7 @@ it('adds a "has many" link as a field on the other kind of record that points ba
     actingAs($owner)
         ->post(route('custom-fields.store'), ['target' => 'customer', 'type' => 'relation', 'relation_type' => 'has_many', 'relation' => 'record', 'relation_object_id' => $vehicles->id, 'name' => 'Leased vehicles', 'icon' => 'truck', 'inverse_name' => 'Lessor', 'inverse_icon' => 'building', 'description' => 'Who owns it'])
         ->assertSessionHasNoErrors()
+        ->assertRedirectToRoute('custom-objects.fields', 'customer')
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Leased vehicles added.']);
 
     expect(FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Customer))->toHaveCount(0)
@@ -182,7 +184,8 @@ it('adds a "has many" link as a field on the other kind of record that points ba
 
     actingAs($owner)
         ->post(route('custom-fields.store'), ['target' => 'record', 'object_id' => $vehicles->id, 'type' => 'relation', 'relation_type' => 'has_many', 'relation' => 'ticket', 'name' => 'Repairs', 'inverse_name' => 'Vehicle'])
-        ->assertSessionHasNoErrors();
+        ->assertSessionHasNoErrors()
+        ->assertRedirectToRoute('custom-objects.fields', $vehicles->id);
 
     expect(FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Ticket)->first()?->toSummary())
         ->toMatchArray(['target' => 'ticket', 'object_id' => null, 'name' => 'Vehicle', 'relation' => 'record', 'relation_object_id' => $vehicles->id, 'inverse_name' => 'Repairs']);
