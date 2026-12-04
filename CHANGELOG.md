@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- A service's Overview is redesigned. Its rental per billing period leads, with the rate, quantity × unit price and the next invoice beside it, and when billing starts, how often, whether it renews and when it expires along the bottom. A service that isn't billed says why, with a link to choose a rate. The company, location, contact, short name and custom fields are listed with icons, and when it was added, changed and archived is shown as a timeline.
 - A company's Services tab is a table, like the Services page: rate, quantity, rental, status, auto-renew, next invoice, location and last update for each service. Clicking a row opens the service.
 - A company's Billing tab is redesigned. The four ways to bill are cards that say what each does, with a count of waiting lines on Combine Invoice Items. Each one is worked in a single card: its steps along the top, and Back, the next step and what will be billed along the bottom. Lists of services and lines have a tick for all of them and a total.
 - An article written for a company names the company in its breadcrumbs, linking to the company's Articles tab. The article's edit and history pages do too.
