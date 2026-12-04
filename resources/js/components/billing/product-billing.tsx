@@ -1,10 +1,17 @@
-import { Plus } from 'lucide-react';
 import { Form, Link } from '@inertiajs/react';
+import {
+    ArrowLeft,
+    ArrowRight,
+    Check,
+    Combine,
+    Package,
+    Plus,
+} from 'lucide-react';
 import { useState } from 'react';
-import { SubmitButton } from '@/components/submit-button';
 import BillingDone from '@/components/billing/billing-done';
-import Stepper from '@/components/billing/stepper';
+import BillingPanel, { BillingEmpty } from '@/components/billing/billing-panel';
 import FormField from '@/components/form-field';
+import { SubmitButton } from '@/components/submit-button';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatCents } from '@/lib/money';
@@ -53,73 +60,113 @@ export default function ProductBilling({
 
     if (priced.length === 0) {
         return (
-            <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                No products are priced in {currency}. Add them under Settings →
-                Products.
-            </p>
+            <BillingPanel steps={STEPS} current={1}>
+                <BillingEmpty icon={Package} title="No products to bill">
+                    No products are priced in {currency}. Add them under
+                    Settings → Products.
+                </BillingEmpty>
+            </BillingPanel>
         );
     }
 
-    return (
-        <div>
-            <Stepper steps={STEPS} current={step} />
-
-            {step === 1 && (
-                <div className="space-y-4">
-                    <ul className="divide-y rounded-lg border bg-card">
-                        {priced.map((choice) => (
-                            <li key={choice.id}>
-                                <button
-                                    type="button"
-                                    onClick={() => setProduct(choice)}
-                                    className={cn(
-                                        'flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-muted/60',
-                                        product?.id === choice.id &&
-                                            'bg-primary/10',
-                                    )}
-                                >
-                                    <span className="min-w-0 flex-1">
-                                        <span className="block truncate font-medium">
-                                            {choice.name}
-                                        </span>
-                                        {choice.description && (
-                                            <span className="block truncate text-xs text-muted-foreground">
-                                                {choice.description}
-                                            </span>
-                                        )}
-                                    </span>
-                                    <span className="tabular-nums">
-                                        {formatCents(priceOf(choice), currency)}
-                                    </span>
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                    <Button disabled={!product} onClick={() => setStep(2)}>
-                        Verify
-                    </Button>
-                </div>
-            )}
-
-            {step === 2 && product && (
-                <Form
-                    {...store.form()}
-                    options={{ preserveScroll: true }}
-                    onSuccess={() => setStep(3)}
-                    className="max-w-xl space-y-5"
-                >
-                    {({ errors, processing }) => (
+    if (step === 3) {
+        return (
+            <BillingPanel steps={STEPS} current={3}>
+                <BillingDone
+                    title={`${product?.name ?? 'The product'} is waiting to be invoiced.`}
+                    actions={
                         <>
-                            <input
-                                type="hidden"
-                                name="customer_id"
-                                value={customerId}
-                            />
-                            <input
-                                type="hidden"
-                                name="product_id"
-                                value={product.id}
-                            />
+                            <Button asChild>
+                                <Link
+                                    href={billing({
+                                        customer: customerId,
+                                        page: 'combine',
+                                    })}
+                                >
+                                    <Combine />
+                                    Combine waiting lines
+                                </Link>
+                            </Button>
+                            <Button
+                                variant="outline"
+                                onClick={() => {
+                                    setProduct(null);
+                                    setStep(1);
+                                }}
+                            >
+                                Bill another
+                            </Button>
+                        </>
+                    }
+                >
+                    It goes on their next invoice: combine it now, or the
+                    monthly run picks it up.
+                </BillingDone>
+            </BillingPanel>
+        );
+    }
+
+    if (step === 2 && product) {
+        return (
+            <Form
+                {...store.form()}
+                options={{ preserveScroll: true }}
+                onSuccess={() => setStep(3)}
+            >
+                {({ errors, processing }) => (
+                    <BillingPanel
+                        steps={STEPS}
+                        current={2}
+                        actions={
+                            <>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => setStep(1)}
+                                >
+                                    <ArrowLeft />
+                                    Back
+                                </Button>
+                                {canCharge && (
+                                    <SubmitButton
+                                        icon={Plus}
+                                        processing={processing}
+                                    >
+                                        Add to waiting lines
+                                    </SubmitButton>
+                                )}
+                            </>
+                        }
+                    >
+                        <input
+                            type="hidden"
+                            name="customer_id"
+                            value={customerId}
+                        />
+                        <input
+                            type="hidden"
+                            name="product_id"
+                            value={product.id}
+                        />
+                        <div className="max-w-2xl space-y-5">
+                            <div className="flex items-center gap-3">
+                                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                    <Package className="size-5" />
+                                </span>
+                                <div className="min-w-0">
+                                    <p className="truncate text-sm font-medium">
+                                        {product.name}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground tabular-nums">
+                                        {formatCents(
+                                            priceOf(product),
+                                            currency,
+                                        )}{' '}
+                                        each · change the line below if it
+                                        differs
+                                    </p>
+                                </div>
+                            </div>
                             <FormField
                                 id="product-line-description"
                                 label="Description"
@@ -132,7 +179,7 @@ export default function ProductBilling({
                                     required
                                 />
                             </FormField>
-                            <div className="grid grid-cols-3 gap-4">
+                            <div className="grid gap-4 sm:grid-cols-3">
                                 <FormField
                                     id="product-line-quantity"
                                     label="Quantity"
@@ -179,59 +226,92 @@ export default function ProductBilling({
                                     />
                                 </FormField>
                             </div>
-                            <div className="flex gap-2">
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    onClick={() => setStep(1)}
-                                >
-                                    Back
-                                </Button>
-                                {canCharge && (
-                                    <SubmitButton
-                                        icon={Plus}
-                                        processing={processing}
-                                    >
-                                        Add to waiting lines
-                                    </SubmitButton>
-                                )}
-                            </div>
-                        </>
-                    )}
-                </Form>
-            )}
+                        </div>
+                    </BillingPanel>
+                )}
+            </Form>
+        );
+    }
 
-            {step === 3 && (
-                <BillingDone
-                    title={`${product?.name ?? 'The product'} is waiting to be invoiced.`}
-                    actions={
-                        <>
-                            <Button asChild>
-                                <Link
-                                    href={billing({
-                                        customer: customerId,
-                                        page: 'combine',
-                                    })}
-                                >
-                                    Combine waiting lines
-                                </Link>
-                            </Button>
-                            <Button
-                                variant="outline"
-                                onClick={() => {
-                                    setProduct(null);
-                                    setStep(1);
-                                }}
+    return (
+        <BillingPanel
+            steps={STEPS}
+            current={1}
+            summary={
+                product ? (
+                    <>
+                        <span className="font-medium text-foreground">
+                            {product.name}
+                        </span>{' '}
+                        ·{' '}
+                        <span className="tabular-nums">
+                            {formatCents(priceOf(product), currency)}
+                        </span>
+                    </>
+                ) : (
+                    'Pick a product to bill.'
+                )
+            }
+            actions={
+                <Button disabled={!product} onClick={() => setStep(2)}>
+                    Verify
+                    <ArrowRight />
+                </Button>
+            }
+        >
+            <div
+                role="radiogroup"
+                aria-label="Product"
+                className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3"
+            >
+                {priced.map((choice) => {
+                    const isPicked = product?.id === choice.id;
+
+                    return (
+                        <button
+                            key={choice.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={isPicked}
+                            onClick={() => setProduct(choice)}
+                            onDoubleClick={() => {
+                                setProduct(choice);
+                                setStep(2);
+                            }}
+                            className={cn(
+                                'group relative flex items-start gap-3 rounded-lg border p-3 text-left transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none',
+                                isPicked &&
+                                    'border-primary bg-primary/5 ring-1 ring-primary hover:border-primary hover:bg-primary/5',
+                            )}
+                        >
+                            <span
+                                className={cn(
+                                    'flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground transition-colors',
+                                    isPicked &&
+                                        'bg-primary text-primary-foreground',
+                                )}
                             >
-                                Bill another
-                            </Button>
-                        </>
-                    }
-                >
-                    It goes on their next invoice: combine it now, or the
-                    monthly run picks it up.
-                </BillingDone>
-            )}
-        </div>
+                                {isPicked ? (
+                                    <Check className="size-4" />
+                                ) : (
+                                    <Package className="size-4" />
+                                )}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                                <span className="block truncate text-sm font-medium">
+                                    {choice.name}
+                                </span>
+                                <span className="block truncate text-xs text-muted-foreground">
+                                    {choice.description || 'No description'}
+                                </span>
+                            </span>
+                            <span className="text-sm font-semibold tabular-nums">
+                                {formatCents(priceOf(choice), currency)}
+                            </span>
+                        </button>
+                    );
+                })}
+            </div>
+        </BillingPanel>
     );
 }

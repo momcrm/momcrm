@@ -1,4 +1,4 @@
-import { CircleCheck } from 'lucide-react';
+import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /**
@@ -14,20 +14,18 @@ export default function BillingDone({
     actions: ReactNode;
 }) {
     return (
-        <div className="rounded-lg border border-l-[3px] border-l-success bg-card p-4">
-            <div className="flex items-start gap-3">
-                <CircleCheck className="mt-0.5 size-5 shrink-0 text-success" />
-                <div className="min-w-0 flex-1 space-y-3">
-                    <div>
-                        <p className="text-sm font-medium">{title}</p>
-                        {children && (
-                            <div className="text-sm text-muted-foreground">
-                                {children}
-                            </div>
-                        )}
-                    </div>
-                    <div className="flex flex-wrap gap-2">{actions}</div>
-                </div>
+        <div className="flex flex-col items-center px-6 py-8 text-center">
+            <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-success/15 text-success ring-8 ring-success/5">
+                <Check className="size-6" strokeWidth={2.5} />
+            </span>
+            <p className="text-base font-semibold">{title}</p>
+            {children && (
+                <p className="mt-1 max-w-md text-[13px] text-muted-foreground">
+                    {children}
+                </p>
+            )}
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+                {actions}
             </div>
         </div>
     );

@@ -1,13 +1,22 @@
 import { router, useHttp } from '@inertiajs/react';
-import { ExternalLink } from 'lucide-react';
+import {
+    ArrowLeft,
+    ArrowRight,
+    CalendarSearch,
+    ExternalLink,
+    FileText,
+    Layers,
+} from 'lucide-react';
 import { useState } from 'react';
 import BillingDone from '@/components/billing/billing-done';
-import BillingLines from '@/components/billing/billing-lines';
-import Stepper from '@/components/billing/stepper';
+import BillingLines, {
+    TickList,
+    TickRow,
+} from '@/components/billing/billing-lines';
+import BillingPanel, { BillingEmpty } from '@/components/billing/billing-panel';
 import InputError from '@/components/input-error';
 import { useInvoiceDialog } from '@/components/invoices/invoice-dialog';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -118,138 +127,16 @@ export default function MultipleBilling({
     };
 
     const lines = data?.lines ?? [];
-    const total = lines
-        .filter((line) => ticked.has(line.key))
-        .reduce((sum, line) => sum + line.total_in_cents, 0);
+    const nextDue = services
+        .filter((service) => picked.has(service.id))
+        .reduce(
+            (sum, service) => sum + (service.next_invoice?.total_in_cents ?? 0),
+            0,
+        );
 
-    return (
-        <div>
-            <Stepper steps={STEPS} current={step} />
-
-            {step === 1 && (
-                <div className="space-y-5">
-                    <div className="grid max-w-48 gap-2">
-                        <Label htmlFor="multiple-month">Month</Label>
-                        <Input
-                            id="multiple-month"
-                            type="month"
-                            value={month}
-                            onChange={(event) =>
-                                event.target.value &&
-                                setMonth(event.target.value)
-                            }
-                        />
-                    </div>
-                    <fieldset className="space-y-2">
-                        <legend className="text-sm font-medium">
-                            Services
-                        </legend>
-                        {services.length === 0 ? (
-                            <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                                They have no active services on a rate. Waiting
-                                lines can still be invoiced.
-                            </p>
-                        ) : (
-                            <ul className="divide-y rounded-lg border bg-card">
-                                {services.map((service) => (
-                                    <li
-                                        key={service.id}
-                                        className="flex items-center gap-3 px-3 py-2 text-sm"
-                                    >
-                                        <Checkbox
-                                            id={`service-${service.id}`}
-                                            checked={picked.has(service.id)}
-                                            onCheckedChange={(isOn) =>
-                                                setPicked((current) =>
-                                                    toggle(
-                                                        current,
-                                                        service.id,
-                                                        isOn === true,
-                                                    ),
-                                                )
-                                            }
-                                        />
-                                        <Label
-                                            htmlFor={`service-${service.id}`}
-                                            className="min-w-0 flex-1 font-normal"
-                                        >
-                                            <span className="block truncate">
-                                                {service.name}
-                                            </span>
-                                            <span className="text-xs text-muted-foreground">
-                                                {service.rate?.name}
-                                                {service.next_invoice &&
-                                                    ` · next from ${dateFormatter.format(new Date(service.next_invoice.starts_on))}`}
-                                            </span>
-                                        </Label>
-                                        {service.next_invoice && (
-                                            <span className="text-muted-foreground tabular-nums">
-                                                {formatCents(
-                                                    service.next_invoice
-                                                        .total_in_cents,
-                                                    currency,
-                                                )}
-                                            </span>
-                                        )}
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </fieldset>
-                    <Button onClick={verify}>Verify</Button>
-                </div>
-            )}
-
-            {step === 2 && (
-                <div className="space-y-4">
-                    {data === null ? (
-                        <div className="space-y-2">
-                            <Skeleton className="h-9 w-full" />
-                            <Skeleton className="h-9 w-full" />
-                        </div>
-                    ) : lines.length === 0 ? (
-                        <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-                            Nothing is due for those services by the end of that
-                            month, and nothing is waiting.
-                        </p>
-                    ) : (
-                        <>
-                            <BillingLines
-                                lines={lines}
-                                currency={currency}
-                                ticked={ticked}
-                                onToggle={(key, isOn) =>
-                                    setTicked((current) =>
-                                        toggle(current, key, isOn),
-                                    )
-                                }
-                            />
-                            <p className="text-sm text-muted-foreground">
-                                {ticked.size} of {lines.length} lines ·{' '}
-                                {formatCents(total, currency)} before tax · due{' '}
-                                {dateFormatter.format(new Date(data.due_on))}
-                            </p>
-                        </>
-                    )}
-                    <InputError message={error} />
-                    <div className="flex gap-2">
-                        <Button variant="outline" onClick={() => setStep(1)}>
-                            Back
-                        </Button>
-                        {canInvoice && (
-                            <Button
-                                disabled={processing || ticked.size === 0}
-                                onClick={create}
-                            >
-                                {processing && <Spinner />}
-                                Create invoice
-                            </Button>
-                        )}
-                    </div>
-                </div>
-            )}
-
-            {step === 3 && invoiceId && (
+    if (step === 3 && invoiceId) {
+        return (
+            <BillingPanel steps={STEPS} current={3}>
                 <BillingDone
                     title="The invoice was created."
                     actions={
@@ -266,7 +153,171 @@ export default function MultipleBilling({
                 >
                     It is a draft. Open it to check it, then send it.
                 </BillingDone>
-            )}
-        </div>
+            </BillingPanel>
+        );
+    }
+
+    if (step === 2) {
+        return (
+            <BillingPanel
+                steps={STEPS}
+                current={2}
+                summary={
+                    data &&
+                    lines.length > 0 &&
+                    `Invoice due ${dateFormatter.format(new Date(data.due_on))}`
+                }
+                actions={
+                    <>
+                        <Button variant="outline" onClick={() => setStep(1)}>
+                            <ArrowLeft />
+                            Back
+                        </Button>
+                        {canInvoice && (
+                            <Button
+                                disabled={processing || ticked.size === 0}
+                                onClick={create}
+                            >
+                                {processing ? <Spinner /> : <FileText />}
+                                Create invoice
+                            </Button>
+                        )}
+                    </>
+                }
+            >
+                <div className="space-y-3">
+                    {data === null ? (
+                        <div className="space-y-2">
+                            <Skeleton className="h-10 w-full" />
+                            <Skeleton className="h-14 w-full" />
+                            <Skeleton className="h-14 w-full" />
+                        </div>
+                    ) : lines.length === 0 ? (
+                        <BillingEmpty
+                            icon={CalendarSearch}
+                            title="Nothing to bill"
+                        >
+                            Nothing is due for those services by the end of that
+                            month, and nothing is waiting.
+                        </BillingEmpty>
+                    ) : (
+                        <BillingLines
+                            lines={lines}
+                            currency={currency}
+                            ticked={ticked}
+                            onToggle={(key, isOn) =>
+                                setTicked((current) =>
+                                    toggle(current, key, isOn),
+                                )
+                            }
+                            onToggleAll={(isOn) =>
+                                setTicked(
+                                    isOn
+                                        ? new Set(lines.map((line) => line.key))
+                                        : new Set(),
+                                )
+                            }
+                        />
+                    )}
+                    <InputError message={error} />
+                </div>
+            </BillingPanel>
+        );
+    }
+
+    return (
+        <BillingPanel
+            steps={STEPS}
+            current={1}
+            summary={
+                services.length > 0 && (
+                    <>
+                        {picked.size} of {services.length} services
+                        {nextDue > 0 && (
+                            <>
+                                {' · '}
+                                <span className="font-medium text-foreground tabular-nums">
+                                    {formatCents(nextDue, currency)}
+                                </span>{' '}
+                                next due
+                            </>
+                        )}
+                    </>
+                )
+            }
+            actions={
+                <Button onClick={verify}>
+                    Verify
+                    <ArrowRight />
+                </Button>
+            }
+        >
+            <div className="grid gap-5 md:grid-cols-[12rem_1fr]">
+                <div className="space-y-2">
+                    <Label htmlFor="multiple-month">Month</Label>
+                    <Input
+                        id="multiple-month"
+                        type="month"
+                        value={month}
+                        onChange={(event) =>
+                            event.target.value && setMonth(event.target.value)
+                        }
+                    />
+                    <p className="text-xs text-muted-foreground">
+                        Bills what is due by the end of it.
+                    </p>
+                </div>
+                {services.length === 0 ? (
+                    <BillingEmpty icon={Layers} title="No services to bill">
+                        They have no active services on a rate. Waiting lines
+                        can still be invoiced.
+                    </BillingEmpty>
+                ) : (
+                    <TickList
+                        id="services"
+                        label="Services"
+                        count={services.length}
+                        tickedCount={picked.size}
+                        onToggleAll={(isOn) =>
+                            setPicked(
+                                isOn
+                                    ? new Set(
+                                          services.map((service) => service.id),
+                                      )
+                                    : new Set(),
+                            )
+                        }
+                    >
+                        {services.map((service) => (
+                            <TickRow
+                                key={service.id}
+                                id={`service-${service.id}`}
+                                isTicked={picked.has(service.id)}
+                                onToggle={(isOn) =>
+                                    setPicked((current) =>
+                                        toggle(current, service.id, isOn),
+                                    )
+                                }
+                                title={service.name}
+                                detail={[
+                                    service.rate?.name,
+                                    service.next_invoice &&
+                                        `Next from ${dateFormatter.format(new Date(service.next_invoice.starts_on))}`,
+                                ]
+                                    .filter(Boolean)
+                                    .join(' · ')}
+                                amount={
+                                    service.next_invoice &&
+                                    formatCents(
+                                        service.next_invoice.total_in_cents,
+                                        currency,
+                                    )
+                                }
+                            />
+                        ))}
+                    </TickList>
+                )}
+            </div>
+        </BillingPanel>
     );
 }
