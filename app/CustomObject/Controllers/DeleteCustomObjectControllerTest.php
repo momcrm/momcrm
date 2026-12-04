@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\AccessRule\AccessRuleEloquentModel;
 use App\CustomField\CustomFieldEloquentModel;
+use App\CustomField\CustomFieldRelationEnum;
 use App\CustomObject\CustomObjectEloquentModel;
 use App\Record\RecordEloquentModel;
 use App\User\UserEloquentModel;
@@ -69,4 +70,31 @@ it('takes its fields with it', function (): void {
     actingAs($owner)->delete(route('custom-objects.destroy', $object))->assertSessionHasNoErrors();
 
     expect(CustomFieldEloquentModel::query()->withoutGlobalScopes()->find($field->id))->toBeNull();
+});
+
+it('keeps a link that can also point at other kinds of record, without the object', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $team = ['team_id' => $owner->current_team_id];
+    $vehicles = CustomObjectEloquentModel::factory()->archived()->create($team);
+    $first = CustomFieldEloquentModel::factory()->linkingToObject($vehicles)
+        ->alsoLinkingTo(CustomFieldRelationEnum::Contact, 'Raised about')
+        ->alsoLinkingTo(CustomFieldRelationEnum::Asset)
+        ->create([...$team, 'inverse_name' => 'Repairs']);
+    $further = CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Customer)
+        ->alsoLinkingTo(CustomFieldRelationEnum::Record, object: $vehicles)
+        ->create([...$team, 'inverse_name' => 'Tickets about it']);
+    $only = CustomFieldEloquentModel::factory()->linkingToObject($vehicles)->create($team);
+
+    actingAs($owner)->delete(route('custom-objects.destroy', $vehicles))->assertSessionHasNoErrors();
+
+    expect($first->fresh())
+        ->relation->toBe('contact')
+        ->relation_object_id->toBeNull()
+        ->inverse_name->toBe('Raised about')
+        ->more_destinations->toEqual([['relation' => 'asset', 'relation_object_id' => null, 'inverse_name' => null, 'inverse_icon' => null]])
+        ->and($further->fresh())
+        ->relation->toBe('customer')
+        ->inverse_name->toBe('Tickets about it')
+        ->more_destinations->toBeNull()
+        ->and($only->fresh())->toBeNull();
 });

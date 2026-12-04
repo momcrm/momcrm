@@ -40,8 +40,10 @@ final class CustomFieldLinkEnds
                 $names[] = self::normalize($field->getName()->toString());
             }
 
-            if ($field->linkedObjectKey() === $objectKey && $field->getInverseName()->isNotNull() && ! in_array([$id, self::OTHER], $except, true)) {
-                $names[] = self::normalize($field->getInverseName()->toString());
+            $otherName = $field->destinationFor($objectKey)?->inverseName;
+
+            if ($otherName !== null && ! in_array([$id, self::OTHER], $except, true)) {
+                $names[] = self::normalize($otherName);
             }
         }
 
@@ -58,7 +60,7 @@ final class CustomFieldLinkEnds
     public static function pointingAt(string $teamId, string $objectKey): array
     {
         return array_values(FindCustomField::allForTeam($teamId)
-            ->filter(fn (CustomField $field): bool => $field->linkedObjectKey() === $objectKey)
+            ->filter(fn (CustomField $field): bool => $field->destinationFor($objectKey) !== null)
             ->all());
     }
 

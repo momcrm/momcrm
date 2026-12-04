@@ -11,6 +11,9 @@ import { cn } from '@/lib/utils';
 import { records as recordsRoute } from '@/routes/custom-fields';
 import type { CustomField, Option } from '@/types';
 
+/** A record to pick, with its kind when the field can point at several. */
+type PickerRecord = Option & { group?: string };
+
 /**
  * Picks the record a record-link field points at. The team's records are
  * looked up as the person types, since there can be thousands of them.
@@ -33,10 +36,10 @@ export default function RecordPicker({
 }) {
     const [isOpen, setIsOpen] = useState(false);
     const [query, setQuery] = useState('');
-    const [records, setRecords] = useState<Option[] | null>(null);
+    const [records, setRecords] = useState<PickerRecord[] | null>(null);
     const [picked, setPicked] = useState<Option | null>(null);
     const filterInput = useRef<HTMLInputElement>(null);
-    const http = useHttp<Record<string, never>, { records: Option[] }>();
+    const http = useHttp<Record<string, never>, { records: PickerRecord[] }>();
     const name = picked?.value === value ? picked.label : label;
 
     useEffect(() => {
@@ -157,6 +160,11 @@ export default function RecordPicker({
                         onSelect={() => pick(record)}
                     >
                         <span className="truncate">{record.label}</span>
+                        {record.group && (
+                            <span className="ml-auto shrink-0 pl-2 text-xs text-subtle-foreground">
+                                {record.group}
+                            </span>
+                        )}
                     </DropdownMenuItem>
                 ))}
             </DropdownMenuContent>

@@ -174,3 +174,29 @@ it("offers a project's milestones only to those who can see the project", functi
     actingAs($owner)->getJson(route('custom-fields.records', $field->id))->assertExactJson(['records' => [['value' => $milestone->id, 'label' => 'Go live']]]);
     actingAs($outsider)->getJson(route('custom-fields.records', $field->id))->assertExactJson(['records' => []]);
 });
+
+it('lists some of each kind of record a link to several kinds can point at, saying which kind each is', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $team = ['team_id' => $teamId];
+    $vehicles = CustomObjectEloquentModel::factory()->create([...$team, 'name_plural' => 'Vehicles']);
+    $archived = CustomObjectEloquentModel::factory()->archived()->create($team);
+    $field = CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Customer)
+        ->alsoLinkingTo(CustomFieldRelationEnum::Contact)
+        ->alsoLinkingTo(CustomFieldRelationEnum::Record, object: $vehicles)
+        ->alsoLinkingTo(CustomFieldRelationEnum::Record, object: $archived)
+        ->create($team);
+    $acme = CustomerEloquentModel::factory()->create([...$team, 'name' => 'Vantage IT']);
+    $sam = ContactEloquentModel::factory()->create([...$team, 'customer_id' => $acme->id, 'first_name' => 'Sam', 'last_name' => 'Van']);
+    $van = RecordEloquentModel::factory()->of($vehicles)->create(['name' => 'White van']);
+    RecordEloquentModel::factory()->of($archived)->create(['name' => 'Old van']);
+    RecordEloquentModel::factory()->of($vehicles)->create(['name' => 'Truck']);
+
+    actingAs($owner)
+        ->getJson(route('custom-fields.records', ['customField' => $field->id, 'search' => 'van']))
+        ->assertExactJson(['records' => [
+            ['value' => $acme->id, 'label' => 'Vantage IT', 'group' => 'Companies'],
+            ['value' => $sam->id, 'label' => 'Sam Van', 'group' => 'Contacts'],
+            ['value' => $van->id, 'label' => 'White van', 'group' => 'Vehicles'],
+        ]]);
+});

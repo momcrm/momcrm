@@ -365,6 +365,26 @@ it("links a ticket to one of the team's records, and to no one else's", function
     expect($ticket->fresh()->custom_fields)->toBe([$field->id => $reseller->id]);
 });
 
+it('links a ticket to a record of any kind its field can point at', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $user->current_team_id;
+    $field = CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Customer)->alsoLinkingTo(CustomFieldRelationEnum::Contact)->create(['team_id' => $teamId, 'name' => 'About']);
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $teamId]);
+    $contact = ContactEloquentModel::factory()->create(['team_id' => $teamId, 'customer_id' => $customer->id]);
+    $project = ProjectEloquentModel::factory()->create(['team_id' => $teamId]);
+    $ticket = patchableTicket($user);
+
+    actingAs($user)
+        ->patch(route('tickets.patch', $ticket->id), ['custom_fields' => [$field->id => $contact->id]])
+        ->assertSessionHasNoErrors();
+
+    expect($ticket->fresh()->custom_fields)->toBe([$field->id => $contact->id]);
+
+    actingAs($user)
+        ->patch(route('tickets.patch', $ticket->id), ['custom_fields' => [$field->id => $project->id]])
+        ->assertSessionHasErrors(["custom_fields.{$field->id}" => 'The selected About is invalid.']);
+});
+
 it('keeps a link to a record that no longer exists when the ticket already has it', function (): void {
     $user = UserEloquentModel::factory()->withPersonalTeam()->create();
     $field = CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Member)->create(['team_id' => $user->current_team_id]);

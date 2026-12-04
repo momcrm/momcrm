@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Contact\ContactEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\CustomField\Actions\FindLinkedRecords;
+use App\CustomField\CustomField;
 use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldRelationEnum;
 use App\CustomField\CustomFieldTargetEnum;
@@ -164,4 +165,31 @@ it('lists what a record is linked to through a junction object, in place of the 
 
     expect($fromTheContact)->toHaveCount(1)
         ->and($fromTheContact[0])->toMatchArray(['key' => $driver->id, 'name' => 'Companies driven for', 'source' => 'Assignments', 'field' => 'Driver', 'count' => 2]);
+});
+
+it('lists a link to several kinds of record on each kind it points at, under what its end there is called', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $team = ['team_id' => $teamId];
+    $acme = CustomerEloquentModel::factory()->create($team);
+    $sam = ContactEloquentModel::factory()->create([...$team, 'customer_id' => $acme->id]);
+    $vehicles = CustomObjectEloquentModel::factory()->create($team);
+    $van = RecordEloquentModel::factory()->of($vehicles)->create();
+    $about = CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Customer)
+        ->alsoLinkingTo(CustomFieldRelationEnum::Contact, 'Raised about')
+        ->alsoLinkingTo(CustomFieldRelationEnum::Record, object: $vehicles)
+        ->create([...$team, 'name' => 'About', 'inverse_name' => 'Tickets about it']);
+    TicketEloquentModel::factory()->create([...$team, 'custom_fields' => [$about->id => $acme->id]]);
+    $forSam = TicketEloquentModel::factory()->create([...$team, 'custom_fields' => [$about->id => $sam->id]]);
+    $group = fn (CustomFieldRelationEnum $kind, string $id, ?string $objectId = null): array => collect(FindLinkedRecords::to($teamId, $owner->id, $kind, $id, $objectId)[0] ?? [])
+        ->only('key', 'name', 'count')->all();
+
+    expect($group(CustomFieldRelationEnum::Customer, $acme->id))->toBe(['key' => $about->id, 'name' => 'Tickets about it', 'count' => 1])
+        ->and($group(CustomFieldRelationEnum::Contact, $sam->id))->toBe(['key' => $about->id, 'name' => 'Raised about', 'count' => 1])
+        ->and($group(CustomFieldRelationEnum::Record, $van->id, $vehicles->id))->toBe(['key' => $about->id, 'name' => 'Tickets', 'count' => 0])
+        ->and(FindLinkedRecords::to($teamId, $owner->id, CustomFieldRelationEnum::Asset, $acme->id))->toBe([])
+        ->and(FindLinkedRecords::throughField(CustomField::fromEloquentModel($about), $teamId, $owner->id, $sam->id))
+        ->toMatchArray(['name' => 'Raised about', 'count' => 1])
+        ->records->toHaveCount(1)
+        ->records->{0}->id->toBe($forSam->id);
 });

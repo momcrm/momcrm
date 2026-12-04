@@ -209,3 +209,50 @@ it('rejects a link whose ends are not both named apart from what is already ther
     'another end on a link to a team member' => [['target' => 'ticket', 'relation' => 'member', 'inverse_name' => 'Tickets'], 'inverse_name', 'Only links between objects have a field at the other end.'],
     'an unknown relation type' => [['target' => 'ticket', 'relation' => 'customer', 'relation_type' => 'many_to_many'], 'relation_type', 'The selected relation type is invalid.'],
 ]);
+
+it('adds a link that can point at several kinds of record, with an end on each', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $vehicles = CustomObjectEloquentModel::factory()->create(['team_id' => $teamId]);
+
+    actingAs($owner)
+        ->post(route('custom-fields.store'), [
+            'target' => 'ticket', 'type' => 'relation', 'relation_type' => 'belongs_to', 'name' => 'About',
+            'relation' => 'customer', 'inverse_name' => 'Tickets about it',
+            'more_destinations' => [
+                ['relation' => 'contact', 'inverse_name' => ' Raised about ', 'inverse_icon' => 'ticket'],
+                ['relation' => 'record', 'relation_object_id' => $vehicles->id],
+            ],
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Ticket)->first()?->toSummary()['destinations'])->toBe([
+        ['key' => 'customer', 'relation' => 'customer', 'relation_object_id' => null, 'inverse_name' => 'Tickets about it', 'inverse_icon' => null],
+        ['key' => 'contact', 'relation' => 'contact', 'relation_object_id' => null, 'inverse_name' => 'Raised about', 'inverse_icon' => 'ticket'],
+        ['key' => $vehicles->id, 'relation' => 'record', 'relation_object_id' => $vehicles->id, 'inverse_name' => null, 'inverse_icon' => null],
+    ]);
+});
+
+it('rejects further kinds of record a link cannot point at', function (array $input, string $field, string $message): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $team = ['team_id' => $owner->current_team_id];
+    CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Contact)->create([...$team, 'name' => 'Tier']);
+    $foreign = CustomObjectEloquentModel::factory()->create();
+    $more = $input['more_destinations'] ?? [];
+
+    actingAs($owner)
+        ->post(route('custom-fields.store'), [
+            'target' => 'ticket', 'type' => 'relation', 'relation' => 'customer', 'name' => 'About', ...$input,
+            'more_destinations' => array_map(fn (array $entry): array => array_key_exists('relation_object_id', $entry) ? [...$entry, 'relation_object_id' => $foreign->id] : $entry, $more),
+        ])
+        ->assertSessionHasErrors([$field => $message]);
+})->with([
+    'the first kind again' => [['more_destinations' => [['relation' => 'customer']]], 'more_destinations', 'Choose each kind of record once.'],
+    'one kind twice' => [['more_destinations' => [['relation' => 'contact'], ['relation' => 'contact']]], 'more_destinations', 'Choose each kind of record once.'],
+    'team members' => [['more_destinations' => [['relation' => 'member']]], 'more_destinations.0.relation', 'Choose a kind of record the field can link to.'],
+    "another team's object" => [['more_destinations' => [['relation' => 'record', 'relation_object_id' => true]]], 'more_destinations.0.relation_object_id', 'Choose one of your objects to link to.'],
+    'an end named as a field there' => [['more_destinations' => [['relation' => 'contact', 'inverse_name' => 'tier']]], 'more_destinations.0.inverse_name', 'A field with that name already exists there, or in the archive.'],
+    'an end on its own object named as the field' => [['more_destinations' => [['relation' => 'ticket', 'inverse_name' => 'about']]], 'more_destinations.0.inverse_name', 'Give the two ends of the link different names.'],
+    'a "has many" link' => [['relation_type' => 'has_many', 'inverse_name' => 'Subject', 'more_destinations' => [['relation' => 'contact']]], 'more_destinations', 'Only a "belongs to" link can point at several kinds of record.'],
+    'a link to a team member' => [['relation' => 'member', 'more_destinations' => [['relation' => 'contact']]], 'more_destinations', 'Only a "belongs to" link can point at several kinds of record.'],
+]);

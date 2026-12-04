@@ -174,3 +174,26 @@ it('rejects a link to skip through that is not another live link to a kind of re
     actingAs($owner)->patch(route('custom-fields.update', $onTickets), ['junction_field_id' => $company->id])
         ->assertSessionHasErrors('junction_field_id');
 });
+
+it('renames the end of a link on one of its further kinds of record, leaving the others as they are', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $team = ['team_id' => $owner->current_team_id];
+    CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Contact)->create([...$team, 'name' => 'Tier']);
+    $about = CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Customer)
+        ->alsoLinkingTo(CustomFieldRelationEnum::Contact, 'Raised about')
+        ->alsoLinkingTo(CustomFieldRelationEnum::Asset, 'Faults')
+        ->create([...$team, 'name' => 'About', 'inverse_name' => 'Tickets about it']);
+
+    actingAs($owner)->patch(route('custom-fields.update', $about), ['more_destinations' => [['key' => 'contact', 'inverse_name' => ' Their tickets ', 'inverse_icon' => 'ticket']]])
+        ->assertSessionHasNoErrors();
+
+    expect(array_column($about->fresh()?->more_destinations ?? [], null, 'relation'))->toEqual([
+        'contact' => ['relation' => 'contact', 'relation_object_id' => null, 'inverse_name' => 'Their tickets', 'inverse_icon' => 'ticket'],
+        'asset' => ['relation' => 'asset', 'relation_object_id' => null, 'inverse_name' => 'Faults', 'inverse_icon' => null],
+    ])->and($about->fresh()?->inverse_name)->toBe('Tickets about it');
+
+    actingAs($owner)->patch(route('custom-fields.update', $about), ['more_destinations' => [['key' => 'contact', 'inverse_name' => 'tier']]])
+        ->assertSessionHasErrors(['more_destinations.0.inverse_name' => 'A field with that name already exists there, or in the archive.']);
+    actingAs($owner)->patch(route('custom-fields.update', $about), ['more_destinations' => [['key' => 'customer', 'inverse_name' => 'Subject of']]])
+        ->assertSessionHasErrors(['more_destinations.0.key' => 'The link does not point at that kind of record.']);
+});

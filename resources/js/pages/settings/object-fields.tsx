@@ -191,6 +191,15 @@ type LinkEnd = 'own' | 'other';
 
 type RelationType = 'belongs_to' | 'has_many';
 
+/** A further kind of record a link can point at, as it is being edited. */
+type DraftDestination = {
+    /** The object: a built-in kind or a custom object's id. */
+    key: string;
+    /** What the link's end there is called. */
+    name: string;
+    icon: string | null;
+};
+
 /** One line of the Links or the Fields table. */
 type Row = {
     id: string;
@@ -372,11 +381,19 @@ export default function ObjectFields({
             .map((field) => {
                 const other =
                     objectByKey.get(linkedObjectKey(field) ?? '') ?? null;
+                /** Every kind of record the link can point at. */
+                const kinds = field.destinations.flatMap(
+                    (destination) =>
+                        objectByKey.get(destination.key ?? '')?.label ?? [],
+                );
 
                 return {
                     id: field.id,
                     name: field.name,
-                    detail: detailFor(field.name, other),
+                    detail:
+                        kinds.length > 1
+                            ? kinds.join(', ')
+                            : detailFor(field.name, other),
                     other,
                     icon: field.icon,
                     end: 'own' as const,
@@ -1235,7 +1252,8 @@ function ObjectSettings({
                             router.post(
                                 archiveObject.url(object.key),
                                 {},
-                                saveOptions,
+                                // Archiving leaves for the list of objects, which has its own header.
+                                { ...saveOptions, preserveState: false },
                             )
                         }
                         className={cn(quietButtonClass, 'h-6')}
@@ -1350,6 +1368,16 @@ function FieldDialog({
     const relationTypes = (props.relationTypes ?? []) as Option[];
 
     /** This object's end of a link being edited, then the other object's. */
+    /** Where the link's end on this object is kept, when it is edited from there. */
+    const hereAt =
+        end === 'other'
+            ? Math.max(
+                  0,
+                  field?.destinations.findIndex(
+                      (destination) => destination.key === here.key,
+                  ) ?? 0,
+              )
+            : 0;
     const ends =
         end === 'own'
             ? {
@@ -1359,8 +1387,8 @@ function FieldDialog({
                   otherIcon: field?.inverse_icon ?? null,
               }
             : {
-                  name: field?.inverse_name ?? '',
-                  icon: field?.inverse_icon ?? null,
+                  name: field?.destinations[hereAt]?.inverse_name ?? '',
+                  icon: field?.destinations[hereAt]?.inverse_icon ?? null,
                   otherName: field?.name ?? '',
                   otherIcon: field?.icon ?? null,
               };
@@ -1385,6 +1413,16 @@ function FieldDialog({
                   : fieldObjectKey(field)) ?? MEMBER)
             : (catalog.find((object) => object.key !== here.key)?.key ??
                   MEMBER),
+    );
+    /** The further kinds of record the link can point at, each with its end's name and icon. */
+    const [more, setMore] = useState<DraftDestination[]>(
+        end === 'own'
+            ? (field?.destinations.slice(1).map((destination) => ({
+                  key: destination.key ?? '',
+                  name: destination.inverse_name ?? '',
+                  icon: destination.inverse_icon,
+              })) ?? [])
+            : [],
     );
     /** The link on the object in between that this end skips through to, when it is a junction. */
     const [junctionFieldId, setJunctionFieldId] = useState(
@@ -1436,6 +1474,22 @@ function FieldDialog({
             : []),
     ];
 
+    /** A link that holds one record can point at more kinds of record than its first. */
+    const canHaveMore = hasOtherEnd && relationType === 'belongs_to';
+    const moreShown = canHaveMore ? more : [];
+    /** The objects no destination of the link has taken yet. */
+    const free = catalog.filter(
+        (object) =>
+            object.key !== destination &&
+            !moreShown.some((entry) => entry.key === object.key),
+    );
+    const changeMore = (index: number, change: Partial<DraftDestination>) =>
+        setMore(
+            moreShown.map((entry, at) =>
+                at === index ? { ...entry, ...change } : entry,
+            ),
+        );
+
     /** What the other end goes by until it is named. */
     const otherDefault =
         relationType === 'belongs_to' ? here.label : (singular ?? here.label);
@@ -1463,12 +1517,43 @@ function FieldDialog({
                             inverse_icon: otherIcon,
                         }
                       : {}),
+                  ...(moreShown.length > 0
+                      ? {
+                            more_destinations: moreShown.map((entry) => ({
+                                ...(field
+                                    ? { key: entry.key }
+                                    : relations.some(
+                                            (option) =>
+                                                option.value === entry.key,
+                                        )
+                                      ? { relation: entry.key }
+                                      : {
+                                            relation: 'record',
+                                            relation_object_id: entry.key,
+                                        }),
+                                inverse_name: entry.name.trim() || null,
+                                inverse_icon: entry.icon,
+                            })),
+                        }
+                      : {}),
               }
             : {
                   name: otherValue,
                   icon: otherIcon,
-                  inverse_name: name.trim() || null,
-                  inverse_icon: icon,
+                  ...(hereAt === 0
+                      ? {
+                            inverse_name: name.trim() || null,
+                            inverse_icon: icon,
+                        }
+                      : {
+                            more_destinations: [
+                                {
+                                    key: here.key,
+                                    inverse_name: name.trim() || null,
+                                    inverse_icon: icon,
+                                },
+                            ],
+                        }),
                   ...(junctionOptions.length > 0
                       ? { junction_field_id: junctionFieldId }
                       : {}),
@@ -1532,8 +1617,13 @@ function FieldDialog({
                 >
                     {({ errors, processing }) => {
                         /** Errors come back by the stored field's end, which may be the other one. */
+                        const hereError =
+                            hereAt === 0
+                                ? errors.inverse_name
+                                : (errors['more_destinations.0.inverse_name'] ??
+                                  errors['more_destinations.0.key']);
                         const nameError =
-                            end === 'own' ? errors.name : errors.inverse_name;
+                            end === 'own' ? errors.name : hereError;
                         const otherNameError =
                             end === 'own' ? errors.inverse_name : errors.name;
 
@@ -1740,6 +1830,190 @@ function FieldDialog({
                                             </div>
                                         </FormField>
                                     )}
+
+                                    {moreShown.map((entry, index) => {
+                                        const kind = catalog.find(
+                                            (object) =>
+                                                object.key === entry.key,
+                                        );
+                                        const errorAt = (part: string) =>
+                                            errors[
+                                                `more_destinations.${index}.${part}`
+                                            ];
+
+                                        return (
+                                            <div
+                                                key={entry.key}
+                                                className="space-y-3 rounded-lg border p-3"
+                                            >
+                                                {!field && (
+                                                    <FormField
+                                                        id={`field-more-${index}`}
+                                                        label="Also links to"
+                                                        error={
+                                                            errorAt(
+                                                                'relation',
+                                                            ) ??
+                                                            errorAt(
+                                                                'relation_object_id',
+                                                            )
+                                                        }
+                                                    >
+                                                        <div className="flex gap-2">
+                                                            <NativeSelect
+                                                                id={`field-more-${index}`}
+                                                                value={
+                                                                    entry.key
+                                                                }
+                                                                onChange={(
+                                                                    event,
+                                                                ) =>
+                                                                    changeMore(
+                                                                        index,
+                                                                        {
+                                                                            key: event
+                                                                                .target
+                                                                                .value,
+                                                                        },
+                                                                    )
+                                                                }
+                                                            >
+                                                                {catalog
+                                                                    .filter(
+                                                                        (
+                                                                            object,
+                                                                        ) =>
+                                                                            object.key ===
+                                                                                entry.key ||
+                                                                            free.includes(
+                                                                                object,
+                                                                            ),
+                                                                    )
+                                                                    .map(
+                                                                        (
+                                                                            object,
+                                                                        ) => (
+                                                                            <option
+                                                                                key={
+                                                                                    object.key
+                                                                                }
+                                                                                value={
+                                                                                    object.key
+                                                                                }
+                                                                            >
+                                                                                {
+                                                                                    object.label
+                                                                                }
+                                                                            </option>
+                                                                        ),
+                                                                    )}
+                                                            </NativeSelect>
+                                                            <Button
+                                                                type="button"
+                                                                variant="ghost"
+                                                                size="icon"
+                                                                aria-label={`Stop linking to ${kind?.label ?? 'this object'}`}
+                                                                onClick={() =>
+                                                                    setMore(
+                                                                        moreShown.filter(
+                                                                            (
+                                                                                _,
+                                                                                at,
+                                                                            ) =>
+                                                                                at !==
+                                                                                index,
+                                                                        ),
+                                                                    )
+                                                                }
+                                                            >
+                                                                <X />
+                                                            </Button>
+                                                        </div>
+                                                    </FormField>
+                                                )}
+                                                <FormField
+                                                    id={`field-more-name-${index}`}
+                                                    label={`Field on ${kind?.label ?? 'an archived object'}`}
+                                                    error={
+                                                        errorAt(
+                                                            'inverse_name',
+                                                        ) ??
+                                                        errorAt(
+                                                            'inverse_icon',
+                                                        ) ??
+                                                        errorAt('key')
+                                                    }
+                                                >
+                                                    <div className="flex gap-2">
+                                                        <LinkIconPicker
+                                                            value={entry.icon}
+                                                            fallback={here}
+                                                            label={`Icon of the field on ${kind?.label ?? 'an archived object'}`}
+                                                            onChange={(next) =>
+                                                                changeMore(
+                                                                    index,
+                                                                    {
+                                                                        icon: next,
+                                                                    },
+                                                                )
+                                                            }
+                                                        />
+                                                        <Input
+                                                            id={`field-more-name-${index}`}
+                                                            value={entry.name}
+                                                            onChange={(event) =>
+                                                                changeMore(
+                                                                    index,
+                                                                    {
+                                                                        name: event
+                                                                            .target
+                                                                            .value,
+                                                                    },
+                                                                )
+                                                            }
+                                                            maxLength={50}
+                                                            placeholder={
+                                                                here.label
+                                                            }
+                                                        />
+                                                    </div>
+                                                </FormField>
+                                            </div>
+                                        );
+                                    })}
+
+                                    {!field &&
+                                        canHaveMore &&
+                                        free.length > 0 && (
+                                            <div className="space-y-1">
+                                                <Button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() =>
+                                                        setMore([
+                                                            ...moreShown,
+                                                            {
+                                                                key:
+                                                                    free[0]
+                                                                        ?.key ??
+                                                                    '',
+                                                                name: here.label,
+                                                                icon: null,
+                                                            },
+                                                        ])
+                                                    }
+                                                >
+                                                    <Plus />
+                                                    Add another destination
+                                                </Button>
+                                                <InputError
+                                                    message={
+                                                        errors.more_destinations
+                                                    }
+                                                />
+                                            </div>
+                                        )}
 
                                     {end === 'other' &&
                                         other &&

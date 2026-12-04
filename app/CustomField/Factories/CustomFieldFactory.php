@@ -9,6 +9,7 @@ use App\CustomField\CustomFieldRelationEnum;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomField\CustomFieldTypeEnum;
 use App\CustomField\Properties\ArchivedAt;
+use App\CustomField\Properties\MoreDestinations;
 use App\CustomField\Properties\Name;
 use App\CustomField\Properties\ObjectId;
 use App\CustomField\Properties\Options;
@@ -103,6 +104,22 @@ final class CustomFieldFactory extends Factory
     {
         return $this->linkingTo(CustomFieldRelationEnum::Record)->state([
             RelationObjectId::getDatabaseTableColumnName() => $object->id,
+        ]);
+    }
+
+    /**
+     * A link that can also point at another kind of record, whose end of
+     * the link may have a name.
+     *
+     * @param  ?CustomObjectEloquentModel  $object  The custom object, when the kind is a custom object's record.
+     */
+    public function alsoLinkingTo(CustomFieldRelationEnum $relation, ?string $inverseName = null, ?CustomObjectEloquentModel $object = null): self
+    {
+        return $this->state(fn (array $attributes): array => [
+            MoreDestinations::getDatabaseTableColumnName() => [
+                ...(is_array($attributes[MoreDestinations::getDatabaseTableColumnName()] ?? null) ? $attributes[MoreDestinations::getDatabaseTableColumnName()] : []),
+                ['relation' => $relation->value, 'relation_object_id' => $object?->id, 'inverse_name' => $inverseName, 'inverse_icon' => null],
+            ],
         ]);
     }
 

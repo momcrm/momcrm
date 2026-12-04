@@ -18,6 +18,7 @@ use App\CustomField\Properties\Description;
 use App\CustomField\Properties\Icon;
 use App\CustomField\Properties\InverseIcon;
 use App\CustomField\Properties\InverseName;
+use App\CustomField\Properties\MoreDestinations;
 use App\CustomField\Properties\Name;
 use App\CustomField\Properties\ObjectId;
 use App\CustomField\Properties\Options;
@@ -42,6 +43,9 @@ use Inertia\Inertia;
  * other kind. "Has many" puts it on the other kind, pointing back here, so
  * each record here lists the others that point at it. `name` is always what
  * the end on this kind of record is called and `inverse_name` the other.
+ *
+ * A "belongs to" link can point at more kinds of record than its first:
+ * `more_destinations` lists them, each with what its end is called.
  */
 final class StoreCustomFieldFormRequest extends FormRequest
 {
@@ -62,6 +66,7 @@ final class StoreCustomFieldFormRequest extends FormRequest
     {
         $isLink = $this->string(Type::getNameForValidation())->toString() === CustomFieldTypeEnum::Relation->value;
         $linksToObject = $isLink && $this->string(Relation::getNameForValidation())->toString() !== CustomFieldRelationEnum::Member->value;
+        $more = MoreDestinations::getNameForValidation();
 
         return [
             Target::getNameForValidation() => ['required', Rule::enum(CustomFieldTargetEnum::class)],
@@ -106,6 +111,48 @@ final class StoreCustomFieldFormRequest extends FormRequest
                 ]
                 : ['prohibited'],
             InverseIcon::getNameForValidation() => $linksToObject ? Icon::getValidationRulesForCreate($this) : ['prohibited'],
+            $more => $linksToObject && ! $this->isHasMany()
+                ? [
+                    'sometimes',
+                    'array',
+                    'max:10',
+                    function (string $attribute, mixed $value, Closure $fail): void {
+                        $keys = [$this->linkedKey(), ...array_map($this->destinationKey(...), is_array($value) ? $value : [])];
+
+                        if (count($keys) !== count(array_unique($keys))) {
+                            $fail(__('Choose each kind of record once.'));
+                        }
+                    },
+                ]
+                : ['prohibited'],
+            "{$more}.*.relation" => ['required', Rule::enum(CustomFieldRelationEnum::class)->except([CustomFieldRelationEnum::Member])],
+            "{$more}.*.relation_object_id" => [
+                'nullable',
+                "required_if:{$more}.*.relation,".CustomFieldRelationEnum::Record->value,
+                "prohibited_unless:{$more}.*.relation,".CustomFieldRelationEnum::Record->value,
+                'uuid',
+                Rule::exists(Table::CustomObjects->value, 'id')->where('team_id', $this->user()?->current_team_id)->whereNull('archived_at'),
+            ],
+            "{$more}.*.inverse_name" => [
+                'nullable',
+                'string',
+                'max:50',
+                function (string $attribute, mixed $value, Closure $fail) use ($more): void {
+                    if (! is_string($value)) {
+                        return;
+                    }
+
+                    $key = $this->destinationKey($this->input($more.'.'.(explode('.', $attribute)[1] ?? '')));
+                    $name = CustomFieldLinkEnds::normalize($value);
+
+                    if ($key === $this->objectKey() && $name === CustomFieldLinkEnds::normalize($this->string(Name::getNameForValidation())->toString())) {
+                        $fail(__('Give the two ends of the link different names.'));
+                    } elseif (in_array($name, CustomFieldLinkEnds::namesOn($this->teamId(), $key), true)) {
+                        $fail(__('A field with that name already exists there, or in the archive.'));
+                    }
+                },
+            ],
+            "{$more}.*.inverse_icon" => Icon::getValidationRulesForCreate($this),
             Description::getNameForValidation() => Description::getValidationRulesForCreate($this),
             ...CustomFieldValidationRules::options(CustomFieldTypeEnum::tryFrom($this->string(Type::getNameForValidation())->toString())),
         ];
@@ -128,6 +175,9 @@ final class StoreCustomFieldFormRequest extends FormRequest
             Relation::getNameForValidation().'.prohibited' => __('Only record links say what they link to.'),
             InverseName::getNameForValidation().'.required' => __('Name the field on the other object.'),
             InverseName::getNameForValidation().'.prohibited' => __('Only links between objects have a field at the other end.'),
+            MoreDestinations::getNameForValidation().'.prohibited' => __('Only a "belongs to" link can point at several kinds of record.'),
+            MoreDestinations::getNameForValidation().'.*.relation.enum' => __('Choose a kind of record the field can link to.'),
+            MoreDestinations::getNameForValidation().'.*.relation_object_id.exists' => __('Choose one of your objects to link to.'),
             ...CustomFieldValidationRules::messages(),
         ];
     }
@@ -150,6 +200,7 @@ final class StoreCustomFieldFormRequest extends FormRequest
             ->setIcon($this->input(Icon::getNameForValidation()))
             ->setInverseName($this->string(InverseName::getNameForValidation())->trim()->toString() ?: null)
             ->setInverseIcon($this->input(InverseIcon::getNameForValidation()))
+            ->setMoreDestinations($this->moreDestinations())
             ->setDescription($this->input(Description::getNameForValidation()))
             ->setOptions($type->hasOptions() ? CustomFieldValidationRules::normalizeOptions($this->validated(Options::getNameForValidation())) : []);
 
@@ -188,6 +239,48 @@ final class StoreCustomFieldFormRequest extends FormRequest
             ->setIcon($field->getInverseIcon()->toNullableString())
             ->setInverseName($this->string(Name::getNameForValidation())->trim()->toString())
             ->setInverseIcon($this->input(Icon::getNameForValidation()));
+    }
+
+    /**
+     * The further kinds of record the link can point at, as they are stored.
+     *
+     * @return list<array{relation: string, relation_object_id: ?string, inverse_name: ?string, inverse_icon: ?string}>
+     */
+    private function moreDestinations(): array
+    {
+        $entries = $this->validated(MoreDestinations::getNameForValidation());
+        $more = [];
+
+        foreach (is_array($entries) ? $entries : [] as $entry) {
+            $relation = is_array($entry) ? ($entry['relation'] ?? null) : null;
+
+            if (is_array($entry) && is_string($relation)) {
+                $objectId = $entry['relation_object_id'] ?? null;
+                $name = $entry['inverse_name'] ?? null;
+                $icon = $entry['inverse_icon'] ?? null;
+
+                $more[] = [
+                    'relation' => $relation,
+                    'relation_object_id' => $relation === CustomFieldRelationEnum::Record->value && is_string($objectId) ? $objectId : null,
+                    'inverse_name' => is_string($name) && trim($name) !== '' ? trim($name) : null,
+                    'inverse_icon' => is_string($icon) ? $icon : null,
+                ];
+            }
+        }
+
+        return $more;
+    }
+
+    /**
+     * The object one of the further destinations points at: a built-in
+     * kind or a custom object's id. Empty when it names neither.
+     */
+    private function destinationKey(mixed $entry): string
+    {
+        $relation = is_array($entry) ? ($entry['relation'] ?? null) : null;
+        $key = is_array($entry) && $relation === CustomFieldRelationEnum::Record->value ? ($entry['relation_object_id'] ?? null) : $relation;
+
+        return is_string($key) ? $key : '';
     }
 
     private function teamId(): string

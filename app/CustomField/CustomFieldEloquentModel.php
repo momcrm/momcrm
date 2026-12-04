@@ -8,6 +8,7 @@ use App\AuditLog\AuditObserver;
 use App\AuditLog\Contracts\Auditable;
 use App\CustomField\Factories\CustomFieldFactory;
 use App\CustomField\Properties\Id;
+use App\CustomField\Properties\MoreDestinations;
 use App\CustomField\Properties\Options;
 use App\Shared\Table;
 use App\Team\Scopes\CurrentTeamScope;
@@ -27,6 +28,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $inverse_icon
  * @property string|null $inverse_name
  * @property string|null $junction_field_id
+ * @property array<int, mixed>|null $more_destinations
  * @property string $name
  * @property string|null $object_id
  * @property array<int, mixed> $options
@@ -75,6 +77,7 @@ final class CustomFieldEloquentModel extends Model implements Auditable
     protected function casts(): array
     {
         return [
+            MoreDestinations::getDatabaseTableColumnName() => 'array',
             Options::getDatabaseTableColumnName() => 'array',
         ];
     }

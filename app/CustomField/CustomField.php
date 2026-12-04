@@ -13,6 +13,7 @@ use App\CustomField\Properties\Id;
 use App\CustomField\Properties\InverseIcon;
 use App\CustomField\Properties\InverseName;
 use App\CustomField\Properties\JunctionFieldId;
+use App\CustomField\Properties\MoreDestinations;
 use App\CustomField\Properties\Name;
 use App\CustomField\Properties\ObjectId;
 use App\CustomField\Properties\Options;
@@ -44,6 +45,7 @@ final class CustomField extends AbstractData
         public InverseIcon $inverseIcon,
         public InverseName $inverseName,
         public JunctionFieldId $junctionFieldId,
+        public MoreDestinations $moreDestinations,
         public Name $name,
         public ObjectId $objectId,
         public Options $options,
@@ -81,7 +83,7 @@ final class CustomField extends AbstractData
     /**
      * The fields the frontend needs to show the field and its input.
      *
-     * @return array{id: string, target: string, object_id: ?string, type: string, relation: ?string, relation_object_id: ?string, inverse_name: ?string, inverse_icon: ?string, junction_field_id: ?string, name: string, icon: ?string, description: ?string, options: list<array{id: string, name: string, hue: ?int}>, position: int, is_archived: bool}
+     * @return array{id: string, target: string, object_id: ?string, type: string, relation: ?string, relation_object_id: ?string, inverse_name: ?string, inverse_icon: ?string, junction_field_id: ?string, destinations: list<array{key: ?string, relation: string, relation_object_id: ?string, inverse_name: ?string, inverse_icon: ?string}>, name: string, icon: ?string, description: ?string, options: list<array{id: string, name: string, hue: ?int}>, position: int, is_archived: bool}
      */
     public function toSummary(): array
     {
@@ -95,6 +97,7 @@ final class CustomField extends AbstractData
             'inverse_name' => $this->getInverseName()->toNullableString(),
             'inverse_icon' => $this->getInverseIcon()->toNullableString(),
             'junction_field_id' => $this->getJunctionFieldId()->toNullableString(),
+            'destinations' => array_map(fn (CustomFieldDestination $destination): array => $destination->toArray(), $this->destinations()),
             'name' => $this->getName()->toString(),
             'icon' => $this->getIcon()->toNullableString(),
             'description' => $this->getDescription()->toNullableString(),
@@ -121,6 +124,81 @@ final class CustomField extends AbstractData
         return $relation === CustomFieldRelationEnum::Record
             ? $this->getRelationObjectId()->toNullableString()
             : $relation?->standardObject()?->value;
+    }
+
+    /**
+     * Every kind of record a record link can point at, each with the link's
+     * end on it: the first is what Relation says, then any more. Empty for
+     * any other field.
+     *
+     * @return list<CustomFieldDestination>
+     */
+    public function destinations(): array
+    {
+        $relation = $this->getRelation()->toNullableEnum();
+
+        return $relation === null ? [] : [
+            new CustomFieldDestination(
+                $relation,
+                $this->getRelationObjectId()->toNullableString(),
+                $this->getInverseName()->toNullableString(),
+                $this->getInverseIcon()->toNullableString(),
+            ),
+            ...$this->getMoreDestinations()->toDestinations(),
+        ];
+    }
+
+    /**
+     * The link's end on an object, when it can point at that object's
+     * records.
+     *
+     * @param  string  $objectKey  A built-in kind ("ticket") or a custom object's id.
+     */
+    public function destinationFor(string $objectKey): ?CustomFieldDestination
+    {
+        return array_find($this->destinations(), fn (CustomFieldDestination $destination): bool => $destination->key() === $objectKey);
+    }
+
+    /**
+     * The link's end on a kind of record, when it can point at that kind.
+     *
+     * @param  ?string  $objectId  The custom object, when the kind is a custom object's record.
+     */
+    public function destinationMatching(CustomFieldRelationEnum $relation, ?string $objectId): ?CustomFieldDestination
+    {
+        return array_find($this->destinations(), fn (CustomFieldDestination $destination): bool => $destination->is($relation, $objectId));
+    }
+
+    /**
+     * The link's end on the kind of record that one record is. A link that
+     * can only point at one kind answers with it unasked; with several, it
+     * is the kind that has the record, among what the person may see.
+     */
+    public function destinationOf(string $teamId, string $id): ?CustomFieldDestination
+    {
+        $destinations = $this->destinations();
+
+        return count($destinations) < 2
+            ? ($destinations[0] ?? null)
+            : array_find($destinations, fn (CustomFieldDestination $destination): bool => $destination->names($teamId, [$id]) !== []);
+    }
+
+    /**
+     * The names of the records with these ids that the link can point at,
+     * of whichever kind each is, by id.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, string>
+     */
+    public function linkedNames(string $teamId, array $ids): array
+    {
+        $names = [];
+
+        foreach ($this->destinations() as $destination) {
+            $names += $destination->names($teamId, $ids);
+        }
+
+        return $names;
     }
 
     /**
@@ -204,6 +282,18 @@ final class CustomField extends AbstractData
     public function setJunctionFieldId(mixed $junctionFieldId): self
     {
         $this->junctionFieldId = new JunctionFieldId($junctionFieldId instanceof AbstractValue ? $junctionFieldId->toValue() : $junctionFieldId);
+
+        return $this;
+    }
+
+    public function getMoreDestinations(): MoreDestinations
+    {
+        return $this->moreDestinations;
+    }
+
+    public function setMoreDestinations(mixed $moreDestinations): self
+    {
+        $this->moreDestinations = new MoreDestinations($moreDestinations);
 
         return $this;
     }
