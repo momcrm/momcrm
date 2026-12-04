@@ -21,7 +21,6 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import LinkedArticles from '@/components/articles/linked-articles';
 import { useCustomFields } from '@/components/custom-fields/custom-field-input';
 import {
     CustomFieldValueView,
@@ -36,7 +35,7 @@ import { formatCents } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import { show as showCustomer } from '@/routes/customers';
 import { edit } from '@/routes/services';
-import type { AttachedArticle, Service, ServiceWorkspace } from '@/types';
+import type { Service, ServiceWorkspace } from '@/types';
 
 /**
  * A card on the overview: a titled header with an icon, and its body.
@@ -320,12 +319,9 @@ function TimelineStep({
 
 export default function ServiceOverview({
     workspace,
-    articles,
     dates,
 }: {
     workspace: ServiceWorkspace;
-    /** Knowledge base articles attached to the service. */
-    articles: AttachedArticle[];
     dates: { created_at: string | null; updated_at: string | null };
 }) {
     const { service, customer, location, contact } = workspace;
@@ -417,14 +413,6 @@ export default function ServiceOverview({
                                 </p>
                             </Card>
                         )}
-
-                        <LinkedArticles
-                            target="service"
-                            recordId={service.id}
-                            articles={articles}
-                            canEdit={canUpdate}
-                            reload={['articles']}
-                        />
                     </div>
 
                     <Card title="Record" icon={History}>
