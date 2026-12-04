@@ -12,6 +12,7 @@ use App\CustomField\Properties\Icon;
 use App\CustomField\Properties\Id;
 use App\CustomField\Properties\InverseIcon;
 use App\CustomField\Properties\InverseName;
+use App\CustomField\Properties\JunctionFieldId;
 use App\CustomField\Properties\Name;
 use App\CustomField\Properties\ObjectId;
 use App\CustomField\Properties\Options;
@@ -42,6 +43,7 @@ final class CustomField extends AbstractData
         public Id $id,
         public InverseIcon $inverseIcon,
         public InverseName $inverseName,
+        public JunctionFieldId $junctionFieldId,
         public Name $name,
         public ObjectId $objectId,
         public Options $options,
@@ -79,7 +81,7 @@ final class CustomField extends AbstractData
     /**
      * The fields the frontend needs to show the field and its input.
      *
-     * @return array{id: string, target: string, object_id: ?string, type: string, relation: ?string, relation_object_id: ?string, inverse_name: ?string, inverse_icon: ?string, name: string, icon: ?string, description: ?string, options: list<array{id: string, name: string, hue: ?int}>, position: int, is_archived: bool}
+     * @return array{id: string, target: string, object_id: ?string, type: string, relation: ?string, relation_object_id: ?string, inverse_name: ?string, inverse_icon: ?string, junction_field_id: ?string, name: string, icon: ?string, description: ?string, options: list<array{id: string, name: string, hue: ?int}>, position: int, is_archived: bool}
      */
     public function toSummary(): array
     {
@@ -92,6 +94,7 @@ final class CustomField extends AbstractData
             'relation_object_id' => $this->getRelationObjectId()->toNullableString(),
             'inverse_name' => $this->getInverseName()->toNullableString(),
             'inverse_icon' => $this->getInverseIcon()->toNullableString(),
+            'junction_field_id' => $this->getJunctionFieldId()->toNullableString(),
             'name' => $this->getName()->toString(),
             'icon' => $this->getIcon()->toNullableString(),
             'description' => $this->getDescription()->toNullableString(),
@@ -189,6 +192,18 @@ final class CustomField extends AbstractData
     public function setInverseName(mixed $inverseName): self
     {
         $this->inverseName = new InverseName($inverseName instanceof AbstractValue ? $inverseName->toValue() : $inverseName);
+
+        return $this;
+    }
+
+    public function getJunctionFieldId(): JunctionFieldId
+    {
+        return $this->junctionFieldId;
+    }
+
+    public function setJunctionFieldId(mixed $junctionFieldId): self
+    {
+        $this->junctionFieldId = new JunctionFieldId($junctionFieldId instanceof AbstractValue ? $junctionFieldId->toValue() : $junctionFieldId);
 
         return $this;
     }

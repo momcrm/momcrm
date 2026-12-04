@@ -19,6 +19,9 @@ use App\CustomField\Properties\TeamId;
 use App\CustomField\Properties\Type;
 use App\CustomObject\Actions\FindCustomObject;
 use App\CustomObject\CustomObject;
+use App\CustomObject\CustomObjectCollection;
+use App\Record\Record;
+use App\Record\RecordCollection;
 use App\Record\RecordEloquentModel;
 use App\Shared\Types;
 use Illuminate\Database\Eloquent\Builder;
@@ -98,6 +101,18 @@ final class FindLinkedRecords
                 continue;
             }
 
+            $far = FindCustomField::junctionTarget($field);
+
+            if ($far->isNotNull()) {
+                $group = self::throughJunction($field, $far, $object, $objects, $teamId, $userId, $id);
+
+                if ($group !== null) {
+                    $groups[] = $group;
+                }
+
+                continue;
+            }
+
             $query = self::records($target, $teamId, $userId, $object);
             CustomFieldQuery::filter($query, $field, $id);
             $count = $query->count();
@@ -116,6 +131,92 @@ final class FindLinkedRecords
         }
 
         return $groups;
+    }
+
+    /**
+     * What a record is linked to through a junction object: a vehicle's
+     * drivers, where each assignment names a vehicle (`$field`) and a driver
+     * (`$far`). The group lists the drivers, not the assignments in between.
+     * Null when the object the far link points at is archived.
+     *
+     * @return ?array{key: string, record_id: string, name: string, icon: ?string, source: string, field: string, count: int, records: list<array{id: string, title: string, url: string}>}
+     */
+    private static function throughJunction(CustomField $field, CustomField $far, CustomObject $junction, CustomObjectCollection $objects, string $teamId, string $userId, string $id): ?array
+    {
+        $farTarget = CustomFieldTargetEnum::from($far->getRelation()->toEnum()->value);
+        $farObject = $objects->first(fn (CustomObject $object): bool => $far->getRelationObjectId()->equalsTo($object->getId()->toString()));
+
+        if ($farTarget === CustomFieldTargetEnum::Record && $farObject->isNull()) {
+            return null;
+        }
+
+        $query = self::records($farTarget, $teamId, $userId, $farObject)->whereKey(self::farIds($field, $far, $teamId, $id));
+        $count = $query->count();
+        $source = $farTarget === CustomFieldTargetEnum::Record ? $farObject->getNamePlural()->toString() : $farTarget->label();
+
+        return [
+            'key' => $field->getId()->toString(),
+            'record_id' => $id,
+            'name' => $field->getInverseName()->toNullableString() ?? $source,
+            'icon' => $field->getInverseIcon()->toNullableString(),
+            'source' => $source,
+            'field' => __('via :object', ['object' => $junction->getNamePlural()->toString()]),
+            'count' => $count,
+            'records' => $count === 0 ? [] : array_values($query->limit(self::PER_GROUP)->get()->map(fn (Model $model): array => self::item($farTarget, $model))->all()),
+        ];
+    }
+
+    /**
+     * The ids of what a record is linked to through a junction object: the
+     * far link's value on every junction record whose near link is the record.
+     *
+     * @return list<string>
+     */
+    public static function farIds(CustomField $field, CustomField $far, string $teamId, string $id): array
+    {
+        $ids = [];
+
+        foreach (self::junctionRecords($field, $teamId, $id)->get() as $record) {
+            $values = $record->getAttribute('custom_fields');
+            $linked = is_array($values) ? ($values[$far->getId()->toString()] ?? null) : null;
+
+            if (is_string($linked)) {
+                $ids[$linked] = $linked;
+            }
+        }
+
+        return array_values($ids);
+    }
+
+    /**
+     * The junction records that link two records to each other: the
+     * assignments naming both this vehicle and this driver.
+     */
+    public static function junctions(CustomField $field, CustomField $far, string $teamId, string $nearId, string $farId): RecordCollection
+    {
+        $query = self::junctionRecords($field, $teamId, $nearId);
+
+        CustomFieldQuery::filter($query, $far, $farId);
+
+        return Record::collect($query->get()->all(), 'fromEloquentModel');
+    }
+
+    /**
+     * The junction records whose near link is the record: a vehicle's
+     * assignments.
+     *
+     * @return Builder<RecordEloquentModel>
+     */
+    private static function junctionRecords(CustomField $field, string $teamId, string $id): Builder
+    {
+        $query = RecordEloquentModel::query()
+            ->withoutGlobalScopes()
+            ->where('team_id', $teamId)
+            ->where('object_id', $field->getObjectId()->toNullableString());
+
+        CustomFieldQuery::filter($query, $field, $id);
+
+        return $query;
     }
 
     /**

@@ -61,6 +61,40 @@ final class FindCustomField
     }
 
     /**
+     * The link a junction link's other end skips through to: another live
+     * link on the same custom object that points at records of an object.
+     * Empty for a plain link, and when the link it named no longer fits.
+     */
+    public static function junctionTarget(CustomField $field): CustomField
+    {
+        $id = $field->getJunctionFieldId()->toNullableString();
+
+        return self::junctionCandidates($field)->first(fn (CustomField $other): bool => $other->getId()->toString() === $id);
+    }
+
+    /**
+     * The links a link's other end could skip through to, making its object
+     * a junction: the other live links on the same custom object that point
+     * at records of an object. None for a field that is not such a link
+     * itself.
+     */
+    public static function junctionCandidates(CustomField $field): CustomFieldCollection
+    {
+        $objectId = $field->getObjectId()->toNullableString();
+
+        if ($objectId === null || $field->linkedObjectKey() === null) {
+            return CustomFieldCollection::make([]);
+        }
+
+        return self::allForTeam($field->getTeamId()->toString())
+            ->filter(fn (CustomField $other): bool => $other->getObjectId()->toNullableString() === $objectId
+                && $other->getId()->toString() !== $field->getId()->toString()
+                && ! $other->isArchived()
+                && $other->linkedObjectKey() !== null)
+            ->values();
+    }
+
+    /**
      * How many live custom fields each of a team's objects has, keyed by the
      * built-in kind ("ticket") or the custom object's id.
      *

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\CustomField\FormRequests;
 
+use App\CustomField\Actions\FindCustomField;
 use App\CustomField\Actions\UpdateCustomField;
 use App\CustomField\CustomField;
 use App\CustomField\CustomFieldAccess;
@@ -15,6 +16,7 @@ use App\CustomField\Properties\Description;
 use App\CustomField\Properties\Icon;
 use App\CustomField\Properties\InverseIcon;
 use App\CustomField\Properties\InverseName;
+use App\CustomField\Properties\JunctionFieldId;
 use App\CustomField\Properties\Name;
 use App\CustomField\Properties\Options;
 use App\Team\Exceptions\CouldNotViewTeam;
@@ -25,7 +27,8 @@ use Illuminate\Http\RedirectResponse;
 
 /**
  * Renames a field, changes its hint, or edits a select's options. A record
- * link can also have either end renamed or given another icon. Its record
+ * link can also have either end renamed or given another icon, and its
+ * other end made to skip a junction object (see JunctionFieldId). Its record
  * type and its type stay as they are, so stored values keep their meaning.
  */
 final class UpdateCustomFieldFormRequest extends FormRequest
@@ -98,6 +101,16 @@ final class UpdateCustomFieldFormRequest extends FormRequest
                 },
             ],
             InverseIcon::getNameForValidation() => $linkedKey === null ? ['prohibited'] : ['sometimes', ...Icon::getValidationRulesForCreate($this)],
+            JunctionFieldId::getNameForValidation() => [
+                'sometimes',
+                'nullable',
+                'uuid',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (! in_array($value, FindCustomField::junctionCandidates($this->field)->ids(), true)) {
+                        $fail(__('Choose another link on the same object that points at a kind of record.'));
+                    }
+                },
+            ],
             Description::getNameForValidation() => ['sometimes', ...Description::getValidationRulesForCreate($this)],
             ...CustomFieldValidationRules::options($this->field->getType()->toEnum(), isUpdate: true),
         ];
@@ -132,6 +145,10 @@ final class UpdateCustomFieldFormRequest extends FormRequest
 
         if (array_key_exists(InverseIcon::getNameForValidation(), $validated)) {
             $this->field->setInverseIcon($validated[InverseIcon::getNameForValidation()]);
+        }
+
+        if (array_key_exists(JunctionFieldId::getNameForValidation(), $validated)) {
+            $this->field->setJunctionFieldId($validated[JunctionFieldId::getNameForValidation()]);
         }
 
         if (array_key_exists(Description::getNameForValidation(), $validated)) {

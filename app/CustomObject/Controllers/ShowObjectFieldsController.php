@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\CustomObject\Controllers;
 
 use App\CustomField\Actions\FindCustomField;
+use App\CustomField\CustomField;
 use App\CustomField\CustomFieldAccess;
 use App\CustomField\CustomFieldLinkEnds;
 use App\CustomField\CustomFieldRelationEnum;
@@ -108,10 +109,11 @@ final class ShowObjectFieldsController
      * someone names it), which object that is, what the link is called
      * there, and whether the app or the team defined it. One of the team's
      * comes with its field, archived or not, so it can be edited from this
-     * end too. Links on an archived object are left out.
+     * end too, and with the links its end could skip through to, were the
+     * object it is on a junction. Links on an archived object are left out.
      *
      * @param  array<string, string>  $labels  What every built-in kind and live custom object is called, by key.
-     * @return list<array{object: string, field: string, name: string, icon: ?string, is_standard: bool, custom_field: ?array<string, mixed>}>
+     * @return list<array{object: string, field: string, name: string, icon: ?string, is_standard: bool, custom_field: ?array<string, mixed>, junction_options: list<array{value: string, label: string, object: ?string}>}>
      */
     private function incomingLinks(string $teamId, string $key, array $labels): array
     {
@@ -120,7 +122,7 @@ final class ShowObjectFieldsController
         foreach (StandardObjectEnum::cases() as $other) {
             foreach ($other->links() as $link) {
                 if ($link['links_to'] === $key) {
-                    $incoming[] = ['object' => $other->value, 'field' => $link['name'], 'name' => $other->label(), 'icon' => null, 'is_standard' => true, 'custom_field' => null];
+                    $incoming[] = ['object' => $other->value, 'field' => $link['name'], 'name' => $other->label(), 'icon' => null, 'is_standard' => true, 'custom_field' => null, 'junction_options' => []];
                 }
             }
         }
@@ -129,13 +131,20 @@ final class ShowObjectFieldsController
             $owner = $field->objectKey();
 
             if (array_key_exists($owner, $labels)) {
+                $farKey = FindCustomField::junctionTarget($field)->linkedObjectKey();
+
                 $incoming[] = [
                     'object' => $owner,
                     'field' => $field->getName()->toString(),
-                    'name' => $field->getInverseName()->toNullableString() ?? $labels[$owner],
+                    'name' => $field->getInverseName()->toNullableString() ?? $labels[$farKey ?? $owner] ?? $labels[$owner],
                     'icon' => $field->getInverseIcon()->toNullableString(),
                     'is_standard' => false,
                     'custom_field' => $field->toSummary(),
+                    'junction_options' => array_values(FindCustomField::junctionCandidates($field)->map(fn (CustomField $far): array => [
+                        'value' => $far->getId()->toString(),
+                        'label' => $far->getName()->toString().' → '.($labels[$far->linkedObjectKey() ?? ''] ?? __('An archived object')),
+                        'object' => $far->linkedObjectKey(),
+                    ])->all()),
                 ];
             }
         }

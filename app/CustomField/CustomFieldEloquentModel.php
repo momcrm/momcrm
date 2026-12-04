@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $id
  * @property string|null $inverse_icon
  * @property string|null $inverse_name
+ * @property string|null $junction_field_id
  * @property string $name
  * @property string|null $object_id
  * @property array<int, mixed> $options

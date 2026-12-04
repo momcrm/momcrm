@@ -132,3 +132,36 @@ it('finds what links to a ticket and to a project', function (): void {
     expect([$toTicket[0]['source'], $toTicket[0]['field'], $toTicket[0]['records'][0]['title']])->toBe(['Vehicles', 'Last service', 'Van'])
         ->and([$toProject[0]['source'], $toProject[0]['field'], $toProject[0]['records'][0]['title']])->toBe(['Companies', 'Programme', 'Acme']);
 });
+
+it('lists what a record is linked to through a junction object, in place of the records in between', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $team = ['team_id' => $teamId];
+    $acme = CustomerEloquentModel::factory()->create($team);
+    $other = CustomerEloquentModel::factory()->create($team);
+    $sam = ContactEloquentModel::factory()->create([...$team, 'customer_id' => $other->id, 'first_name' => 'Sam', 'last_name' => 'Lee']);
+    $kim = ContactEloquentModel::factory()->create([...$team, 'customer_id' => $other->id, 'first_name' => 'Kim', 'last_name' => 'Roe']);
+    $assignments = CustomObjectEloquentModel::factory()->create([...$team, 'name_plural' => 'Assignments']);
+    $driver = CustomFieldEloquentModel::factory()->forObject($assignments)->linkingTo(CustomFieldRelationEnum::Contact)->create(['name' => 'Driver', 'inverse_name' => 'Companies driven for']);
+    $company = CustomFieldEloquentModel::factory()->forObject($assignments)->linkingTo(CustomFieldRelationEnum::Customer)->create(['name' => 'Company', 'inverse_name' => 'Drivers', 'junction_field_id' => $driver->id]);
+    RecordEloquentModel::factory()->of($assignments)->create(['custom_fields' => [$company->id => $acme->id, $driver->id => $sam->id]]);
+    RecordEloquentModel::factory()->of($assignments)->create(['custom_fields' => [$company->id => $acme->id, $driver->id => $sam->id]]);
+    RecordEloquentModel::factory()->of($assignments)->create(['custom_fields' => [$company->id => $other->id, $driver->id => $kim->id]]);
+    RecordEloquentModel::factory()->of($assignments)->create(['custom_fields' => [$company->id => $acme->id]]);
+
+    expect(FindLinkedRecords::to($teamId, $owner->id, CustomFieldRelationEnum::Customer, $acme->id))->toBe([[
+        'key' => $company->id,
+        'record_id' => $acme->id,
+        'name' => 'Drivers',
+        'icon' => null,
+        'source' => 'Contacts',
+        'field' => 'via Assignments',
+        'count' => 1,
+        'records' => [['id' => $sam->id, 'title' => 'Sam Lee', 'url' => route('contacts.edit', $sam->id)]],
+    ]]);
+
+    $fromTheContact = FindLinkedRecords::to($teamId, $owner->id, CustomFieldRelationEnum::Contact, $sam->id);
+
+    expect($fromTheContact)->toHaveCount(1)
+        ->and($fromTheContact[0])->toMatchArray(['key' => $driver->id, 'name' => 'Companies driven for', 'source' => 'Assignments', 'field' => 'Driver', 'count' => 2]);
+});

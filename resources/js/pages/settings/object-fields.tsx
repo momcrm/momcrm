@@ -62,6 +62,7 @@ import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
 import { SubmitButton } from '@/components/submit-button';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     Dialog,
     DialogBody,
@@ -78,6 +79,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { hueStyle } from '@/lib/colors';
 import { cn } from '@/lib/utils';
 import {
@@ -168,6 +170,17 @@ type IncomingLink = {
     is_standard: boolean;
     /** The team's own link, which can be edited from this end too. */
     custom_field: CustomField | null;
+    /** The other links on the object the link is on, which this end could skip through to. */
+    junction_options: JunctionOption[];
+};
+
+/**
+ * A link a has-many end can skip through to, which makes the object in
+ * between a junction and the link many-to-many.
+ */
+type JunctionOption = Option & {
+    /** The object that link points at, unless it is archived. */
+    object: string | null;
 };
 
 /**
@@ -195,6 +208,8 @@ type Row = {
     typeIcon: LucideIcon;
     /** The team's own field behind the row, which can be edited here. */
     field: CustomField | null;
+    /** The links this end of a link could skip through to. */
+    junctionOptions: JunctionOption[];
 };
 
 type SortColumn = 'name' | 'app' | 'type';
@@ -349,6 +364,7 @@ export default function ObjectFields({
                     type: 'Belongs to',
                     typeIcon: ArrowUpRight,
                     field: null,
+                    junctionOptions: [],
                 };
             }),
         ...fields
@@ -368,15 +384,29 @@ export default function ObjectFields({
                     type: 'Belongs to',
                     typeIcon: ArrowUpRight,
                     field,
+                    junctionOptions: [],
                 };
             }),
         ...incomingLinks.map((link) => {
-            const other = objectByKey.get(link.object) ?? null;
+            const between = objectByKey.get(link.object) ?? null;
+            const far = link.junction_options.find(
+                (option) =>
+                    option.value === link.custom_field?.junction_field_id,
+            );
+            /** A link through a junction object lists what is on its far side. */
+            const other = far
+                ? (objectByKey.get(far.object ?? '') ?? between)
+                : between;
 
             return {
                 id: `from-${link.object}-${link.field}`,
                 name: link.name,
-                detail: detailFor(link.name, other),
+                detail:
+                    far && between
+                        ? [detailFor(link.name, other), `via ${between.label}`]
+                              .filter((part) => part !== null)
+                              .join(' ')
+                        : detailFor(link.name, other),
                 other,
                 icon: link.icon,
                 end: 'other' as const,
@@ -384,6 +414,7 @@ export default function ObjectFields({
                 type: 'Has many',
                 typeIcon: ArrowDownLeft,
                 field: link.custom_field,
+                junctionOptions: link.junction_options,
             };
         }),
     ];
@@ -402,6 +433,7 @@ export default function ObjectFields({
                 type: field.type,
                 typeIcon: typeIcons[field.type] ?? Type,
                 field: null,
+                junctionOptions: [],
             })),
         ...fields
             .filter((field) => linkedObjectKey(field) === null)
@@ -422,6 +454,7 @@ export default function ObjectFields({
                     type,
                     typeIcon: typeIcons[type] ?? Type,
                     field,
+                    junctionOptions: [],
                 };
             }),
     ];
@@ -956,6 +989,7 @@ function FieldRow({
                     catalog={catalog}
                     field={field}
                     end={row.end}
+                    junctionOptions={row.junctionOptions}
                     onClose={() => setEditing(false)}
                 />
             )}
@@ -1289,6 +1323,7 @@ function FieldDialog({
     catalog,
     field,
     end = 'own',
+    junctionOptions = [],
     initialType = 'text',
     onClose,
 }: {
@@ -1304,6 +1339,8 @@ function FieldDialog({
     field?: CustomField;
     /** Which end of the link being edited this object has. */
     end?: LinkEnd;
+    /** The links this end of the link being edited could skip through to. */
+    junctionOptions?: JunctionOption[];
     /** The type a new field starts as. */
     initialType?: CustomFieldType;
     onClose: () => void;
@@ -1349,12 +1386,42 @@ function FieldDialog({
             : (catalog.find((object) => object.key !== here.key)?.key ??
                   MEMBER),
     );
+    /** The link on the object in between that this end skips through to, when it is a junction. */
+    const [junctionFieldId, setJunctionFieldId] = useState(
+        junctionOptions.find(
+            (option) => option.value === field?.junction_field_id,
+        )?.value ?? null,
+    );
     const [description, setDescription] = useState(field?.description ?? '');
     const [options, setOptions] = useState<DraftOption[]>(
         field?.options ?? [{ id: null, name: '', hue: null }],
     );
     const hasOptions =
         types.find((option) => option.value === type)?.has_options ?? false;
+
+    /**
+     * Says which link this end skips through to, if any. An end still named
+     * after what it listed until now is renamed after what it will list.
+     */
+    const chooseJunction = (next: string | null) => {
+        const listed = (junctionId: string | null) =>
+            catalog.find(
+                (object) =>
+                    object.key ===
+                    (junctionId === null
+                        ? destination
+                        : junctionOptions.find(
+                              (option) => option.value === junctionId,
+                          )?.object),
+            )?.label;
+        const renamed = listed(next);
+
+        if (renamed !== undefined && name.trim() === listed(junctionFieldId)) {
+            setName(renamed);
+        }
+
+        setJunctionFieldId(next);
+    };
 
     const isLink = type === 'relation';
     const other = catalog.find((object) => object.key === destination) ?? null;
@@ -1402,6 +1469,9 @@ function FieldDialog({
                   icon: otherIcon,
                   inverse_name: name.trim() || null,
                   inverse_icon: icon,
+                  ...(junctionOptions.length > 0
+                      ? { junction_field_id: junctionFieldId }
+                      : {}),
               };
 
     return (
@@ -1670,6 +1740,92 @@ function FieldDialog({
                                             </div>
                                         </FormField>
                                     )}
+
+                                    {end === 'other' &&
+                                        other &&
+                                        junctionOptions.length > 0 && (
+                                            <div className="space-y-3 rounded-lg border p-3">
+                                                <div className="flex items-start gap-2.5">
+                                                    <Checkbox
+                                                        id="field-junction"
+                                                        checked={
+                                                            junctionFieldId !==
+                                                            null
+                                                        }
+                                                        onCheckedChange={(
+                                                            checked,
+                                                        ) =>
+                                                            chooseJunction(
+                                                                checked === true
+                                                                    ? (junctionOptions[0]
+                                                                          ?.value ??
+                                                                          null)
+                                                                    : null,
+                                                            )
+                                                        }
+                                                        className="mt-0.5"
+                                                    />
+                                                    <div className="grid gap-0.5">
+                                                        <Label
+                                                            htmlFor="field-junction"
+                                                            className="text-sm font-medium"
+                                                        >
+                                                            {other.label} is a
+                                                            junction object
+                                                        </Label>
+                                                        <p className="text-sm text-muted-foreground">
+                                                            Makes a many-to-many
+                                                            link: each record
+                                                            here lists what its{' '}
+                                                            {other.label.toLowerCase()}{' '}
+                                                            link on to, in place
+                                                            of the{' '}
+                                                            {other.label.toLowerCase()}{' '}
+                                                            themselves.
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                {junctionFieldId !== null && (
+                                                    <FormField
+                                                        id="field-junction-target"
+                                                        label={`Target link on ${other.label}`}
+                                                        error={
+                                                            errors.junction_field_id
+                                                        }
+                                                    >
+                                                        <NativeSelect
+                                                            id="field-junction-target"
+                                                            value={
+                                                                junctionFieldId
+                                                            }
+                                                            onChange={(event) =>
+                                                                chooseJunction(
+                                                                    event.target
+                                                                        .value,
+                                                                )
+                                                            }
+                                                        >
+                                                            {junctionOptions.map(
+                                                                (option) => (
+                                                                    <option
+                                                                        key={
+                                                                            option.value
+                                                                        }
+                                                                        value={
+                                                                            option.value
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            option.label
+                                                                        }
+                                                                    </option>
+                                                                ),
+                                                            )}
+                                                        </NativeSelect>
+                                                    </FormField>
+                                                )}
+                                            </div>
+                                        )}
 
                                     {hasOptions && (
                                         <OptionsEditor

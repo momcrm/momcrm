@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Contact\ContactEloquentModel;
+use App\Customer\CustomerEloquentModel;
 use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldRelationEnum;
 use App\CustomObject\CustomObjectEloquentModel;
@@ -41,6 +43,20 @@ it("lists the records of the custom object a link is on, and not another object'
     actingAs($owner)
         ->getJson(route('custom-fields.holders', $field->id))
         ->assertExactJson(['records' => [['value' => $van->id, 'label' => 'Van']]]);
+});
+
+it('lists what the far link points at when the link is on a junction object', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $assignments = CustomObjectEloquentModel::factory()->create(['team_id' => $teamId]);
+    $driver = CustomFieldEloquentModel::factory()->forObject($assignments)->linkingTo(CustomFieldRelationEnum::Contact)->create();
+    $company = CustomFieldEloquentModel::factory()->forObject($assignments)->linkingTo(CustomFieldRelationEnum::Customer)->create(['junction_field_id' => $driver->id]);
+    $sam = ContactEloquentModel::factory()->create(['team_id' => $teamId, 'customer_id' => CustomerEloquentModel::factory()->create(['team_id' => $teamId])->id, 'first_name' => 'Sam', 'last_name' => 'Lee']);
+    RecordEloquentModel::factory()->of($assignments)->create(['name' => 'Sam at Acme']);
+
+    actingAs($owner)
+        ->getJson(route('custom-fields.holders', ['customField' => $company->id, 'search' => 'sam']))
+        ->assertExactJson(['records' => [['value' => $sam->id, 'label' => 'Sam Lee']]]);
 });
 
 it("is not found for a field that is not a link, is archived or is another team's", function (): void {
