@@ -531,18 +531,14 @@ export default function ObjectFields({
                                     move(field, direction, linkRows)
                                 }
                             />
-                            <div className="flex justify-end pt-2">
-                                <button
-                                    type="button"
+                            <div className="flex justify-end pt-3">
+                                <Button
+                                    size="sm"
                                     onClick={() => setAdding('relation')}
-                                    className={cn(quietButtonClass, 'h-6')}
                                 >
-                                    <Plus
-                                        className="size-3.5"
-                                        strokeWidth={1.6}
-                                    />
+                                    <Plus />
                                     Add link
-                                </button>
+                                </Button>
                             </div>
                         </section>
 
@@ -561,18 +557,14 @@ export default function ObjectFields({
                                     move(field, direction, fieldRows)
                                 }
                             />
-                            <div className="flex justify-end pt-2">
-                                <button
-                                    type="button"
+                            <div className="flex justify-end pt-3">
+                                <Button
+                                    size="sm"
                                     onClick={() => setAdding('pick')}
-                                    className={cn(quietButtonClass, 'h-6')}
                                 >
-                                    <Plus
-                                        className="size-3.5"
-                                        strokeWidth={1.6}
-                                    />
+                                    <Plus />
                                     Add field
-                                </button>
+                                </Button>
                             </div>
                         </section>
                     </>

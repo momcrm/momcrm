@@ -14,7 +14,6 @@ import {
 import { ClockControl } from '@/components/attendance/clock-control';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { useCommandPalette } from '@/components/command-palette';
-import { HeaderActionsSlot } from '@/components/header-actions';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -146,8 +145,7 @@ function AccountMenu() {
 
 /**
  * The bar above every page: where you are on the left, and search, create
- * and your account on the right. A page can put its main action before the
- * search (`HeaderActions`).
+ * and your account on the right.
  */
 export function AppSidebarHeader({
     breadcrumbs = [],
@@ -168,7 +166,6 @@ export function AppSidebarHeader({
             </div>
 
             <div className="ml-auto flex items-center gap-2">
-                <HeaderActionsSlot />
                 <button
                     type="button"
                     onClick={openPalette}
