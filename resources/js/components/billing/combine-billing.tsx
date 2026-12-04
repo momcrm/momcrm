@@ -1,16 +1,26 @@
 import { router } from '@inertiajs/react';
-import { ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+    ExternalLink,
+    FileText,
+    Inbox,
+    Pencil,
+    Plus,
+    Trash2,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import BillingDone from '@/components/billing/billing-done';
-import { thisMonth } from '@/components/billing/billing-lines';
-import Stepper from '@/components/billing/stepper';
+import {
+    KindBadge,
+    thisMonth,
+    TickList,
+    TickRow,
+} from '@/components/billing/billing-lines';
+import BillingPanel, { BillingEmpty } from '@/components/billing/billing-panel';
 import ChargeDialog from '@/components/charges/charge-dialog';
 import InputError from '@/components/input-error';
 import { useInvoiceDialog } from '@/components/invoices/invoice-dialog';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { formatCents } from '@/lib/money';
 import { destroy } from '@/routes/charges';
@@ -113,150 +123,187 @@ export default function CombineBilling({
             },
         });
 
+    const toggleOne = (id: string, isOn: boolean) =>
+        setTicked((current) => {
+            const next = new Set(current);
+
+            if (isOn) {
+                next.add(id);
+            } else {
+                next.delete(id);
+            }
+
+            return next;
+        });
+
+    const addLine = canCharge && (
+        <Button variant="outline" onClick={() => setEditing('new')}>
+            <Plus />
+            Add line
+        </Button>
+    );
+
     return (
-        <div>
-            <Stepper steps={STEPS} current={step} />
-
-            {step === 1 && (
-                <div className="space-y-4">
-                    {waiting.length === 0 ? (
-                        <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-                            Nothing is waiting to be invoiced. Add lines with
-                            Single Service Billing or Product Billing, or by
-                            hand.
-                        </p>
-                    ) : (
-                        <>
-                            <ul className="divide-y rounded-lg border bg-card">
-                                {waiting.map((charge) => (
-                                    <li
-                                        key={charge.id}
-                                        className="flex items-center gap-3 px-3 py-2 text-sm"
+        <>
+            {step === 2 && invoiceId ? (
+                <BillingPanel steps={STEPS} current={2}>
+                    <BillingDone
+                        title="The invoice was created."
+                        actions={
+                            <>
+                                <Button onClick={() => openInvoice(invoiceId)}>
+                                    <ExternalLink />
+                                    Invoice details
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    onClick={() => {
+                                        setInvoiceId(null);
+                                        setStep(1);
+                                    }}
+                                >
+                                    Back to waiting lines
+                                </Button>
+                            </>
+                        }
+                    >
+                        It is a draft. Open it to check it, then send it.
+                    </BillingDone>
+                </BillingPanel>
+            ) : (
+                <BillingPanel
+                    steps={STEPS}
+                    current={1}
+                    actions={
+                        waiting.length > 0 && (
+                            <>
+                                {addLine}
+                                {canInvoice && (
+                                    <Button
+                                        disabled={
+                                            processing || picked.length === 0
+                                        }
+                                        onClick={create}
                                     >
-                                        <Checkbox
-                                            id={`waiting-${charge.id}`}
-                                            checked={ticked.has(charge.id)}
-                                            onCheckedChange={(isOn) =>
-                                                setTicked((current) => {
-                                                    const next = new Set(
-                                                        current,
-                                                    );
-
-                                                    if (isOn === true) {
-                                                        next.add(charge.id);
-                                                    } else {
-                                                        next.delete(charge.id);
-                                                    }
-
-                                                    return next;
-                                                })
-                                            }
-                                        />
-                                        <Label
-                                            htmlFor={`waiting-${charge.id}`}
-                                            className="min-w-0 flex-1 font-normal"
-                                        >
-                                            <span className="block truncate">
+                                        {processing ? (
+                                            <Spinner />
+                                        ) : (
+                                            <FileText />
+                                        )}
+                                        Create invoice
+                                    </Button>
+                                )}
+                            </>
+                        )
+                    }
+                >
+                    <div className="space-y-3">
+                        {waiting.length === 0 ? (
+                            <BillingEmpty
+                                icon={Inbox}
+                                title="Nothing is waiting"
+                                action={addLine}
+                            >
+                                Add lines with Single Service Billing or Product
+                                Billing, or by hand.
+                            </BillingEmpty>
+                        ) : (
+                            <TickList
+                                id="waiting"
+                                label="Waiting lines"
+                                count={waiting.length}
+                                tickedCount={picked.length}
+                                onToggleAll={(isOn) =>
+                                    setTicked(
+                                        isOn
+                                            ? new Set(
+                                                  waiting.map(
+                                                      (charge) => charge.id,
+                                                  ),
+                                              )
+                                            : new Set(),
+                                    )
+                                }
+                                footer={
+                                    <>
+                                        <span>Total before tax</span>
+                                        <span className="text-sm font-semibold text-foreground tabular-nums">
+                                            {formatCents(total, currency)}
+                                        </span>
+                                    </>
+                                }
+                            >
+                                {waiting.map((charge) => (
+                                    <TickRow
+                                        key={charge.id}
+                                        id={`waiting-${charge.id}`}
+                                        isTicked={ticked.has(charge.id)}
+                                        onToggle={(isOn) =>
+                                            toggleOne(charge.id, isOn)
+                                        }
+                                        title={
+                                            <>
                                                 {charge.description}
                                                 {charge.quantity > 1 &&
                                                     ` × ${charge.quantity}`}
-                                            </span>
-                                            <span className="text-xs text-muted-foreground">
-                                                {charge.service_id
-                                                    ? 'Service period'
-                                                    : charge.product_id
-                                                      ? 'Product'
-                                                      : 'One-off charge'}
-                                                {charge.charged_on &&
-                                                    ` · ${dateFormatter.format(new Date(charge.charged_on))}`}
-                                            </span>
-                                        </Label>
-                                        <span className="tabular-nums">
-                                            {formatCents(
-                                                charge.total_in_cents,
-                                                charge.currency,
-                                            )}
-                                        </span>
-                                        {canCharge && (
-                                            <>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon-sm"
-                                                    aria-label={`Edit ${charge.description}`}
-                                                    onClick={() =>
-                                                        setEditing(charge)
-                                                    }
-                                                >
-                                                    <Pencil />
-                                                </Button>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="icon-sm"
-                                                    aria-label={`Delete ${charge.description}`}
-                                                    onClick={() =>
-                                                        remove(charge)
-                                                    }
-                                                >
-                                                    <Trash2 />
-                                                </Button>
                                             </>
+                                        }
+                                        detail={
+                                            <>
+                                                <KindBadge
+                                                    kind={
+                                                        charge.service_id
+                                                            ? 'Service period'
+                                                            : charge.product_id
+                                                              ? 'Product'
+                                                              : 'One-off charge'
+                                                    }
+                                                />
+                                                {charge.charged_on &&
+                                                    dateFormatter.format(
+                                                        new Date(
+                                                            charge.charged_on,
+                                                        ),
+                                                    )}
+                                            </>
+                                        }
+                                        amount={formatCents(
+                                            charge.total_in_cents,
+                                            charge.currency,
                                         )}
-                                    </li>
+                                        actions={
+                                            canCharge && (
+                                                <span className="flex">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon-sm"
+                                                        aria-label={`Edit ${charge.description}`}
+                                                        onClick={() =>
+                                                            setEditing(charge)
+                                                        }
+                                                    >
+                                                        <Pencil />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon-sm"
+                                                        aria-label={`Delete ${charge.description}`}
+                                                        onClick={() =>
+                                                            remove(charge)
+                                                        }
+                                                    >
+                                                        <Trash2 />
+                                                    </Button>
+                                                </span>
+                                            )
+                                        }
+                                    />
                                 ))}
-                            </ul>
-                            <p className="text-sm text-muted-foreground">
-                                {picked.length} of {waiting.length} lines ·{' '}
-                                {formatCents(total, currency)} before tax
-                            </p>
-                        </>
-                    )}
-                    <InputError message={error} />
-                    <div className="flex flex-wrap gap-2">
-                        {canInvoice && waiting.length > 0 && (
-                            <Button
-                                disabled={processing || picked.length === 0}
-                                onClick={create}
-                            >
-                                {processing && <Spinner />}
-                                Create invoice
-                            </Button>
+                            </TickList>
                         )}
-                        {canCharge && (
-                            <Button
-                                variant="outline"
-                                onClick={() => setEditing('new')}
-                            >
-                                <Plus />
-                                Add line
-                            </Button>
-                        )}
+                        <InputError message={error} />
                     </div>
-                </div>
-            )}
-
-            {step === 2 && invoiceId && (
-                <BillingDone
-                    title="The invoice was created."
-                    actions={
-                        <>
-                            <Button onClick={() => openInvoice(invoiceId)}>
-                                <ExternalLink />
-                                Invoice details
-                            </Button>
-                            <Button
-                                variant="outline"
-                                onClick={() => {
-                                    setInvoiceId(null);
-                                    setStep(1);
-                                }}
-                            >
-                                Back to waiting lines
-                            </Button>
-                        </>
-                    }
-                >
-                    It is a draft. Open it to check it, then send it.
-                </BillingDone>
+                </BillingPanel>
             )}
 
             <ChargeDialog
@@ -274,6 +321,6 @@ export default function CombineBilling({
                 products={products}
                 charge={editing && editing !== 'new' ? editing : undefined}
             />
-        </div>
+        </>
     );
 }
