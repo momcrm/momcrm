@@ -6,6 +6,8 @@ namespace App\Service;
 
 use App\AccessRule\AccessResourceEnum;
 use App\AccessRule\Engine\AccessAbilities;
+use App\ArticleLink\Actions\FindArticleLink;
+use App\ArticleLink\ArticleLinkTargetEnum;
 use App\Contact\Actions\FindContact;
 use App\Customer\Actions\FindCustomer;
 use App\Customer\Customer;
@@ -22,8 +24,8 @@ use Illuminate\Http\Request;
 /**
  * A service opened on its own page, as Amphora opens a company service: the
  * record each section works on, and the header and nav every section shares
- * (its name, customer, status, what you may do and how many invoice lines
- * and linked records it has).
+ * (its name, customer, status, what you may do and how many invoice lines,
+ * linked records and attached articles it has).
  */
 final readonly class ServiceWorkspace
 {
@@ -72,7 +74,7 @@ final readonly class ServiceWorkspace
                 'contact' => $contact->isNull() ? null : ['id' => $contact->getId()->toString(), 'name' => $contact->getFullName()],
                 'can' => AccessAbilities::for($request->user(), AccessResourceEnum::Service, $this->service),
                 'counts' => [
-                    'linked' => array_sum(array_column($this->linkedRecords(), 'count')),
+                    'linked' => array_sum(array_column($this->linkedRecords(), 'count')) + count($this->articles()),
                     'invoices' => InvoiceItemEloquentModel::query()
                         ->withoutGlobalScope(CurrentTeamScope::class)
                         ->where(InvoiceItemServiceId::getDatabaseTableColumnName(), $this->serviceId())
@@ -90,5 +92,15 @@ final readonly class ServiceWorkspace
     public function linkedRecords(): array
     {
         return FindLinkedRecords::to($this->teamId, $this->userId, CustomFieldRelationEnum::Service, $this->serviceId());
+    }
+
+    /**
+     * The knowledge base articles attached to the service that the person may read.
+     *
+     * @return list<array{link_id: string, id: string, title: string, summary: ?string, status: string, classification: string, is_archived: bool}>
+     */
+    public function articles(): array
+    {
+        return FindArticleLink::articlesFor(ArticleLinkTargetEnum::Service, $this->serviceId(), $this->teamId, $this->userId);
     }
 }

@@ -11,8 +11,9 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The tickets, assets, contracts and other records that point at a service
- * through record-link custom fields.
+ * What is linked to a service, as on a ticket: the knowledge base articles
+ * attached to it, then the tickets, assets, contracts and other records that
+ * point at it through record-link custom fields.
  */
 final class ListServiceLinkedRecordsController
 {
@@ -25,6 +26,7 @@ final class ListServiceLinkedRecordsController
 
         return Inertia::render('services/workspace/linked', [
             ...$workspace->props($request),
+            'articles' => $workspace->articles(),
             'linkedRecords' => $workspace->linkedRecords(),
         ]);
     }

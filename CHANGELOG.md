@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A company's Services tab is a table, like the Services page: rate, quantity, rental, status, auto-renew, next invoice, location and last update for each service. Clicking a row opens the service.
 - A company's Billing tab is redesigned. The four ways to bill are cards that say what each does, with a count of waiting lines on Combine Invoice Items. Each one is worked in a single card: its steps along the top, and Back, the next step and what will be billed along the bottom. Lists of services and lines have a tick for all of them and a total.
 - An article written for a company names the company in its breadcrumbs, linking to the company's Articles tab. The article's edit and history pages do too.
+- A service's articles are on its Linked tab, as on a ticket: attached articles first, then the records that link to it. They count towards the tab's number and are no longer on the Overview.
 - Once Railway or Coolify is connected for one-click updates, the Update dialog shows just that update. The other ways to install MomCRM and the steps to update by hand are left out. A new major version still shows that host's steps to do by hand.
 
 ### Fixed
