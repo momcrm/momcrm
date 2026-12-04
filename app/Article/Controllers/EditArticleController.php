@@ -10,6 +10,8 @@ use App\Article\ArticleVisibility;
 use App\Article\Exceptions\CouldNotFindArticle;
 use App\ArticleCategory\Actions\FindArticleCategory;
 use App\Customer\Actions\FindCustomer;
+use App\CustomField\CustomFieldRelationLabels;
+use App\CustomField\CustomFieldTargetEnum;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -37,6 +39,7 @@ final class EditArticleController
             'categories' => FindArticleCategory::listForTeam($teamId)->toSummaries(),
             'customers' => FindCustomer::optionsForTeam($teamId),
             'classifications' => ArticleClassificationEnum::optionsFor(ArticleVisibility::roleOf($teamId, $userId)),
+            'customFieldLabels' => CustomFieldRelationLabels::for($teamId, CustomFieldTargetEnum::Article, $found->getCustomFields()->toValues()),
         ]);
     }
 }

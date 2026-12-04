@@ -20,6 +20,9 @@ use App\Article\Properties\Status;
 use App\Article\Properties\Summary;
 use App\Article\Properties\Title;
 use App\Choice\LabelTargetEnum;
+use App\CustomField\CustomFieldTargetEnum;
+use App\CustomField\CustomFieldValueRules;
+use App\CustomField\Properties\CustomFieldValues;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
@@ -29,7 +32,8 @@ use Inertia\Inertia;
 /**
  * Saves the editor: title, summary, body, classification and whether the
  * article is published, with a note on what changed and whether it is a
- * major change once it has been published. Stays on the editor.
+ * major change once it has been published. The team's own fields are saved
+ * with it, and are not part of a version. Stays on the editor.
  */
 final class UpdateArticleFormRequest extends FormRequest
 {
@@ -66,7 +70,10 @@ final class UpdateArticleFormRequest extends FormRequest
      */
     public function rules(): array
     {
-        return ArticleValidationRules::forUpdate($this, $this->article->getTeamId()->toString(), (string) $this->user()?->id, $this->article->getId()->toString());
+        return [
+            ...ArticleValidationRules::forUpdate($this, $this->article->getTeamId()->toString(), (string) $this->user()?->id, $this->article->getId()->toString()),
+            ...CustomFieldValueRules::for($this->article->getTeamId()->toString(), CustomFieldTargetEnum::Article, $this->article->getCustomFields()),
+        ];
     }
 
     /**
@@ -75,6 +82,14 @@ final class UpdateArticleFormRequest extends FormRequest
     public function messages(): array
     {
         return ArticleValidationRules::messages();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return CustomFieldValueRules::attributes($this->article->getTeamId()->toString(), CustomFieldTargetEnum::Article);
     }
 
     public function process(): RedirectResponse
@@ -90,7 +105,13 @@ final class UpdateArticleFormRequest extends FormRequest
                 ->setChangeNote($this->string(ChangeNote::getNameForValidation())->trim()->toString() ?: null)
                 ->setCategoryId($this->input(CategoryId::getNameForValidation()) ?: null)
                 ->setCustomerId($this->input(CustomerId::getNameForValidation()) ?: null)
-                ->setNextReviewOn($this->input(NextReviewOn::getNameForValidation()) ?: null),
+                ->setNextReviewOn($this->input(NextReviewOn::getNameForValidation()) ?: null)
+                ->setCustomFields(CustomFieldValueRules::merge(
+                    $this->article->getTeamId()->toString(),
+                    CustomFieldTargetEnum::Article,
+                    $this->article->getCustomFields(),
+                    $this->validated()[CustomFieldValues::getNameForValidation()] ?? [],
+                )),
             $this->user()?->id,
             $this->boolean('is_major'),
         );

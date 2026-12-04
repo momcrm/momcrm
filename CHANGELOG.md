@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A record link can point at more than one kind of record: a ticket's "About" can be a company, a contact or one of your own objects. Add another destination when creating a "Belongs to" link in Settings → Objects; each kind gets its own field at the other end, with its own name and icon. The picker on a record searches every kind and says which each result is.
 - Settings → Objects has a diagram of the team's data model: a card for each object, built in or your own, with the fields that link to another object and a line to it. Drag to move around and scroll to zoom. Open it with Visualise, or the button on the picture at the top of the page.
 - A company's Articles tab has a ⋯ menu on each row to edit or delete the article. Deleting from there stays on the tab.
+- Articles are an object in Settings → Objects, like tickets and companies. Add your own fields to articles: they are filled in under More details in the article editor, shown in the article's Details, and are not part of a version. A record link can point at an article, and an article's page lists the records that link to it under Linked records. Pickers only offer articles your role may read, and leave out archived ones.
 
 ### Changed
 

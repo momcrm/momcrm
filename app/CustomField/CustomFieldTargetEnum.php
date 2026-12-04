@@ -26,6 +26,7 @@ enum CustomFieldTargetEnum: string
     case Contract = 'contract';
     case Invoice = 'invoice';
     case Milestone = 'milestone';
+    case Article = 'article';
     case Record = 'record';
 
     /**
@@ -36,7 +37,7 @@ enum CustomFieldTargetEnum: string
      */
     public static function builtIn(): array
     {
-        return [self::Ticket, self::Customer, self::Contact, self::Project, self::Asset, self::Location, self::Service, self::Contract, self::Invoice, self::Milestone];
+        return [self::Ticket, self::Customer, self::Contact, self::Project, self::Asset, self::Location, self::Service, self::Contract, self::Invoice, self::Milestone, self::Article];
     }
 
     public function label(): string
