@@ -15,8 +15,6 @@ import type { AppLayoutProps } from '@/types';
 export default function AppSidebarLayout({
     children,
     breadcrumbs = [],
-    title,
-    titleIcon,
 }: AppLayoutProps) {
     return (
         <AppShell variant="sidebar">
@@ -33,8 +31,6 @@ export default function AppSidebarLayout({
                                     <HeaderActionsProvider>
                                         <AppSidebarHeader
                                             breadcrumbs={breadcrumbs}
-                                            title={title}
-                                            titleIcon={titleIcon}
                                         />
                                         <SuspendedTeamBanner />
                                         <SampleDataBanner />

@@ -125,8 +125,6 @@ export default function ObjectConfigureField({
             { title: object.label, href: objectPage(object.key) },
             { title: 'New field', href: newField(object.key) },
         ],
-        title: object.label,
-        titleIcon: { icon: object.icon, hue: object.hue },
         column: 'full',
     });
 

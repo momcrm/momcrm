@@ -51,7 +51,6 @@ import type {
     DraftOption,
 } from '@/components/custom-objects/field-parts';
 import FormField from '@/components/form-field';
-import { HeaderActions } from '@/components/header-actions';
 import HuePicker from '@/components/hue-picker';
 import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
@@ -128,8 +127,6 @@ type ObjectHeader = {
     hue: number | null;
     /** Built into the app, so it and its own fields cannot be changed. */
     is_standard: boolean;
-    /** The page that lists its records, if it has one. */
-    records_url: string | null;
 };
 
 type BuiltInField = {
@@ -298,8 +295,6 @@ export default function ObjectFields({
             { title: 'Objects', href: editObjects() },
             { title: object.label, href: objectPage(object.key) },
         ],
-        title: object.label,
-        titleIcon: { icon: object.icon, hue: object.hue },
         column: 'full',
     });
 
@@ -473,30 +468,6 @@ export default function ObjectFields({
             <Head title={`${object.label} · Data model`} />
 
             <h1 className="sr-only">{object.label}</h1>
-
-            <HeaderActions>
-                {object.records_url && (
-                    <Link
-                        href={object.records_url}
-                        className="hidden h-7 items-center gap-1 rounded-md px-2 text-[13px] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-foreground/[0.04] sm:inline-flex"
-                    >
-                        <ArrowUpRight className="size-3.5" strokeWidth={1.6} />
-                        See records
-                    </Link>
-                )}
-                {tab === 'fields' && (
-                    <Button
-                        size="sm"
-                        className="h-7 gap-1 px-2 text-[13px]"
-                        asChild
-                    >
-                        <Link href={newField(object.key)}>
-                            <Plus className="size-3.5!" />
-                            New field
-                        </Link>
-                    </Button>
-                )}
-            </HeaderActions>
 
             <div
                 role="tablist"
