@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldRelationEnum;
 use App\CustomField\CustomFieldTargetEnum;
+use App\CustomObject\CustomObjectEloquentModel;
 use App\User\UserEloquentModel;
 
 use function Pest\Laravel\actingAs;
@@ -132,4 +133,44 @@ it("rejects a name for a link's other end that is taken there, or is the link's 
         ->assertSessionHasErrors(['inverse_name' => 'Only links between objects have a field at the other end.']);
 
     actingAs($owner)->patch(route('custom-fields.update', $parent), ['name' => 'Branches', 'inverse_name' => 'Parent'])->assertSessionHasNoErrors();
+});
+
+it("makes a link's other end skip its junction object through another of the object's links, or stop", function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $assignments = CustomObjectEloquentModel::factory()->create(['team_id' => $teamId]);
+    $company = CustomFieldEloquentModel::factory()->forObject($assignments)->linkingTo(CustomFieldRelationEnum::Customer)->create();
+    $driver = CustomFieldEloquentModel::factory()->forObject($assignments)->linkingTo(CustomFieldRelationEnum::Contact)->create();
+
+    actingAs($owner)->patch(route('custom-fields.update', $company), ['junction_field_id' => $driver->id])->assertSessionHasNoErrors();
+
+    expect($company->fresh()?->junction_field_id)->toBe($driver->id);
+
+    actingAs($owner)->patch(route('custom-fields.update', $company), ['junction_field_id' => null])->assertSessionHasNoErrors();
+
+    expect($company->fresh()?->junction_field_id)->toBeNull();
+});
+
+it('rejects a link to skip through that is not another live link to a kind of record on the same custom object', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $assignments = CustomObjectEloquentModel::factory()->create(['team_id' => $teamId]);
+    $other = CustomObjectEloquentModel::factory()->create(['team_id' => $teamId, 'position' => 1]);
+    $company = CustomFieldEloquentModel::factory()->forObject($assignments)->linkingTo(CustomFieldRelationEnum::Customer)->create();
+    $onTickets = CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Customer)->create(['team_id' => $teamId]);
+    $candidates = [
+        'itself' => $company,
+        'a link on another object' => CustomFieldEloquentModel::factory()->forObject($other)->linkingTo(CustomFieldRelationEnum::Contact)->create(),
+        'a link to a team member' => CustomFieldEloquentModel::factory()->forObject($assignments)->linkingTo(CustomFieldRelationEnum::Member)->create(),
+        'an archived link' => CustomFieldEloquentModel::factory()->forObject($assignments)->linkingTo(CustomFieldRelationEnum::Contact)->archived()->create(),
+        'a text field' => CustomFieldEloquentModel::factory()->forObject($assignments)->create(),
+    ];
+
+    foreach ($candidates as $candidate) {
+        actingAs($owner)->patch(route('custom-fields.update', $company), ['junction_field_id' => $candidate->id])
+            ->assertSessionHasErrors(['junction_field_id' => 'Choose another link on the same object that points at a kind of record.']);
+    }
+
+    actingAs($owner)->patch(route('custom-fields.update', $onTickets), ['junction_field_id' => $company->id])
+        ->assertSessionHasErrors('junction_field_id');
 });

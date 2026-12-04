@@ -448,6 +448,8 @@ export type CustomField = {
      */
     inverse_name: string | null;
     inverse_icon: string | null;
+    /** Another link on the same object, which this link's other end skips through to. */
+    junction_field_id: string | null;
     name: string;
     /** A link's own icon, if it was given one. */
     icon: string | null;

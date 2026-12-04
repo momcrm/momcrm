@@ -13,8 +13,9 @@ use Illuminate\Http\Request;
 /**
  * The team's records a record-link field is on, matching a search: what can
  * be linked to a record from the other end of the link, such as the tickets
- * that could have this vehicle as their "Vehicle". Any member of the team
- * may look them up.
+ * that could have this vehicle as their "Vehicle". Through a junction
+ * object it is what the far link points at instead: the drivers a vehicle
+ * could be assigned. Any member of the team may look them up.
  */
 final class ListCustomFieldHoldersController
 {
@@ -30,9 +31,13 @@ final class ListCustomFieldHoldersController
             throw CouldNotFindCustomField::notFound();
         }
 
+        $search = $request->string('search')->trim()->toString();
+        $far = FindCustomField::junctionTarget($field);
+
         return response()->json([
-            'records' => CustomFieldRelationEnum::from($field->getTarget()->toEnum()->value)
-                ->search($teamId, $request->string('search')->trim()->toString(), objectId: $field->getObjectId()->toNullableString()),
+            'records' => $far->isNotNull()
+                ? $far->getRelation()->toEnum()->search($teamId, $search, objectId: $far->getRelationObjectId()->toNullableString())
+                : CustomFieldRelationEnum::from($field->getTarget()->toEnum()->value)->search($teamId, $search, objectId: $field->getObjectId()->toNullableString()),
         ]);
     }
 }

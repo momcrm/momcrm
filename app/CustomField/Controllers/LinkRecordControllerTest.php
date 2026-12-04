@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\AccessRule\AccessRuleEloquentModel;
 use App\Activity\ActivityEloquentModel;
 use App\Activity\ActivityTypeEnum;
+use App\Contact\ContactEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldRelationEnum;
@@ -130,4 +131,54 @@ it("rejects a record to link to that is not one of the team's of the linked kind
     actingAs($owner)
         ->putJson(route('custom-fields.link', $reseller->id), ['record' => $ticket->id, 'linked' => $ticket->id])
         ->assertJsonValidationErrors(['linked', 'attach']);
+});
+
+it('links two records through a junction object by adding the record in between, once, and unlinks them by deleting it', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $team = ['team_id' => $teamId];
+    $acme = CustomerEloquentModel::factory()->create([...$team, 'name' => 'Acme']);
+    $sam = ContactEloquentModel::factory()->create([...$team, 'customer_id' => $acme->id, 'first_name' => 'Sam', 'last_name' => 'Lee']);
+    $assignments = CustomObjectEloquentModel::factory()->create([...$team, 'name' => 'Assignment']);
+    $driver = CustomFieldEloquentModel::factory()->forObject($assignments)->linkingTo(CustomFieldRelationEnum::Contact)->create();
+    $company = CustomFieldEloquentModel::factory()->forObject($assignments)->linkingTo(CustomFieldRelationEnum::Customer)->create(['junction_field_id' => $driver->id]);
+    $link = ['record' => $sam->id, 'linked' => $acme->id, 'attach' => true];
+
+    actingAs($owner)->putJson(route('custom-fields.link', $company->id), $link)
+        ->assertOk()
+        ->assertJsonPath('group.count', 1)
+        ->assertJsonPath('group.records.0', ['id' => $sam->id, 'title' => 'Sam Lee', 'url' => route('contacts.edit', $sam->id)]);
+    actingAs($owner)->putJson(route('custom-fields.link', $company->id), $link)->assertOk();
+
+    $junction = RecordEloquentModel::query()->withoutGlobalScopes()->where('object_id', $assignments->id)->sole();
+
+    expect($junction)->name->toBe('Acme – Sam Lee')
+        ->custom_fields->toEqual([$company->id => $acme->id, $driver->id => $sam->id])
+        ->created_by_id->toBe($owner->id)
+        ->and(ActivityEloquentModel::query()->where('type', ActivityTypeEnum::RecordCreated->value)->where('subject_id', $junction->id)->exists())->toBeTrue();
+
+    actingAs($owner)->putJson(route('custom-fields.link', $company->id), [...$link, 'attach' => false])
+        ->assertOk()
+        ->assertJsonPath('group.count', 0);
+
+    expect(RecordEloquentModel::query()->withoutGlobalScopes()->where('object_id', $assignments->id)->exists())->toBeFalse();
+});
+
+it('needs leave to add and to delete records of the junction object, and a far record of the right kind', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $team = ['team_id' => $teamId];
+    $member = UserEloquentModel::factory()->inTeam($teamId)->create();
+    AccessRuleEloquentModel::factory()->deny()->create([...$team, 'resources' => ['record'], 'actions' => ['create', 'delete']]);
+    $acme = CustomerEloquentModel::factory()->create($team);
+    $sam = ContactEloquentModel::factory()->create([...$team, 'customer_id' => $acme->id]);
+    $assignments = CustomObjectEloquentModel::factory()->create($team);
+    $driver = CustomFieldEloquentModel::factory()->forObject($assignments)->linkingTo(CustomFieldRelationEnum::Contact)->create();
+    $company = CustomFieldEloquentModel::factory()->forObject($assignments)->linkingTo(CustomFieldRelationEnum::Customer)->create(['junction_field_id' => $driver->id]);
+
+    actingAs($member)->putJson(route('custom-fields.link', $company->id), ['record' => $sam->id, 'linked' => $acme->id, 'attach' => true])->assertForbidden();
+    actingAs($member)->putJson(route('custom-fields.link', $company->id), ['record' => $sam->id, 'linked' => $acme->id, 'attach' => false])->assertForbidden();
+    actingAs($owner)->putJson(route('custom-fields.link', $company->id), ['record' => $acme->id, 'linked' => $acme->id, 'attach' => true])->assertJsonValidationErrors('record');
+
+    expect(RecordEloquentModel::query()->withoutGlobalScopes()->where('object_id', $assignments->id)->exists())->toBeFalse();
 });
