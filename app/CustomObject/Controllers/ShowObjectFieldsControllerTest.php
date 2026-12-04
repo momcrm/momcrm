@@ -84,9 +84,9 @@ it('lists the other ends of the links that point at the object, each with its fi
             ->where('incomingLinks.2.custom_field.id', $keeper->id)
             ->where('incomingLinks.2.custom_field.is_archived', true)
             ->where('relationTypes', [['value' => 'belongs_to', 'label' => 'Belongs to'], ['value' => 'has_many', 'label' => 'Has many']])
-            ->has('catalog', 11)
+            ->has('catalog', 12)
             ->where('catalog.0', ['key' => 'ticket', 'label' => 'Tickets', 'icon' => 'ticket', 'hue' => null])
-            ->where('catalog.10', ['key' => $vehicles->id, 'label' => 'Vehicles', 'icon' => 'truck', 'hue' => 120]),
+            ->where('catalog.11', ['key' => $vehicles->id, 'label' => 'Vehicles', 'icon' => 'truck', 'hue' => 120]),
         );
 });
 
@@ -104,10 +104,10 @@ it("offers the other links on a junction object for a link's end to skip through
     actingAs($owner)
         ->get(route('custom-objects.fields', 'customer'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('incomingLinks.4.custom_field.id', $company->id)
-            ->where('incomingLinks.4.name', 'Contacts')
-            ->where('incomingLinks.4.custom_field.junction_field_id', $driver->id)
-            ->where('incomingLinks.4.junction_options', [['value' => $driver->id, 'label' => 'Driver → Contacts', 'object' => 'contact']]),
+            ->where('incomingLinks.5.custom_field.id', $company->id)
+            ->where('incomingLinks.5.name', 'Contacts')
+            ->where('incomingLinks.5.custom_field.junction_field_id', $driver->id)
+            ->where('incomingLinks.5.junction_options', [['value' => $driver->id, 'label' => 'Driver → Contacts', 'object' => 'contact']]),
         );
 });
 

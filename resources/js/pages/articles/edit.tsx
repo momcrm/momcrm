@@ -14,6 +14,11 @@ import {
 import CategorySelect from '@/components/articles/category-select';
 import { countWords, readingMinutes } from '@/components/articles/reading-time';
 import RichTextEditor from '@/components/articles/rich-text-editor';
+import {
+    pickCustomFieldValues,
+    useCustomFields,
+} from '@/components/custom-fields/custom-field-input';
+import CustomFieldsFormFields from '@/components/custom-fields/custom-fields-form';
 import FormField from '@/components/form-field';
 import InputError from '@/components/input-error';
 import { LabelField } from '@/components/labels';
@@ -74,6 +79,7 @@ export default function ArticleEdit({
         }),
     });
 
+    const customFields = useCustomFields('article');
     const form = useForm({
         title: article.title,
         summary: article.summary ?? '',
@@ -83,6 +89,10 @@ export default function ArticleEdit({
         customer_id: article.customer_id ?? '',
         label_ids: article.labels.map((label) => label.id),
         next_review_on: article.next_review_on ?? '',
+        custom_fields: pickCustomFieldValues(
+            customFields,
+            article.custom_fields,
+        ),
     });
     const [saved, setSaved] = useState(form.data);
     const [changeNote, setChangeNote] = useState('');
@@ -460,6 +470,24 @@ export default function ArticleEdit({
                                 />
                             </div>
                         </SidePanel>
+
+                        {customFields.length > 0 && (
+                            <SidePanel title="More details">
+                                <div className="space-y-4 px-4 pb-4">
+                                    <CustomFieldsFormFields
+                                        target="article"
+                                        values={form.data.custom_fields}
+                                        onChange={(values) =>
+                                            form.setData(
+                                                'custom_fields',
+                                                values,
+                                            )
+                                        }
+                                        errors={form.errors}
+                                    />
+                                </div>
+                            </SidePanel>
+                        )}
                     </ArticleSidebar>
                 </div>
 

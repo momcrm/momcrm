@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\CustomObject;
 
+use App\Article\Article;
+use App\Article\ArticleEloquentModel;
+use App\Article\ArticleVisibility;
 use App\Asset\Asset;
 use App\Asset\AssetEloquentModel;
 use App\Contact\Contact;
@@ -53,6 +56,7 @@ enum StandardObjectEnum: string
     case Contract = 'contract';
     case Invoice = 'invoice';
     case Milestone = 'milestone';
+    case Article = 'article';
 
     /**
      * What several of its records are called.
@@ -70,6 +74,7 @@ enum StandardObjectEnum: string
             self::Contract => 'Contracts',
             self::Invoice => 'Invoices',
             self::Milestone => 'Milestones',
+            self::Article => 'Articles',
         };
     }
 
@@ -89,6 +94,7 @@ enum StandardObjectEnum: string
             self::Contract => 'contract',
             self::Invoice => 'invoice',
             self::Milestone => 'milestone',
+            self::Article => 'article',
         };
     }
 
@@ -108,6 +114,7 @@ enum StandardObjectEnum: string
             self::Contract => 'file',
             self::Invoice => 'receipt',
             self::Milestone => 'flag',
+            self::Article => 'book',
         };
     }
 
@@ -161,6 +168,10 @@ enum StandardObjectEnum: string
             self::Milestone => [
                 'Name' => 'Text', 'Project' => 'Project', 'Due date' => 'Date', 'Done' => 'Checkbox',
             ],
+            self::Article => [
+                'Title' => 'Text', 'Summary' => 'Long text', 'Body' => 'Long text', 'Status' => 'Choice', 'Classification' => 'Choice',
+                'Category' => 'Choice', 'Company' => 'Company', 'Labels' => 'Labels', 'Next review' => 'Date',
+            ],
         };
 
         $list = [];
@@ -186,6 +197,7 @@ enum StandardObjectEnum: string
             self::Project => route('projects.index'),
             self::Service => route('services.index'),
             self::Invoice => route('invoices.index'),
+            self::Article => route('articles.index'),
             self::Asset, self::Location, self::Contract, self::Milestone => null,
         };
     }
@@ -212,8 +224,9 @@ enum StandardObjectEnum: string
 
     /**
      * The team's records of this kind that the person may see. Tickets,
-     * projects and milestones obey project visibility, so nothing built on this reveals a
-     * members-only project.
+     * projects and milestones obey project visibility, so nothing built on
+     * this reveals a members-only project. Articles obey their
+     * classification, so nothing reveals one the person's role may not read.
      *
      * @return Builder<covariant Model>
      */
@@ -230,6 +243,7 @@ enum StandardObjectEnum: string
             self::Contract => ContractEloquentModel::query(),
             self::Invoice => InvoiceEloquentModel::query(),
             self::Milestone => MilestoneEloquentModel::query(),
+            self::Article => ArticleVisibility::apply(ArticleEloquentModel::query(), $teamId, $userId),
         };
 
         $query->withoutGlobalScopes()->where('team_id', $teamId);
@@ -263,6 +277,7 @@ enum StandardObjectEnum: string
             $record instanceof ContractEloquentModel => Contract::fromEloquentModel($record),
             $record instanceof InvoiceEloquentModel => Invoice::fromEloquentModel($record),
             $record instanceof MilestoneEloquentModel => Milestone::fromEloquentModel($record),
+            $record instanceof ArticleEloquentModel => Article::fromEloquentModel($record),
             default => throw new InvalidArgumentException("Not a record of a built-in object: {$this->value}."),
         };
     }
@@ -279,7 +294,7 @@ enum StandardObjectEnum: string
             self::Ticket => ['title'],
             self::Customer, self::Project, self::Asset, self::Location, self::Service, self::Milestone => ['name'],
             self::Contact => ['first_name', 'last_name'],
-            self::Contract => ['title'],
+            self::Contract, self::Article => ['title'],
             self::Invoice => [],
         };
 
@@ -314,6 +329,11 @@ enum StandardObjectEnum: string
             return;
         }
 
+        if ($this === self::Article) {
+            // An archived article keeps its links, but is not offered for new ones.
+            $query->whereNull('archived_at');
+        }
+
         foreach ($columns as $column) {
             $query->orderBy($column);
         }
@@ -333,7 +353,8 @@ enum StandardObjectEnum: string
             $record instanceof LocationEloquentModel,
             $record instanceof ServiceEloquentModel,
             $record instanceof MilestoneEloquentModel => $record->name,
-            $record instanceof ContractEloquentModel => $record->title,
+            $record instanceof ContractEloquentModel,
+            $record instanceof ArticleEloquentModel => $record->title,
             $record instanceof InvoiceEloquentModel => Invoice::fromEloquentModel($record)->getReference(),
             default => $this->label(),
         };
@@ -359,6 +380,7 @@ enum StandardObjectEnum: string
             self::Contract => route('customers.contracts', ['customer' => $record->getAttribute('customer_id'), 'contract' => $id]),
             self::Invoice => route('invoices.show', $id),
             self::Milestone => route('projects.show', $record->getAttribute('project_id')),
+            self::Article => route('articles.show', $id),
         };
     }
 }

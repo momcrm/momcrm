@@ -31,6 +31,7 @@ use App\Article\Properties\Title;
 use App\Article\Properties\UpdatedAt;
 use App\Article\Properties\VersionMajor;
 use App\Article\Properties\VersionMinor;
+use App\CustomField\Properties\CustomFieldValues;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Mom\Data\AbstractData;
@@ -72,6 +73,7 @@ final class Article extends AbstractData
         public EditedById $editedById,
         public VersionMajor $versionMajor,
         public VersionMinor $versionMinor,
+        public CustomFieldValues $customFields,
     ) {}
 
     public static function getFactory(): ArticleFactory
@@ -99,7 +101,7 @@ final class Article extends AbstractData
     /**
      * The fields the articles list shows.
      *
-     * @return array{id: string, title: string, summary: ?string, status: string, classification: string, version: ?string, category_id: ?string, customer_id: ?string, customer_name: ?string, labels: list<array{id: string, name: string, hue: ?int}>, next_review_on: ?string, last_reviewed_on: ?string, is_review_due: bool, author_name: ?string, published_at: ?string, updated_at: ?string, is_archived: bool}
+     * @return array{id: string, title: string, summary: ?string, status: string, classification: string, version: ?string, category_id: ?string, customer_id: ?string, customer_name: ?string, labels: list<array{id: string, name: string, hue: ?int}>, next_review_on: ?string, last_reviewed_on: ?string, is_review_due: bool, author_name: ?string, published_at: ?string, updated_at: ?string, is_archived: bool, custom_fields: array<string, mixed>}
      */
     public function toSummary(): array
     {
@@ -121,13 +123,14 @@ final class Article extends AbstractData
             'published_at' => $this->getPublishedAt()->toNullableISOString(),
             'updated_at' => $this->getUpdatedAt()->toNullableISOString(),
             'is_archived' => $this->isArchived(),
+            'custom_fields' => $this->getCustomFields()->toValues(),
         ];
     }
 
     /**
      * Everything the article's page and editor show.
      *
-     * @return array{id: string, title: string, summary: ?string, status: string, classification: string, version: ?string, category_id: ?string, customer_id: ?string, customer_name: ?string, labels: list<array{id: string, name: string, hue: ?int}>, next_review_on: ?string, last_reviewed_on: ?string, is_review_due: bool, author_name: ?string, published_at: ?string, updated_at: ?string, is_archived: bool, body: string, change_note: ?string, created_at: ?string}
+     * @return array{id: string, title: string, summary: ?string, status: string, classification: string, version: ?string, category_id: ?string, customer_id: ?string, customer_name: ?string, labels: list<array{id: string, name: string, hue: ?int}>, next_review_on: ?string, last_reviewed_on: ?string, is_review_due: bool, author_name: ?string, published_at: ?string, updated_at: ?string, is_archived: bool, custom_fields: array<string, mixed>, body: string, change_note: ?string, created_at: ?string}
      */
     public function toDetail(): array
     {
@@ -437,6 +440,18 @@ final class Article extends AbstractData
     public function setCustomerId(mixed $customerId): self
     {
         $this->customerId = new CustomerId($customerId instanceof AbstractValue ? $customerId->toValue() : $customerId);
+
+        return $this;
+    }
+
+    public function getCustomFields(): CustomFieldValues
+    {
+        return $this->customFields;
+    }
+
+    public function setCustomFields(mixed $customFields): self
+    {
+        $this->customFields = new CustomFieldValues($customFields instanceof AbstractValue ? $customFields->toValue() : $customFields);
 
         return $this;
     }

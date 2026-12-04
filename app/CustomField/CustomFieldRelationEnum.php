@@ -44,6 +44,7 @@ enum CustomFieldRelationEnum: string
     case Contract = 'contract';
     case Invoice = 'invoice';
     case Milestone = 'milestone';
+    case Article = 'article';
     case Record = 'record';
 
     public function label(): string

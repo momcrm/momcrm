@@ -31,6 +31,12 @@ import {
 import MarkReviewedDialog from '@/components/articles/mark-reviewed-dialog';
 import { readingMinutes } from '@/components/articles/reading-time';
 import ConfirmDelete from '@/components/confirm-delete';
+import { useCustomFields } from '@/components/custom-fields/custom-field-input';
+import {
+    CustomFieldValueView,
+    hasCustomFieldValue,
+} from '@/components/custom-fields/custom-fields-form';
+import LinkedRecords from '@/components/custom-fields/linked-records';
 import EmptyState from '@/components/empty-state';
 import { LabelChips } from '@/components/labels';
 import SoftBadge from '@/components/soft-badge';
@@ -53,7 +59,7 @@ import {
     restore,
 } from '@/routes/articles';
 import { articles as customerArticles } from '@/routes/customers';
-import type { Abilities, Article } from '@/types';
+import type { Abilities, Article, LinkedRecordGroup } from '@/types';
 
 type LinkedGroup = {
     kind: string;
@@ -84,18 +90,24 @@ export default function ArticleShow({
     article,
     categoryPath,
     linkedTo,
+    linkedRecords,
     can,
 }: {
     article: Article;
     categoryPath: string | null;
     /** The tickets, assets and services it is attached to, by kind. */
     linkedTo: LinkedGroup[];
+    /** What points at the article through record-link custom fields. */
+    linkedRecords: LinkedRecordGroup[];
     can: Abilities;
 }) {
     setLayoutProps({
         breadcrumbs: articleBreadcrumbs(article),
     });
 
+    const shownFields = useCustomFields('article').filter((field) =>
+        hasCustomFieldValue(field, article.custom_fields[field.id]),
+    );
     const getInitials = useInitials();
     const [isDeleting, setIsDeleting] = useState(false);
     const minutes = useMemo(
@@ -386,6 +398,20 @@ export default function ArticleShow({
                                         )}
                                     </Fact>
                                 )}
+                                {shownFields.map((field) => (
+                                    <Fact key={field.id} label={field.name}>
+                                        <span className="min-w-0 truncate">
+                                            <CustomFieldValueView
+                                                field={field}
+                                                value={
+                                                    article.custom_fields[
+                                                        field.id
+                                                    ]
+                                                }
+                                            />
+                                        </span>
+                                    </Fact>
+                                ))}
                             </dl>
                             {article.labels.length > 0 && (
                                 <div className="border-t px-4 py-3">
@@ -437,6 +463,8 @@ export default function ArticleShow({
                                 </div>
                             </SidePanel>
                         )}
+
+                        <LinkedRecords groups={linkedRecords} />
                     </ArticleSidebar>
                 </div>
             </div>

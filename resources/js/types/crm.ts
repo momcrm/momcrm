@@ -370,6 +370,7 @@ export type CustomFieldTarget =
     | 'contract'
     | 'invoice'
     | 'milestone'
+    | 'article'
     /** Records of a custom object; the field's `object_id` says which. */
     | 'record';
 
@@ -397,6 +398,7 @@ export type CustomFieldRelation =
     | 'contract'
     | 'invoice'
     | 'milestone'
+    | 'article'
     | 'record';
 
 /**
@@ -1285,6 +1287,7 @@ export type ArticleListItem = {
     published_at: string | null;
     updated_at: string | null;
     is_archived: boolean;
+    custom_fields: CustomFieldValues;
 };
 
 export type Article = ArticleListItem & {

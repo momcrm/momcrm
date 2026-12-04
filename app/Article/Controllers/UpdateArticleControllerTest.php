@@ -6,6 +6,9 @@ use App\Article\ArticleClassificationEnum;
 use App\Article\ArticleEloquentModel;
 use App\ArticleCategory\ArticleCategoryEloquentModel;
 use App\Choice\ChoiceEloquentModel;
+use App\CustomField\CustomFieldEloquentModel;
+use App\CustomField\CustomFieldRelationEnum;
+use App\CustomField\CustomFieldTargetEnum;
 use App\TeamUser\TeamRoleEnum;
 use App\User\UserEloquentModel;
 
@@ -119,4 +122,44 @@ it("won't file an article in another team's category", function (): void {
     actingAs($user)
         ->put(route('articles.update', $article->id), articleForm(['category_id' => ArticleCategoryEloquentModel::factory()->create()->id]))
         ->assertSessionHasErrors(['category_id' => 'Choose one of your categories.']);
+});
+
+it("saves the team's own fields, keeping the ones not sent, with no new version", function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $team = ['team_id' => $user->current_team_id];
+    $kept = CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Article)->create($team);
+    $set = CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Article)->create($team);
+    $article = ArticleEloquentModel::factory()->published()->create([
+        ...$team, 'version_major' => 1, 'title' => 'Reset a router', 'summary' => 'When the internet drops', 'body' => '<h2>Steps</h2><p>Hold <strong>reset</strong>.</p>',
+        'custom_fields' => [$kept->id => 'kept'],
+    ]);
+
+    actingAs($user)
+        ->put(route('articles.update', $article->id), articleForm(['status' => 'published', 'custom_fields' => [$set->id => 'new']]))
+        ->assertSessionDoesntHaveErrors();
+
+    expect($article->refresh())
+        ->custom_fields->toEqual([$kept->id => 'kept', $set->id => 'new'])
+        ->version_minor->toBe(0);
+});
+
+it("won't link an article to another article above the person's role", function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $team = ['team_id' => $owner->current_team_id];
+    $member = UserEloquentModel::factory()->inTeam($owner->current_team_id)->create();
+    $seeAlso = CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Article)->linkingTo(CustomFieldRelationEnum::Article)->create($team);
+    $article = ArticleEloquentModel::factory()->create($team);
+    $secret = ArticleEloquentModel::factory()->classified(ArticleClassificationEnum::Confidential)->create($team);
+
+    actingAs($member)
+        ->put(route('articles.update', $article->id), articleForm(['custom_fields' => [$seeAlso->id => $secret->id]]))
+        ->assertSessionHasErrors("custom_fields.{$seeAlso->id}");
+
+    expect($article->refresh()->custom_fields)->toBeNull();
+
+    actingAs($owner)
+        ->put(route('articles.update', $article->id), articleForm(['custom_fields' => [$seeAlso->id => $secret->id]]))
+        ->assertSessionDoesntHaveErrors();
+
+    expect($article->refresh()->custom_fields)->toEqual([$seeAlso->id => $secret->id]);
 });

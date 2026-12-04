@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Article\ArticleClassificationEnum;
+use App\Article\ArticleEloquentModel;
 use App\Asset\AssetEloquentModel;
 use App\Contact\ContactEloquentModel;
 use App\Contract\ContractEloquentModel;
@@ -173,6 +175,24 @@ it("offers a project's milestones only to those who can see the project", functi
 
     actingAs($owner)->getJson(route('custom-fields.records', $field->id))->assertExactJson(['records' => [['value' => $milestone->id, 'label' => 'Go live']]]);
     actingAs($outsider)->getJson(route('custom-fields.records', $field->id))->assertExactJson(['records' => []]);
+});
+
+it("offers articles by title: only the ones the person's role may read, and none that are archived", function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $team = ['team_id' => $owner->current_team_id];
+    $member = UserEloquentModel::factory()->inTeam($owner->current_team_id)->create();
+    $field = CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Article)->create($team);
+    $router = ArticleEloquentModel::factory()->create([...$team, 'title' => 'Reset a router']);
+    $payroll = ArticleEloquentModel::factory()->classified(ArticleClassificationEnum::Confidential)->create([...$team, 'title' => 'Payroll run']);
+    ArticleEloquentModel::factory()->archived()->create([...$team, 'title' => 'Reset a fax machine']);
+    ArticleEloquentModel::factory()->create(['title' => 'Reset a modem']);
+
+    actingAs($owner)->getJson(route('custom-fields.records', $field->id))
+        ->assertExactJson(['records' => [['value' => $payroll->id, 'label' => 'Payroll run'], ['value' => $router->id, 'label' => 'Reset a router']]]);
+    actingAs($owner)->getJson(route('custom-fields.records', ['customField' => $field->id, 'search' => 'reset']))
+        ->assertExactJson(['records' => [['value' => $router->id, 'label' => 'Reset a router']]]);
+    actingAs($member)->getJson(route('custom-fields.records', $field->id))
+        ->assertExactJson(['records' => [['value' => $router->id, 'label' => 'Reset a router']]]);
 });
 
 it('lists some of each kind of record a link to several kinds can point at, saying which kind each is', function (): void {

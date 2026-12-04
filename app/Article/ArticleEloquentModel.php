@@ -18,6 +18,7 @@ use App\AuditLog\Contracts\Auditable;
 use App\Choice\HasLabels;
 use App\Choice\LabelTargetEnum;
 use App\Customer\CustomerEloquentModel;
+use App\CustomField\Properties\CustomFieldValues;
 use App\Shared\Table;
 use App\Team\Scopes\CurrentTeamScope;
 use App\User\UserEloquentModel;
@@ -39,6 +40,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $change_note
  * @property string $classification
  * @property CarbonImmutable|null $created_at
+ * @property array<string, mixed>|null $custom_fields
  * @property string|null $edited_by_id
  * @property string $id
  * @property string|null $last_reviewed_on
@@ -147,6 +149,7 @@ final class ArticleEloquentModel extends Model implements Auditable
     {
         return [
             ArchivedAt::getDatabaseTableColumnName() => 'immutable_datetime',
+            CustomFieldValues::getDatabaseTableColumnName() => 'array',
             PublishedAt::getDatabaseTableColumnName() => 'immutable_datetime',
         ];
     }
