@@ -7,13 +7,15 @@ use App\User\UserEloquentModel;
 
 use function Pest\Laravel\actingAs;
 
-it('archives an object', function (): void {
+it('archives an object and returns to the list of objects', function (): void {
     $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
     $object = CustomObjectEloquentModel::factory()->create(['team_id' => $owner->current_team_id, 'name_plural' => 'Vehicles']);
 
     actingAs($owner)
+        ->from(route('custom-objects.fields', $object))
         ->post(route('custom-objects.archive', $object))
         ->assertSessionHasNoErrors()
+        ->assertRedirect(route('custom-objects.edit'))
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Vehicles archived.']);
 
     expect($object->fresh()->archived_at)->not->toBeNull();
