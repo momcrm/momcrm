@@ -287,15 +287,11 @@ export default function CustomObjects({
                         </div>
                     </div>
                 </div>
-                <div className="flex justify-end pt-2">
-                    <button
-                        type="button"
-                        onClick={() => setCreating(true)}
-                        className={cn(quietButtonClass, 'h-6')}
-                    >
-                        <Plus className="size-3.5" strokeWidth={1.6} />
+                <div className="flex justify-end pt-3">
+                    <Button size="sm" onClick={() => setCreating(true)}>
+                        <Plus />
                         Add object
-                    </button>
+                    </Button>
                 </div>
             </section>
 
