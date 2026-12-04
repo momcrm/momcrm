@@ -52,6 +52,8 @@ import type {
 } from '@/components/custom-objects/field-parts';
 import FormField from '@/components/form-field';
 import HuePicker from '@/components/hue-picker';
+import { NewFieldDialog } from '@/components/custom-objects/new-field-dialog';
+import type { LinkPreview } from '@/components/custom-objects/new-field-dialog';
 import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
 import { SubmitButton } from '@/components/submit-button';
@@ -86,10 +88,8 @@ import {
     archive as archiveObject,
     edit as editObjects,
     fields as objectPage,
-    newField,
     update as updateObject,
 } from '@/routes/custom-objects';
-import { configure as configureField } from '@/routes/custom-objects/new-field';
 import { edit as editTeam } from '@/routes/team';
 import type {
     CustomField,
@@ -262,7 +262,9 @@ export default function ObjectFields({
     catalog,
     incomingLinks,
     types,
+    relationTypes,
     fields,
+    linkPreview,
 }: {
     object: ObjectHeader;
     current: CustomFieldTarget;
@@ -273,8 +275,13 @@ export default function ObjectFields({
     catalog: CatalogObject[];
     incomingLinks: IncomingLink[];
     types: TypeOption[];
+    relationTypes: Option[];
     fields: CustomField[];
+    /** What the preview of a new link shows. Loaded after the page. */
+    linkPreview?: LinkPreview;
 }) {
+    /** The kind of field being added, or `pick` while one is being chosen. */
+    const [adding, setAdding] = useState<CustomFieldType | 'pick' | null>(null);
     const here: CatalogObject = {
         key: object.key,
         label: object.label,
@@ -525,10 +532,9 @@ export default function ObjectFields({
                                 }
                             />
                             <div className="flex justify-end pt-2">
-                                <Link
-                                    href={configureField(object.key, {
-                                        query: { type: 'relation' },
-                                    })}
+                                <button
+                                    type="button"
+                                    onClick={() => setAdding('relation')}
                                     className={cn(quietButtonClass, 'h-6')}
                                 >
                                     <Plus
@@ -536,7 +542,7 @@ export default function ObjectFields({
                                         strokeWidth={1.6}
                                     />
                                     Add link
-                                </Link>
+                                </button>
                             </div>
                         </section>
 
@@ -556,8 +562,9 @@ export default function ObjectFields({
                                 }
                             />
                             <div className="flex justify-end pt-2">
-                                <Link
-                                    href={newField(object.key)}
+                                <button
+                                    type="button"
+                                    onClick={() => setAdding('pick')}
                                     className={cn(quietButtonClass, 'h-6')}
                                 >
                                     <Plus
@@ -565,7 +572,7 @@ export default function ObjectFields({
                                         strokeWidth={1.6}
                                     />
                                     Add field
-                                </Link>
+                                </button>
                             </div>
                         </section>
                     </>
@@ -577,6 +584,20 @@ export default function ObjectFields({
                     />
                 )}
             </div>
+
+            {adding && (
+                <NewFieldDialog
+                    key={adding}
+                    object={object}
+                    current={current}
+                    currentObject={currentObject}
+                    types={types}
+                    relationTypes={relationTypes}
+                    linkPreview={linkPreview}
+                    start={adding}
+                    onClose={() => setAdding(null)}
+                />
+            )}
         </>
     );
 }

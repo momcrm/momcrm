@@ -11,9 +11,8 @@ use App\CustomObject\Exceptions\CouldNotFindCustomObject;
 
 /**
  * The object a settings page is about, named in its address by a built-in
- * kind ("ticket") or a custom object's id, with what the pages under
- * Settings → Objects all need to know about it and about the objects around
- * it.
+ * kind ("ticket") or a custom object's id, with what its page needs to know
+ * about it and about the objects around it.
  */
 final readonly class ObjectPage
 {

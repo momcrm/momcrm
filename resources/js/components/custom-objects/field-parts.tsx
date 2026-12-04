@@ -1,11 +1,8 @@
-import { Link } from '@inertiajs/react';
-import type { InertiaLinkProps } from '@inertiajs/react';
 import {
     AlignLeft,
     ArrowDown,
     ArrowUp,
     Calendar,
-    ChevronLeft,
     CircleDollarSign,
     Hash,
     Link2,
@@ -22,7 +19,6 @@ import {
     X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
 import {
     ObjectGlyph,
     objectIcons,
@@ -40,7 +36,7 @@ import { hueStyle } from '@/lib/colors';
 import { cn } from '@/lib/utils';
 
 /**
- * What the pages that add and edit an object's fields share: how an object
+ * What the dialogs that add and edit an object's fields share: how an object
  * is named on another object's page, the icon of each kind of field, the
  * picker for the icon of a link's end and the editor of a select's options.
  */
@@ -290,38 +286,6 @@ export function OptionsEditor({
                     )?.[1]
                 }
             />
-        </div>
-    );
-}
-
-/**
- * The bar under the app's header on a page that is one step of several:
- * a way back on the left, the step's name in the middle and its action on
- * the right. It stays in view below the header (46px high).
- */
-export function StepBar({
-    back,
-    title,
-    children,
-}: {
-    /** Where the arrow leads: the step before, or the page the steps began on. */
-    back: InertiaLinkProps['href'];
-    title: string;
-    children?: ReactNode;
-}) {
-    return (
-        <div className="sticky top-[46px] z-10 grid h-10 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 border-b bg-background px-3">
-            <Link
-                href={back}
-                aria-label="Back"
-                className="flex size-6 items-center justify-center justify-self-start rounded-md text-subtle-foreground transition-colors outline-none hover:bg-foreground/[0.04] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
-            >
-                <ChevronLeft className="size-4" strokeWidth={1.6} />
-            </Link>
-            <h1 className="truncate text-[13px] font-semibold">{title}</h1>
-            <div className="flex items-center gap-2 justify-self-end">
-                {children}
-            </div>
         </div>
     );
 }

@@ -25,6 +25,9 @@ use Inertia\Response;
  * object's own fields (read-only), the custom fields the team has added, and
  * the other ends of the links that point at it. `{object}` is a built-in kind
  * ("ticket") or a custom object's id.
+ *
+ * What the preview of a new link shows, a record of every object to stand in
+ * as the linked one, is loaded after the page.
  */
 final class ShowObjectFieldsController
 {
@@ -64,6 +67,10 @@ final class ShowObjectFieldsController
             'relations' => CustomFieldRelationEnum::options(),
             'relationTypes' => CustomFieldRelationTypeEnum::options(),
             'fields' => FindCustomField::listForTeam($teamId, $target, withArchived: true, objectId: $page->objectId())->toSummaries(),
+            'linkPreview' => Inertia::defer(fn (): array => [
+                'objects' => $page->catalogWithSamples($teamId),
+                'member_sample' => ObjectPage::sample(CustomFieldRelationEnum::Member, $teamId),
+            ]),
         ]);
     }
 

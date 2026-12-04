@@ -2,10 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Customer\CustomerEloquentModel;
 use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldRelationEnum;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomObject\CustomObjectEloquentModel;
+use App\Project\ProjectEloquentModel;
+use App\Record\RecordEloquentModel;
+use App\TeamUser\TeamRoleEnum;
 use App\User\UserEloquentModel;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -141,5 +145,42 @@ it('lists a link to several kinds of record on each of them, under what its end 
             ->where('incomingLinks.0.object', 'ticket')
             ->where('incomingLinks.0.custom_field.id', $about->id)
             ->where('incomingLinks.0.custom_field.destinations.1', ['key' => 'asset', 'relation' => 'asset', 'relation_object_id' => null, 'inverse_name' => 'Faults', 'inverse_icon' => null]),
+        );
+});
+
+it('loads what the preview of a new link shows after the page: every object a link can lead to, each with one of its records', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create(['name' => 'Jane Doe']);
+    $team = ['team_id' => $owner->current_team_id];
+    CustomerEloquentModel::factory()->create([...$team, 'name' => 'Acme']);
+    CustomerEloquentModel::factory()->create(['name' => 'Aardvark']);
+    $vehicles = CustomObjectEloquentModel::factory()->create([...$team, 'name' => 'Vehicle', 'name_plural' => 'Vehicles', 'icon' => 'truck', 'hue' => 120]);
+    RecordEloquentModel::factory()->of($vehicles)->create(['name' => 'Van']);
+    CustomObjectEloquentModel::factory()->archived()->create($team);
+
+    actingAs($owner)
+        ->get(route('custom-objects.fields', 'ticket'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->missing('linkPreview')
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('linkPreview.objects.0', ['key' => 'ticket', 'label' => 'Tickets', 'name' => 'Ticket', 'icon' => 'ticket', 'hue' => null, 'is_standard' => true, 'sample' => null])
+                ->where('linkPreview.objects.1', ['key' => 'customer', 'label' => 'Companies', 'name' => 'Company', 'icon' => 'building', 'hue' => null, 'is_standard' => true, 'sample' => 'Acme'])
+                ->where('linkPreview.objects', fn (mixed $objects): bool => collect($objects)->last() === ['key' => $vehicles->id, 'label' => 'Vehicles', 'name' => 'Vehicle', 'icon' => 'truck', 'hue' => 120, 'is_standard' => false, 'sample' => 'Van'])
+                ->where('linkPreview.member_sample', 'Jane Doe'),
+            ),
+        );
+});
+
+it('previews a new link with no record the person may not see', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $admin = UserEloquentModel::factory()->inTeam($owner->current_team_id, TeamRoleEnum::Admin)->create();
+    ProjectEloquentModel::factory()->create(['team_id' => $owner->current_team_id, 'name' => 'Takeover', 'visibility' => 'restricted']);
+
+    actingAs($admin)
+        ->get(route('custom-objects.fields', 'ticket'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->where('linkPreview.objects.3.key', 'project')
+                ->where('linkPreview.objects.3.sample', null),
+            ),
         );
 });
