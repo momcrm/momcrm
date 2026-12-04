@@ -28,6 +28,8 @@ it("lists the customer's services with what they cost, leaving archived ones out
             ->where('services.0.lifecycle', 'active')
             ->where('services.0.unit_price_in_cents', 4995)
             ->where('services.0.rental_in_cents', 9990)
+            ->where('services.0.customer_name', $customer->name)
+            ->has('services.0.location_name')
             ->where('archivedCount', 1)
             ->where('showsArchived', false)
             ->where('workspace.counts.services', 1)

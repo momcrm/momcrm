@@ -1,6 +1,9 @@
 import { router } from '@inertiajs/react';
 import { useMemo } from 'react';
-import DataTable, { dataTableColumns } from '@/components/data-table';
+import DataTable, {
+    dataTableColumns,
+    withoutColumn,
+} from '@/components/data-table';
 import type { DataTableSort } from '@/components/data-table';
 import { billingPeriodLabel } from '@/components/rates/billing-period';
 import {
@@ -19,8 +22,11 @@ const column = dataTableColumns<ServiceListItem>();
 
 const dash = <span className="text-subtle-foreground">—</span>;
 
-function buildColumns(selection: TicketSelection, rowIds: string[]) {
-    const pickedCount = rowIds.filter((id) => selection.isSelected(id)).length;
+function buildColumns(
+    selection: TicketSelection | undefined,
+    rowIds: string[],
+) {
+    const pickedCount = rowIds.filter((id) => selection?.isSelected(id)).length;
 
     return column.columns([
         column.display({
@@ -31,14 +37,16 @@ function buildColumns(selection: TicketSelection, rowIds: string[]) {
                     label="Select all services on this page"
                     checked={rowIds.length > 0 && pickedCount === rowIds.length}
                     indeterminate={pickedCount > 0}
-                    onChange={(isOn) => selection.setMany(rowIds, isOn)}
+                    onChange={(isOn) => selection?.setMany(rowIds, isOn)}
                 />
             ),
             cell: (info) => (
                 <SelectCheckbox
                     label={`Select ${info.row.original.name}`}
-                    checked={selection.isSelected(info.row.original.id)}
-                    onChange={() => selection.toggle(info.row.original.id)}
+                    checked={Boolean(
+                        selection?.isSelected(info.row.original.id),
+                    )}
+                    onChange={() => selection?.toggle(info.row.original.id)}
                 />
             ),
         }),
@@ -176,25 +184,31 @@ function buildColumns(selection: TicketSelection, rowIds: string[]) {
 }
 
 /**
- * Every customer's services, with a checkbox to pick them for a bulk change.
+ * Services as rows that open the service. With a `selection`, each row has a
+ * checkbox to pick it for a bulk change; `withoutCustomer` leaves out the
+ * company column on a company's own page.
  */
 export default function ServiceTable({
     services,
     selection,
     sort,
     onSortChange,
+    withoutCustomer = false,
 }: {
     services: ServiceListItem[];
-    selection: TicketSelection;
-    sort: DataTableSort;
-    onSortChange: (sort: DataTableSort) => void;
+    selection?: TicketSelection;
+    sort?: DataTableSort;
+    onSortChange?: (sort: DataTableSort) => void;
+    withoutCustomer?: boolean;
 }) {
     const rowIds = services.map((service) => service.id);
     const rowKey = rowIds.join(',');
-    const columns = useMemo(
-        () => buildColumns(selection, rowIds),
-        [selection, rowKey], // eslint-disable-line react-hooks/exhaustive-deps
-    );
+    const columns = useMemo(() => {
+        const all = buildColumns(selection, rowIds);
+        const picked = selection ? all : withoutColumn(all, 'select');
+
+        return withoutCustomer ? withoutColumn(picked, 'customer') : picked;
+    }, [selection, rowKey, withoutCustomer]); // eslint-disable-line react-hooks/exhaustive-deps
 
     return (
         <DataTable
@@ -203,7 +217,11 @@ export default function ServiceTable({
             getRowId={(service) => service.id}
             sort={sort}
             onSortChange={onSortChange}
-            isRowSelected={(service) => selection.isSelected(service.id)}
+            isRowSelected={
+                selection
+                    ? (service) => selection.isSelected(service.id)
+                    : undefined
+            }
             onRowClick={(service) => router.visit(show.url(service.id))}
         />
     );
