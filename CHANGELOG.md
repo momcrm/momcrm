@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A company's Articles tab has a ⋯ menu on each row to edit or delete the article. Deleting from there stays on the tab.
+
 ### Changed
 
 - Once Railway or Coolify is connected for one-click updates, the Update dialog shows just that update. The other ways to install MomCRM and the steps to update by hand are left out. A new major version still shows that host's steps to do by hand.
