@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- An article written for a company names the company in its breadcrumbs, linking to the company's Articles tab. The article's edit and history pages do too.
 - Once Railway or Coolify is connected for one-click updates, the Update dialog shows just that update. The other ways to install MomCRM and the steps to update by hand are left out. A new major version still shows that host's steps to do by hand.
 
 ### Fixed
