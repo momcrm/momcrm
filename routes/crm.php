@@ -86,6 +86,8 @@ use App\Customer\Controllers\ShowCustomerStatementController;
 use App\Customer\Controllers\ShowImportCustomersController;
 use App\Customer\Controllers\StoreCustomerController;
 use App\Customer\Controllers\UpdateCustomerController;
+use App\CustomField\Controllers\LinkRecordController;
+use App\CustomField\Controllers\ListCustomFieldHoldersController;
 use App\CustomField\Controllers\ListCustomFieldRecordsController;
 use App\Dashboard\Controllers\ShowOverviewController;
 use App\Favorite\Controllers\ListFavoritesController;
@@ -345,6 +347,8 @@ Route::middleware(StaffOrContact::STAFF_MIDDLEWARE)->group(function () {
     Route::post('objects/{object}/records/{record}/attachments', StoreRecordAttachmentController::class)->whereUuid(['object', 'record'])->name('records.attachments.store');
 
     Route::get('custom-fields/{customField}/records', ListCustomFieldRecordsController::class)->whereUuid('customField')->name('custom-fields.records');
+    Route::get('custom-fields/{customField}/holders', ListCustomFieldHoldersController::class)->whereUuid('customField')->name('custom-fields.holders');
+    Route::put('custom-fields/{customField}/links', LinkRecordController::class)->whereUuid('customField')->name('custom-fields.link');
     Route::get('tickets/form-options', ListTicketFormOptionsController::class)->name('tickets.form-options');
     Route::post('tickets', StaffOrContact::serve(StoreTicketController::class, contact: StorePortalTicketController::class))->name('tickets.store');
     Route::patch('tickets/bulk', BulkUpdateTicketsController::class)->name('tickets.bulk.update');

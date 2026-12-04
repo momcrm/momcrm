@@ -4,21 +4,32 @@ declare(strict_types=1);
 
 namespace App\CustomObject;
 
+use App\Asset\Asset;
 use App\Asset\AssetEloquentModel;
+use App\Contact\Contact;
 use App\Contact\ContactEloquentModel;
+use App\Contract\Contract;
 use App\Contract\ContractEloquentModel;
+use App\Customer\Customer;
 use App\Customer\CustomerEloquentModel;
 use App\Invoice\Invoice;
 use App\Invoice\InvoiceEloquentModel;
+use App\Location\Location;
 use App\Location\LocationEloquentModel;
+use App\Milestone\Milestone;
 use App\Milestone\MilestoneEloquentModel;
+use App\Project\Project;
 use App\Project\ProjectEloquentModel;
 use App\Project\ProjectVisibility;
+use App\Service\Service;
 use App\Service\ServiceEloquentModel;
 use App\Shared\Traits\Enum;
+use App\Ticket\Ticket;
 use App\Ticket\TicketEloquentModel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use InvalidArgumentException;
+use Mom\Data\AbstractData;
 
 /**
  * The kinds of record built into the app, described the way a team's own
@@ -231,6 +242,29 @@ enum StandardObjectEnum: string
         };
 
         return $query;
+    }
+
+    /**
+     * A record of this kind as its data object, which is what the access
+     * rules are asked about: Gate::authorize('update', $object->data($model)).
+     *
+     * @return AbstractData<covariant Model>
+     */
+    public function data(Model $record): AbstractData
+    {
+        return match (true) {
+            $record instanceof TicketEloquentModel => Ticket::fromEloquentModel($record),
+            $record instanceof CustomerEloquentModel => Customer::fromEloquentModel($record),
+            $record instanceof ContactEloquentModel => Contact::fromEloquentModel($record),
+            $record instanceof ProjectEloquentModel => Project::fromEloquentModel($record),
+            $record instanceof AssetEloquentModel => Asset::fromEloquentModel($record),
+            $record instanceof LocationEloquentModel => Location::fromEloquentModel($record),
+            $record instanceof ServiceEloquentModel => Service::fromEloquentModel($record),
+            $record instanceof ContractEloquentModel => Contract::fromEloquentModel($record),
+            $record instanceof InvoiceEloquentModel => Invoice::fromEloquentModel($record),
+            $record instanceof MilestoneEloquentModel => Milestone::fromEloquentModel($record),
+            default => throw new InvalidArgumentException("Not a record of a built-in object: {$this->value}."),
+        };
     }
 
     /**
