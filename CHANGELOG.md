@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-04
+
 ### Added
 
 - A record link has two ends, each a field with its own name and icon: one on the object whose records hold the linked record, and one on the object linked to, which lists the records that link back. A link is added from either end as Belongs to or Has many, and can be renamed, archived and deleted from either object's page in Settings → Objects. On a record, linked records are listed under what that end is called.
@@ -104,7 +106,8 @@ The first release of MomCRM, an open-source CRM for service businesses built wit
 - **Installing and running.** `php artisan momcrm:install` sets up `.env`, the database and the first account, with or without questions. Deploy with the Railway template, on Coolify or with Docker Compose. Platform admins edit the `.env` from Settings. `TRUSTED_PROXIES` for running behind a proxy, uploads on any filesystem disk such as S3, structured JSON logs with a request id, and audit and activity retention pruned daily.
 - **Extending.** Packages can add pages to the Settings menu, suspend teams (a suspended team is read-only and scheduled work skips it) and link the suspended banner to what to do about it.
 
-[Unreleased]: https://github.com/momcrm/momcrm/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/momcrm/momcrm/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/momcrm/momcrm/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/momcrm/momcrm/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/momcrm/momcrm/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/momcrm/momcrm/compare/v0.2.0...v0.3.0
