@@ -31,7 +31,6 @@ import {
     objectIcons,
 } from '@/components/custom-objects/object-icon';
 import FormField from '@/components/form-field';
-import { HeaderActions } from '@/components/header-actions';
 import HuePicker from '@/components/hue-picker';
 import { SubmitButton } from '@/components/submit-button';
 import { Button } from '@/components/ui/button';
@@ -223,17 +222,6 @@ export default function CustomObjects({
 
             <h1 className="sr-only">Data model</h1>
 
-            <HeaderActions>
-                <Button
-                    size="sm"
-                    className="h-7 gap-1 px-2 text-[13px]"
-                    onClick={() => setCreating(true)}
-                >
-                    <Plus className="size-3.5!" />
-                    Add object
-                </Button>
-            </HeaderActions>
-
             <DataModelCover objects={cover} />
 
             <section>
@@ -298,6 +286,16 @@ export default function CustomObjects({
                             ))}
                         </div>
                     </div>
+                </div>
+                <div className="flex justify-end pt-2">
+                    <button
+                        type="button"
+                        onClick={() => setCreating(true)}
+                        className={cn(quietButtonClass, 'h-6')}
+                    >
+                        <Plus className="size-3.5" strokeWidth={1.6} />
+                        Add object
+                    </button>
                 </div>
             </section>
 

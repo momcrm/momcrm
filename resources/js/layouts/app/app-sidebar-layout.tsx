@@ -3,7 +3,6 @@ import { AppShell } from '@/components/app-shell';
 import { AppSidebar } from '@/components/app-sidebar';
 import { AppSidebarHeader } from '@/components/app-sidebar-header';
 import { CommandPaletteProvider } from '@/components/command-palette';
-import { HeaderActionsProvider } from '@/components/header-actions';
 import SampleDataBanner from '@/components/sample-data-banner';
 import SuspendedTeamBanner from '@/components/suspended-team-banner';
 import { CreateContactProvider } from '@/components/contacts/create-contact-dialog';
@@ -28,14 +27,12 @@ export default function AppSidebarLayout({
                                     variant="sidebar"
                                     className="min-w-0 overflow-x-clip"
                                 >
-                                    <HeaderActionsProvider>
-                                        <AppSidebarHeader
-                                            breadcrumbs={breadcrumbs}
-                                        />
-                                        <SuspendedTeamBanner />
-                                        <SampleDataBanner />
-                                        {children}
-                                    </HeaderActionsProvider>
+                                    <AppSidebarHeader
+                                        breadcrumbs={breadcrumbs}
+                                    />
+                                    <SuspendedTeamBanner />
+                                    <SampleDataBanner />
+                                    {children}
                                 </AppContent>
                             </CommandPaletteProvider>
                         </CreateInvoiceProvider>
