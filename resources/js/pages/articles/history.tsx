@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { timeAgo } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { history, index, show } from '@/routes/articles';
+import { articleBreadcrumbs } from '@/components/articles/article-breadcrumbs';
+import { history } from '@/routes/articles';
 import { restore } from '@/routes/articles/versions';
 import type { Abilities, ArticleListItem, ArticleVersionItem } from '@/types';
 
@@ -106,11 +107,10 @@ export default function ArticleHistory({
     const [view, setView] = useState<'changes' | 'article'>('changes');
 
     setLayoutProps({
-        breadcrumbs: [
-            { title: 'Knowledge base', href: index() },
-            { title: article.title, href: show(article.id) },
-            { title: 'History', href: history(article.id) },
-        ],
+        breadcrumbs: articleBreadcrumbs(article, {
+            title: 'History',
+            href: history(article.id),
+        }),
     });
 
     return (

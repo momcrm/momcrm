@@ -23,6 +23,7 @@ import {
     ClassificationBadge,
 } from '@/components/articles/article-badges';
 import ArticleBody from '@/components/articles/article-body';
+import { articleBreadcrumbs } from '@/components/articles/article-breadcrumbs';
 import {
     ArticleSidebar,
     SidePanel,
@@ -50,7 +51,6 @@ import {
     history,
     index,
     restore,
-    show,
 } from '@/routes/articles';
 import { articles as customerArticles } from '@/routes/customers';
 import type { Abilities, Article } from '@/types';
@@ -93,10 +93,7 @@ export default function ArticleShow({
     can: Abilities;
 }) {
     setLayoutProps({
-        breadcrumbs: [
-            { title: 'Knowledge base', href: index() },
-            { title: article.title, href: show(article.id) },
-        ],
+        breadcrumbs: articleBreadcrumbs(article),
     });
 
     const getInitials = useInitials();
