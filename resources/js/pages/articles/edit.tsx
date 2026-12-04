@@ -26,7 +26,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
-import { edit, index, show, update } from '@/routes/articles';
+import { articleBreadcrumbs } from '@/components/articles/article-breadcrumbs';
+import { edit, show, update } from '@/routes/articles';
 import { store as storeImage } from '@/routes/articles/images';
 import type {
     Article,
@@ -67,11 +68,10 @@ export default function ArticleEdit({
     classifications: ArticleClassificationOption[];
 }) {
     setLayoutProps({
-        breadcrumbs: [
-            { title: 'Knowledge base', href: index() },
-            { title: article.title, href: show(article.id) },
-            { title: 'Edit', href: edit(article.id) },
-        ],
+        breadcrumbs: articleBreadcrumbs(article, {
+            title: 'Edit',
+            href: edit(article.id),
+        }),
     });
 
     const form = useForm({
