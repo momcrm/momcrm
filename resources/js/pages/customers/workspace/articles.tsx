@@ -1,8 +1,10 @@
 import { Head } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import ArticleTable from '@/components/articles/article-table';
+import type { ArticleRowActions } from '@/components/articles/article-table';
 import NewArticleDialog from '@/components/articles/new-article-dialog';
+import ConfirmDelete from '@/components/confirm-delete';
 import { TabHeader } from '@/components/customers/workspace-tab';
 import EmptyState from '@/components/empty-state';
 import Pager from '@/components/pager';
@@ -10,6 +12,7 @@ import SearchInput from '@/components/search-input';
 import { Button } from '@/components/ui/button';
 import { useWorkspaceBreadcrumbs } from '@/layouts/customer/layout';
 import { visitWithQuery } from '@/lib/query';
+import { destroy } from '@/routes/articles';
 import { articles as articlesTab } from '@/routes/customers';
 import type {
     Abilities,
@@ -47,6 +50,15 @@ export default function CustomerArticles({
         href: articlesTab(customer.id),
     });
     const [isCreating, setIsCreating] = useState(false);
+    const [deleting, setDeleting] = useState<ArticleListItem | null>(null);
+    const rowActions = useMemo<ArticleRowActions>(
+        () => ({
+            canEdit: Boolean(articleCan.update),
+            canDelete: Boolean(articleCan.delete),
+            onDelete: setDeleting,
+        }),
+        [articleCan.update, articleCan.delete],
+    );
 
     return (
         <>
@@ -94,6 +106,7 @@ export default function CustomerArticles({
                         articles={articles.data}
                         categories={categories}
                         showsCustomer={false}
+                        actions={rowActions}
                         sort={{
                             column: filters.sort,
                             direction: filters.direction,
@@ -116,6 +129,18 @@ export default function CustomerArticles({
                 categories={categories}
                 customer={{ id: customer.id, name: customer.name }}
             />
+
+            {deleting && (
+                <ConfirmDelete
+                    trigger={null}
+                    open
+                    onOpenChange={(open) => !open && setDeleting(null)}
+                    onSuccess={() => setDeleting(null)}
+                    action={destroy.form(deleting.id)}
+                    title={`Delete ${deleting.title}?`}
+                    description="The article is gone for good. Archive it instead to keep it out of the way."
+                />
+            )}
         </>
     );
 }

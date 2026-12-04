@@ -12,6 +12,7 @@ use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Uri;
 use Inertia\Inertia;
 
 /**
@@ -56,6 +57,22 @@ final class DeleteArticleFormRequest extends FormRequest
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':title deleted.', ['title' => $this->article->getTitle()->toString()])]);
 
-        return to_route('articles.index');
+        return redirect()->to($this->returnTo());
+    }
+
+    /**
+     * Back to its company's Articles tab, as the person left it, when deleted
+     * from there; otherwise to the knowledge base.
+     */
+    private function returnTo(): string
+    {
+        $customerId = $this->article->getCustomerId()->toNullableString();
+        $previous = Uri::of(url()->previous());
+
+        if ($customerId !== null && $previous->path() === Uri::of(route('customers.articles', $customerId))->path()) {
+            return $previous->value();
+        }
+
+        return route('articles.index');
     }
 }
