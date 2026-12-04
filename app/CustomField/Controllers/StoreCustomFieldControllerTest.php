@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\CustomField\Actions\FindCustomField;
 use App\CustomField\CustomFieldEloquentModel;
+use App\CustomField\CustomFieldRelationEnum;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomObject\CustomObjectEloquentModel;
 use App\User\UserEloquentModel;
@@ -86,7 +87,7 @@ it('rejects invalid fields', function (array $input, string $field, string $mess
     'options on a text field' => [['target' => 'ticket', 'type' => 'text', 'name' => 'Tier', 'options' => [['name' => 'Gold']]], 'options', 'Only select fields have options.'],
     'two options with one name' => [['target' => 'ticket', 'type' => 'multi_select', 'name' => 'Tier', 'options' => [['name' => 'Gold'], ['name' => 'gold']]], 'options.0.name', 'Two options have the same name.'],
     'record link without a kind' => [['target' => 'ticket', 'type' => 'relation', 'name' => 'Reseller'], 'relation', 'Choose what the field links to.'],
-    'unknown kind of record' => [['target' => 'ticket', 'type' => 'relation', 'name' => 'Reseller', 'relation' => 'payment'], 'relation', 'The selected relation is invalid.'],
+    'unknown kind of record' => [['target' => 'ticket', 'type' => 'relation', 'name' => 'Reseller', 'relation' => 'payment'], 'relation', 'Choose a kind of record the field can link to.'],
     'a kind on a text field' => [['target' => 'ticket', 'type' => 'text', 'name' => 'Reseller', 'relation' => 'customer'], 'relation', 'Only record links say what they link to.'],
     'option without a name' => [['target' => 'ticket', 'type' => 'select', 'name' => 'Tier', 'options' => [['name' => '']]], 'options.0.name', 'Give every option a name.'],
 ]);
@@ -152,3 +153,59 @@ it("adds a link to a custom object's records, which needs one of the team's live
     expect(FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Ticket)->first()?->toSummary())
         ->toMatchArray(['type' => 'relation', 'relation' => 'record', 'relation_object_id' => $vehicles->id]);
 });
+
+it('adds a link with a name and an icon for each of its ends', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+
+    actingAs($owner)
+        ->post(route('custom-fields.store'), ['target' => 'ticket', 'type' => 'relation', 'relation_type' => 'belongs_to', 'relation' => 'customer', 'name' => 'Reseller', 'icon' => 'building', 'inverse_name' => ' Resold tickets ', 'inverse_icon' => 'ticket'])
+        ->assertSessionHasNoErrors();
+
+    expect(FindCustomField::listForTeam($owner->current_team_id, CustomFieldTargetEnum::Ticket)->first()?->toSummary())
+        ->toMatchArray(['name' => 'Reseller', 'icon' => 'building', 'relation' => 'customer', 'inverse_name' => 'Resold tickets', 'inverse_icon' => 'ticket']);
+});
+
+it('adds a "has many" link as a field on the other kind of record that points back', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $vehicles = CustomObjectEloquentModel::factory()->create(['team_id' => $teamId]);
+    CustomFieldEloquentModel::factory()->forObject($vehicles)->create(['position' => 2]);
+
+    actingAs($owner)
+        ->post(route('custom-fields.store'), ['target' => 'customer', 'type' => 'relation', 'relation_type' => 'has_many', 'relation' => 'record', 'relation_object_id' => $vehicles->id, 'name' => 'Leased vehicles', 'icon' => 'truck', 'inverse_name' => 'Lessor', 'inverse_icon' => 'building', 'description' => 'Who owns it'])
+        ->assertSessionHasNoErrors()
+        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Leased vehicles added.']);
+
+    expect(FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Customer))->toHaveCount(0)
+        ->and(FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Record, objectId: $vehicles->id)->last()?->toSummary())
+        ->toMatchArray(['target' => 'record', 'object_id' => $vehicles->id, 'name' => 'Lessor', 'icon' => 'building', 'relation' => 'customer', 'relation_object_id' => null, 'inverse_name' => 'Leased vehicles', 'inverse_icon' => 'truck', 'description' => 'Who owns it', 'position' => 3]);
+
+    actingAs($owner)
+        ->post(route('custom-fields.store'), ['target' => 'record', 'object_id' => $vehicles->id, 'type' => 'relation', 'relation_type' => 'has_many', 'relation' => 'ticket', 'name' => 'Repairs', 'inverse_name' => 'Vehicle'])
+        ->assertSessionHasNoErrors();
+
+    expect(FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Ticket)->first()?->toSummary())
+        ->toMatchArray(['target' => 'ticket', 'object_id' => null, 'name' => 'Vehicle', 'relation' => 'record', 'relation_object_id' => $vehicles->id, 'inverse_name' => 'Repairs']);
+});
+
+it('rejects a link whose ends are not both named apart from what is already there', function (array $input, string $field, string $message): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $team = ['team_id' => $owner->current_team_id];
+    CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Customer)->archived()->create([...$team, 'name' => 'Tier']);
+    CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Customer)->create([...$team, 'name' => 'Reseller', 'inverse_name' => 'Resold tickets']);
+
+    actingAs($owner)
+        ->post(route('custom-fields.store'), ['type' => 'relation', 'name' => 'Partner', ...$input])
+        ->assertSessionHasErrors([$field => $message]);
+})->with([
+    'the other end named as a field there' => [['target' => 'ticket', 'relation' => 'customer', 'inverse_name' => 'tier'], 'inverse_name', 'A field with that name already exists there, or in the archive.'],
+    "the other end named as another link's end there" => [['target' => 'ticket', 'relation' => 'customer', 'inverse_name' => 'Resold tickets'], 'inverse_name', 'A field with that name already exists there, or in the archive.'],
+    "a field named as a link's end here" => [['target' => 'customer', 'type' => 'text', 'name' => 'Resold Tickets'], 'name', 'A field with that name already exists here, or in the archive.'],
+    'a link from an object to itself with one name' => [['target' => 'customer', 'relation' => 'customer', 'inverse_name' => 'partner'], 'inverse_name', 'Give the two ends of the link different names.'],
+    'has many team members' => [['target' => 'ticket', 'relation_type' => 'has_many', 'relation' => 'member', 'inverse_name' => 'Ticket'], 'relation', 'Choose a kind of record the field can link to.'],
+    'has many without the field on the other object' => [['target' => 'customer', 'relation_type' => 'has_many', 'relation' => 'ticket'], 'inverse_name', 'Name the field on the other object.'],
+    'has many whose field is taken on the other object' => [['target' => 'customer', 'relation_type' => 'has_many', 'relation' => 'ticket', 'inverse_name' => 'Reseller'], 'inverse_name', 'A field with that name already exists there, or in the archive.'],
+    'another end on a text field' => [['target' => 'ticket', 'type' => 'text', 'inverse_name' => 'Tickets'], 'inverse_name', 'Only links between objects have a field at the other end.'],
+    'another end on a link to a team member' => [['target' => 'ticket', 'relation' => 'member', 'inverse_name' => 'Tickets'], 'inverse_name', 'Only links between objects have a field at the other end.'],
+    'an unknown relation type' => [['target' => 'ticket', 'relation' => 'customer', 'relation_type' => 'many_to_many'], 'relation_type', 'The selected relation type is invalid.'],
+]);

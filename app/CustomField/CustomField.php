@@ -8,7 +8,10 @@ use App\CustomField\Factories\CustomFieldFactory;
 use App\CustomField\Properties\ArchivedAt;
 use App\CustomField\Properties\CreatedAt;
 use App\CustomField\Properties\Description;
+use App\CustomField\Properties\Icon;
 use App\CustomField\Properties\Id;
+use App\CustomField\Properties\InverseIcon;
+use App\CustomField\Properties\InverseName;
 use App\CustomField\Properties\Name;
 use App\CustomField\Properties\ObjectId;
 use App\CustomField\Properties\Options;
@@ -35,7 +38,10 @@ final class CustomField extends AbstractData
         public ArchivedAt $archivedAt,
         public CreatedAt $createdAt,
         public Description $description,
+        public Icon $icon,
         public Id $id,
+        public InverseIcon $inverseIcon,
+        public InverseName $inverseName,
         public Name $name,
         public ObjectId $objectId,
         public Options $options,
@@ -73,7 +79,7 @@ final class CustomField extends AbstractData
     /**
      * The fields the frontend needs to show the field and its input.
      *
-     * @return array{id: string, target: string, object_id: ?string, type: string, relation: ?string, relation_object_id: ?string, name: string, description: ?string, options: list<array{id: string, name: string, hue: ?int}>, position: int, is_archived: bool}
+     * @return array{id: string, target: string, object_id: ?string, type: string, relation: ?string, relation_object_id: ?string, inverse_name: ?string, inverse_icon: ?string, name: string, icon: ?string, description: ?string, options: list<array{id: string, name: string, hue: ?int}>, position: int, is_archived: bool}
      */
     public function toSummary(): array
     {
@@ -84,7 +90,10 @@ final class CustomField extends AbstractData
             'type' => $this->getType()->toEnum()->value,
             'relation' => $this->getRelation()->toNullableEnum()?->value,
             'relation_object_id' => $this->getRelationObjectId()->toNullableString(),
+            'inverse_name' => $this->getInverseName()->toNullableString(),
+            'inverse_icon' => $this->getInverseIcon()->toNullableString(),
             'name' => $this->getName()->toString(),
+            'icon' => $this->getIcon()->toNullableString(),
             'description' => $this->getDescription()->toNullableString(),
             'options' => $this->getOptions()->toOptions(),
             'position' => $this->getPosition()->toInteger(),
@@ -95,6 +104,28 @@ final class CustomField extends AbstractData
     public function isArchived(): bool
     {
         return $this->archivedAt->isNotNull();
+    }
+
+    /**
+     * The object a record link points at, as objects are keyed: a built-in
+     * kind ("customer") or a custom object's id. Null for any other field,
+     * and for a link to a team member, who is not a record of an object.
+     */
+    public function linkedObjectKey(): ?string
+    {
+        $relation = $this->getRelation()->toNullableEnum();
+
+        return $relation === CustomFieldRelationEnum::Record
+            ? $this->getRelationObjectId()->toNullableString()
+            : $relation?->standardObject()?->value;
+    }
+
+    /**
+     * The object the field is on, keyed the same way.
+     */
+    public function objectKey(): string
+    {
+        return $this->getObjectId()->toNullableString() ?? $this->getTarget()->toEnum()->value;
     }
 
     public function getArchivedAt(): ArchivedAt
@@ -122,6 +153,42 @@ final class CustomField extends AbstractData
     public function setDescription(mixed $description): self
     {
         $this->description = new Description($description instanceof AbstractValue ? $description->toValue() : $description);
+
+        return $this;
+    }
+
+    public function getIcon(): Icon
+    {
+        return $this->icon;
+    }
+
+    public function setIcon(mixed $icon): self
+    {
+        $this->icon = new Icon($icon instanceof AbstractValue ? $icon->toValue() : $icon);
+
+        return $this;
+    }
+
+    public function getInverseIcon(): InverseIcon
+    {
+        return $this->inverseIcon;
+    }
+
+    public function setInverseIcon(mixed $inverseIcon): self
+    {
+        $this->inverseIcon = new InverseIcon($inverseIcon instanceof AbstractValue ? $inverseIcon->toValue() : $inverseIcon);
+
+        return $this;
+    }
+
+    public function getInverseName(): InverseName
+    {
+        return $this->inverseName;
+    }
+
+    public function setInverseName(mixed $inverseName): self
+    {
+        $this->inverseName = new InverseName($inverseName instanceof AbstractValue ? $inverseName->toValue() : $inverseName);
 
         return $this;
     }

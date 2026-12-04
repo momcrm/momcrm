@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\CustomField\CustomFieldEloquentModel;
+use App\CustomField\CustomFieldRelationEnum;
 use App\CustomField\CustomFieldTargetEnum;
 use App\User\UserEloquentModel;
 
@@ -91,4 +92,44 @@ it('forbids members', function (): void {
     $field = CustomFieldEloquentModel::factory()->create(['team_id' => $owner->current_team_id]);
 
     actingAs($member)->patch(route('custom-fields.update', $field), ['name' => 'Region'])->assertForbidden();
+});
+
+it('renames either end of a link and gives each an icon', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $link = CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Customer)->create(['team_id' => $owner->current_team_id, 'name' => 'Reseller', 'inverse_name' => 'Resold tickets']);
+
+    actingAs($owner)
+        ->patch(route('custom-fields.update', $link), ['name' => 'Reseller', 'icon' => 'building', 'inverse_name' => 'Resold tickets', 'inverse_icon' => 'ticket'])
+        ->assertSessionHasNoErrors();
+    actingAs($owner)
+        ->patch(route('custom-fields.update', $link), ['inverse_name' => ' Tickets resold '])
+        ->assertSessionHasNoErrors();
+
+    expect($link->fresh())->name->toBe('Reseller')->icon->toBe('building')->inverse_name->toBe('Tickets resold')->inverse_icon->toBe('ticket');
+
+    actingAs($owner)->patch(route('custom-fields.update', $link), ['inverse_name' => ''])->assertSessionHasNoErrors();
+
+    expect($link->fresh()?->inverse_name)->toBeNull();
+});
+
+it("rejects a name for a link's other end that is taken there, or is the link's own on the same object", function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $team = ['team_id' => $owner->current_team_id];
+    CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Customer)->create([...$team, 'name' => 'Tier']);
+    $link = CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Customer)->create([...$team, 'name' => 'Reseller']);
+    $parent = CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Customer)->linkingTo(CustomFieldRelationEnum::Customer)->create([...$team, 'name' => 'Parent', 'inverse_name' => 'Branches']);
+    $text = CustomFieldEloquentModel::factory()->create($team);
+
+    actingAs($owner)->patch(route('custom-fields.update', $link), ['inverse_name' => 'Tier'])
+        ->assertSessionHasErrors(['inverse_name' => 'A field with that name already exists there, or in the archive.']);
+    actingAs($owner)->patch(route('custom-fields.update', $link), ['inverse_name' => 'Branches'])
+        ->assertSessionHasErrors(['inverse_name' => 'A field with that name already exists there, or in the archive.']);
+    actingAs($owner)->patch(route('custom-fields.update', $parent), ['inverse_name' => 'parent'])
+        ->assertSessionHasErrors(['inverse_name' => 'Give the two ends of the link different names.']);
+    actingAs($owner)->patch(route('custom-fields.update', $parent), ['name' => 'Branches'])
+        ->assertSessionHasErrors(['name' => 'A field with that name already exists here, or in the archive.']);
+    actingAs($owner)->patch(route('custom-fields.update', $text), ['inverse_name' => 'Tickets'])
+        ->assertSessionHasErrors(['inverse_name' => 'Only links between objects have a field at the other end.']);
+
+    actingAs($owner)->patch(route('custom-fields.update', $parent), ['name' => 'Branches', 'inverse_name' => 'Parent'])->assertSessionHasNoErrors();
 });

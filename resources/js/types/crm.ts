@@ -405,6 +405,10 @@ export type CustomFieldRelation =
 export type LinkedRecordGroup = {
     /** The linking field's id. */
     key: string;
+    /** What this end of the link is called, such as "Repairs". */
+    name: string;
+    /** This end's icon, if it was given one. */
+    icon: string | null;
     /** The kind of record the field is on, such as "Tickets". */
     source: string;
     /** The linking field's name. */
@@ -436,7 +440,15 @@ export type CustomField = {
     relation: CustomFieldRelation | null;
     /** The custom object a link to a custom object's records points at. */
     relation_object_id: string | null;
+    /**
+     * What the other end of a link is called, on the object linked to, where
+     * it lists the records that link back. Null until someone names it.
+     */
+    inverse_name: string | null;
+    inverse_icon: string | null;
     name: string;
+    /** A link's own icon, if it was given one. */
+    icon: string | null;
     description: string | null;
     /** Empty unless the field is a select. */
     options: CustomFieldOption[];

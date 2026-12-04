@@ -1,10 +1,12 @@
 import { Link } from '@inertiajs/react';
+import { ObjectGlyph } from '@/components/custom-objects/object-icon';
 import type { LinkedRecordGroup } from '@/types';
 
 /**
  * What points at a record through record-link custom fields, grouped by the
- * field that links it: "Tickets · Vehicle" lists the tickets whose Vehicle
- * is this record. Renders nothing when nothing links here.
+ * link: "Repairs · Tickets · Vehicle" lists the tickets whose Vehicle is this
+ * record, under what this end of the link is called. Renders nothing when
+ * nothing links here.
  */
 export default function LinkedRecords({
     groups,
@@ -23,11 +25,23 @@ export default function LinkedRecords({
             <div className="divide-y">
                 {groups.map((group) => (
                     <div key={group.key} className="px-4 py-3">
-                        <h3 className="flex items-baseline gap-1.5 text-xs text-muted-foreground">
+                        <h3 className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            {group.icon && (
+                                <ObjectGlyph
+                                    icon={group.icon}
+                                    hue={null}
+                                    className="size-3.5"
+                                />
+                            )}
                             <span className="font-medium text-foreground">
-                                {group.source}
+                                {group.name}
                             </span>
-                            <span>· {group.field}</span>
+                            <span className="truncate">
+                                ·{' '}
+                                {group.name === group.source
+                                    ? group.field
+                                    : `${group.source} · ${group.field}`}
+                            </span>
                             <span className="ml-auto tabular-nums">
                                 {group.count}
                             </span>

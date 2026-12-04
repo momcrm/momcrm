@@ -62,23 +62,28 @@ it("shows a custom object's fields, whose only built-in field is its name", func
         );
 });
 
-it('lists the fields on other objects that link to the object, leaving out archived objects and fields', function (): void {
+it('lists the other ends of the links that point at the object, each with its field, leaving out links on archived objects', function (): void {
     $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
     $teamId = $owner->current_team_id;
     $vehicles = CustomObjectEloquentModel::factory()->create(['team_id' => $teamId, 'name_plural' => 'Vehicles', 'icon' => 'truck', 'hue' => 120]);
     $archived = CustomObjectEloquentModel::factory()->archived()->create(['team_id' => $teamId]);
-    CustomFieldEloquentModel::factory()->forObject($vehicles)->linkingTo(CustomFieldRelationEnum::Contact)->create(['name' => 'Driver']);
+    $driver = CustomFieldEloquentModel::factory()->forObject($vehicles)->linkingTo(CustomFieldRelationEnum::Contact)->create(['name' => 'Driver', 'position' => 0]);
     CustomFieldEloquentModel::factory()->forObject($archived)->linkingTo(CustomFieldRelationEnum::Contact)->create();
-    CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Asset)->linkingTo(CustomFieldRelationEnum::Contact)->archived()->create(['team_id' => $teamId]);
+    $keeper = CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Asset)->linkingTo(CustomFieldRelationEnum::Contact)->archived()->create(['team_id' => $teamId, 'name' => 'Keeper', 'inverse_name' => 'Kept assets', 'inverse_icon' => 'box', 'position' => 1]);
     CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Asset)->linkingTo(CustomFieldRelationEnum::Contact)->create();
 
     actingAs($owner)
         ->get(route('custom-objects.fields', 'contact'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('incomingLinks', [
-                ['object' => 'ticket', 'field' => 'Contact', 'is_standard' => true],
-                ['object' => $vehicles->id, 'field' => 'Driver', 'is_standard' => false],
-            ])
+            ->has('incomingLinks', 3)
+            ->where('incomingLinks.0', ['object' => 'ticket', 'field' => 'Contact', 'name' => 'Tickets', 'icon' => null, 'is_standard' => true, 'custom_field' => null])
+            ->where('incomingLinks.1', fn (mixed $link): bool => collect($link)->except('custom_field')->all() === ['object' => $vehicles->id, 'field' => 'Driver', 'name' => 'Vehicles', 'icon' => null, 'is_standard' => false])
+            ->where('incomingLinks.1.custom_field.id', $driver->id)
+            ->where('incomingLinks.1.custom_field.is_archived', false)
+            ->where('incomingLinks.2', fn (mixed $link): bool => collect($link)->except('custom_field')->all() === ['object' => 'asset', 'field' => 'Keeper', 'name' => 'Kept assets', 'icon' => 'box', 'is_standard' => false])
+            ->where('incomingLinks.2.custom_field.id', $keeper->id)
+            ->where('incomingLinks.2.custom_field.is_archived', true)
+            ->where('relationTypes', [['value' => 'belongs_to', 'label' => 'Belongs to'], ['value' => 'has_many', 'label' => 'Has many']])
             ->has('catalog', 11)
             ->where('catalog.0', ['key' => 'ticket', 'label' => 'Tickets', 'icon' => 'ticket', 'hue' => null])
             ->where('catalog.10', ['key' => $vehicles->id, 'label' => 'Vehicles', 'icon' => 'truck', 'hue' => 120]),

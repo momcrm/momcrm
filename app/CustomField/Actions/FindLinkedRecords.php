@@ -25,7 +25,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The other side of record links: what points at a record through a
+ * The other end of record links: what points at a record through a
  * record-link custom field, such as the tickets whose "Vehicle" is this van.
  */
 final class FindLinkedRecords
@@ -34,14 +34,15 @@ final class FindLinkedRecords
 
     /**
      * Every record that links to this one, grouped by the field that links
-     * it: the kind of record the field is on, the field's name, how many
-     * records link and the first few of them.
+     * it: what this end of the link is called (the kind of record the field
+     * is on, until someone names it), that kind of record, the field's name,
+     * how many records link and the first few of them.
      *
      * Only what the person may see is listed: tickets and projects obey
      * project visibility, and archived objects and fields are left out.
      *
      * @param  ?string  $objectId  The custom object of the record linked to, when `$kind` is a custom object's record.
-     * @return list<array{key: string, source: string, field: string, count: int, records: list<array{id: string, title: string, url: string}>}>
+     * @return list<array{key: string, name: string, icon: ?string, source: string, field: string, count: int, records: list<array{id: string, title: string, url: string}>}>
      */
     public static function to(string $teamId, string $userId, CustomFieldRelationEnum $kind, string $id, ?string $objectId = null): array
     {
@@ -53,7 +54,7 @@ final class FindLinkedRecords
      * linking fields once. With no such fields it costs one query.
      *
      * @param  list<string>  $ids
-     * @return array<string, list<array{key: string, source: string, field: string, count: int, records: list<array{id: string, title: string, url: string}>}>>
+     * @return array<string, list<array{key: string, name: string, icon: ?string, source: string, field: string, count: int, records: list<array{id: string, title: string, url: string}>}>>
      */
     public static function toMany(string $teamId, string $userId, CustomFieldRelationEnum $kind, array $ids): array
     {
@@ -69,7 +70,7 @@ final class FindLinkedRecords
 
     /**
      * @param  list<CustomField>  $fields
-     * @return list<array{key: string, source: string, field: string, count: int, records: list<array{id: string, title: string, url: string}>}>
+     * @return list<array{key: string, name: string, icon: ?string, source: string, field: string, count: int, records: list<array{id: string, title: string, url: string}>}>
      */
     private static function through(array $fields, string $teamId, string $userId, string $id): array
     {
@@ -92,9 +93,13 @@ final class FindLinkedRecords
                 continue;
             }
 
+            $source = $target === CustomFieldTargetEnum::Record ? $object->getNamePlural()->toString() : $target->label();
+
             $groups[] = [
                 'key' => $field->getId()->toString(),
-                'source' => $target === CustomFieldTargetEnum::Record ? $object->getNamePlural()->toString() : $target->label(),
+                'name' => $field->getInverseName()->toNullableString() ?? $source,
+                'icon' => $field->getInverseIcon()->toNullableString(),
+                'source' => $source,
                 'field' => $field->getName()->toString(),
                 'count' => $count,
                 'records' => array_values($query->limit(self::PER_GROUP)->get()->map(fn (Model $model): array => self::item($target, $model))->all()),
