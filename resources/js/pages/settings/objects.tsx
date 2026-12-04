@@ -4,24 +4,36 @@ import {
     ArchiveRestore,
     ArrowDown,
     ArrowUp,
+    Check,
     ChevronRight,
+    Eye,
     ListPlus,
-    MoreHorizontal,
+    MoreVertical,
     Pencil,
     Plus,
     Trash2,
-    Check,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { SubmitButton } from '@/components/submit-button';
+import { DataModelCover } from '@/components/custom-objects/data-model-cover';
 import {
-    ObjectIcon,
+    ColumnHeader,
+    SectionHeading,
+    TableToolbar,
+    normalise,
+    quietButtonClass,
+    tableBodyClass,
+    tableRowClass,
+} from '@/components/custom-objects/data-model-table';
+import {
+    ObjectGlyph,
+    ObjectSource,
     objectIcons,
 } from '@/components/custom-objects/object-icon';
 import FormField from '@/components/form-field';
-import Heading from '@/components/heading';
+import { HeaderActions } from '@/components/header-actions';
 import HuePicker from '@/components/hue-picker';
+import { SubmitButton } from '@/components/submit-button';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -35,6 +47,7 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
@@ -42,12 +55,15 @@ import { cn } from '@/lib/utils';
 import {
     archive,
     destroy,
+    edit,
     fields,
+    overview,
     reorder,
     restore,
     store,
     update,
 } from '@/routes/custom-objects';
+import { edit as editTeam } from '@/routes/team';
 import type { CustomObject } from '@/types';
 
 /** A kind of record built into the app. */
@@ -58,13 +74,40 @@ type StandardObject = {
     /** How many fields the app gives it. */
     fields_count: number;
     custom_fields_count: number;
+    records_count: number;
 };
 
-type CustomObjectRow = CustomObject & { custom_fields_count: number };
+type CustomObjectRow = CustomObject & {
+    custom_fields_count: number;
+    records_count: number;
+};
 
-function fieldCount(count: number, noun = 'custom field'): string {
-    return `${count} ${noun}${count === 1 ? '' : 's'}`;
-}
+/** One line of the table: a built-in object or one of the team's own. */
+type Row = {
+    key: string;
+    label: string;
+    icon: string | null;
+    hue: number | null;
+    source: 'Standard' | 'Custom';
+    fields: number;
+    records: number;
+    /** The team's own object behind the row; a built-in one has none. */
+    object: CustomObjectRow | null;
+};
+
+type SortColumn = 'label' | 'source' | 'fields' | 'records';
+
+type Sort = { column: SortColumn; direction: 'asc' | 'desc' };
+
+const columns: { key: SortColumn; label: string; align: 'left' | 'right' }[] = [
+    { key: 'label', label: 'Name', align: 'left' },
+    { key: 'source', label: 'App', align: 'left' },
+    { key: 'fields', label: 'Fields', align: 'right' },
+    { key: 'records', label: 'Records', align: 'right' },
+];
+
+/** Name, where it comes from, fields, records, then the row's action. */
+const gridColumns = 'grid-cols-[minmax(0,1fr)_140px_80px_100px_36px]';
 
 const saveOptions = {
     preserveScroll: true,
@@ -78,9 +121,9 @@ const saveOptions = {
 };
 
 /**
- * Every kind of record the team works with: the ones built into the app,
- * then the ones the team has defined for itself, such as "Vehicles", in the
- * order the sidebar lists them. Each opens its fields.
+ * The team's data model: every kind of record it works with, built in or its
+ * own, with how many fields and records each has. Each opens its fields; the
+ * team's own can also be edited, moved in the sidebar and archived from here.
  */
 export default function CustomObjects({
     standardObjects,
@@ -90,8 +133,63 @@ export default function CustomObjects({
     objects: CustomObjectRow[];
 }) {
     const [creating, setCreating] = useState(false);
+    const [search, setSearch] = useState('');
+    const [showArchived, setShowArchived] = useState(true);
+    const [sort, setSort] = useState<Sort>({
+        column: 'label',
+        direction: 'asc',
+    });
+
+    const rows = useMemo<Row[]>(
+        () => [
+            ...standardObjects.map((object) => ({
+                key: object.key,
+                label: object.label,
+                icon: object.icon,
+                hue: null,
+                source: 'Standard' as const,
+                fields: object.fields_count + object.custom_fields_count,
+                records: object.records_count,
+                object: null,
+            })),
+            ...objects.map((object) => ({
+                key: object.id,
+                label: object.name_plural,
+                icon: object.icon,
+                hue: object.hue,
+                source: 'Custom' as const,
+                // Every record of a custom object has a name of its own.
+                fields: object.custom_fields_count + 1,
+                records: object.records_count,
+                object,
+            })),
+        ],
+        [standardObjects, objects],
+    );
+
+    const visibleRows = useMemo(() => {
+        const term = normalise(search);
+        const flip = sort.direction === 'asc' ? 1 : -1;
+
+        return rows
+            .filter(
+                (row) =>
+                    (showArchived || !row.object?.is_archived) &&
+                    (normalise(row.label).includes(term) ||
+                        normalise(row.source).includes(term)),
+            )
+            .sort((a, b) => {
+                const [left, right] = [a[sort.column], b[sort.column]];
+                const order =
+                    typeof left === 'number' && typeof right === 'number'
+                        ? left - right
+                        : String(left).localeCompare(String(right));
+
+                return (order || a.label.localeCompare(b.label)) * flip;
+            });
+    }, [rows, search, showArchived, sort]);
+
     const live = objects.filter((object) => !object.is_archived);
-    const archived = objects.filter((object) => object.is_archived);
 
     const move = (object: CustomObjectRow, direction: -1 | 1) => {
         const ids = live.map((item) => item.id);
@@ -107,278 +205,334 @@ export default function CustomObjects({
         router.put(reorder.url(), { ids }, saveOptions);
     };
 
+    const cover = ['customer', 'ticket', 'project', 'contact']
+        .map((key) => rows.find((row) => row.key === key))
+        .filter((row) => row !== undefined)
+        .map((row) => ({
+            label: row.label,
+            icon: row.icon,
+            hue: row.hue,
+            isStandard: row.source === 'Standard',
+            fields: row.fields,
+            records: row.records,
+        }));
+
     return (
         <>
-            <Head title="Objects" />
+            <Head title="Data model" />
 
-            <h1 className="sr-only">Objects</h1>
+            <h1 className="sr-only">Data model</h1>
 
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
+            <HeaderActions>
+                <Button
+                    size="sm"
+                    className="h-7 gap-1 px-2 text-[13px]"
+                    onClick={() => setCreating(true)}
+                >
+                    <Plus className="size-3.5!" />
+                    Add object
+                </Button>
+            </HeaderActions>
+
+            <DataModelCover objects={cover} />
+
+            <section>
+                <SectionHeading
                     title="Objects"
-                    description="Every kind of record your team works with. Open one to see its fields and add your own."
+                    description="Manage objects, fields and links"
                 />
 
-                <section className="space-y-2">
-                    <div>
-                        <h2 className="text-sm font-medium">Built in</h2>
-                        <p className="text-xs text-muted-foreground">
-                            Part of MomCRM. They can&apos;t be renamed or
-                            removed, but each takes your own fields.
-                        </p>
-                    </div>
-                    <ul className="divide-y rounded-lg border bg-card shadow-xs">
-                        {standardObjects.map((object) => (
-                            <li key={object.key}>
-                                <Link
-                                    href={fields(object.key)}
-                                    className="flex min-h-12 items-center gap-3 px-3 py-1.5 hover:bg-muted/50"
-                                >
-                                    <ObjectIcon icon={object.icon} hue={null} />
-                                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                                        {object.label}
-                                    </span>
-                                    <span className="text-xs text-muted-foreground tabular-nums">
-                                        {fieldCount(
-                                            object.fields_count,
-                                            'built-in field',
-                                        )}
-                                        {object.custom_fields_count > 0 &&
-                                            ` · ${fieldCount(object.custom_fields_count)}`}
-                                    </span>
-                                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
+                <TableToolbar
+                    search={search}
+                    onSearch={setSearch}
+                    placeholder="Search for an object..."
+                    showArchived={showArchived}
+                    onShowArchived={setShowArchived}
+                />
 
-                <div>
-                    <h2 className="text-sm font-medium">Your objects</h2>
-                    <p className="text-xs text-muted-foreground">
-                        Kinds of record you define, each with its own list in
-                        the sidebar.
-                    </p>
-                </div>
-
-                <section className="space-y-2">
-                    {live.length > 0 ? (
-                        <ul className="divide-y rounded-lg border bg-card shadow-xs">
-                            {live.map((object, index) => (
-                                <ObjectRow
-                                    key={object.id}
-                                    object={object}
-                                    isFirst={index === 0}
-                                    isLast={index === live.length - 1}
-                                    onMove={(direction) =>
-                                        move(object, direction)
+                <div className="overflow-x-auto">
+                    <div role="table" className="min-w-[520px] text-[13px]">
+                        <div
+                            role="row"
+                            className={cn(
+                                'grid border-b border-border/70',
+                                gridColumns,
+                            )}
+                        >
+                            {columns.map((column) => (
+                                <ColumnHeader
+                                    key={column.key}
+                                    label={column.label}
+                                    align={column.align}
+                                    direction={
+                                        sort.column === column.key
+                                            ? sort.direction
+                                            : null
+                                    }
+                                    onSort={() =>
+                                        setSort({
+                                            column: column.key,
+                                            direction:
+                                                sort.direction === 'asc'
+                                                    ? 'desc'
+                                                    : 'asc',
+                                        })
                                     }
                                 />
                             ))}
-                        </ul>
-                    ) : (
-                        <p className="rounded-lg border border-dashed px-3 py-6 text-center text-sm text-muted-foreground">
-                            No objects yet. Add one for anything your team keeps
-                            track of, such as vehicles or licences.
-                        </p>
-                    )}
-
-                    <Button variant="outline" onClick={() => setCreating(true)}>
-                        <Plus />
-                        New object
-                    </Button>
-                </section>
-
-                {archived.length > 0 && (
-                    <section className="space-y-2">
-                        <div>
-                            <h2 className="text-sm font-medium">Archived</h2>
-                            <p className="text-xs text-muted-foreground">
-                                Out of the sidebar. Their records are kept until
-                                the object is deleted.
-                            </p>
+                            <div role="columnheader" />
                         </div>
-                        <ul className="divide-y rounded-lg border bg-card shadow-xs">
-                            {archived.map((object) => (
-                                <ArchivedObjectRow
-                                    key={object.id}
-                                    object={object}
+
+                        <div role="rowgroup" className={tableBodyClass}>
+                            {visibleRows.map((row) => (
+                                <ObjectRow
+                                    key={row.key}
+                                    row={row}
+                                    isFirst={row.key === live[0]?.id}
+                                    isLast={row.key === live.at(-1)?.id}
+                                    onMove={(direction) =>
+                                        row.object &&
+                                        move(row.object, direction)
+                                    }
                                 />
                             ))}
-                        </ul>
-                    </section>
-                )}
-            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <SectionHeading
+                    title="Visualise data model"
+                    description="See your data structure as an interactive diagram"
+                />
+                <Link href={overview()} className={cn(quietButtonClass, 'h-8')}>
+                    <Eye className="size-3.5" strokeWidth={1.6} />
+                    Visualise
+                </Link>
+            </section>
 
             {creating && <ObjectDialog onClose={() => setCreating(false)} />}
         </>
     );
 }
 
+CustomObjects.layout = {
+    breadcrumbs: [
+        { title: 'Workspace', href: editTeam() },
+        { title: 'Objects', href: edit() },
+    ],
+    title: 'Data model',
+    column: 'centered',
+};
+
+/**
+ * One object. A live one opens its fields wherever the row is clicked; one of
+ * the team's own also has a menu, and an archived one has only the menu.
+ */
 function ObjectRow({
-    object,
+    row,
     isFirst,
     isLast,
     onMove,
 }: {
-    object: CustomObjectRow;
+    row: Row;
     isFirst: boolean;
     isLast: boolean;
     onMove: (direction: -1 | 1) => void;
 }) {
     const [editing, setEditing] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    const [processing, setProcessing] = useState(false);
+    const { object } = row;
+    const isArchived = object?.is_archived ?? false;
 
     return (
-        <li className="flex min-h-12 items-center gap-3 px-3 py-1.5">
-            <ObjectIcon icon={object.icon} hue={object.hue} />
-            <div className="min-w-0 flex-1">
-                <Link
-                    href={fields(object.id)}
-                    className="block max-w-full truncate text-sm font-medium hover:underline"
-                >
-                    {object.name_plural}
-                </Link>
-                <p className="truncate text-xs text-muted-foreground">
-                    {fieldCount(object.custom_fields_count)}
-                    {object.description && ` · ${object.description}`}
-                </p>
+        <div
+            role="row"
+            className={cn(
+                tableRowClass,
+                gridColumns,
+                !isArchived && 'hover:bg-foreground/[0.04]',
+            )}
+        >
+            <div
+                role="cell"
+                className={cn(
+                    'flex min-w-0 items-center gap-2 px-2',
+                    isArchived && 'text-subtle-foreground',
+                )}
+            >
+                <ObjectGlyph
+                    icon={row.icon}
+                    hue={row.hue}
+                    className={cn(isArchived && 'opacity-60')}
+                />
+                {isArchived ? (
+                    <span className="truncate" title={row.label}>
+                        {row.label}
+                    </span>
+                ) : (
+                    <Link
+                        href={fields(row.key)}
+                        title={row.label}
+                        className="truncate outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring/50"
+                    >
+                        {row.label}
+                    </Link>
+                )}
+                {isArchived && (
+                    <span className="shrink-0 text-subtle-foreground/70">
+                        Archived
+                    </span>
+                )}
+            </div>
+            <div role="cell" className="px-2">
+                <ObjectSource isStandard={object === null} />
+            </div>
+            <div
+                role="cell"
+                className="px-2 text-right text-muted-foreground tabular-nums"
+            >
+                {row.fields.toLocaleString()}
+            </div>
+            <div
+                role="cell"
+                className="px-2 text-right text-muted-foreground tabular-nums"
+            >
+                {row.records.toLocaleString()}
+            </div>
+            <div role="cell" className="flex justify-center pr-1 pl-2">
+                {object === null ? (
+                    <ChevronRight
+                        aria-hidden
+                        className="size-4 text-subtle-foreground"
+                        strokeWidth={1.6}
+                    />
+                ) : (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                variant="ghost"
+                                size="icon-xs"
+                                className="relative text-subtle-foreground"
+                                aria-label={`More for ${row.label}`}
+                            >
+                                <MoreVertical strokeWidth={1.6} />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-52">
+                            {!isArchived && (
+                                <DropdownMenuItem asChild>
+                                    <Link href={fields(object.id)}>
+                                        <ListPlus />
+                                        Fields
+                                    </Link>
+                                </DropdownMenuItem>
+                            )}
+                            <DropdownMenuItem onSelect={() => setEditing(true)}>
+                                <Pencil />
+                                Edit
+                            </DropdownMenuItem>
+                            {isArchived ? (
+                                <>
+                                    <DropdownMenuItem
+                                        onSelect={() =>
+                                            router.post(
+                                                restore.url(object.id),
+                                                {},
+                                                saveOptions,
+                                            )
+                                        }
+                                    >
+                                        <ArchiveRestore />
+                                        Restore
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        variant="destructive"
+                                        onSelect={() => setDeleting(true)}
+                                    >
+                                        <Trash2 />
+                                        Delete
+                                    </DropdownMenuItem>
+                                </>
+                            ) : (
+                                <>
+                                    <DropdownMenuItem
+                                        disabled={isFirst}
+                                        onSelect={() => onMove(-1)}
+                                    >
+                                        <ArrowUp />
+                                        Move up in the sidebar
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        disabled={isLast}
+                                        onSelect={() => onMove(1)}
+                                    >
+                                        <ArrowDown />
+                                        Move down in the sidebar
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                        onSelect={() =>
+                                            router.post(
+                                                archive.url(object.id),
+                                                {},
+                                                saveOptions,
+                                            )
+                                        }
+                                    >
+                                        <Archive />
+                                        Archive
+                                    </DropdownMenuItem>
+                                </>
+                            )}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                )}
             </div>
 
-            <span className="flex">
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-7"
-                    aria-label={`Move ${object.name_plural} up`}
-                    disabled={isFirst}
-                    onClick={() => onMove(-1)}
-                >
-                    <ArrowUp />
-                </Button>
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-7"
-                    aria-label={`Move ${object.name_plural} down`}
-                    disabled={isLast}
-                    onClick={() => onMove(1)}
-                >
-                    <ArrowDown />
-                </Button>
-            </span>
-
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        aria-label={`More for ${object.name_plural}`}
-                    >
-                        <MoreHorizontal />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-40">
-                    <DropdownMenuItem asChild>
-                        <Link href={fields(object.id)}>
-                            <ListPlus />
-                            Fields
-                        </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onSelect={() => setEditing(true)}>
-                        <Pencil />
-                        Edit
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                        onSelect={() =>
-                            router.post(archive.url(object.id), {}, saveOptions)
-                        }
-                    >
-                        <Archive />
-                        Archive
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-
-            {editing && (
+            {object && editing && (
                 <ObjectDialog
                     object={object}
                     onClose={() => setEditing(false)}
                 />
             )}
-        </li>
-    );
-}
 
-/**
- * An archived object: restore it, or delete it for good.
- */
-function ArchivedObjectRow({ object }: { object: CustomObject }) {
-    const [deleting, setDeleting] = useState(false);
-    const [processing, setProcessing] = useState(false);
-
-    return (
-        <li className="flex h-12 items-center gap-3 px-3">
-            <span className="opacity-60">
-                <ObjectIcon icon={object.icon} hue={object.hue} />
-            </span>
-            <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
-                {object.name_plural}
-            </span>
-            <Button
-                variant="ghost"
-                size="sm"
-                className="h-7"
-                onClick={() =>
-                    router.post(restore.url(object.id), {}, saveOptions)
-                }
-            >
-                <ArchiveRestore />
-                Restore
-            </Button>
-            <Button
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                aria-label={`Delete ${object.name_plural}`}
-                onClick={() => setDeleting(true)}
-            >
-                <Trash2 />
-            </Button>
-
-            <Dialog open={deleting} onOpenChange={setDeleting}>
-                <DialogContent>
-                    <DialogTitle>Delete {object.name_plural}?</DialogTitle>
-                    <DialogDescription>
-                        The object and everything in it will be gone for good,
-                        and can&apos;t be restored.
-                    </DialogDescription>
-                    <DialogFooter className="gap-2">
-                        <Button
-                            variant="ghost"
-                            onClick={() => setDeleting(false)}
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            variant="destructive"
-                            disabled={processing}
-                            onClick={() =>
-                                router.delete(destroy.url(object.id), {
-                                    ...saveOptions,
-                                    onStart: () => setProcessing(true),
-                                    onFinish: () => setProcessing(false),
-                                    onSuccess: () => setDeleting(false),
-                                })
-                            }
-                        >
-                            Delete
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-        </li>
+            {object && (
+                <Dialog open={deleting} onOpenChange={setDeleting}>
+                    <DialogContent>
+                        <DialogTitle>Delete {object.name_plural}?</DialogTitle>
+                        <DialogDescription>
+                            The object and everything in it will be gone for
+                            good, and can&apos;t be restored.
+                        </DialogDescription>
+                        <DialogFooter className="gap-2">
+                            <Button
+                                variant="ghost"
+                                onClick={() => setDeleting(false)}
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                variant="destructive"
+                                disabled={processing}
+                                onClick={() =>
+                                    router.delete(destroy.url(object.id), {
+                                        ...saveOptions,
+                                        onStart: () => setProcessing(true),
+                                        onFinish: () => setProcessing(false),
+                                        onSuccess: () => setDeleting(false),
+                                    })
+                                }
+                            >
+                                Delete
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+            )}
+        </div>
     );
 }
 

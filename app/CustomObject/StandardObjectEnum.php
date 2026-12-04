@@ -162,6 +162,44 @@ enum StandardObjectEnum: string
     }
 
     /**
+     * The page that lists its records. Assets, locations, contracts and
+     * milestones have none: they are listed on the company or project they
+     * belong to.
+     */
+    public function recordsUrl(): ?string
+    {
+        return match ($this) {
+            self::Ticket => route('tickets.index'),
+            self::Customer => route('customers.index'),
+            self::Contact => route('contacts.index'),
+            self::Project => route('projects.index'),
+            self::Service => route('services.index'),
+            self::Invoice => route('invoices.index'),
+            self::Asset, self::Location, self::Contract, self::Milestone => null,
+        };
+    }
+
+    /**
+     * Which of its built-in fields point at another built-in kind of record,
+     * such as a ticket's Company: the field's name and the kind it links to.
+     *
+     * @return list<array{name: string, links_to: string}>
+     */
+    public function links(): array
+    {
+        $kinds = ['Company' => self::Customer, 'Contact' => self::Contact, 'Location' => self::Location, 'Project' => self::Project];
+        $links = [];
+
+        foreach ($this->fields() as $field) {
+            if (isset($kinds[$field['type']])) {
+                $links[] = ['name' => $field['name'], 'links_to' => $kinds[$field['type']]->value];
+            }
+        }
+
+        return $links;
+    }
+
+    /**
      * The team's records of this kind that the person may see. Tickets,
      * projects and milestones obey project visibility, so nothing built on this reveals a
      * members-only project.

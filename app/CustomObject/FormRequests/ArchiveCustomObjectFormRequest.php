@@ -59,6 +59,6 @@ final class ArchiveCustomObjectFormRequest extends FormRequest
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name archived.', ['name' => $this->object->getNamePlural()->toString()])]);
 
-        return back();
+        return to_route('custom-objects.edit');
     }
 }

@@ -14,6 +14,7 @@ use App\Record\Properties\TeamId;
 use App\Record\Properties\UpdatedAt;
 use App\Record\Record;
 use App\Record\RecordEloquentModel;
+use App\Shared\Types;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -104,6 +105,30 @@ final class FindRecord
             ->get()
             ->map(fn (RecordEloquentModel $model): Record => Record::fromEloquentModel($model))
             ->all());
+    }
+
+    /**
+     * How many records each of a team's custom objects holds, by object id.
+     * An object with none is left out.
+     *
+     * @return array<string, int>
+     */
+    public static function countsForTeam(string $teamId): array
+    {
+        $counts = [];
+
+        $rows = self::query($teamId)
+            ->toBase()
+            ->select(ObjectId::getDatabaseTableColumnName())
+            ->selectRaw('count(*) as aggregate')
+            ->groupBy(ObjectId::getDatabaseTableColumnName())
+            ->pluck('aggregate', ObjectId::getDatabaseTableColumnName());
+
+        foreach ($rows as $objectId => $count) {
+            $counts[(string) $objectId] = Types::intOrZero($count);
+        }
+
+        return $counts;
     }
 
     /**

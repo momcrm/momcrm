@@ -1,28 +1,66 @@
-import { Form, Head, Link, router, usePage } from '@inertiajs/react';
-import { SubmitButton } from '@/components/submit-button';
-import { ObjectIcon } from '@/components/custom-objects/object-icon';
-import { edit as editObjects } from '@/routes/custom-objects';
 import {
+    Form,
+    Head,
+    Link,
+    router,
+    setLayoutProps,
+    usePage,
+} from '@inertiajs/react';
+import {
+    AlignLeft,
     Archive,
     ArchiveRestore,
     ArrowDown,
+    ArrowDownLeft,
     ArrowUp,
-    ChevronLeft,
-    MoreHorizontal,
+    ArrowUpRight,
+    Calendar,
+    Check,
+    ChevronRight,
+    CircleDollarSign,
+    Hash,
+    Link2,
+    List,
+    ListTree,
+    MoreVertical,
+    Palette,
     Pencil,
     Plus,
+    Settings,
+    Smile,
+    SquareCheck,
+    Tag,
+    Tags,
     Trash2,
+    Type,
+    UserRound,
+    UsersRound,
     X,
-    Check,
 } from 'lucide-react';
-import { useState } from 'react';
+import type { LucideIcon } from 'lucide-react';
+import { useState, useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
+import {
+    ColumnHeader,
+    SectionHeading,
+    TableToolbar,
+    normalise,
+    quietButtonClass,
+    tableBodyClass,
+    tableRowClass,
+} from '@/components/custom-objects/data-model-table';
+import type { SortDirection } from '@/components/custom-objects/data-model-table';
+import {
+    ObjectGlyph,
+    ObjectSource,
+    objectIcons,
+} from '@/components/custom-objects/object-icon';
 import FormField from '@/components/form-field';
-import Heading from '@/components/heading';
-import { HUE_CHOICES, hueLabel } from '@/components/hue-picker';
+import { HeaderActions } from '@/components/header-actions';
+import HuePicker, { HUE_CHOICES, hueLabel } from '@/components/hue-picker';
 import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
-import SoftBadge from '@/components/soft-badge';
+import { SubmitButton } from '@/components/submit-button';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -36,6 +74,7 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
@@ -49,9 +88,15 @@ import {
     store,
     update,
 } from '@/routes/custom-fields';
+import {
+    archive as archiveObject,
+    edit as editObjects,
+    fields as objectPage,
+    update as updateObject,
+} from '@/routes/custom-objects';
+import { edit as editTeam } from '@/routes/team';
 import type {
     CustomField,
-    CustomFieldRelation,
     CustomFieldTarget,
     CustomFieldType,
     Option,
@@ -65,21 +110,6 @@ type TypeOption = {
 
 /** An option being edited; one not saved yet has no id. */
 type DraftOption = { id: string | null; name: string; hue: number | null };
-
-const relationNouns: Record<CustomFieldRelation, string> = {
-    member: 'a team member',
-    customer: 'a company',
-    contact: 'a contact',
-    ticket: 'a ticket',
-    project: 'a project',
-    asset: 'an asset',
-    location: 'a location',
-    service: 'a service',
-    contract: 'a contract',
-    invoice: 'an invoice',
-    milestone: 'a milestone',
-    record: 'a record',
-};
 
 const saveOptions = {
     preserveScroll: true,
@@ -95,22 +125,117 @@ const saveOptions = {
 type ObjectHeader = {
     /** A built-in kind ("ticket") or a custom object's id. */
     key: string;
+    /** What one record is called, such as "Vehicle". */
+    name: string;
+    /** What several are called, such as "Vehicles". */
+    label: string;
+    description: string | null;
+    icon: string | null;
+    hue: number | null;
+    /** Built into the app, so it and its own fields cannot be changed. */
+    is_standard: boolean;
+    /** The page that lists its records, if it has one. */
+    records_url: string | null;
+};
+
+/** An object as another object's page names it. */
+type CatalogObject = {
+    key: string;
     label: string;
     icon: string | null;
     hue: number | null;
-    /** Built into the app, so its own fields cannot be changed. */
-    is_standard: boolean;
+};
+
+type BuiltInField = {
+    name: string;
+    type: string;
+    /** The object the field links to, if it links to one. */
+    links_to: string | null;
+};
+
+/** A field on another object that links to this one. */
+type IncomingLink = { object: string; field: string; is_standard: boolean };
+
+/** One line of the Links or the Fields table. */
+type Row = {
+    id: string;
+    name: string;
+    /** Said after the name, in grey: the object at the other end of a link. */
+    detail: string | null;
+    /** The object at the other end of a link. */
+    other: CatalogObject | null;
+    isStandard: boolean;
+    type: string;
+    typeIcon: LucideIcon;
+    /** The team's own field behind the row, which can be edited here. */
+    field: CustomField | null;
+};
+
+type SortColumn = 'name' | 'app' | 'type';
+
+type Sort = { column: SortColumn; direction: SortDirection } | null;
+
+type Tab = 'fields' | 'settings';
+
+/** Name, where it comes from, its type, then the row's action. */
+const gridColumns = 'grid-cols-[minmax(0,1fr)_148px_148px_36px]';
+
+/** The icon for each kind of field, by what the type is called. */
+const typeIcons: Record<string, LucideIcon> = {
+    Text: Type,
+    'Long text': AlignLeft,
+    Choice: Tag,
+    Select: Tag,
+    'Multi-select': Tags,
+    Labels: Tags,
+    'Team member': UserRound,
+    'Team members': UsersRound,
+    Group: UsersRound,
+    Date: Calendar,
+    Number: Hash,
+    Money: CircleDollarSign,
+    Checkbox: SquareCheck,
+    Colour: Palette,
+    Icon: Smile,
+    'Line items': List,
+    'Record link': Link2,
 };
 
 /**
- * One object's fields: those the app gives it, which are fixed, and the
- * custom fields the team has added, which are managed here.
+ * Tells React when the part of the address after # changes, which is where
+ * the open tab is kept so a link can lead straight to Settings.
+ */
+function subscribeToHash(notify: () => void): () => void {
+    window.addEventListener('hashchange', notify);
+
+    return () => window.removeEventListener('hashchange', notify);
+}
+
+/** The object a custom field links to: a built-in kind or a custom object's id. */
+function linkedObjectKey(field: CustomField): string | null {
+    if (field.relation === null || field.relation === 'member') {
+        return null;
+    }
+
+    return field.relation === 'record'
+        ? field.relation_object_id
+        : field.relation;
+}
+
+/**
+ * One object of the team's data model. Its Fields tab lists the links
+ * between it and other objects, then its fields: those the app gives it,
+ * which are fixed, and the custom fields the team has added, which are
+ * managed here. Its Settings tab says what it is called and, for one of the
+ * team's own, lets that be changed and the object archived.
  */
 export default function ObjectFields({
     object,
     current,
     currentObject,
     builtInFields,
+    catalog,
+    incomingLinks,
     types,
     fields,
 }: {
@@ -118,24 +243,150 @@ export default function ObjectFields({
     current: CustomFieldTarget;
     /** The custom object whose fields are open, when `current` is `record`. */
     currentObject: string | null;
-    builtInFields: { name: string; type: string }[];
+    builtInFields: BuiltInField[];
+    /** Every object a link can lead to or come from. */
+    catalog: CatalogObject[];
+    incomingLinks: IncomingLink[];
     types: TypeOption[];
     fields: CustomField[];
 }) {
-    const [creating, setCreating] = useState(false);
-    const live = fields.filter((field) => !field.is_archived);
-    const archived = fields.filter((field) => field.is_archived);
+    const hash = useSyncExternalStore(
+        subscribeToHash,
+        () => window.location.hash,
+        () => '',
+    );
+    const [chosenTab, setChosenTab] = useState<Tab | null>(null);
+    const tab = chosenTab ?? (hash === '#settings' ? 'settings' : 'fields');
+    const [creating, setCreating] = useState<CustomFieldType | null>(null);
+
+    setLayoutProps({
+        breadcrumbs: [
+            { title: 'Workspace', href: editTeam() },
+            { title: 'Objects', href: editObjects() },
+            { title: object.label, href: objectPage(object.key) },
+        ],
+        title: object.label,
+        titleIcon: { icon: object.icon, hue: object.hue },
+        column: 'full',
+    });
+
+    const openTab = (next: Tab) => {
+        setChosenTab(next);
+        window.history.replaceState(
+            window.history.state,
+            '',
+            next === 'fields'
+                ? window.location.pathname + window.location.search
+                : `#${next}`,
+        );
+    };
+
+    const objectByKey = new Map(catalog.map((other) => [other.key, other]));
     const typeLabel = (type: CustomFieldType) =>
         types.find((option) => option.value === type)?.label ?? type;
 
-    const move = (field: CustomField, direction: -1 | 1) => {
-        const ids = live.map((item) => item.id);
-        const from = ids.indexOf(field.id);
-        const to = from + direction;
+    const linkRows: Row[] = [
+        ...builtInFields
+            .filter((field) => field.links_to !== null)
+            .map((field) => {
+                const other = objectByKey.get(field.links_to ?? '') ?? null;
 
-        if (to < 0 || to >= ids.length) {
+                return {
+                    id: `built-in-${field.name}`,
+                    name: field.name,
+                    detail: other?.label ?? null,
+                    other,
+                    isStandard: true,
+                    type: 'Links to',
+                    typeIcon: ArrowUpRight,
+                    field: null,
+                };
+            }),
+        ...fields
+            .filter((field) => linkedObjectKey(field) !== null)
+            .map((field) => {
+                const other =
+                    objectByKey.get(linkedObjectKey(field) ?? '') ?? null;
+
+                return {
+                    id: field.id,
+                    name: field.name,
+                    detail: other?.label ?? null,
+                    other,
+                    isStandard: false,
+                    type: 'Links to',
+                    typeIcon: ArrowUpRight,
+                    field,
+                };
+            }),
+        ...incomingLinks.map((link) => {
+            const other = objectByKey.get(link.object) ?? null;
+
+            return {
+                id: `from-${link.object}-${link.field}`,
+                name: other?.label ?? link.field,
+                detail: link.field,
+                other,
+                isStandard: link.is_standard,
+                type: 'Linked from',
+                typeIcon: ArrowDownLeft,
+                field: null,
+            };
+        }),
+    ];
+
+    const fieldRows: Row[] = [
+        ...builtInFields
+            .filter((field) => field.links_to === null)
+            .map((field) => ({
+                id: `built-in-${field.name}`,
+                name: field.name,
+                detail: null,
+                other: null,
+                isStandard: true,
+                type: field.type,
+                typeIcon: typeIcons[field.type] ?? Type,
+                field: null,
+            })),
+        ...fields
+            .filter((field) => linkedObjectKey(field) === null)
+            .map((field) => {
+                const type =
+                    field.relation === 'member'
+                        ? 'Team member'
+                        : typeLabel(field.type);
+
+                return {
+                    id: field.id,
+                    name: field.name,
+                    detail: null,
+                    other: null,
+                    isStandard: false,
+                    type,
+                    typeIcon: typeIcons[type] ?? Type,
+                    field,
+                };
+            }),
+    ];
+
+    /**
+     * Swaps a field with the one before or after it in the same table. The
+     * two tables share one order, the order records show their fields in.
+     */
+    const move = (field: CustomField, direction: -1 | 1, table: Row[]) => {
+        const group = table.flatMap((row) =>
+            row.field && !row.field.is_archived ? [row.field.id] : [],
+        );
+        const neighbour = group[group.indexOf(field.id) + direction];
+
+        if (neighbour === undefined) {
             return;
         }
+
+        const ids = fields
+            .filter((item) => !item.is_archived)
+            .map((item) => item.id);
+        const [from, to] = [ids.indexOf(field.id), ids.indexOf(neighbour)];
 
         [ids[from], ids[to]] = [ids[to], ids[from]];
 
@@ -148,107 +399,134 @@ export default function ObjectFields({
 
     return (
         <>
-            <Head title={`${object.label} · Objects`} />
+            <Head title={`${object.label} · Data model`} />
 
-            <h1 className="sr-only">{object.label} fields</h1>
+            <h1 className="sr-only">{object.label}</h1>
 
-            <div className="space-y-6">
-                <div className="space-y-2">
+            <HeaderActions>
+                {object.records_url && (
                     <Link
-                        href={editObjects()}
-                        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+                        href={object.records_url}
+                        className="hidden h-7 items-center gap-1 rounded-md px-2 text-[13px] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-foreground/[0.04] sm:inline-flex"
                     >
-                        <ChevronLeft className="size-4" />
-                        Objects
+                        <ArrowUpRight className="size-3.5" strokeWidth={1.6} />
+                        See records
                     </Link>
-                    <div className="flex items-center gap-3">
-                        <ObjectIcon icon={object.icon} hue={object.hue} />
-                        <Heading
-                            variant="small"
-                            title={object.label}
-                            description={
-                                object.is_standard
-                                    ? 'Built into MomCRM. You can add your own fields to it.'
-                                    : 'One of your own objects. Its fields are yours to define.'
-                            }
-                        />
-                    </div>
-                </div>
-
-                <section className="space-y-2">
-                    <div>
-                        <h2 className="text-sm font-medium">Built-in fields</h2>
-                        <p className="text-xs text-muted-foreground">
-                            Part of every {object.label.toLowerCase()} record.
-                            They can&apos;t be renamed or removed.
-                        </p>
-                    </div>
-                    <ul className="divide-y rounded-lg border bg-card shadow-xs">
-                        {builtInFields.map((field) => (
-                            <li
-                                key={field.name}
-                                className="flex h-9 items-center gap-2 px-3 text-sm"
-                            >
-                                <span className="min-w-0 flex-1 truncate text-muted-foreground">
-                                    {field.name}
-                                </span>
-                                <SoftBadge tone="neutral">
-                                    {field.type}
-                                </SoftBadge>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
-
-                <section className="space-y-2">
-                    <h2 className="text-sm font-medium">Custom fields</h2>
-                    {live.length > 0 ? (
-                        <ul className="divide-y rounded-lg border bg-card shadow-xs">
-                            {live.map((field, index) => (
-                                <FieldRow
-                                    key={field.id}
-                                    field={field}
-                                    typeLabel={typeLabel(field.type)}
-                                    types={types}
-                                    isFirst={index === 0}
-                                    isLast={index === live.length - 1}
-                                    onMove={(direction) =>
-                                        move(field, direction)
-                                    }
-                                />
-                            ))}
-                        </ul>
-                    ) : (
-                        <p className="rounded-lg border border-dashed px-3 py-6 text-center text-sm text-muted-foreground">
-                            No custom fields here yet.
-                        </p>
-                    )}
-
-                    <Button variant="outline" onClick={() => setCreating(true)}>
-                        <Plus />
+                )}
+                {tab === 'fields' && (
+                    <Button
+                        size="sm"
+                        className="h-7 gap-1 px-2 text-[13px]"
+                        onClick={() => setCreating('text')}
+                    >
+                        <Plus className="size-3.5!" />
                         New field
                     </Button>
-                </section>
+                )}
+            </HeaderActions>
 
-                {archived.length > 0 && (
-                    <section className="space-y-2">
-                        <div>
-                            <h2 className="text-sm font-medium">Archived</h2>
-                            <p className="text-xs text-muted-foreground">
-                                No longer shown on records. Their values are
-                                kept until the field is deleted.
-                            </p>
-                        </div>
-                        <ul className="divide-y rounded-lg border bg-card shadow-xs">
-                            {archived.map((field) => (
-                                <ArchivedFieldRow
-                                    key={field.id}
-                                    field={field}
-                                    typeLabel={typeLabel(field.type)}
-                                />
-                            ))}
-                        </ul>
-                    </section>
+            <div
+                role="tablist"
+                className="sticky top-[46px] z-10 flex h-10 shrink-0 justify-center gap-1 border-b bg-background px-3"
+            >
+                {(
+                    [
+                        { key: 'fields', label: 'Fields', icon: ListTree },
+                        { key: 'settings', label: 'Settings', icon: Settings },
+                    ] as const
+                ).map(({ key, label, icon: Icon }) => (
+                    <button
+                        key={key}
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === key}
+                        onClick={() => openTab(key)}
+                        className={cn(
+                            'group relative flex items-center outline-none',
+                            tab === key &&
+                                'after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-foreground',
+                        )}
+                    >
+                        <span
+                            className={cn(
+                                'flex h-6 items-center gap-1 rounded-md px-2 text-[13px] font-medium transition-colors group-hover:bg-foreground/[0.04] group-focus-visible:ring-2 group-focus-visible:ring-ring/50',
+                                tab === key
+                                    ? 'text-foreground'
+                                    : 'text-muted-foreground',
+                            )}
+                        >
+                            <Icon className="size-4" strokeWidth={1.6} />
+                            {label}
+                        </span>
+                    </button>
+                ))}
+            </div>
+
+            <div className="mx-auto flex w-full max-w-[760px] flex-col gap-8 px-4 pt-6 pb-20 sm:px-8">
+                {tab === 'fields' ? (
+                    <>
+                        <section>
+                            <SectionHeading
+                                title="Links"
+                                description="Links between this object and other objects"
+                            />
+                            <FieldsTable
+                                rows={linkRows}
+                                typeColumn="Type"
+                                types={types}
+                                onMove={(field, direction) =>
+                                    move(field, direction, linkRows)
+                                }
+                            />
+                            <div className="flex justify-end pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setCreating('relation')}
+                                    className={cn(quietButtonClass, 'h-6')}
+                                >
+                                    <Plus
+                                        className="size-3.5"
+                                        strokeWidth={1.6}
+                                    />
+                                    Add link
+                                </button>
+                            </div>
+                        </section>
+
+                        <section>
+                            <SectionHeading
+                                title="Fields"
+                                description={`The fields on every ${object.name.toLowerCase()}. The built-in ones are fixed; your own can be added, edited and put in the order records show them in.`}
+                            />
+                            <FieldsTable
+                                rows={fieldRows}
+                                typeColumn="Data type"
+                                types={types}
+                                onMove={(field, direction) =>
+                                    move(field, direction, fieldRows)
+                                }
+                            />
+                            <div className="flex justify-end pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setCreating('text')}
+                                    className={cn(quietButtonClass, 'h-6')}
+                                >
+                                    <Plus
+                                        className="size-3.5"
+                                        strokeWidth={1.6}
+                                    />
+                                    Add field
+                                </button>
+                            </div>
+                        </section>
+                    </>
+                ) : (
+                    <ObjectSettings
+                        key={object.key}
+                        object={object}
+                        onSave={() => openTab('settings')}
+                    />
                 )}
             </div>
 
@@ -257,115 +535,336 @@ export default function ObjectFields({
                     target={current}
                     objectId={currentObject}
                     types={types}
-                    onClose={() => setCreating(false)}
+                    initialType={creating}
+                    onClose={() => setCreating(null)}
                 />
             )}
         </>
     );
 }
 
+/**
+ * A table of an object's links or fields, with its own search, filter and
+ * sorting. Until a column is chosen, rows are in the order records show
+ * them: built-in ones first, then the team's own.
+ */
+function FieldsTable({
+    rows,
+    typeColumn,
+    types,
+    onMove,
+}: {
+    rows: Row[];
+    /** What the third column is called: "Type" for links, "Data type" for fields. */
+    typeColumn: string;
+    types: TypeOption[];
+    onMove: (field: CustomField, direction: -1 | 1) => void;
+}) {
+    const [search, setSearch] = useState('');
+    const [showArchived, setShowArchived] = useState(true);
+    const [sort, setSort] = useState<Sort>(null);
+
+    const term = normalise(search);
+    const sortValue = (row: Row) =>
+        sort?.column === 'app'
+            ? row.isStandard
+                ? 'Standard'
+                : 'Custom'
+            : sort?.column === 'type'
+              ? row.type
+              : row.name;
+
+    const filtered = rows.filter(
+        (row) =>
+            (showArchived || !row.field?.is_archived) &&
+            normalise(`${row.name} ${row.detail ?? ''}`).includes(term),
+    );
+    const visible = sort
+        ? filtered.toSorted(
+              (a, b) =>
+                  (sortValue(a).localeCompare(sortValue(b)) ||
+                      a.name.localeCompare(b.name)) *
+                  (sort.direction === 'asc' ? 1 : -1),
+          )
+        : filtered;
+
+    const movable = rows.flatMap((row) =>
+        row.field && !row.field.is_archived ? [row.field.id] : [],
+    );
+
+    /** Up, then down, then back to the order records use. */
+    const sortBy = (column: SortColumn) =>
+        setSort(
+            sort?.column !== column
+                ? { column, direction: 'asc' }
+                : sort.direction === 'asc'
+                  ? { column, direction: 'desc' }
+                  : null,
+        );
+
+    return (
+        <>
+            <TableToolbar
+                search={search}
+                onSearch={setSearch}
+                placeholder="Search a field..."
+                showArchived={showArchived}
+                onShowArchived={setShowArchived}
+            />
+
+            <div className="overflow-x-auto">
+                <div role="table" className="min-w-[520px] text-[13px]">
+                    <div
+                        role="row"
+                        className={cn(
+                            'grid border-b border-border/70',
+                            gridColumns,
+                        )}
+                    >
+                        {(
+                            [
+                                ['name', 'Name'],
+                                ['app', 'App'],
+                                ['type', typeColumn],
+                            ] as const
+                        ).map(([column, label]) => (
+                            <ColumnHeader
+                                key={column}
+                                label={label}
+                                direction={
+                                    sort?.column === column
+                                        ? sort.direction
+                                        : null
+                                }
+                                onSort={() => sortBy(column)}
+                            />
+                        ))}
+                        <div role="columnheader" />
+                    </div>
+
+                    <div role="rowgroup" className={tableBodyClass}>
+                        {visible.map((row) => (
+                            <FieldRow
+                                key={row.id}
+                                row={row}
+                                types={types}
+                                isFirst={row.field?.id === movable[0]}
+                                isLast={row.field?.id === movable.at(-1)}
+                                onMove={(direction) =>
+                                    row.field && onMove(row.field, direction)
+                                }
+                            />
+                        ))}
+                    </div>
+                </div>
+            </div>
+        </>
+    );
+}
+
+/**
+ * One link or field. A built-in one only says what it is, and a link leads
+ * to the object at its other end. One of the team's own opens for editing
+ * and has a menu to move or archive it; archived, the menu restores or
+ * deletes it.
+ */
 function FieldRow({
-    field,
-    typeLabel,
+    row,
     types,
     isFirst,
     isLast,
     onMove,
 }: {
-    field: CustomField;
-    typeLabel: string;
+    row: Row;
     types: TypeOption[];
     isFirst: boolean;
     isLast: boolean;
     onMove: (direction: -1 | 1) => void;
 }) {
-    const objects = (usePage().props.objects ?? []) as Option[];
     const [editing, setEditing] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    const [processing, setProcessing] = useState(false);
+    const { field, other } = row;
+    const isArchived = field?.is_archived ?? false;
+    const TypeIcon = row.typeIcon;
+    const opensObject = field === null && other !== null;
 
     return (
-        <li className="flex min-h-11 items-center gap-2 px-3 py-1.5">
-            <div className="min-w-0 flex-1">
-                <button
-                    type="button"
-                    onClick={() => setEditing(true)}
-                    className="block max-w-full truncate text-left text-sm font-medium hover:underline"
-                >
-                    {field.name}
-                </button>
-                {(field.description ||
-                    field.relation ||
-                    field.options.length > 0) && (
-                    <p className="truncate text-xs text-muted-foreground">
-                        {field.options.length > 0
-                            ? field.options
-                                  .map((option) => option.name)
-                                  .join(', ')
-                            : field.relation
-                              ? `Links to ${
-                                    objects.find(
-                                        (object) =>
-                                            object.value ===
-                                            field.relation_object_id,
-                                    )?.label ?? relationNouns[field.relation]
-                                }`
-                              : field.description}
-                    </p>
+        <div
+            role="row"
+            className={cn(
+                tableRowClass,
+                gridColumns,
+                (opensObject || (field && !isArchived)) &&
+                    'hover:bg-foreground/[0.04]',
+            )}
+        >
+            <div
+                role="cell"
+                className={cn(
+                    'flex min-w-0 items-center gap-2 px-2',
+                    isArchived && 'text-subtle-foreground',
+                )}
+            >
+                {other ? (
+                    <ObjectGlyph
+                        icon={other.icon}
+                        hue={other.hue}
+                        className={cn(isArchived && 'opacity-60')}
+                    />
+                ) : (
+                    <TypeIcon
+                        aria-hidden
+                        className={cn(
+                            'size-4 shrink-0',
+                            isArchived && 'opacity-60',
+                        )}
+                        strokeWidth={1.6}
+                    />
+                )}
+                <div className="flex min-w-0 items-center gap-1">
+                    {field && !isArchived ? (
+                        <button
+                            type="button"
+                            title={row.name}
+                            onClick={() => setEditing(true)}
+                            className="truncate outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring/50"
+                        >
+                            {row.name}
+                        </button>
+                    ) : opensObject ? (
+                        <Link
+                            href={objectPage(other.key)}
+                            title={row.name}
+                            className="truncate underline decoration-border-strong underline-offset-[3px] outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring/50"
+                        >
+                            {row.name}
+                        </Link>
+                    ) : (
+                        <span className="truncate" title={row.name}>
+                            {row.name}
+                        </span>
+                    )}
+                    {row.detail !== null &&
+                        (field && other && !isArchived ? (
+                            <Link
+                                href={objectPage(other.key)}
+                                className="relative shrink-0 text-subtle-foreground/80 hover:underline"
+                            >
+                                · {row.detail}
+                            </Link>
+                        ) : (
+                            <span className="shrink-0 text-subtle-foreground/80">
+                                · {row.detail}
+                            </span>
+                        ))}
+                    {isArchived && (
+                        <span className="shrink-0 text-subtle-foreground/70">
+                            Archived
+                        </span>
+                    )}
+                </div>
+            </div>
+            <div role="cell" className="px-2">
+                <ObjectSource isStandard={row.isStandard} />
+            </div>
+            <div
+                role="cell"
+                className={cn(
+                    'flex min-w-0 items-center gap-2 px-2',
+                    (other || isArchived) && 'text-muted-foreground',
+                )}
+            >
+                <span className="flex size-4 shrink-0 items-center justify-center rounded-[4px] border bg-card text-primary/70">
+                    <TypeIcon className="size-2.5" strokeWidth={2} />
+                </span>
+                <span className="truncate">{row.type}</span>
+            </div>
+            <div role="cell" className="flex justify-center pr-1 pl-2">
+                {field ? (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                variant="ghost"
+                                size="icon-xs"
+                                className="relative text-subtle-foreground"
+                                aria-label={`More for ${row.name}`}
+                            >
+                                <MoreVertical strokeWidth={1.6} />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-40">
+                            <DropdownMenuItem onSelect={() => setEditing(true)}>
+                                <Pencil />
+                                Edit
+                            </DropdownMenuItem>
+                            {isArchived ? (
+                                <>
+                                    <DropdownMenuItem
+                                        onSelect={() =>
+                                            router.post(
+                                                restore.url(field.id),
+                                                {},
+                                                saveOptions,
+                                            )
+                                        }
+                                    >
+                                        <ArchiveRestore />
+                                        Restore
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        variant="destructive"
+                                        onSelect={() => setDeleting(true)}
+                                    >
+                                        <Trash2 />
+                                        Delete
+                                    </DropdownMenuItem>
+                                </>
+                            ) : (
+                                <>
+                                    <DropdownMenuItem
+                                        disabled={isFirst}
+                                        onSelect={() => onMove(-1)}
+                                    >
+                                        <ArrowUp />
+                                        Move up
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        disabled={isLast}
+                                        onSelect={() => onMove(1)}
+                                    >
+                                        <ArrowDown />
+                                        Move down
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                        onSelect={() =>
+                                            router.post(
+                                                archive.url(field.id),
+                                                {},
+                                                saveOptions,
+                                            )
+                                        }
+                                    >
+                                        <Archive />
+                                        Archive
+                                    </DropdownMenuItem>
+                                </>
+                            )}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                ) : (
+                    opensObject && (
+                        <ChevronRight
+                            aria-hidden
+                            className="size-4 text-subtle-foreground"
+                            strokeWidth={1.6}
+                        />
+                    )
                 )}
             </div>
 
-            <SoftBadge tone="neutral">{typeLabel}</SoftBadge>
-
-            <span className="flex">
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-7"
-                    aria-label={`Move ${field.name} up`}
-                    disabled={isFirst}
-                    onClick={() => onMove(-1)}
-                >
-                    <ArrowUp />
-                </Button>
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-7"
-                    aria-label={`Move ${field.name} down`}
-                    disabled={isLast}
-                    onClick={() => onMove(1)}
-                >
-                    <ArrowDown />
-                </Button>
-            </span>
-
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        aria-label={`More for ${field.name}`}
-                    >
-                        <MoreHorizontal />
-                    </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-40">
-                    <DropdownMenuItem onSelect={() => setEditing(true)}>
-                        <Pencil />
-                        Edit
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                        onSelect={() =>
-                            router.post(archive.url(field.id), {}, saveOptions)
-                        }
-                    >
-                        <Archive />
-                        Archive
-                    </DropdownMenuItem>
-                </DropdownMenuContent>
-            </DropdownMenu>
-
-            {editing && (
+            {field && editing && (
                 <FieldDialog
                     target={field.target}
                     types={types}
@@ -373,82 +872,258 @@ function FieldRow({
                     onClose={() => setEditing(false)}
                 />
             )}
-        </li>
+
+            {field && (
+                <Dialog open={deleting} onOpenChange={setDeleting}>
+                    <DialogContent>
+                        <DialogTitle>Delete {field.name}?</DialogTitle>
+                        <DialogDescription>
+                            The field and every value records hold for it will
+                            be gone for good, and can&apos;t be restored.
+                        </DialogDescription>
+                        <DialogFooter className="gap-2">
+                            <Button
+                                variant="ghost"
+                                onClick={() => setDeleting(false)}
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                variant="destructive"
+                                disabled={processing}
+                                onClick={() =>
+                                    router.delete(destroy.url(field.id), {
+                                        ...saveOptions,
+                                        onStart: () => setProcessing(true),
+                                        onFinish: () => setProcessing(false),
+                                        onSuccess: () => setDeleting(false),
+                                    })
+                                }
+                            >
+                                Delete
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+            )}
+        </div>
     );
 }
 
+const inputClass =
+    'h-8 w-full rounded-md border bg-foreground/[0.02] px-2 text-[13px] outline-none focus:border-primary disabled:text-muted-foreground';
+
+const inputLabelClass =
+    'mb-1 block text-[11px] leading-[13px] font-semibold text-subtle-foreground/80';
+
 /**
- * An archived field: restore it, or delete it for good.
+ * The Settings tab: what the object is called and how it looks, and, for one
+ * of the team's own, a way to change that and to archive it. A built-in
+ * object's are shown but can't be changed.
  */
-function ArchivedFieldRow({
-    field,
-    typeLabel,
+function ObjectSettings({
+    object,
+    onSave,
 }: {
-    field: CustomField;
-    typeLabel: string;
+    object: ObjectHeader;
+    /** Called as a save starts and ends, to keep this tab open across it. */
+    onSave: () => void;
 }) {
-    const [deleting, setDeleting] = useState(false);
-    const [processing, setProcessing] = useState(false);
+    const [name, setName] = useState(object.name);
+    const [namePlural, setNamePlural] = useState(object.label);
+    const [description, setDescription] = useState(object.description ?? '');
+    const [icon, setIcon] = useState(object.icon ?? 'box');
+    const [hue, setHue] = useState(object.hue);
+    const isLocked = object.is_standard;
+    const isChanged =
+        name !== object.name ||
+        namePlural !== object.label ||
+        description !== (object.description ?? '') ||
+        icon !== (object.icon ?? 'box') ||
+        hue !== object.hue;
 
     return (
-        <li className="flex h-11 items-center gap-2 px-3">
-            <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
-                {field.name}
-            </span>
-            <SoftBadge tone="neutral">{typeLabel}</SoftBadge>
-            <Button
-                variant="ghost"
-                size="sm"
-                className="h-7"
-                onClick={() =>
-                    router.post(restore.url(field.id), {}, saveOptions)
-                }
-            >
-                <ArchiveRestore />
-                Restore
-            </Button>
-            <Button
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                aria-label={`Delete ${field.name}`}
-                onClick={() => setDeleting(true)}
-            >
-                <Trash2 />
-            </Button>
+        <>
+            <section>
+                <SectionHeading
+                    title="About"
+                    description="Name in both singular (e.g., 'Invoice') and plural (e.g., 'Invoices') forms."
+                />
+                <Form
+                    {...updateObject.form(object.key)}
+                    transform={() => ({
+                        name: name.trim(),
+                        name_plural: namePlural.trim(),
+                        description: description.trim() || null,
+                        icon,
+                        hue,
+                    })}
+                    options={{ preserveScroll: true }}
+                    onStart={onSave}
+                    onSuccess={onSave}
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <div className="mb-2 flex gap-2">
+                                <div>
+                                    <span className={inputLabelClass}>
+                                        Icon
+                                    </span>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger
+                                            disabled={isLocked}
+                                            aria-label="Icon and colour"
+                                            className="flex size-8 items-center justify-center rounded-md border border-foreground/[0.04] bg-foreground/[0.02] transition-colors outline-none hover:bg-foreground/[0.04] focus-visible:border-primary disabled:pointer-events-none"
+                                        >
+                                            <ObjectGlyph
+                                                icon={icon}
+                                                hue={hue}
+                                            />
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent
+                                            align="start"
+                                            className="w-64 space-y-3 p-3"
+                                        >
+                                            <div className="flex flex-wrap gap-1">
+                                                {Object.entries(
+                                                    objectIcons,
+                                                ).map(([key, Icon]) => (
+                                                    <button
+                                                        key={key}
+                                                        type="button"
+                                                        aria-label={key}
+                                                        aria-pressed={
+                                                            icon === key
+                                                        }
+                                                        onClick={() =>
+                                                            setIcon(key)
+                                                        }
+                                                        className={cn(
+                                                            'flex size-7 items-center justify-center rounded-md border text-muted-foreground',
+                                                            icon === key &&
+                                                                'border-primary bg-primary/8 text-foreground',
+                                                        )}
+                                                    >
+                                                        <Icon className="size-3.5" />
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            <HuePicker
+                                                value={hue}
+                                                onChange={setHue}
+                                            />
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <label
+                                        htmlFor="object-name"
+                                        className={inputLabelClass}
+                                    >
+                                        Singular
+                                    </label>
+                                    <input
+                                        id="object-name"
+                                        value={name}
+                                        onChange={(event) =>
+                                            setName(event.target.value)
+                                        }
+                                        maxLength={50}
+                                        required
+                                        disabled={isLocked}
+                                        className={inputClass}
+                                    />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <label
+                                        htmlFor="object-name-plural"
+                                        className={inputLabelClass}
+                                    >
+                                        Plural
+                                    </label>
+                                    <input
+                                        id="object-name-plural"
+                                        value={namePlural}
+                                        onChange={(event) =>
+                                            setNamePlural(event.target.value)
+                                        }
+                                        maxLength={50}
+                                        required
+                                        disabled={isLocked}
+                                        className={inputClass}
+                                    />
+                                </div>
+                            </div>
+                            <textarea
+                                value={description}
+                                onChange={(event) =>
+                                    setDescription(event.target.value)
+                                }
+                                maxLength={255}
+                                disabled={isLocked}
+                                aria-label="Description"
+                                placeholder={
+                                    isLocked ? undefined : 'Write a description'
+                                }
+                                className={cn(
+                                    inputClass,
+                                    'block h-[60px] resize-none py-2 placeholder:text-subtle-foreground/70',
+                                )}
+                            />
+                            <InputError
+                                message={
+                                    errors.name ??
+                                    errors.name_plural ??
+                                    errors.description ??
+                                    errors.icon ??
+                                    errors.hue
+                                }
+                            />
+                            {isLocked ? (
+                                <p className="mt-2 text-xs text-subtle-foreground">
+                                    Built into MomCRM, so its name and icon
+                                    can&apos;t be changed.
+                                </p>
+                            ) : (
+                                isChanged && (
+                                    <div className="mt-3 flex justify-end">
+                                        <SubmitButton
+                                            icon={Check}
+                                            processing={processing}
+                                        >
+                                            Save
+                                        </SubmitButton>
+                                    </div>
+                                )
+                            )}
+                        </>
+                    )}
+                </Form>
+            </section>
 
-            <Dialog open={deleting} onOpenChange={setDeleting}>
-                <DialogContent>
-                    <DialogTitle>Delete {field.name}?</DialogTitle>
-                    <DialogDescription>
-                        The field and every value records hold for it will be
-                        gone for good, and can&apos;t be restored.
-                    </DialogDescription>
-                    <DialogFooter className="gap-2">
-                        <Button
-                            variant="ghost"
-                            onClick={() => setDeleting(false)}
-                        >
-                            Cancel
-                        </Button>
-                        <Button
-                            variant="destructive"
-                            disabled={processing}
-                            onClick={() =>
-                                router.delete(destroy.url(field.id), {
-                                    ...saveOptions,
-                                    onStart: () => setProcessing(true),
-                                    onFinish: () => setProcessing(false),
-                                    onSuccess: () => setDeleting(false),
-                                })
-                            }
-                        >
-                            Delete
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-        </li>
+            {!isLocked && (
+                <section>
+                    <SectionHeading
+                        title="Danger zone"
+                        description="Archive object. It leaves the sidebar, and its records are kept until the object is deleted."
+                    />
+                    <button
+                        type="button"
+                        onClick={() =>
+                            router.post(
+                                archiveObject.url(object.key),
+                                {},
+                                saveOptions,
+                            )
+                        }
+                        className={cn(quietButtonClass, 'h-6')}
+                    >
+                        <Archive className="size-3.5" strokeWidth={1.6} />
+                        Archive
+                    </button>
+                </section>
+            )}
+        </>
     );
 }
 
@@ -461,6 +1136,7 @@ function FieldDialog({
     objectId,
     types,
     field,
+    initialType = 'text',
     onClose,
 }: {
     target: CustomFieldTarget;
@@ -468,10 +1144,14 @@ function FieldDialog({
     objectId?: string | null;
     types: TypeOption[];
     field?: CustomField;
+    /** The type a new field starts as. */
+    initialType?: CustomFieldType;
     onClose: () => void;
 }) {
     const [name, setName] = useState(field?.name ?? '');
-    const [type, setType] = useState<CustomFieldType>(field?.type ?? 'text');
+    const [type, setType] = useState<CustomFieldType>(
+        field?.type ?? initialType,
+    );
     const [description, setDescription] = useState(field?.description ?? '');
     const relations = (usePage().props.relations ?? []) as Option[];
     const [relation, setRelation] = useState(relations[0]?.value ?? '');

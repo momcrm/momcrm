@@ -7,6 +7,7 @@ namespace App\CustomField\Actions;
 use App\CustomField\CustomField;
 use App\CustomField\CustomFieldCollection;
 use App\CustomField\CustomFieldEloquentModel;
+use App\CustomField\CustomFieldRelationEnum;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomField\Properties\ArchivedAt;
 use App\CustomField\Properties\Name;
@@ -63,6 +64,42 @@ final class FindCustomField
         }
 
         return $counts;
+    }
+
+    /**
+     * The names of a team's live custom fields on each of its objects, in
+     * order, keyed by the built-in kind ("ticket") or the custom object's id.
+     * A field that links to another kind of record says which: a built-in
+     * kind or a custom object's id. A link to a team member has none, as a
+     * member is not an object.
+     *
+     * @return array<string, list<array{name: string, links_to: ?string}>>
+     */
+    public static function namesForTeam(string $teamId): array
+    {
+        $names = [];
+
+        $rows = CustomFieldEloquentModel::query()
+            ->withoutGlobalScopes()
+            ->where(TeamId::getDatabaseTableColumnName(), $teamId)
+            ->whereNull(ArchivedAt::getDatabaseTableColumnName())
+            ->orderBy(Position::getDatabaseTableColumnName())
+            ->orderBy(Name::getDatabaseTableColumnName())
+            ->get();
+
+        foreach ($rows as $row) {
+            $field = CustomField::fromEloquentModel($row);
+            $relation = $field->getRelation()->toNullableEnum();
+
+            $names[$field->getObjectId()->toNullableString() ?? $field->getTarget()->toEnum()->value][] = [
+                'name' => $field->getName()->toString(),
+                'links_to' => $relation === CustomFieldRelationEnum::Record
+                    ? $field->getRelationObjectId()->toNullableString()
+                    : $relation?->standardObject()?->value,
+            ];
+        }
+
+        return $names;
     }
 
     /**

@@ -43,6 +43,7 @@ use App\CustomObject\Controllers\ReorderCustomObjectsController;
 use App\CustomObject\Controllers\RestoreCustomObjectController;
 use App\CustomObject\Controllers\ShowCustomObjectsController;
 use App\CustomObject\Controllers\ShowObjectFieldsController;
+use App\CustomObject\Controllers\ShowObjectsOverviewController;
 use App\CustomObject\Controllers\StoreCustomObjectController;
 use App\CustomObject\Controllers\UpdateCustomObjectController;
 use App\Environment\Controllers\ApplyEnvironmentController;
@@ -193,6 +194,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('settings/custom-fields/{customField}', DeleteCustomFieldController::class)->whereUuid('customField')->name('custom-fields.destroy');
 
     Route::get('settings/objects', ShowCustomObjectsController::class)->name('custom-objects.edit');
+    Route::get('settings/objects/overview', ShowObjectsOverviewController::class)->name('custom-objects.overview');
     Route::get('settings/objects/{object}', ShowObjectFieldsController::class)->where('object', '[a-z]+|[0-9a-f-]{36}')->name('custom-objects.fields');
     Route::post('settings/objects', StoreCustomObjectController::class)->name('custom-objects.store');
     Route::put('settings/objects/order', ReorderCustomObjectsController::class)->name('custom-objects.reorder');

@@ -14,6 +14,8 @@ import {
 import { ClockControl } from '@/components/attendance/clock-control';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { useCommandPalette } from '@/components/command-palette';
+import { ObjectGlyph } from '@/components/custom-objects/object-icon';
+import { HeaderActionsSlot } from '@/components/header-actions';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,10 +33,11 @@ import { useCreateCustomer } from '@/components/customers/create-customer-dialog
 import { useCreateInvoice } from '@/components/invoices/create-invoice-dialog';
 import { useCreateTicket } from '@/components/tickets/create-ticket-dialog';
 import { useInitials } from '@/hooks/use-initials';
+import { cn } from '@/lib/utils';
 import { inbox } from '@/routes';
 import { index as projectsIndex } from '@/routes/projects';
 import { edit as teamEdit } from '@/routes/team';
-import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
+import type { BreadcrumbItem as BreadcrumbItemType, TitleIcon } from '@/types';
 
 function NewMenu() {
     const { openCreateTicket } = useCreateTicket();
@@ -145,12 +148,18 @@ function AccountMenu() {
 
 /**
  * The bar above every page: where you are on the left, and search, create
- * and your account on the right.
+ * and your account on the right. A page can name itself in the middle, as
+ * near the centre as the two sides leave room for, and put its main action
+ * before the search (`HeaderActions`).
  */
 export function AppSidebarHeader({
     breadcrumbs = [],
+    title,
+    titleIcon,
 }: {
     breadcrumbs?: BreadcrumbItemType[];
+    title?: string;
+    titleIcon?: TitleIcon;
 }) {
     const { open: openPalette } = useCommandPalette();
     const { state, isMobile } = useSidebar();
@@ -158,10 +167,37 @@ export function AppSidebarHeader({
 
     return (
         <header className="sticky top-0 z-20 flex h-[46px] shrink-0 items-center gap-2 border-b bg-background/90 px-4 backdrop-blur">
-            {isSidebarOutOfSight && <SidebarTrigger className="-ml-1 size-7" />}
-            <Breadcrumbs breadcrumbs={breadcrumbs} />
+            <div
+                className={cn(
+                    'flex min-w-0 items-center gap-2',
+                    title && 'flex-1 basis-0',
+                )}
+            >
+                {isSidebarOutOfSight && (
+                    <SidebarTrigger className="-ml-1 size-7" />
+                )}
+                <Breadcrumbs breadcrumbs={breadcrumbs} />
+            </div>
 
-            <div className="ml-auto flex items-center gap-2">
+            {title && (
+                <span className="hidden shrink-0 items-center gap-1.5 px-2 text-[13px] font-semibold md:flex">
+                    {titleIcon && (
+                        <ObjectGlyph
+                            icon={titleIcon.icon}
+                            hue={titleIcon.hue}
+                        />
+                    )}
+                    {title}
+                </span>
+            )}
+
+            <div
+                className={cn(
+                    'ml-auto flex items-center gap-2',
+                    title && 'flex-1 basis-0 justify-end',
+                )}
+            >
+                <HeaderActionsSlot />
                 <button
                     type="button"
                     onClick={openPalette}
