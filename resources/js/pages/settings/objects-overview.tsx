@@ -289,7 +289,7 @@ export default function ObjectsOverview({
 
                                 return target ? (
                                     <path
-                                        key={`${card.node.key}-${field.name}`}
+                                        key={`${card.node.key}-${field.name}-${field.links_to}`}
                                         d={linkPath(card, row, target)}
                                         strokeWidth="1.25"
                                     />
@@ -408,7 +408,7 @@ function ObjectCard({
 
                     return (
                         <div
-                            key={field.name}
+                            key={`${field.name}-${field.links_to}`}
                             className="flex h-7 items-center gap-2 px-2"
                         >
                             <ObjectGlyph

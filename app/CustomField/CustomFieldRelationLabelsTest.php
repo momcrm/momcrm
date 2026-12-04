@@ -30,3 +30,14 @@ it("names the team's linked records across several records' values, leaving out 
 
     expect($labels)->toEqual([$customer->id => 'Acme IT', $owner->id => 'Olive Owner', $contact->id => 'Sam']);
 });
+
+it('names a linked record of whichever kind a link to several kinds points at', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $teamId, 'name' => 'Acme IT']);
+    $contact = ContactEloquentModel::factory()->create(['team_id' => $teamId, 'customer_id' => $customer->id, 'first_name' => 'Sam', 'last_name' => null]);
+    $about = CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Customer)->alsoLinkingTo(CustomFieldRelationEnum::Contact)->create(['team_id' => $teamId]);
+
+    expect(CustomFieldRelationLabels::for($teamId, CustomFieldTargetEnum::Ticket, [$about->id => $customer->id], [$about->id => $contact->id]))
+        ->toEqual([$customer->id => 'Acme IT', $contact->id => 'Sam']);
+});

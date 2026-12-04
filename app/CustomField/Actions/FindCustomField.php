@@ -7,7 +7,6 @@ namespace App\CustomField\Actions;
 use App\CustomField\CustomField;
 use App\CustomField\CustomFieldCollection;
 use App\CustomField\CustomFieldEloquentModel;
-use App\CustomField\CustomFieldRelationEnum;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomField\Properties\ArchivedAt;
 use App\CustomField\Properties\Name;
@@ -62,7 +61,7 @@ final class FindCustomField
 
     /**
      * The link a junction link's other end skips through to: another live
-     * link on the same custom object that points at records of an object.
+     * link on the same custom object that points at records of one object.
      * Empty for a plain link, and when the link it named no longer fits.
      */
     public static function junctionTarget(CustomField $field): CustomField
@@ -90,6 +89,7 @@ final class FindCustomField
             ->filter(fn (CustomField $other): bool => $other->getObjectId()->toNullableString() === $objectId
                 && $other->getId()->toString() !== $field->getId()->toString()
                 && ! $other->isArchived()
+                && count($other->destinations()) === 1
                 && $other->linkedObjectKey() !== null)
             ->values();
     }
@@ -122,8 +122,9 @@ final class FindCustomField
      * The names of a team's live custom fields on each of its objects, in
      * order, keyed by the built-in kind ("ticket") or the custom object's id.
      * A field that links to another kind of record says which: a built-in
-     * kind or a custom object's id. A link to a team member has none, as a
-     * member is not an object.
+     * kind or a custom object's id. One that can link to several kinds is
+     * listed once for each. A link to a team member has none, as a member
+     * is not an object.
      *
      * @return array<string, list<array{name: string, links_to: ?string}>>
      */
@@ -141,14 +142,11 @@ final class FindCustomField
 
         foreach ($rows as $row) {
             $field = CustomField::fromEloquentModel($row);
-            $relation = $field->getRelation()->toNullableEnum();
 
-            $names[$field->getObjectId()->toNullableString() ?? $field->getTarget()->toEnum()->value][] = [
-                'name' => $field->getName()->toString(),
-                'links_to' => $relation === CustomFieldRelationEnum::Record
-                    ? $field->getRelationObjectId()->toNullableString()
-                    : $relation?->standardObject()?->value,
-            ];
+            // A link to several kinds of record is listed once for each.
+            foreach ($field->destinations() ?: [null] as $destination) {
+                $names[$field->objectKey()][] = ['name' => $field->getName()->toString(), 'links_to' => $destination?->key()];
+            }
         }
 
         return $names;

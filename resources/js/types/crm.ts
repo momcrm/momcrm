@@ -430,6 +430,19 @@ export type CustomFieldOption = {
 };
 
 /**
+ * One kind of record a record link can point at, and what the link's end on
+ * that kind is called, when someone has named it.
+ */
+export type CustomFieldDestination = {
+    /** The object pointed at: a built-in kind or a custom object's id. Null for a team member. */
+    key: string | null;
+    relation: string;
+    relation_object_id: string | null;
+    inverse_name: string | null;
+    inverse_icon: string | null;
+};
+
+/**
  * A field a team has added to one kind of record.
  */
 export type CustomField = {
@@ -450,6 +463,8 @@ export type CustomField = {
     inverse_icon: string | null;
     /** Another link on the same object, which this link's other end skips through to. */
     junction_field_id: string | null;
+    /** Every kind of record a link can point at, the first being `relation`. Empty for other fields. */
+    destinations: CustomFieldDestination[];
     name: string;
     /** A link's own icon, if it was given one. */
     icon: string | null;

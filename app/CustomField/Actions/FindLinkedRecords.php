@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\CustomField\Actions;
 
 use App\CustomField\CustomField;
+use App\CustomField\CustomFieldDestination;
 use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldQuery;
 use App\CustomField\CustomFieldRelationEnum;
@@ -13,8 +14,6 @@ use App\CustomField\CustomFieldTypeEnum;
 use App\CustomField\Properties\ArchivedAt;
 use App\CustomField\Properties\Name;
 use App\CustomField\Properties\Position;
-use App\CustomField\Properties\Relation;
-use App\CustomField\Properties\RelationObjectId;
 use App\CustomField\Properties\TeamId;
 use App\CustomField\Properties\Type;
 use App\CustomObject\Actions\FindCustomObject;
@@ -50,7 +49,7 @@ final class FindLinkedRecords
      */
     public static function to(string $teamId, string $userId, CustomFieldRelationEnum $kind, string $id, ?string $objectId = null): array
     {
-        return self::through(self::fieldsLinkingTo($teamId, $kind, $objectId), $teamId, $userId, $id);
+        return self::through(self::fieldsLinkingTo($teamId, $kind, $objectId), $teamId, $userId, $id, $kind, $objectId);
     }
 
     /**
@@ -66,7 +65,7 @@ final class FindLinkedRecords
         $groups = [];
 
         foreach ($ids as $id) {
-            $groups[$id] = $fields === [] ? [] : self::through($fields, $teamId, $userId, $id);
+            $groups[$id] = $fields === [] ? [] : self::through($fields, $teamId, $userId, $id, $kind);
         }
 
         return $groups;
@@ -86,9 +85,10 @@ final class FindLinkedRecords
 
     /**
      * @param  list<CustomField>  $fields
+     * @param  ?CustomFieldRelationEnum  $kind  The kind of record linked to, which says which end of a link to several kinds this is. Looked up from the record when not given.
      * @return list<array{key: string, record_id: string, name: string, icon: ?string, source: string, field: string, count: int, records: list<array{id: string, title: string, url: string}>}>
      */
-    private static function through(array $fields, string $teamId, string $userId, string $id): array
+    private static function through(array $fields, string $teamId, string $userId, string $id, ?CustomFieldRelationEnum $kind = null, ?string $objectId = null): array
     {
         $objects = FindCustomObject::listForTeam($teamId);
         $groups = [];
@@ -101,10 +101,11 @@ final class FindLinkedRecords
                 continue;
             }
 
+            $end = $kind === null ? $field->destinationOf($teamId, $id) : $field->destinationMatching($kind, $objectId);
             $far = FindCustomField::junctionTarget($field);
 
             if ($far->isNotNull()) {
-                $group = self::throughJunction($field, $far, $object, $objects, $teamId, $userId, $id);
+                $group = self::throughJunction($field, $far, $end, $object, $objects, $teamId, $userId, $id);
 
                 if ($group !== null) {
                     $groups[] = $group;
@@ -121,8 +122,8 @@ final class FindLinkedRecords
             $groups[] = [
                 'key' => $field->getId()->toString(),
                 'record_id' => $id,
-                'name' => $field->getInverseName()->toNullableString() ?? $source,
-                'icon' => $field->getInverseIcon()->toNullableString(),
+                'name' => $end->inverseName ?? $source,
+                'icon' => $end?->inverseIcon,
                 'source' => $source,
                 'field' => $field->getName()->toString(),
                 'count' => $count,
@@ -141,7 +142,7 @@ final class FindLinkedRecords
      *
      * @return ?array{key: string, record_id: string, name: string, icon: ?string, source: string, field: string, count: int, records: list<array{id: string, title: string, url: string}>}
      */
-    private static function throughJunction(CustomField $field, CustomField $far, CustomObject $junction, CustomObjectCollection $objects, string $teamId, string $userId, string $id): ?array
+    private static function throughJunction(CustomField $field, CustomField $far, ?CustomFieldDestination $end, CustomObject $junction, CustomObjectCollection $objects, string $teamId, string $userId, string $id): ?array
     {
         $farTarget = CustomFieldTargetEnum::from($far->getRelation()->toEnum()->value);
         $farObject = $objects->first(fn (CustomObject $object): bool => $far->getRelationObjectId()->equalsTo($object->getId()->toString()));
@@ -157,8 +158,8 @@ final class FindLinkedRecords
         return [
             'key' => $field->getId()->toString(),
             'record_id' => $id,
-            'name' => $field->getInverseName()->toNullableString() ?? $source,
-            'icon' => $field->getInverseIcon()->toNullableString(),
+            'name' => $end->inverseName ?? $source,
+            'icon' => $end?->inverseIcon,
             'source' => $source,
             'field' => __('via :object', ['object' => $junction->getNamePlural()->toString()]),
             'count' => $count,
@@ -231,13 +232,12 @@ final class FindLinkedRecords
             ->withoutGlobalScopes()
             ->where(TeamId::getDatabaseTableColumnName(), $teamId)
             ->where(Type::getDatabaseTableColumnName(), CustomFieldTypeEnum::Relation->value)
-            ->where(Relation::getDatabaseTableColumnName(), $kind->value)
-            ->where(RelationObjectId::getDatabaseTableColumnName(), $kind === CustomFieldRelationEnum::Record ? $objectId : null)
             ->whereNull(ArchivedAt::getDatabaseTableColumnName())
             ->orderBy(Position::getDatabaseTableColumnName())
             ->orderBy(Name::getDatabaseTableColumnName())
             ->get()
             ->map(fn (CustomFieldEloquentModel $model): CustomField => CustomField::fromEloquentModel($model))
+            ->filter(fn (CustomField $field): bool => $field->destinationMatching($kind, $objectId) !== null)
             ->all());
     }
 

@@ -127,3 +127,19 @@ it('forbids members', function (): void {
 
     actingAs($member)->get(route('custom-objects.fields', 'ticket'))->assertForbidden();
 });
+
+it('lists a link to several kinds of record on each of them, under what its end there is called', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $about = CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Customer)->alsoLinkingTo(CustomFieldRelationEnum::Asset, 'Faults')
+        ->create(['team_id' => $owner->current_team_id, 'name' => 'About', 'inverse_name' => 'Tickets about it']);
+
+    actingAs($owner)
+        ->get(route('custom-objects.fields', 'asset'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('incomingLinks', 1)
+            ->where('incomingLinks.0.name', 'Faults')
+            ->where('incomingLinks.0.object', 'ticket')
+            ->where('incomingLinks.0.custom_field.id', $about->id)
+            ->where('incomingLinks.0.custom_field.destinations.1', ['key' => 'asset', 'relation' => 'asset', 'relation_object_id' => null, 'inverse_name' => 'Faults', 'inverse_icon' => null]),
+        );
+});

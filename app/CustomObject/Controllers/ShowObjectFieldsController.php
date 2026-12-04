@@ -132,12 +132,13 @@ final class ShowObjectFieldsController
 
             if (array_key_exists($owner, $labels)) {
                 $farKey = FindCustomField::junctionTarget($field)->linkedObjectKey();
+                $end = $field->destinationFor($key);
 
                 $incoming[] = [
                     'object' => $owner,
                     'field' => $field->getName()->toString(),
-                    'name' => $field->getInverseName()->toNullableString() ?? $labels[$farKey ?? $owner] ?? $labels[$owner],
-                    'icon' => $field->getInverseIcon()->toNullableString(),
+                    'name' => $end->inverseName ?? $labels[$farKey ?? $owner] ?? $labels[$owner],
+                    'icon' => $end?->inverseIcon,
                     'is_standard' => false,
                     'custom_field' => $field->toSummary(),
                     'junction_options' => array_values(FindCustomField::junctionCandidates($field)->map(fn (CustomField $far): array => [

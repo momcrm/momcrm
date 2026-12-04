@@ -192,8 +192,8 @@ final class LinkRecordFormRequest extends FormRequest
             return;
         }
 
-        $nearName = $this->field->getRelation()->toEnum()->names($teamId, [$near], $this->field->getRelationObjectId()->toNullableString())[$near] ?? '';
-        $farName = $this->far->getRelation()->toEnum()->names($teamId, [$far], $this->far->getRelationObjectId()->toNullableString())[$far] ?? '';
+        $nearName = $this->field->linkedNames($teamId, [$near])[$near] ?? '';
+        $farName = $this->far->linkedNames($teamId, [$far])[$far] ?? '';
 
         $record = CreateRecord::fromRecord(
             RecordAccess::blank($this->object)

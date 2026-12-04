@@ -182,3 +182,25 @@ it('needs leave to add and to delete records of the junction object, and a far r
 
     expect(RecordEloquentModel::query()->withoutGlobalScopes()->where('object_id', $assignments->id)->exists())->toBeFalse();
 });
+
+it('links a ticket to a record of any kind its link can point at, and to no other kind', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $team = ['team_id' => $owner->current_team_id];
+    $acme = CustomerEloquentModel::factory()->create($team);
+    $sam = ContactEloquentModel::factory()->create([...$team, 'customer_id' => $acme->id]);
+    $about = CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Customer)
+        ->alsoLinkingTo(CustomFieldRelationEnum::Contact, 'Raised about')
+        ->create($team);
+    $ticket = TicketEloquentModel::factory()->create([...$team, 'custom_fields' => [$about->id => $acme->id]]);
+    $project = ProjectEloquentModel::factory()->create($team);
+
+    actingAs($owner)->putJson(route('custom-fields.link', $about->id), ['record' => $ticket->id, 'linked' => $sam->id, 'attach' => true])
+        ->assertOk()
+        ->assertJsonPath('group.name', 'Raised about')
+        ->assertJsonPath('group.count', 1);
+
+    expect($ticket->fresh()?->custom_fields)->toBe([$about->id => $sam->id]);
+
+    actingAs($owner)->putJson(route('custom-fields.link', $about->id), ['record' => $ticket->id, 'linked' => $project->id, 'attach' => true])
+        ->assertJsonValidationErrors('linked');
+});

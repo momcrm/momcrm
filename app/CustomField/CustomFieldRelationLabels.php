@@ -45,20 +45,17 @@ final class CustomFieldRelationLabels
         $idsByKind = [];
 
         foreach ($fields as $field) {
-            $relation = $field->getRelation()->toNullableEnum();
+            // A link to several kinds of record is looked up among each of them.
+            foreach ($field->destinations() as $destination) {
+                // Links to different custom objects are looked up separately.
+                $kind = $destination->relation->value.':'.$destination->objectId;
 
-            if ($relation === null) {
-                continue;
-            }
+                foreach ($valueMaps as $values) {
+                    $id = $values[$field->getId()->toString()] ?? null;
 
-            // Links to different custom objects are looked up separately.
-            $kind = $relation->value.':'.$field->getRelationObjectId()->toNullableString();
-
-            foreach ($valueMaps as $values) {
-                $id = $values[$field->getId()->toString()] ?? null;
-
-                if (is_string($id)) {
-                    $idsByKind[$kind][$id] = $id;
+                    if (is_string($id)) {
+                        $idsByKind[$kind][$id] = $id;
+                    }
                 }
             }
         }

@@ -89,3 +89,16 @@ it('forbids members', function (): void {
 
     actingAs($member)->get(route('custom-objects.overview'))->assertForbidden();
 });
+
+it('lists a link to several kinds of record once for each', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    CustomFieldEloquentModel::factory()->linkingTo(CustomFieldRelationEnum::Customer)->alsoLinkingTo(CustomFieldRelationEnum::Contact)
+        ->create(['team_id' => $owner->current_team_id, 'name' => 'About']);
+
+    actingAs($owner)
+        ->get(route('custom-objects.overview'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('objects.0.fields.15', ['name' => 'About', 'links_to' => 'customer'])
+            ->where('objects.0.fields.16', ['name' => 'About', 'links_to' => 'contact']),
+        );
+});
