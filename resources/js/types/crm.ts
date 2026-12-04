@@ -405,6 +405,8 @@ export type CustomFieldRelation =
 export type LinkedRecordGroup = {
     /** The linking field's id. */
     key: string;
+    /** The record the group is about: the one the records link to. */
+    record_id: string;
     /** What this end of the link is called, such as "Repairs". */
     name: string;
     /** This end's icon, if it was given one. */

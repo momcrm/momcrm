@@ -79,7 +79,8 @@ it('sends each contract what links to it and the names its fields link to, and o
             ->where('contracts.0.linked_records.0.source', 'Vehicles')
             ->where('contracts.0.linked_records.0.field', 'Lease')
             ->where('contracts.0.linked_records.0.records.0.title', 'Van')
-            ->where('contracts.1.linked_records', []),
+            ->where('contracts.1.linked_records.0.count', 0)
+            ->where('contracts.1.linked_records.0.records', []),
         );
 });
 

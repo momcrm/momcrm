@@ -90,7 +90,7 @@ it('lists the newest few of many links and counts them all', function (): void {
         ->and($groups[0]['records'])->toHaveCount(FindLinkedRecords::PER_GROUP);
 });
 
-it("leaves out tickets in a members-only project someone isn't in, archived fields, archived objects and other teams", function (): void {
+it("lists a link nothing comes through as an empty group, leaving out tickets in a members-only project someone isn't in, archived fields, archived objects and other teams", function (): void {
     $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
     $teamId = $owner->current_team_id;
     $member = UserEloquentModel::factory()->inTeam($teamId)->create();
@@ -108,7 +108,10 @@ it("leaves out tickets in a members-only project someone isn't in, archived fiel
     RecordEloquentModel::factory()->of($archivedObject)->create(['custom_fields' => [$onArchivedObject->id => $acme->id]]);
     TicketEloquentModel::factory()->create(['custom_fields' => [$foreign->id => $acme->id]]);
 
-    expect(FindLinkedRecords::to($teamId, $member->id, CustomFieldRelationEnum::Customer, $acme->id))->toBe([]);
+    $groups = FindLinkedRecords::to($teamId, $member->id, CustomFieldRelationEnum::Customer, $acme->id);
+
+    expect($groups)->toHaveCount(1)
+        ->and($groups[0])->toMatchArray(['key' => $live->id, 'record_id' => $acme->id, 'count' => 0, 'records' => []]);
 });
 
 it('finds what links to a ticket and to a project', function (): void {

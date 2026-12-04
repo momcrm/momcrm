@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - A record link has two ends, each a field with its own name and icon: one on the object whose records hold the linked record, and one on the object linked to, which lists the records that link back. A link is added from either end as Belongs to or Has many, and can be renamed, archived and deleted from either object's page in Settings → Objects. On a record, linked records are listed under what that end is called.
+- A record's Linked records panel lists every link that points at that kind of record, also when nothing is linked yet. A + on each links a record from this end, and an × beside a linked record takes the link away. Both change the record at the other end, so they need permission to change that record.
 - Settings → Objects has a diagram of the team's data model: a card for each object, built in or your own, with the fields that link to another object and a line to it. Drag to move around and scroll to zoom. Open it with Visualise, or the button on the picture at the top of the page.
 - A company's Articles tab has a ⋯ menu on each row to edit or delete the article. Deleting from there stays on the tab.
 
