@@ -573,9 +573,42 @@ export type TicketDrawerData = Omit<
     location_name: string | null;
     can: Abilities;
     attachment_can: Abilities;
+    /** The time logged on the ticket, and whether it can be logged and billed. */
+    time: TicketTime;
     comments: TicketComment[];
     attachments: AttachmentItem[];
     activity: import('./activity').ActivityItem[];
+};
+
+/** One piece of time logged on a ticket. */
+export type TimeEntryItem = {
+    id: string;
+    user_name: string | null;
+    worked_on: string | null;
+    minutes: number;
+    note: string | null;
+    billable: boolean;
+    /** The charge that bills it; null when not billed or the charge is gone. */
+    charge: {
+        total_in_cents: number;
+        currency: string;
+        /** The invoice it is on, once billed. */
+        invoice: { id: string; reference: string } | null;
+    } | null;
+    can_delete: boolean;
+};
+
+export type TicketTime = {
+    entries: TimeEntryItem[];
+    total_minutes: number;
+    billable_minutes: number;
+    can_log: boolean;
+    /** Whether time can be charged to the ticket's company. */
+    can_bill: boolean;
+    /** The company's currency, when the ticket has one. */
+    currency: string | null;
+    /** Products priced in that currency, whose price is taken as hourly. */
+    products: { id: string; name: string; price_in_cents: number }[];
 };
 
 /**

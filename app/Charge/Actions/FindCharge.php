@@ -43,6 +43,18 @@ final class FindCharge
     }
 
     /**
+     * @param  list<string>  $ids
+     */
+    public static function byIdsForTeam(array $ids, string $teamId): ChargeCollection
+    {
+        if ($ids === []) {
+            return Charge::collect([]);
+        }
+
+        return Charge::collect(self::query($teamId)->whereIn(Id::getDatabaseTableColumnName(), $ids)->get()->all(), 'fromEloquentModel');
+    }
+
+    /**
      * A customer's charges, newest first.
      */
     public static function forCustomer(string $customerId, string $teamId): ChargeCollection

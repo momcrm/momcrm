@@ -65,6 +65,7 @@ enum Table: string
     case TeamUser = 'team_user';
     case Teams = 'teams';
     case Tickets = 'tickets';
+    case TimeEntries = 'time_entries';
     case Timesheets = 'timesheets';
     case UpdateConnections = 'update_connections';
     case Users = 'users';

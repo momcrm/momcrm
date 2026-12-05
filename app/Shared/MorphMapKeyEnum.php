@@ -57,6 +57,7 @@ use App\Team\TeamEloquentModel;
 use App\TeamInvitation\TeamInvitationEloquentModel;
 use App\TeamUser\TeamUserEloquentModel;
 use App\Ticket\TicketEloquentModel;
+use App\TimeEntry\TimeEntryEloquentModel;
 use App\Timesheet\TimesheetEloquentModel;
 use App\UpdateConnection\UpdateConnectionEloquentModel;
 use App\User\UserEloquentModel;
@@ -126,6 +127,7 @@ enum MorphMapKeyEnum: string
     case TeamInvitation = 'team_invitation';
     case TeamUser = 'team_user';
     case Ticket = 'ticket';
+    case TimeEntry = 'time_entry';
     case Timesheet = 'timesheet';
     case UpdateConnection = 'update_connection';
     case User = 'user';
@@ -209,6 +211,7 @@ enum MorphMapKeyEnum: string
             self::TeamInvitation => TeamInvitationEloquentModel::class,
             self::TeamUser => TeamUserEloquentModel::class,
             self::Ticket => TicketEloquentModel::class,
+            self::TimeEntry => TimeEntryEloquentModel::class,
             self::Timesheet => TimesheetEloquentModel::class,
             self::UpdateConnection => UpdateConnectionEloquentModel::class,
             self::User => UserEloquentModel::class,
