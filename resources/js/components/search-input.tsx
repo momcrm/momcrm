@@ -13,12 +13,15 @@ export default function SearchInput({
     placeholder,
     only,
     size = 'default',
+    autoFocus = false,
 }: {
     value: string | null;
     placeholder: string;
     only: string[];
     /** `sm` is the compact field for a view's toolbar. */
     size?: 'default' | 'sm';
+    /** For a field that appears because someone asked to search. */
+    autoFocus?: boolean;
 }) {
     const [term, setTerm] = useState(value ?? '');
     const isFirstRender = useRef(true);
@@ -57,6 +60,7 @@ export default function SearchInput({
                 value={term}
                 onChange={(event) => setTerm(event.target.value)}
                 placeholder={placeholder}
+                autoFocus={autoFocus}
                 className={cn(
                     size === 'sm'
                         ? 'h-[26px] pl-[30px] text-[12.5px] md:text-[12.5px]'

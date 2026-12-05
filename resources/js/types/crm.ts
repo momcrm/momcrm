@@ -117,7 +117,10 @@ export type CustomerListItem = Customer & {
     services_count: number;
     balance_in_cents: number;
     credit_in_cents: number;
+    created_at: string | null;
     updated_at: string | null;
+    /** What the viewer may do with the customer. */
+    can: Abilities;
 };
 
 export type Contact = {

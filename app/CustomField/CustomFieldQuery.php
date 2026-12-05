@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\CustomField;
 
+use App\Shared\Calculations\CalculatedColumn;
+use App\Shared\Calculations\ColumnKindEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -158,6 +160,26 @@ final class CustomFieldQuery
                 : 'case '.$value.' '.$cases.'else -1 end asc',
             $bindings,
         );
+    }
+
+    /**
+     * The field's value on a row of a list's query, for working out footer
+     * figures: numbers as numbers, checkboxes as yes or no, dates and
+     * everything else as text.
+     */
+    public static function calculatedColumn(CustomField $field, string $driver): CalculatedColumn
+    {
+        $path = '$."'.$field->getId()->toString().'"';
+
+        // SQLite's json_extract already returns bare text; MySQL's returns it JSON-quoted.
+        $value = $driver === 'sqlite' ? 'json_extract(custom_fields, ?)' : 'json_unquote(json_extract(custom_fields, ?))';
+
+        return match ($field->getType()->toEnum()) {
+            CustomFieldTypeEnum::Number => new CalculatedColumn('cast(json_extract(custom_fields, ?) as decimal(24, 6))', ColumnKindEnum::Number, [$path]),
+            CustomFieldTypeEnum::Date => new CalculatedColumn($value, ColumnKindEnum::Date, [$path]),
+            CustomFieldTypeEnum::Checkbox => new CalculatedColumn($value, ColumnKindEnum::Boolean, [$path]),
+            default => new CalculatedColumn($value, ColumnKindEnum::Text, [$path]),
+        };
     }
 
     private static function accepts(CustomField $field, string $value): bool

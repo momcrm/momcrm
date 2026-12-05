@@ -62,6 +62,7 @@ use App\Contract\Controllers\UpdateContractController;
 use App\Conversation\Controllers\ShowMessagesController;
 use App\Conversation\Controllers\StartConversationController;
 use App\Customer\Controllers\BulkUpdateCustomersController;
+use App\Customer\Controllers\CalculateCustomersController;
 use App\Customer\Controllers\DeleteCustomerController;
 use App\Customer\Controllers\DownloadCustomerStatementController;
 use App\Customer\Controllers\EditCustomerController;
@@ -80,6 +81,7 @@ use App\Customer\Controllers\ListCustomersController;
 use App\Customer\Controllers\ListCustomerSecretsController;
 use App\Customer\Controllers\ListCustomerServicesController;
 use App\Customer\Controllers\ListCustomerTicketsController;
+use App\Customer\Controllers\PatchCustomerController;
 use App\Customer\Controllers\SendCustomerStatementController;
 use App\Customer\Controllers\ShowCustomerController;
 use App\Customer\Controllers\ShowCustomerStatementController;
@@ -236,6 +238,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(StaffOrContact::STAFF_MIDDLEWARE)->group(function () {
     Route::get('customers', ListCustomersController::class)->name('customers.index');
     Route::get('customers/form-options', ListCustomerFormOptionsController::class)->name('customers.form-options');
+    Route::get('customers/calculations', CalculateCustomersController::class)->name('customers.calculations');
     Route::post('customers', StoreCustomerController::class)->name('customers.store');
     Route::patch('customers/bulk', BulkUpdateCustomersController::class)->name('customers.bulk.update');
     Route::get('customers/import', ShowImportCustomersController::class)->name('customers.import');
@@ -277,6 +280,7 @@ Route::middleware(StaffOrContact::STAFF_MIDDLEWARE)->group(function () {
     Route::get('customers/{customer}/billing/{page?}', ShowCustomerBillingTabController::class)->whereUuid('customer')->whereIn('page', CustomerBillingPageEnum::values())->name('customers.billing');
     Route::get('customers/{customer}/settings', EditCustomerController::class)->whereUuid('customer')->name('customers.edit');
     Route::put('customers/{customer}', UpdateCustomerController::class)->whereUuid('customer')->name('customers.update');
+    Route::patch('customers/{customer}', PatchCustomerController::class)->whereUuid('customer')->name('customers.patch');
     Route::delete('customers/{customer}', DeleteCustomerController::class)->whereUuid('customer')->name('customers.destroy');
 
     Route::get('articles', StaffOrContact::serve(ListArticlesController::class, contact: ListPortalArticlesController::class))->name('articles.index');

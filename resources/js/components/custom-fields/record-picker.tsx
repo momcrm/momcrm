@@ -25,16 +25,25 @@ export default function RecordPicker({
     onChange,
     className,
     id,
+    defaultOpen = false,
+    modal,
+    onClose,
 }: {
     field: CustomField;
     value: string | null;
     /** The linked record's name, when the page knows it. */
     label?: string;
-    onChange: (value: string | null) => void;
+    /** Called with the record's id and, when one was picked, its name. */
+    onChange: (value: string | null, label?: string) => void;
     className?: string;
     id?: string;
+    /** Opens the list straight away, as a table cell being edited does. */
+    defaultOpen?: boolean;
+    /** False lets a click outside the list reach what was clicked. */
+    modal?: boolean;
+    onClose?: () => void;
 }) {
-    const [isOpen, setIsOpen] = useState(false);
+    const [isOpen, setIsOpen] = useState(defaultOpen);
     const [query, setQuery] = useState('');
     const [records, setRecords] = useState<PickerRecord[] | null>(null);
     const [picked, setPicked] = useState<Option | null>(null);
@@ -66,25 +75,39 @@ export default function RecordPicker({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen, query, field.id]);
 
+    useEffect(() => {
+        if (!isOpen) {
+            return;
+        }
+
+        // The menu takes the focus as it opens; typing should search instead.
+        const frame = requestAnimationFrame(() => filterInput.current?.focus());
+
+        return () => cancelAnimationFrame(frame);
+    }, [isOpen]);
+
     const pick = (record: Option | null) => {
         setPicked(record);
         setIsOpen(false);
+        setQuery('');
 
         if ((record?.value ?? null) !== value) {
-            onChange(record?.value ?? null);
+            onChange(record?.value ?? null, record?.label);
         }
+
+        onClose?.();
     };
 
     return (
         <DropdownMenu
             open={isOpen}
+            modal={modal}
             onOpenChange={(open) => {
                 setIsOpen(open);
 
-                if (open) {
-                    requestAnimationFrame(() => filterInput.current?.focus());
-                } else {
+                if (!open) {
                     setQuery('');
+                    onClose?.();
                 }
             }}
         >
