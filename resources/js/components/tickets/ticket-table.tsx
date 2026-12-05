@@ -16,6 +16,7 @@ import {
     AssigneeAvatar,
     ChoiceTag,
     DueChip,
+    SlaChip,
     formatEstimate,
     PriorityGlyph,
     ProjectTag,
@@ -330,6 +331,7 @@ function TitleCell({ ticket }: { ticket: TicketListItem }) {
             >
                 {ticket.title}
             </span>
+            <SlaChip ticket={ticket} isClosed={isClosed} />
             <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
                 #{ticket.number}
             </span>

@@ -4,6 +4,7 @@ import LinkedRecords from '@/components/custom-fields/linked-records';
 import LinkedText from '@/components/linked-text';
 import {
     AlertTriangle,
+    CircleCheck,
     Archive,
     Check,
     ChevronRight,
@@ -63,8 +64,10 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { useNow } from '@/hooks/use-now';
 import { useTicketActions } from '@/hooks/use-ticket-actions';
 import { hueStyle } from '@/lib/colors';
+import { formatDeadline, formatSpan, readSla, slaKindLabel } from '@/lib/sla';
 import { cn } from '@/lib/utils';
 import { show as showCustomer } from '@/routes/customers';
 import { show as showProject } from '@/routes/projects';
@@ -428,6 +431,11 @@ export function TicketDetails({
                             )}
                         </Picker>
                     </Property>
+                    {(ticket.response_due_at || ticket.resolution_due_at) && (
+                        <Property label="SLA">
+                            <SlaClock ticket={ticket} isClosed={isClosed} />
+                        </Property>
+                    )}
                     <Property label="Due date">
                         <DateField
                             value={ticket.due_on}
@@ -813,6 +821,69 @@ function Description({
                 }
             }}
         />
+    );
+}
+
+const slaTones = {
+    met: 'text-success',
+    late: 'text-destructive',
+    running: 'text-foreground',
+    soon: 'text-warning',
+    breached: 'text-destructive',
+    stopped: 'text-muted-foreground',
+} as const;
+
+/**
+ * Where the ticket stands against its SLA: each deadline, how long is left
+ * or how late it is, and whether it was met. Ticks while open.
+ */
+function SlaClock({
+    ticket,
+    isClosed,
+}: {
+    ticket: TicketDrawerData;
+    isClosed: boolean;
+}) {
+    const now = useNow();
+
+    return (
+        <ul className="grid gap-1 py-1 pl-1.5">
+            {readSla(ticket, isClosed, now).map((reading) => (
+                <li
+                    key={reading.kind}
+                    className="flex items-baseline gap-2 text-sm"
+                    title={`Due ${formatDeadline(reading.dueAt)}`}
+                >
+                    <span className="w-28 shrink-0 text-muted-foreground">
+                        {slaKindLabel(reading.kind)}
+                    </span>
+                    <span
+                        className={cn(
+                            'inline-flex items-center gap-1 tabular-nums',
+                            slaTones[reading.state],
+                            reading.state === 'breached' && 'font-medium',
+                        )}
+                    >
+                        {reading.state === 'met' && (
+                            <CircleCheck className="size-3.5 self-center" />
+                        )}
+                        {reading.state === 'breached' && (
+                            <AlertTriangle className="size-3.5 self-center" />
+                        )}
+                        {
+                            {
+                                met: 'Met',
+                                late: `Met ${formatSpan(reading.minutes)} late`,
+                                running: `Due in ${formatSpan(reading.minutes)}`,
+                                soon: `Due in ${formatSpan(reading.minutes)}`,
+                                breached: `Overdue by ${formatSpan(reading.minutes)}`,
+                                stopped: 'Closed without a reply',
+                            }[reading.state]
+                        }
+                    </span>
+                </li>
+            ))}
+        </ul>
     );
 }
 

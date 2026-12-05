@@ -1,4 +1,4 @@
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, Timer } from 'lucide-react';
 import { usePage } from '@inertiajs/react';
 import type { ComponentType, SVGProps } from 'react';
 import StatusPill from '@/components/status-pill';
@@ -8,9 +8,11 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useInitials } from '@/hooks/use-initials';
+import { useNow } from '@/hooks/use-now';
 import { hueStyle } from '@/lib/colors';
+import { formatDeadline, formatSpan, nextSla, slaKindLabel } from '@/lib/sla';
 import { cn } from '@/lib/utils';
-import type { Choice, ChoiceList, GroupOption } from '@/types';
+import type { Choice, ChoiceList, GroupOption, Ticket } from '@/types';
 
 /**
  * The live choices in a list, plus any archived ones still in use by the
@@ -444,6 +446,63 @@ export function DueChip({
             {showIcon && <CalendarDays className="size-3" />}
             {formatDay(dueOn)}
         </span>
+    );
+}
+
+/**
+ * The SLA clock on a ticket in a list: the deadline that matters most,
+ * amber in its last hour and red once missed. Nothing once every deadline is
+ * met or the ticket isn't timed.
+ */
+export function SlaChip({
+    ticket,
+    isClosed,
+    className,
+}: {
+    ticket: Pick<
+        Ticket,
+        | 'response_due_at'
+        | 'resolution_due_at'
+        | 'first_responded_at'
+        | 'closed_at'
+    >;
+    isClosed: boolean;
+    className?: string;
+}) {
+    const now = useNow();
+    const next = nextSla(ticket, isClosed, now);
+
+    if (!next) {
+        return null;
+    }
+
+    const late = next.state === 'breached';
+
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <span
+                    className={cn(
+                        'inline-flex items-center gap-1 text-xs whitespace-nowrap tabular-nums',
+                        late
+                            ? 'font-medium text-destructive'
+                            : next.state === 'soon'
+                              ? 'text-warning'
+                              : 'text-soft-foreground',
+                        className,
+                    )}
+                >
+                    <Timer className="size-3" />
+                    {late
+                        ? `${formatSpan(next.minutes)} late`
+                        : formatSpan(next.minutes)}
+                </span>
+            </TooltipTrigger>
+            <TooltipContent>
+                {slaKindLabel(next.kind)} {late ? 'was due' : 'due'}{' '}
+                {formatDeadline(next.dueAt)}
+            </TooltipContent>
+        </Tooltip>
     );
 }
 

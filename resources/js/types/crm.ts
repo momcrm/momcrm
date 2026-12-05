@@ -517,6 +517,12 @@ export type Ticket = {
     due_on: string | null;
     estimate_minutes: number | null;
     position: number;
+    /** When its SLA wants a first reply to the client, or null when untimed. */
+    response_due_at: string | null;
+    /** When its SLA wants it closed, or null when untimed. */
+    resolution_due_at: string | null;
+    /** When a member first replied to the client. */
+    first_responded_at: string | null;
     closed_at: string | null;
     archived_at: string | null;
     created_at: string | null;
@@ -717,6 +723,8 @@ export type TicketFilters = {
     group: string | null;
     /** The customer the page is fixed to, on a customer's tickets tab. */
     customer: string | null;
+    /** Open tickets past an SLA deadline, or with one in the next hour. */
+    sla: 'breached' | 'due_soon' | null;
     sort: string;
     direction: 'asc' | 'desc';
     /** Filters on custom fields, by field id. */

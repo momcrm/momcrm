@@ -18,6 +18,7 @@ import {
     Puzzle,
     Receipt,
     Shield,
+    Timer,
     UserRound,
     UsersRound,
     Workflow,
@@ -40,6 +41,7 @@ import { edit as editProfile } from '@/routes/profile';
 import { index as ratesIndex } from '@/routes/rates';
 import { edit as editSecurity } from '@/routes/security';
 import { edit as editSidebar } from '@/routes/sidebar-settings';
+import { index as slaPoliciesIndex } from '@/routes/sla-policies';
 import { edit as editTeam } from '@/routes/team';
 import { edit as editWorkflow } from '@/routes/workflow';
 import type { NavItem } from '@/types';
@@ -131,6 +133,11 @@ export function useSettingsNavigation(): NavSection[] {
                     title: 'Workflow',
                     href: editWorkflow(),
                     icon: Workflow,
+                }),
+                ...item(canManageWorkflow, {
+                    title: 'SLAs',
+                    href: slaPoliciesIndex(),
+                    icon: Timer,
                 }),
                 ...item(canManageCustomObjects, {
                     title: 'Objects',

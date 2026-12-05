@@ -18,6 +18,7 @@ use App\Ticket\Properties\CustomerId;
 use App\Ticket\Properties\Description;
 use App\Ticket\Properties\DueOn;
 use App\Ticket\Properties\EstimateMinutes;
+use App\Ticket\Properties\FirstRespondedAt;
 use App\Ticket\Properties\GroupId;
 use App\Ticket\Properties\Id;
 use App\Ticket\Properties\Labels;
@@ -31,6 +32,9 @@ use App\Ticket\Properties\Project;
 use App\Ticket\Properties\ProjectId;
 use App\Ticket\Properties\RequesterEmail;
 use App\Ticket\Properties\RequesterName;
+use App\Ticket\Properties\ResolutionDueAt;
+use App\Ticket\Properties\ResponseDueAt;
+use App\Ticket\Properties\SlaPolicyId;
 use App\Ticket\Properties\StartsOn;
 use App\Ticket\Properties\StatusId;
 use App\Ticket\Properties\SubtasksCount;
@@ -61,6 +65,7 @@ final class Ticket extends AbstractData
         public Description $description,
         public DueOn $dueOn,
         public EstimateMinutes $estimateMinutes,
+        public FirstRespondedAt $firstRespondedAt,
         public GroupId $groupId,
         public Id $id,
         public Labels $labels,
@@ -74,6 +79,9 @@ final class Ticket extends AbstractData
         public ProjectId $projectId,
         public RequesterEmail $requesterEmail,
         public RequesterName $requesterName,
+        public ResolutionDueAt $resolutionDueAt,
+        public ResponseDueAt $responseDueAt,
+        public SlaPolicyId $slaPolicyId,
         public StartsOn $startsOn,
         public StatusId $statusId,
         public SubtasksCount $subtasksCount,
@@ -113,7 +121,7 @@ final class Ticket extends AbstractData
     /**
      * The fields the ticket pages show.
      *
-     * @return array{id: string, number: int, title: string, description: ?string, status_id: ?string, priority_id: ?string, type_id: ?string, group_id: ?string, customer_id: ?string, project_id: ?string, parent_id: ?string, contact_id: ?string, location_id: ?string, assignee_id: ?string, starts_on: ?string, due_on: ?string, estimate_minutes: ?int, position: int, closed_at: ?string, archived_at: ?string, created_at: ?string, custom_fields: array<string, mixed>}
+     * @return array{id: string, number: int, title: string, description: ?string, status_id: ?string, priority_id: ?string, type_id: ?string, group_id: ?string, customer_id: ?string, project_id: ?string, parent_id: ?string, contact_id: ?string, location_id: ?string, assignee_id: ?string, starts_on: ?string, due_on: ?string, estimate_minutes: ?int, position: int, response_due_at: ?string, resolution_due_at: ?string, first_responded_at: ?string, closed_at: ?string, archived_at: ?string, created_at: ?string, custom_fields: array<string, mixed>}
      */
     public function toSummary(): array
     {
@@ -136,6 +144,9 @@ final class Ticket extends AbstractData
             'due_on' => $this->getDueOn()->toNullableCarbon()?->toDateString(),
             'estimate_minutes' => $this->getEstimateMinutes()->toNullableInteger(),
             'position' => $this->getPosition()->toInteger(),
+            'response_due_at' => $this->getResponseDueAt()->toNullableISOString(),
+            'resolution_due_at' => $this->getResolutionDueAt()->toNullableISOString(),
+            'first_responded_at' => $this->getFirstRespondedAt()->toNullableISOString(),
             'closed_at' => $this->getClosedAt()->toNullableISOString(),
             'archived_at' => $this->getArchivedAt()->toNullableISOString(),
             'created_at' => $this->getCreatedAt()->toNullableISOString(),
@@ -481,5 +492,53 @@ final class Ticket extends AbstractData
     public function getLabels(): Labels
     {
         return $this->labels;
+    }
+
+    public function getFirstRespondedAt(): FirstRespondedAt
+    {
+        return $this->firstRespondedAt;
+    }
+
+    public function setFirstRespondedAt(mixed $firstRespondedAt): self
+    {
+        $this->firstRespondedAt = new FirstRespondedAt($firstRespondedAt instanceof AbstractValue ? $firstRespondedAt->toValue() : $firstRespondedAt);
+
+        return $this;
+    }
+
+    public function getResolutionDueAt(): ResolutionDueAt
+    {
+        return $this->resolutionDueAt;
+    }
+
+    public function setResolutionDueAt(mixed $resolutionDueAt): self
+    {
+        $this->resolutionDueAt = new ResolutionDueAt($resolutionDueAt instanceof AbstractValue ? $resolutionDueAt->toValue() : $resolutionDueAt);
+
+        return $this;
+    }
+
+    public function getResponseDueAt(): ResponseDueAt
+    {
+        return $this->responseDueAt;
+    }
+
+    public function setResponseDueAt(mixed $responseDueAt): self
+    {
+        $this->responseDueAt = new ResponseDueAt($responseDueAt instanceof AbstractValue ? $responseDueAt->toValue() : $responseDueAt);
+
+        return $this;
+    }
+
+    public function getSlaPolicyId(): SlaPolicyId
+    {
+        return $this->slaPolicyId;
+    }
+
+    public function setSlaPolicyId(mixed $slaPolicyId): self
+    {
+        $this->slaPolicyId = new SlaPolicyId($slaPolicyId instanceof AbstractValue ? $slaPolicyId->toValue() : $slaPolicyId);
+
+        return $this;
     }
 }

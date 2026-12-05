@@ -27,7 +27,7 @@ Every request and job, for customers and for your own projects. See them as a li
 
 ![Tickets as a list, grouped by status](.github/screenshots/tickets.webp)
 
-A ticket has its customer, contact, location, project, group, due date and estimate, plus subtasks, files and linked knowledge base articles. Comments are internal notes or replies to the customer, and `@mentions` notify a teammate. Open a ticket in a drawer beside the list or as a full page.
+A ticket has its customer, contact, location, project, group, due date and estimate, plus subtasks, files and linked knowledge base articles. Comments are internal notes or replies to the customer, and `@mentions` notify a teammate. Open a ticket in a drawer beside the list or as a full page. SLA policies set first-response and resolution targets per priority, in business hours or around the clock, with a policy per customer; each ticket shows its clock, the views filter by breached or due soon, and the assignee is warned before a deadline.
 
 <p>
   <img src=".github/screenshots/tickets-board.webp" alt="Tickets as a board" width="49%">

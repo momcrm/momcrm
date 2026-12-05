@@ -14,6 +14,7 @@ import type { TicketSection } from '@/components/tickets/ticket-grouping';
 import {
     AssigneeAvatar,
     DueChip,
+    SlaChip,
     PriorityGlyph,
     TicketStatusLabel,
     useIsClosedStatus,
@@ -274,6 +275,11 @@ function Row({
                 {isFavorite && (
                     <Star className="size-3 shrink-0 fill-amber-400 text-amber-400" />
                 )}
+                <SlaChip
+                    ticket={ticket}
+                    isClosed={isClosed}
+                    className="ml-auto pl-2"
+                />
                 <AssigneeAvatar
                     name={ticket.assignee_name}
                     className="ml-auto md:hidden"
