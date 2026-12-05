@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Changes that left no trace in the audit trail now do: a group's or project's members and a ticket's, project's, asset's or article's labels; the tickets, project leads, groups and projects a removed team member was taken off; the records moved to a replacement when a choice is archived, or cleared when one is deleted; the categories and articles moved up when an article category is deleted.
 - Deleting a company, ticket, invoice, project, custom object, bank account or connector records each record that goes with it (a company's tickets, contacts, invoices and so on), not only the one deleted.
 - A change to an article's body alone, or to a connector's credentials, is recorded as changed, without what it held.
+- Settings → Objects → Companies lists the built-in Tax ID field, not an ABN field companies no longer have.
 
 ## [0.6.0] - 2026-12-04
 

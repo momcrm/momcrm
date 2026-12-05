@@ -135,7 +135,7 @@ enum StandardObjectEnum: string
             ],
             self::Customer => [
                 'Name' => 'Text', 'Prefix' => 'Text', 'Type' => 'Choice', 'Status' => 'Choice', 'Billing' => 'Choice',
-                'Email' => 'Text', 'Phone' => 'Text', 'Website' => 'Text', 'ABN' => 'Text', 'Notes' => 'Long text',
+                'Email' => 'Text', 'Phone' => 'Text', 'Website' => 'Text', 'Tax ID' => 'Text', 'Notes' => 'Long text',
             ],
             self::Contact => [
                 'First name' => 'Text', 'Last name' => 'Text', 'Company' => 'Company', 'Email' => 'Text', 'Position' => 'Text',
