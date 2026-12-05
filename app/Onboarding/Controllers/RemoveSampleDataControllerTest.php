@@ -6,9 +6,11 @@ use App\Activity\ActivityEloquentModel;
 use App\Activity\ActivityTypeEnum;
 use App\Article\ArticleEloquentModel;
 use App\Attachment\AttachmentEloquentModel;
+use App\Contract\ContractEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\Onboarding\Actions\SeedSampleData;
 use App\Project\ProjectEloquentModel;
+use App\Secret\SecretEloquentModel;
 use App\TeamUser\TeamRoleEnum;
 use App\Ticket\TicketEloquentModel;
 use App\User\UserEloquentModel;
@@ -30,7 +32,9 @@ it('removes the sample customers and projects and everything under them, keeping
 
     expect(CustomerEloquentModel::query()->pluck('id')->all())->toBe([$real->id])
         ->and(ProjectEloquentModel::query()->pluck('id')->all())->toBe([$realProject->id])
-        ->and(TicketEloquentModel::query()->exists())->toBeFalse();
+        ->and(TicketEloquentModel::query()->exists())->toBeFalse()
+        ->and(SecretEloquentModel::query()->exists())->toBeFalse()
+        ->and(ContractEloquentModel::query()->exists())->toBeFalse();
     expect(ActivityEloquentModel::query()->where('type', ActivityTypeEnum::SampleDataRemoved->value)->sole()->details)->toEqual(['customers' => 3]);
 });
 

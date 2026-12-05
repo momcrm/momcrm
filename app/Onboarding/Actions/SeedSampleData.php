@@ -31,6 +31,10 @@ use App\Choice\Choice;
 use App\Choice\ChoiceListEnum;
 use App\Contact\Actions\CreateContact;
 use App\Contact\Contact;
+use App\Contract\Actions\CreateContract;
+use App\Contract\Contract;
+use App\Contract\ContractStatusEnum;
+use App\Contract\ContractTypeEnum;
 use App\Customer\Actions\CreateCustomer;
 use App\Customer\Customer;
 use App\Customer\CustomerStatusEnum;
@@ -57,6 +61,8 @@ use App\Rate\Actions\CreateRate;
 use App\Rate\Actions\FindRate;
 use App\Rate\Rate;
 use App\Rate\RatePrice;
+use App\Secret\Actions\CreateSecret;
+use App\Secret\Secret;
 use App\Service\Actions\CreateService;
 use App\Service\Service;
 use App\Service\ServiceStatusEnum;
@@ -72,7 +78,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Fills a team with a few example customers, with contacts, locations, assets,
- * services, tickets and an invoice, plus projects with milestones, labels, a
+ * the logins kept for them as secrets, agreements, services, tickets and an
+ * invoice, plus projects with milestones, labels, a
  * group and a knowledge base article, so a new user has something to click
  * around.
  *
@@ -83,7 +90,7 @@ use Illuminate\Support\Facades\DB;
 final readonly class SeedSampleData
 {
     /**
-     * @var array<int, array{name: string, email: string, phone: string, location: array{name: string, suburb: string, postcode: string}, contacts: array<int, array{first: string, last: string, position: string, email: string}>, assets: array<int, array{name: string, serial: string}>, service: array{name: string, quantity: int, cents: int}, tickets: array<int, array{title: string, status: string, priority: string, due?: int, labels?: array<int, string>, project?: string}>}>
+     * @var array<int, array{name: string, email: string, phone: string, location: array{name: string, suburb: string, postcode: string}, contacts: array<int, array{first: string, last: string, position: string, email: string}>, assets: array<int, array{name: string, serial: string}>, secrets: array<int, array{title: string, description: string, asset?: string, values: list<array{key: string, value: string}>}>, agreement?: array{title: string, type: ContractTypeEnum, startedMonthsAgo: int, months: int, description: string}, service: array{name: string, quantity: int, cents: int}, tickets: array<int, array{title: string, status: string, priority: string, due?: int, labels?: array<int, string>, project?: string}>}>
      */
     private const array CUSTOMERS = [
         [
@@ -98,6 +105,25 @@ final readonly class SeedSampleData
             'assets' => [
                 ['name' => 'Reception PC', 'serial' => 'HD-PC-0142'],
                 ['name' => 'X-ray workstation', 'serial' => 'HD-XR-0007'],
+            ],
+            // Made-up logins: a sample is only something to click around.
+            'secrets' => [
+                ['title' => 'Microsoft 365 admin', 'description' => "Global admin for the practice's Microsoft 365. The totp line shows its sign-in code.", 'values' => [
+                    ['key' => 'username', 'value' => 'admin@harbourdental.example'],
+                    ['key' => 'password', 'value' => 'sample-only-Fh3!pQ9z'],
+                    ['key' => 'totp', 'value' => 'JBSWY3DPEHPK3PXP'],
+                ]],
+                ['title' => 'Reception PC local admin', 'description' => 'For when the domain is down.', 'asset' => 'Reception PC', 'values' => [
+                    ['key' => 'username', 'value' => '.\\hdadmin'],
+                    ['key' => 'password', 'value' => 'sample-only-Kr7#mW2x'],
+                ]],
+            ],
+            'agreement' => [
+                'title' => 'Managed IT services agreement',
+                'type' => ContractTypeEnum::Msa,
+                'startedMonthsAgo' => 10,
+                'months' => 12,
+                'description' => 'Help desk in business hours, patching and monitoring for six users, and the clinic network. Hardware and projects are quoted separately.',
             ],
             'service' => ['name' => 'Managed IT support', 'quantity' => 6, 'cents' => 4500],
             'tickets' => [
@@ -116,6 +142,20 @@ final readonly class SeedSampleData
             'assets' => [
                 ['name' => 'Office firewall', 'serial' => 'CL-FW-2210'],
             ],
+            'secrets' => [
+                ['title' => 'Firewall admin', 'description' => 'Web admin of the depot firewall, reachable from the office network only.', 'asset' => 'Office firewall', 'values' => [
+                    ['key' => 'url', 'value' => 'https://192.0.2.1:4443'],
+                    ['key' => 'username', 'value' => 'admin'],
+                    ['key' => 'password', 'value' => 'sample-only-Vt5$nB8c'],
+                ]],
+            ],
+            'agreement' => [
+                'title' => 'Service level agreement',
+                'type' => ContractTypeEnum::Sla,
+                'startedMonthsAgo' => 4,
+                'months' => 24,
+                'description' => 'Urgent tickets answered within one business hour, others within four. The firewall and VPN are watched around the clock.',
+            ],
             'service' => ['name' => 'Microsoft 365 Business Standard', 'quantity' => 12, 'cents' => 1890],
             'tickets' => [
                 ['title' => 'VPN drops every afternoon', 'status' => 'Waiting on customer', 'priority' => 'Urgent', 'due' => 1, 'labels' => ['Network'], 'project' => 'vpn'],
@@ -130,6 +170,13 @@ final readonly class SeedSampleData
                 ['first' => 'Lena', 'last' => 'Brooks', 'position' => 'Owner', 'email' => 'lena@brightspark.example'],
             ],
             'assets' => [],
+            'secrets' => [
+                ['title' => 'Cloud backup portal', 'description' => 'Where restores are started from.', 'values' => [
+                    ['key' => 'url', 'value' => 'https://backup.example/brightspark'],
+                    ['key' => 'username', 'value' => 'lena@brightspark.example'],
+                    ['key' => 'password', 'value' => 'sample-only-Dq4&hZ6s'],
+                ]],
+            ],
             'service' => ['name' => 'Cloud backup', 'quantity' => 1, 'cents' => 2500],
             'tickets' => [
                 ['title' => "Reset Lena's email password", 'status' => 'Closed', 'priority' => 'Low', 'due' => -6],
@@ -381,7 +428,7 @@ final readonly class SeedSampleData
     }
 
     /**
-     * @param  array{name: string, email: string, phone: string, location: array{name: string, suburb: string, postcode: string}, contacts: array<int, array{first: string, last: string, position: string, email: string}>, assets: array<int, array{name: string, serial: string}>, service: array{name: string, quantity: int, cents: int}, tickets: array<int, array{title: string, status: string, priority: string, due?: int, labels?: array<int, string>, project?: string}>}  $sample
+     * @param  array{name: string, email: string, phone: string, location: array{name: string, suburb: string, postcode: string}, contacts: array<int, array{first: string, last: string, position: string, email: string}>, assets: array<int, array{name: string, serial: string}>, secrets: array<int, array{title: string, description: string, asset?: string, values: list<array{key: string, value: string}>}>, agreement?: array{title: string, type: ContractTypeEnum, startedMonthsAgo: int, months: int, description: string}, service: array{name: string, quantity: int, cents: int}, tickets: array<int, array{title: string, status: string, priority: string, due?: int, labels?: array<int, string>, project?: string}>}  $sample
      * @return array{customer: string, contact: string, location: string, assets: array<string, string>, service: string}
      */
     private function seedCustomer(array $sample, bool $sendsInvoice): array
@@ -427,6 +474,30 @@ final readonly class SeedSampleData
                 ->setName($asset['name'])
                 ->setSerialNumber($asset['serial'])
                 ->setStatus(AssetStatusEnum::Active))->getId()->toString();
+        }
+
+        foreach ($sample['secrets'] as $secret) {
+            CreateSecret::fromSecret(Secret::new()
+                ->setTeamId($this->teamId)
+                ->setCustomerId($customer->getId())
+                ->setAssetId(isset($secret['asset']) ? $assets[$secret['asset']] : null)
+                ->setTitle($secret['title'])
+                ->setDescription($secret['description']), $secret['values']);
+        }
+
+        if (isset($sample['agreement'])) {
+            $startsOn = CarbonImmutable::today()->startOfMonth()->subMonths($sample['agreement']['startedMonthsAgo']);
+
+            CreateContract::fromContract(Contract::new()
+                ->setTeamId($this->teamId)
+                ->setCustomerId($customer->getId())
+                ->setTitle($sample['agreement']['title'])
+                ->setType($sample['agreement']['type']->value)
+                ->setStatus(ContractStatusEnum::Active->value)
+                ->setSignedOn($startsOn->subDays(7)->toDateString())
+                ->setStartsOn($startsOn->toDateString())
+                ->setEndsOn($startsOn->addMonths($sample['agreement']['months'])->subDay()->toDateString())
+                ->setDescription($sample['agreement']['description']));
         }
 
         $service = CreateService::fromService(Service::new()
