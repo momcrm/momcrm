@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\AccessRule\AccessRuleEloquentModel;
 use App\Choice\ChoiceEloquentModel;
 use App\Contact\ContactEloquentModel;
 use App\Customer\CustomerEloquentModel;
@@ -112,4 +113,46 @@ it('filters customers by a custom field, ignoring a filter on a ticket field', f
             ->where('customers.data.0.name', 'Important')
             ->where('customers.data.0.custom_field_labels', []),
         );
+});
+
+it('sorts customers by a column or a custom field in either direction, and by name when the sort is unknown', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $user->current_team_id;
+    $seats = CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Customer)->ofType(CustomFieldTypeEnum::Number)->create(['team_id' => $teamId]);
+    $acme = CustomerEloquentModel::factory()->create(['team_id' => $teamId, 'name' => 'Acme IT', 'number' => 2, 'custom_fields' => [$seats->id => 40]]);
+    CustomerEloquentModel::factory()->create(['team_id' => $teamId, 'name' => 'Zeta', 'number' => 1, 'custom_fields' => [$seats->id => 5]]);
+    ContactEloquentModel::factory()->create(['team_id' => $teamId, 'customer_id' => $acme->id]);
+
+    $names = fn (array $query): array => array_column(
+        actingAs($user)->get(route('customers.index', $query))->viewData('page')['props']['customers']['data'],
+        'name',
+    );
+
+    expect($names(['sort' => 'name', 'direction' => 'desc']))->toBe(['Zeta', 'Acme IT'])
+        ->and($names(['sort' => 'number']))->toBe(['Zeta', 'Acme IT'])
+        ->and($names(['sort' => 'contacts_count', 'direction' => 'desc']))->toBe(['Acme IT', 'Zeta'])
+        ->and($names(['sort' => "cf:{$seats->id}"]))->toBe(['Zeta', 'Acme IT'])
+        ->and($names(['sort' => "cf:{$seats->id}", 'direction' => 'desc']))->toBe(['Acme IT', 'Zeta'])
+        ->and($names(['sort' => 'team_id', 'direction' => 'sideways']))->toBe(['Acme IT', 'Zeta']);
+
+    actingAs($user)
+        ->get(route('customers.index', ['sort' => 'team_id', 'direction' => 'sideways']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.sort', 'name')
+            ->where('filters.direction', 'asc'),
+        );
+});
+
+it('says for each customer whether the viewer may change it', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $member = UserEloquentModel::factory()->inTeam($owner->current_team_id)->create();
+    CustomerEloquentModel::factory()->create(['team_id' => $owner->current_team_id]);
+
+    actingAs($member)->get(route('customers.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('customers.data.0.can.update', true));
+
+    AccessRuleEloquentModel::factory()->deny()->create(['team_id' => $owner->current_team_id, 'resources' => ['customer'], 'actions' => ['update']]);
+
+    actingAs($member)->get(route('customers.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('customers.data.0.can.update', false));
 });
