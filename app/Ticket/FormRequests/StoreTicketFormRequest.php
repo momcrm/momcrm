@@ -7,6 +7,7 @@ namespace App\Ticket\FormRequests;
 use App\Attachment\Actions\CreateAttachment;
 use App\Attachment\Attachment;
 use App\Attachment\AttachmentValidationRules;
+use App\AuditLog\Actions\SyncAuditedRelation;
 use App\Choice\LabelTargetEnum;
 use App\Customer\Actions\FindCustomer;
 use App\CustomField\CustomFieldTargetEnum;
@@ -140,7 +141,7 @@ final class StoreTicketFormRequest extends FormRequest
         $model = TicketEloquentModel::query()->withoutGlobalScopes()->findOrFail($ticket->getId()->toString());
 
         if ($labelIds !== []) {
-            $model->labels()->sync($labelIds);
+            SyncAuditedRelation::to($model->labels(), $labelIds, 'labels');
         }
 
         foreach ($subtasks as $title) {

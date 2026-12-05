@@ -9,6 +9,7 @@ use App\Release\Actions\StartUpdate;
 use App\Release\Exceptions\CouldNotUpdate;
 use App\Release\Hosts\Coolify;
 use App\Release\UpdateMethodEnum;
+use App\Shared\Types;
 use App\UpdateConnection\Actions\SaveUpdateConnection;
 use App\User\UserEloquentModel;
 use Illuminate\Auth\Access\Response;
@@ -73,7 +74,7 @@ final class ConnectCoolifyFormRequest extends FormRequest
         }
 
         try {
-            $message = StartUpdate::by(UpdateMethodEnum::Coolify);
+            $message = StartUpdate::by(UpdateMethodEnum::Coolify, Types::nullableString($this->user()?->getAuthIdentifier()));
         } catch (CouldNotUpdate $exception) {
             Inertia::flash('toast', ['type' => 'error', 'message' => __('The token is saved, but the update did not start: :reason', ['reason' => $exception->getMessage()])]);
 

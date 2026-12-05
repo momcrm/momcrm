@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Auth\FormRequests;
 
+use App\Activity\Actions\RecordFailedSignIn;
 use App\Auth\Actions\SignInProvenEmail;
 use App\Auth\AuthSession;
 use App\EmailCode\Actions\VerifyEmailCode;
@@ -55,6 +56,8 @@ final class VerifyEmailCodeFormRequest extends FormRequest
         $result = VerifyEmailCode::check($email, EmailCodePurposeEnum::SignIn, $this->string('code')->toString());
 
         if ($result !== EmailCodeCheckEnum::Valid) {
+            RecordFailedSignIn::withEmailCode($email, $result);
+
             throw ValidationException::withMessages(['code' => $result->message()]);
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Group\Actions;
 
+use App\AuditLog\Actions\SyncAuditedRelation;
 use App\Group\GroupEloquentModel;
 use App\Group\GroupRoleEnum;
 
@@ -25,6 +26,10 @@ final class SyncGroupMembers
             $members->put($leadId, ['role' => GroupRoleEnum::Lead->value]);
         }
 
-        GroupEloquentModel::query()->withoutGlobalScopes()->find($groupId)?->members()->sync($members->all());
+        $group = GroupEloquentModel::query()->withoutGlobalScopes()->find($groupId);
+
+        if ($group !== null) {
+            SyncAuditedRelation::to($group->members(), $members->all(), 'members', 'role');
+        }
     }
 }

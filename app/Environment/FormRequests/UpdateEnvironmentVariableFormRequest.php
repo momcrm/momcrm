@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Environment\FormRequests;
 
+use App\Activity\Actions\RecordActivity;
+use App\Activity\ActivityTypeEnum;
 use App\Environment\EnvironmentStore;
 use App\Environment\EnvironmentVariables;
 use App\Environment\Exceptions\CouldNotChangeEnvironmentVariable;
 use App\Environment\Exceptions\CouldNotFindEnvironmentVariable;
 use App\Environment\Exceptions\CouldNotWriteEnvironmentFile;
+use App\Shared\Types;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
@@ -64,6 +67,7 @@ final class UpdateEnvironmentVariableFormRequest extends FormRequest
 
         EnvironmentVariables::markChanged();
         Log::notice('Environment variable changed', ['key' => $this->variableKey, 'user' => $this->user()?->getAuthIdentifier()]);
+        RecordActivity::for(type: ActivityTypeEnum::EnvironmentVariableChanged, userId: Types::nullableString($this->user()?->getAuthIdentifier()), details: ['fields' => [$this->variableKey]]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':key saved. Apply the environment for it to take effect.', ['key' => $this->variableKey])]);
 

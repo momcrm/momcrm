@@ -8,6 +8,7 @@ use App\Activity\Actions\RecordActivity;
 use App\Activity\ActivityTypeEnum;
 use App\Shared\Types;
 use App\User\UserEloquentModel;
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\PasswordReset;
@@ -17,13 +18,14 @@ use Laravel\Fortify\Events\RecoveryCodesGenerated;
 use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
 use Laravel\Fortify\Events\TwoFactorAuthenticationDisabled;
 use Laravel\Fortify\Events\TwoFactorAuthenticationEnabled;
+use Laravel\Fortify\Events\TwoFactorAuthenticationFailed;
 use Laravel\Fortify\Features;
 use Laravel\Passkeys\Events\PasskeyDeleted;
 use Laravel\Passkeys\Events\PasskeyRegistered;
 
 /**
  * Records account-level activity (no team) for authentication and security events
- * of staff accounts. Contacts signing in to the customer portal are not staff
+ * of staff accounts, failed sign-ins among them when the account is known. Contacts signing in to the customer portal are not staff
  * and have no account activity.
  */
 final class RecordAccountActivity
@@ -34,6 +36,7 @@ final class RecordAccountActivity
      * @var array<int, class-string>
      */
     public const array EVENTS = [
+        Failed::class,
         Login::class,
         Logout::class,
         PasswordReset::class,
@@ -44,6 +47,7 @@ final class RecordAccountActivity
         TwoFactorAuthenticationConfirmed::class,
         TwoFactorAuthenticationDisabled::class,
         TwoFactorAuthenticationEnabled::class,
+        TwoFactorAuthenticationFailed::class,
         Verified::class,
     ];
 
@@ -62,6 +66,7 @@ final class RecordAccountActivity
     private static function typeFor(object $event): ?ActivityTypeEnum
     {
         return match (true) {
+            $event instanceof Failed, $event instanceof TwoFactorAuthenticationFailed => ActivityTypeEnum::SignInFailed,
             $event instanceof Login => ActivityTypeEnum::SignedIn,
             $event instanceof Logout => ActivityTypeEnum::SignedOut,
             $event instanceof PasswordReset => ActivityTypeEnum::PasswordReset,

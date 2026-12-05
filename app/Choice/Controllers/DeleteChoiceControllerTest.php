@@ -101,3 +101,24 @@ it('takes a deleted label off projects and assets too', function (): void {
     expect($project->labels()->count())->toBe(0)
         ->and($asset->labels()->count())->toBe(0);
 });
+
+it('records in the audit log each record that lost the deleted choice', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $label = ChoiceEloquentModel::factory()->label()->create(['team_id' => $teamId]);
+    $type = FindChoice::byNameForTeam($teamId, ChoiceListEnum::TicketType, 'Question')->getId()->toString();
+    $labelled = TicketEloquentModel::factory()->create(['team_id' => $teamId]);
+    $labelled->labels()->attach($label);
+    $typed = TicketEloquentModel::factory()->create(['team_id' => $teamId, 'type_id' => $type]);
+
+    actingAs($owner)->delete(route('choices.destroy', $label->id))->assertSessionHasNoErrors();
+    actingAs($owner)->delete(route('choices.destroy', $type))->assertSessionHasNoErrors();
+
+    $labelRow = auditedEvents($labelled, 'updated')->sole();
+    $typeRow = auditedEvents($typed, 'updated')->sole();
+
+    expect($labelRow->old_values)->toEqual(['labels' => [$label->id]])
+        ->and($labelRow->new_values)->toEqual(['labels' => []])
+        ->and($typeRow->old_values)->toEqual(['type_id' => $type])
+        ->and($typeRow->new_values)->toEqual(['type_id' => null]);
+});

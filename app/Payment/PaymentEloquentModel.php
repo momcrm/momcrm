@@ -6,6 +6,7 @@ namespace App\Payment;
 
 use App\AuditLog\AuditObserver;
 use App\AuditLog\Contracts\Auditable;
+use App\AuditLog\Contracts\CascadesOnDelete;
 use App\Customer\CustomerEloquentModel;
 use App\Payment\Factories\PaymentFactory;
 use App\Payment\Properties\AmountInCents;
@@ -42,7 +43,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[ObservedBy(AuditObserver::class)]
 #[ScopedBy(CurrentTeamScope::class)]
-final class PaymentEloquentModel extends Model implements Auditable
+final class PaymentEloquentModel extends Model implements Auditable, CascadesOnDelete
 {
     /** @use HasFactory<PaymentFactory> */
     use HasFactory;
@@ -54,6 +55,13 @@ final class PaymentEloquentModel extends Model implements Auditable
     public function auditTeamId(): string
     {
         return $this->team_id;
+    }
+
+    public function cascadesOnDeleteTo(): array
+    {
+        return [
+            PaymentAllocationEloquentModel::class => PaymentId::getDatabaseTableColumnName(),
+        ];
     }
 
     public function getTable(): string

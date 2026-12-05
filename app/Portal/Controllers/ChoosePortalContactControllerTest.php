@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Activity\ActivityEloquentModel;
 use App\Auth\AuthSession;
 use App\Contact\ContactEloquentModel;
 use App\Portal\PortalSession;
@@ -67,4 +68,18 @@ it("doesn't let staff viewing as a contact switch to the contact's other custome
         ->assertNotFound();
 
     assertAuthenticatedAs($viewed, 'portal');
+});
+
+it('records the contact signing in against their team', function (): void {
+    $contact = portalContact(['email' => 'sam@acme.test']);
+    ContactEloquentModel::factory()->withPortalAccess()->create(['email' => 'sam@acme.test']);
+
+    withSession([AuthSession::PROVEN_EMAIL => 'sam@acme.test'])->post(route('portal.choose.store', $contact->id));
+
+    $activity = ActivityEloquentModel::query()->where('type', 'portal_signed_in')->sole();
+
+    expect($activity->team_id)->toBe($contact->team_id)
+        ->and($activity->user_id)->toBeNull()
+        ->and($activity->subject_id)->toBe($contact->id)
+        ->and($activity->details)->toEqual(['actor_name' => 'Mark Ellis']);
 });

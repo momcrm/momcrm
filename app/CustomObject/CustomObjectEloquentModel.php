@@ -6,8 +6,14 @@ namespace App\CustomObject;
 
 use App\AuditLog\AuditObserver;
 use App\AuditLog\Contracts\Auditable;
+use App\AuditLog\Contracts\CascadesOnDelete;
+use App\CustomField\CustomFieldEloquentModel;
+use App\CustomField\Properties\ObjectId as CustomFieldObjectId;
+use App\CustomField\Properties\RelationObjectId as CustomFieldRelationObjectId;
 use App\CustomObject\Factories\CustomObjectFactory;
 use App\CustomObject\Properties\Id;
+use App\Record\Properties\ObjectId as RecordObjectId;
+use App\Record\RecordEloquentModel;
 use App\Shared\Table;
 use App\Team\Scopes\CurrentTeamScope;
 use Carbon\CarbonImmutable;
@@ -32,7 +38,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 #[ObservedBy(AuditObserver::class)]
 #[ScopedBy(CurrentTeamScope::class)]
-final class CustomObjectEloquentModel extends Model implements Auditable
+final class CustomObjectEloquentModel extends Model implements Auditable, CascadesOnDelete
 {
     /** @use HasFactory<CustomObjectFactory> */
     use HasFactory;
@@ -44,6 +50,14 @@ final class CustomObjectEloquentModel extends Model implements Auditable
     public function auditTeamId(): string
     {
         return $this->team_id;
+    }
+
+    public function cascadesOnDeleteTo(): array
+    {
+        return [
+            RecordEloquentModel::class => RecordObjectId::getDatabaseTableColumnName(),
+            CustomFieldEloquentModel::class => [CustomFieldObjectId::getDatabaseTableColumnName(), CustomFieldRelationObjectId::getDatabaseTableColumnName()],
+        ];
     }
 
     public function getTable(): string

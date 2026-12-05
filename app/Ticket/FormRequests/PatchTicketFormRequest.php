@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Ticket\FormRequests;
 
+use App\AuditLog\Actions\SyncAuditedRelation;
 use App\Choice\LabelTargetEnum;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomField\CustomFieldValueRules;
@@ -108,10 +109,11 @@ final class PatchTicketFormRequest extends FormRequest
         );
 
         if (array_key_exists(self::LABEL_IDS, $validated)) {
-            TicketEloquentModel::query()
-                ->findOrFail($this->ticket->getId()->toString())
-                ->labels()
-                ->sync(Types::stringList($validated[self::LABEL_IDS]));
+            SyncAuditedRelation::to(
+                TicketEloquentModel::query()->findOrFail($this->ticket->getId()->toString())->labels(),
+                Types::stringList($validated[self::LABEL_IDS]),
+                'labels',
+            );
 
             // Labels are saved apart from the ticket's row, which fires no model event.
             TicketChanged::later($this->ticket->getTeamId()->toString(), $this->ticket->getId()->toString());

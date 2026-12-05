@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Group\Actions;
 
+use App\AuditLog\Actions\SyncAuditedRelation;
 use App\Group\Group;
 use App\Group\GroupEloquentModel;
 use App\Group\GroupRoleEnum;
@@ -42,7 +43,7 @@ final readonly class CreateGroup
                 $members->put($this->leadId, ['role' => GroupRoleEnum::Lead->value]);
             }
 
-            $model->members()->sync($members->all());
+            SyncAuditedRelation::to($model->members(), $members->all(), 'members', 'role');
 
             return Group::fromEloquentModel($model->refresh());
         });

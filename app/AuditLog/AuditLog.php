@@ -7,6 +7,8 @@ namespace App\AuditLog;
 use App\AuditLog\Properties\Actor;
 use App\AuditLog\Properties\AuditableId;
 use App\AuditLog\Properties\AuditableType;
+use App\AuditLog\Properties\Contact;
+use App\AuditLog\Properties\ContactId;
 use App\AuditLog\Properties\CreatedAt;
 use App\AuditLog\Properties\Event;
 use App\AuditLog\Properties\Id;
@@ -34,6 +36,8 @@ final class AuditLog extends AbstractData
         public Actor $actor,
         public AuditableId $auditableId,
         public AuditableType $auditableType,
+        public Contact $contact,
+        public ContactId $contactId,
         public CreatedAt $createdAt,
         public Event $event,
         public Id $id,
@@ -88,10 +92,28 @@ final class AuditLog extends AbstractData
             'event' => $this->getEvent()->toString(),
             'subject' => $this->getAuditableType()->toString(),
             'changes' => $changes,
-            'actor' => $this->getActor()->toNullableData()?->getName()->toString(),
+            'actor' => $this->actorName(),
             'ip_address' => $this->getIpAddress()->toNullableString(),
             'created_at' => $this->getCreatedAt()->toNullableISOString(),
         ];
+    }
+
+    /**
+     * Who made the change: the staff member, with the contact they were
+     * viewing the portal as, or the contact who made it in the portal.
+     */
+    private function actorName(): ?string
+    {
+        $user = $this->getActor()->toNullableData()?->getName()->toString();
+        $contact = $this->getContact()->toNullableData()?->getFullName();
+
+        if ($contact === null) {
+            return $user;
+        }
+
+        return $user === null
+            ? "{$contact} (contact)"
+            : "{$user}, viewing as {$contact}";
     }
 
     private static function displayValue(mixed $value): ?string
@@ -148,6 +170,35 @@ final class AuditLog extends AbstractData
         }
 
         $this->auditableType = AuditableType::fromNullableString($auditableType);
+
+        return $this;
+    }
+
+    public function getContact(): Contact
+    {
+        return $this->contact;
+    }
+
+    public function getContactId(): ContactId
+    {
+        return $this->contactId;
+    }
+
+    public function setContactId(ContactId|AbstractUuid|string|null $contactId): self
+    {
+        if ($contactId instanceof ContactId) {
+            $this->contactId = $contactId;
+
+            return $this;
+        }
+
+        if ($contactId instanceof AbstractUuid) {
+            $this->contactId = ContactId::fromNullableUuid($contactId->toNullableString());
+
+            return $this;
+        }
+
+        $this->contactId = ContactId::fromNullableUuid($contactId);
 
         return $this;
     }

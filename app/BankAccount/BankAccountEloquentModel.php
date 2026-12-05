@@ -6,10 +6,13 @@ namespace App\BankAccount;
 
 use App\AuditLog\AuditObserver;
 use App\AuditLog\Contracts\Auditable;
+use App\AuditLog\Contracts\CascadesOnDelete;
 use App\BankAccount\Factories\BankAccountFactory;
 use App\BankAccount\Properties\CsvColumns;
 use App\BankAccount\Properties\Id;
 use App\BankAccount\Properties\LastImportedAt;
+use App\BankTransaction\BankTransactionEloquentModel;
+use App\BankTransaction\Properties\BankAccountId as BankTransactionBankAccountId;
 use App\Shared\Table;
 use App\Team\Scopes\CurrentTeamScope;
 use Carbon\CarbonImmutable;
@@ -32,7 +35,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 #[ObservedBy(AuditObserver::class)]
 #[ScopedBy(CurrentTeamScope::class)]
-final class BankAccountEloquentModel extends Model implements Auditable
+final class BankAccountEloquentModel extends Model implements Auditable, CascadesOnDelete
 {
     /** @use HasFactory<BankAccountFactory> */
     use HasFactory;
@@ -44,6 +47,13 @@ final class BankAccountEloquentModel extends Model implements Auditable
     public function auditTeamId(): string
     {
         return $this->team_id;
+    }
+
+    public function cascadesOnDeleteTo(): array
+    {
+        return [
+            BankTransactionEloquentModel::class => BankTransactionBankAccountId::getDatabaseTableColumnName(),
+        ];
     }
 
     public function getTable(): string

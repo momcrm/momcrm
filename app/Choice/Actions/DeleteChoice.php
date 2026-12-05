@@ -7,6 +7,9 @@ namespace App\Choice\Actions;
 use App\AccessRule\Actions\PruneDeletedRecordsFromAccessRules;
 use App\Choice\Choice;
 use App\Choice\ChoiceEloquentModel;
+use App\Choice\ChoiceListEnum;
+use App\Choice\LabelTargetEnum;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -25,10 +28,25 @@ final readonly class DeleteChoice
         DB::transaction(function (): void {
             $id = $this->choice->getId()->toString();
 
-            foreach ($this->choice->getListName()->toEnum()->usages() as $usage) {
-                $records = DB::table($usage['table']->value)->where($usage['column'], $id);
+            $list = $this->choice->getListName()->toEnum();
 
-                $usage['isPivot'] ? $records->delete() : $records->update([$usage['column'] => null]);
+            // One record at a time, so each one losing the choice is audited.
+            foreach ($list->usages() as $usage) {
+                if ($usage['isPivot']) {
+                    continue;
+                }
+
+                $usage['model']::query()
+                    ->withoutGlobalScopes()
+                    ->where($usage['column'], $id)
+                    ->lazyById()
+                    ->each(fn (Model $record): bool => $record->update([$usage['column'] => null]));
+            }
+
+            if ($list === ChoiceListEnum::Label) {
+                foreach (LabelTargetEnum::cases() as $target) {
+                    $target->removeLabel($id);
+                }
             }
 
             ChoiceEloquentModel::query()->withoutGlobalScopes()->findOrFail($this->choice->getId()->toString())->delete();

@@ -6,6 +6,7 @@ namespace App\TeamInvitation\Actions;
 
 use App\Activity\Actions\RecordActivity;
 use App\Activity\ActivityTypeEnum;
+use App\AuditLog\Actions\SyncAuditedRelation;
 use App\Group\GroupEloquentModel;
 use App\Group\GroupRoleEnum;
 use App\Group\Properties\TeamId as GroupTeamId;
@@ -43,12 +44,14 @@ final readonly class AcceptTeamInvitation
                 CreateTeamUser::fromIds(teamId: $teamId, userId: $userId, role: $this->invitation->getRole()->toEnum());
             }
 
-            GroupEloquentModel::query()
+            $group = GroupEloquentModel::query()
                 ->withoutGlobalScopes()
                 ->where(GroupTeamId::getDatabaseTableColumnName(), $teamId)
-                ->find($this->invitation->getGroupId()->toNullableString())
-                ?->members()
-                ->syncWithoutDetaching([$userId => ['role' => GroupRoleEnum::Member->value]]);
+                ->find($this->invitation->getGroupId()->toNullableString());
+
+            if ($group !== null) {
+                SyncAuditedRelation::adding($group->members(), [$userId => ['role' => GroupRoleEnum::Member->value]], 'members', 'role');
+            }
 
             TeamInvitationEloquentModel::query()
                 ->withoutGlobalScopes()

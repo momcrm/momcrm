@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\UpdateConnection;
 
+use App\AuditLog\AuditObserver;
+use App\AuditLog\Contracts\Auditable;
+use App\AuditLog\Contracts\AuditsHiddenChanges;
 use App\Shared\Table;
 use App\UpdateConnection\Factories\UpdateConnectionFactory;
 use App\UpdateConnection\Properties\Id;
 use App\UpdateConnection\Properties\Settings;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -25,7 +29,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property array<string, mixed>|null $settings
  * @property CarbonImmutable|null $updated_at
  */
-final class UpdateConnectionEloquentModel extends Model
+#[ObservedBy(AuditObserver::class)]
+final class UpdateConnectionEloquentModel extends Model implements Auditable, AuditsHiddenChanges
 {
     /** @use HasFactory<UpdateConnectionFactory> */
     use HasFactory;
@@ -42,6 +47,19 @@ final class UpdateConnectionEloquentModel extends Model
     protected $guarded = [];
 
     protected $hidden = [self::CREDENTIALS];
+
+    /**
+     * The connection belongs to the installation, not to a team.
+     */
+    public function auditTeamId(): ?string
+    {
+        return null;
+    }
+
+    public function auditedWithoutValues(): array
+    {
+        return [self::CREDENTIALS];
+    }
 
     public function getTable(): string
     {

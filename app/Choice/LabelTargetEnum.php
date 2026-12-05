@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace App\Choice;
 
+use App\Article\ArticleEloquentModel;
+use App\Asset\AssetEloquentModel;
+use App\AuditLog\Actions\SyncAuditedRelation;
+use App\Project\ProjectEloquentModel;
 use App\Shared\Table;
 use App\Shared\Traits\Enum;
 use App\Shared\Types;
+use App\Ticket\TicketEloquentModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Query\Builder;
@@ -50,6 +55,34 @@ enum LabelTargetEnum: string
             self::Project => Table::LabelProject,
             self::Ticket => Table::LabelTicket,
         };
+    }
+
+    /**
+     * The model of the records of this kind.
+     *
+     * @return class-string<ArticleEloquentModel|AssetEloquentModel|ProjectEloquentModel|TicketEloquentModel>
+     */
+    public function modelClass(): string
+    {
+        return match ($this) {
+            self::Article => ArticleEloquentModel::class,
+            self::Asset => AssetEloquentModel::class,
+            self::Project => ProjectEloquentModel::class,
+            self::Ticket => TicketEloquentModel::class,
+        };
+    }
+
+    /**
+     * Takes a label off every record of this kind that has it, one record at
+     * a time, so each one's audit trail says so.
+     */
+    public function removeLabel(string $labelId): void
+    {
+        $this->modelClass()::query()
+            ->withoutGlobalScopes()
+            ->whereIn('id', DB::table($this->table()->value)->select($this->column())->where('label_id', $labelId))
+            ->lazyById()
+            ->each(fn (ArticleEloquentModel|AssetEloquentModel|ProjectEloquentModel|TicketEloquentModel $record) => SyncAuditedRelation::removing($record->labels(), [$labelId], 'labels'));
     }
 
     /**
@@ -110,7 +143,7 @@ enum LabelTargetEnum: string
     public static function syncFrom(array $validated, BelongsToMany $labels): void
     {
         if (array_key_exists(self::FIELD, $validated)) {
-            $labels->sync(Types::stringList($validated[self::FIELD]));
+            SyncAuditedRelation::to($labels, Types::stringList($validated[self::FIELD]), 'labels');
         }
     }
 

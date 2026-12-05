@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Activity\ActivityEloquentModel;
 use App\Auth\AuthSession;
 use App\Contact\ContactEloquentModel;
 use App\EmailCode\Actions\VerifyEmailCode;
@@ -134,4 +135,34 @@ it('treats a contact without portal access as a new address', function (): void 
     withSession([AuthSession::PENDING_EMAIL => 'sam@acme.test'])
         ->post(route('auth.code.verify'), ['code' => '123456'])
         ->assertRedirectToRoute('signup.profile');
+});
+
+it('records a wrong code, and running out of tries, against the account', function (int $attempts, string $type): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create(['email' => 'sam@acme.test']);
+    emailCodeFor('sam@acme.test', attributes: ['attempts' => $attempts]);
+
+    withSession([AuthSession::PENDING_EMAIL => 'sam@acme.test'])
+        ->post(route('auth.code.verify'), ['code' => '654321'])
+        ->assertSessionHasErrors('code');
+
+    $activity = ActivityEloquentModel::query()->where('user_id', $user->id)->whereIn('type', ['sign_in_failed', 'sign_in_locked_out'])->sole();
+
+    expect($activity->type)->toBe($type)
+        ->and($activity->team_id)->toBeNull()
+        ->and($activity->details)->toEqual(['method' => 'email_code']);
+})->with([
+    'a wrong code' => [0, 'sign_in_failed'],
+    'the last try' => [4, 'sign_in_locked_out'],
+    'no tries left' => [5, 'sign_in_locked_out'],
+]);
+
+it('records no failed sign-in for an expired code or an address with no account', function (): void {
+    UserEloquentModel::factory()->withPersonalTeam()->create(['email' => 'sam@acme.test']);
+    emailCodeFor('sam@acme.test', attributes: ['expires_at' => now()->subMinute()]);
+    emailCodeFor('new@acme.test');
+
+    withSession([AuthSession::PENDING_EMAIL => 'sam@acme.test'])->post(route('auth.code.verify'), ['code' => '123456']);
+    withSession([AuthSession::PENDING_EMAIL => 'new@acme.test'])->post(route('auth.code.verify'), ['code' => '654321']);
+
+    expect(ActivityEloquentModel::query()->whereIn('type', ['sign_in_failed', 'sign_in_locked_out'])->exists())->toBeFalse();
 });

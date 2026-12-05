@@ -24,6 +24,7 @@ use App\ArticleLink\ArticleLinkTargetEnum;
 use App\Asset\Actions\CreateAsset;
 use App\Asset\Asset;
 use App\Asset\AssetStatusEnum;
+use App\AuditLog\Actions\SyncAuditedRelation;
 use App\Choice\Actions\CreateChoice;
 use App\Choice\Actions\FindChoice;
 use App\Choice\Choice;
@@ -561,11 +562,11 @@ final readonly class SeedSampleData
             ->setTypeId(FindChoice::byNameForTeam($this->teamId, ChoiceListEnum::TicketType, $projectId === null ? 'Incident' : 'Task')->getId())
             ->setDueOn(isset($sample['due']) ? CarbonImmutable::today()->addDays($sample['due']) : null), openedById: $this->userId);
 
-        TicketEloquentModel::query()
-            ->withoutGlobalScopes()
-            ->findOrFail($ticket->getId()->toString())
-            ->labels()
-            ->sync(array_map(fn (string $name): string => $labels[$name], $sample['labels'] ?? []));
+        SyncAuditedRelation::to(
+            TicketEloquentModel::query()->withoutGlobalScopes()->findOrFail($ticket->getId()->toString())->labels(),
+            array_map(fn (string $name): string => $labels[$name], $sample['labels'] ?? []),
+            'labels',
+        );
 
         $status = FindChoice::byNameForTeam($this->teamId, ChoiceListEnum::TicketStatus, $sample['status']);
 
@@ -619,11 +620,11 @@ final readonly class SeedSampleData
             ->setLastReviewedOn($today->subDays(95))
             ->setNextReviewOn($today->subDays(5)));
 
-        ArticleEloquentModel::query()
-            ->withoutGlobalScopes()
-            ->findOrFail($article->getId()->toString())
-            ->labels()
-            ->sync([$labels['Network'], $labels['Onboarding']]);
+        SyncAuditedRelation::to(
+            ArticleEloquentModel::query()->withoutGlobalScopes()->findOrFail($article->getId()->toString())->labels(),
+            [$labels['Network'], $labels['Onboarding']],
+            'labels',
+        );
 
         foreach ($links as [$target, $recordId]) {
             CreateArticleLink::fromArticleLink(ArticleLink::new()

@@ -82,3 +82,28 @@ it("goes to the members list when removed from the member's own page", function 
         ->delete(route('members.destroy', $member->id))
         ->assertRedirectToRoute('members');
 });
+
+it('records in the audit log each group, project and ticket the member was taken off', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $member = addToTeam($owner);
+    $group = GroupEloquentModel::factory()->create(['team_id' => $teamId]);
+    $group->members()->attach($member->id, ['role' => 'member']);
+    $project = ProjectEloquentModel::factory()->create(['team_id' => $teamId, 'lead_id' => $member->id]);
+    $project->members()->attach($member->id);
+    $ticket = TicketEloquentModel::factory()->create(['team_id' => $teamId, 'assignee_id' => $member->id]);
+
+    actingAs($owner)->delete(route('members.destroy', $member->id))->assertRedirect();
+
+    $groupRow = auditedEvents($group, 'updated')->sole();
+    $projectRows = auditedEvents($project, 'updated');
+    $ticketRow = auditedEvents($ticket, 'updated')->sole();
+
+    expect($groupRow->old_values)->toEqual(['members' => [$member->id => 'member']])
+        ->and($groupRow->new_values)->toEqual(['members' => []])
+        ->and($groupRow->user_id)->toBe($owner->id)
+        ->and($projectRows->pluck('old_values')->all())->toEqual([['members' => [$member->id]], ['lead_id' => $member->id]])
+        ->and($projectRows->pluck('new_values')->all())->toEqual([['members' => []], ['lead_id' => null]])
+        ->and($ticketRow->old_values)->toEqual(['assignee_id' => $member->id])
+        ->and($ticketRow->new_values)->toEqual(['assignee_id' => null]);
+});

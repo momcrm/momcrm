@@ -6,6 +6,7 @@ namespace App\Choice\Actions;
 
 use App\Choice\Choice;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,10 +33,13 @@ final readonly class ArchiveChoice
                         continue;
                     }
 
-                    DB::table($usage['table']->value)
+                    // One record at a time, so each move to the replacement is audited.
+                    $usage['model']::query()
+                        ->withoutGlobalScopes()
                         ->where('team_id', $this->choice->getTeamId()->toString())
                         ->where($usage['column'], $id)
-                        ->update([$usage['column'] => $this->replacementId]);
+                        ->lazyById()
+                        ->each(fn (Model $record): bool => $record->update([$usage['column'] => $this->replacementId]));
                 }
             }
 

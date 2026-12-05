@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace App\BankTransaction\FormRequests;
 
+use App\Activity\Actions\RecordActivity;
+use App\Activity\ActivityTypeEnum;
 use App\BankAccount\Actions\FindBankAccount;
 use App\BankAccount\BankAccount;
+use App\BankAccount\BankAccountEloquentModel;
 use App\BankTransaction\Actions\ImportBankStatement;
 use App\BankTransaction\BankTransaction;
 use App\BankTransaction\Statements\CouldNotReadStatement;
 use App\BankTransaction\Statements\CsvColumns;
 use App\BankTransaction\Statements\StatementDate;
 use App\BankTransaction\Statements\StatementNeedsColumns;
+use App\Shared\Types;
 use Closure;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
@@ -132,6 +136,20 @@ final class ImportBankStatementFormRequest extends FormRequest
 
             return back();
         }
+
+        // The lines are added in bulk, with no audit row each: this is the record of them.
+        RecordActivity::for(
+            type: ActivityTypeEnum::BankStatementImported,
+            userId: Types::nullableString($this->user()?->getAuthIdentifier()),
+            teamId: $this->account->getTeamId()->toString(),
+            subject: BankAccountEloquentModel::query()->findOrFail($this->account->getId()->toString()),
+            details: [
+                'name' => $this->account->getName()->toString(),
+                'fields' => array_column($files, 'name'),
+                'imported' => $imported->imported,
+                'already_imported' => $imported->alreadyImported,
+            ],
+        );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $imported->summary()]);
 

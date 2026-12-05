@@ -14,6 +14,7 @@ use Laravel\Fortify\Events\RecoveryCodesGenerated;
 use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
 use Laravel\Fortify\Events\TwoFactorAuthenticationDisabled;
 use Laravel\Fortify\Events\TwoFactorAuthenticationEnabled;
+use Laravel\Fortify\Events\TwoFactorAuthenticationFailed;
 use Laravel\Fortify\Features;
 use Laravel\Passkeys\Events\PasskeyDeleted;
 use Laravel\Passkeys\Events\PasskeyRegistered;
@@ -46,6 +47,7 @@ it('records an account activity for each security event', function (Closure $eve
     'email verified' => [fn (UserEloquentModel $user) => new Verified($user), ActivityTypeEnum::EmailVerified],
     'registered' => [fn (UserEloquentModel $user) => new Registered($user), ActivityTypeEnum::Registered],
     'two-factor confirmed' => [fn (UserEloquentModel $user) => new TwoFactorAuthenticationConfirmed($user), ActivityTypeEnum::TwoFactorEnabled],
+    'two-factor code refused' => [fn (UserEloquentModel $user) => new TwoFactorAuthenticationFailed($user), ActivityTypeEnum::SignInFailed],
     'two-factor disabled' => [fn (UserEloquentModel $user) => new TwoFactorAuthenticationDisabled($user), ActivityTypeEnum::TwoFactorDisabled],
     'recovery codes' => [fn (UserEloquentModel $user) => new RecoveryCodesGenerated($user), ActivityTypeEnum::RecoveryCodesRegenerated],
     'passkey added' => [fn (UserEloquentModel $user) => new PasskeyRegistered($user, new PasskeyEloquentModel), ActivityTypeEnum::PasskeyRegistered],
@@ -60,12 +62,18 @@ it('records a sign-in through the login form', function (): void {
     expect(recordedActivityTypes($user))->toBe([ActivityTypeEnum::SignedIn->value]);
 });
 
-it('records nothing for a failed sign-in', function (): void {
+it('records a failed sign-in against the account', function (): void {
     $user = UserEloquentModel::factory()->create();
 
     post(route('login.store'), ['email' => $user->email, 'password' => 'wrong-password']);
 
-    expect(recordedActivityTypes($user))->toBe([]);
+    expect(recordedActivityTypes($user))->toBe([ActivityTypeEnum::SignInFailed->value]);
+});
+
+it('records nothing for a failed sign-in to an address with no account', function (): void {
+    post(route('login.store'), ['email' => 'nobody@acme.test', 'password' => 'wrong-password']);
+
+    expect(ActivityEloquentModel::query()->exists())->toBeFalse();
 });
 
 it('waits for confirmation before recording two-factor as enabled', function (bool $confirmationRequired, array $expected): void {

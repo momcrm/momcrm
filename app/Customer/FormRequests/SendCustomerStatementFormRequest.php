@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Customer\FormRequests;
 
+use App\Activity\Actions\RecordActivity;
+use App\Activity\ActivityTypeEnum;
 use App\Contact\ContactRecipients;
 use App\Customer\Actions\FindCustomer;
 use App\Customer\Customer;
+use App\Customer\CustomerEloquentModel;
 use App\Customer\CustomerStatement;
 use App\Customer\Exceptions\CouldNotFindCustomer;
 use App\Customer\Notifications\CustomerStatementNotification;
@@ -86,6 +89,14 @@ final class SendCustomerStatementFormRequest extends FormRequest
         );
 
         Notification::route('mail', $emails)->notify(new CustomerStatementNotification(CustomerStatement::for($this->customer, $from, $to)));
+
+        RecordActivity::for(
+            type: ActivityTypeEnum::StatementSent,
+            userId: Types::nullableString($this->user()?->getAuthIdentifier()),
+            teamId: $this->customer->getTeamId()->toString(),
+            subject: CustomerEloquentModel::query()->findOrFail($this->customer->getId()->toString()),
+            details: ['name' => $this->customer->getName()->toString(), 'from' => $from->toDateString(), 'to' => $to->toDateString(), 'recipients' => $emails],
+        );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Statement sent to :emails.', ['emails' => implode(', ', $emails)])]);
 

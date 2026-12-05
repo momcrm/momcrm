@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\AccessRule\AccessRuleEloquentModel;
+use App\Activity\ActivityEloquentModel;
 use App\BankAccount\BankAccountEloquentModel;
 use App\BankRule\BankRuleEloquentModel;
 use App\BankTransaction\BankTransactionEloquentModel;
@@ -176,4 +177,21 @@ it('imports a BPAY biller file into a BPAY account, matching each payment by its
         ['crn' => '422', 'customer_id' => $customer->id, 'matched_by' => 'crn'],
         ['crn' => '423', 'customer_id' => null, 'matched_by' => null],
     ]);
+});
+
+it('records the import against the bank account, as its lines get no audit row each', function (): void {
+    $member = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $account = BankAccountEloquentModel::factory()->create(['team_id' => $member->current_team_id, 'name' => 'Everyday']);
+    $csv = "Date,Description,Amount\n13/11/2025,Direct Credit 062000 HARBOUR DENTAL,250.00\n14/11/2025,Card purchase,-20.00\n";
+
+    actingAs($member)
+        ->post(route('bank-feeds.import'), ['bank_account_id' => $account->id, 'files' => [bank_statement($csv, 'november.csv')]])
+        ->assertSessionHasNoErrors();
+
+    $activity = ActivityEloquentModel::query()->where('type', 'bank_statement_imported')->sole();
+
+    expect($activity->user_id)->toBe($member->id)
+        ->and($activity->team_id)->toBe($member->current_team_id)
+        ->and($activity->subject_id)->toBe($account->id)
+        ->and($activity->details)->toEqual(['name' => 'Everyday', 'fields' => ['november.csv'], 'imported' => 1, 'already_imported' => 0]);
 });

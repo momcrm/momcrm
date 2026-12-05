@@ -6,6 +6,9 @@ namespace App\Record;
 
 use App\AuditLog\AuditObserver;
 use App\AuditLog\Contracts\Auditable;
+use App\AuditLog\Contracts\CascadesOnDelete;
+use App\Comment\CommentEloquentModel;
+use App\Comment\Properties\RecordId as CommentRecordId;
 use App\CustomField\Properties\CustomFieldValues;
 use App\Record\Factories\RecordFactory;
 use App\Record\Properties\Id;
@@ -32,7 +35,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 #[ObservedBy(AuditObserver::class)]
 #[ScopedBy(CurrentTeamScope::class)]
-final class RecordEloquentModel extends Model implements Auditable
+final class RecordEloquentModel extends Model implements Auditable, CascadesOnDelete
 {
     /** @use HasFactory<RecordFactory> */
     use HasFactory;
@@ -44,6 +47,13 @@ final class RecordEloquentModel extends Model implements Auditable
     public function auditTeamId(): string
     {
         return $this->team_id;
+    }
+
+    public function cascadesOnDeleteTo(): array
+    {
+        return [
+            CommentEloquentModel::class => CommentRecordId::getDatabaseTableColumnName(),
+        ];
     }
 
     public function getTable(): string

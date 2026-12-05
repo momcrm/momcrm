@@ -11,4 +11,5 @@ enum AuditLogRelationship: string
     use Enum;
 
     case Actor = 'actor';
+    case Contact = 'contact';
 }

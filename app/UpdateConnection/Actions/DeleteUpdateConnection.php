@@ -22,7 +22,8 @@ final readonly class DeleteUpdateConnection
     {
         UpdateConnectionEloquentModel::query()
             ->where(Method::getDatabaseTableColumnName(), $this->method->value)
-            ->delete();
+            ->first()
+            ?->delete();
     }
 
     public static function forMethod(UpdateMethodEnum $method): void

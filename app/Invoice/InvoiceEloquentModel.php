@@ -6,6 +6,7 @@ namespace App\Invoice;
 
 use App\AuditLog\AuditObserver;
 use App\AuditLog\Contracts\Auditable;
+use App\AuditLog\Contracts\CascadesOnDelete;
 use App\Customer\CustomerEloquentModel;
 use App\CustomField\Properties\CustomFieldValues;
 use App\Invoice\Factories\InvoiceFactory;
@@ -53,7 +54,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[ObservedBy(AuditObserver::class)]
 #[ScopedBy(CurrentTeamScope::class)]
-final class InvoiceEloquentModel extends Model implements Auditable
+final class InvoiceEloquentModel extends Model implements Auditable, CascadesOnDelete
 {
     /** @use HasFactory<InvoiceFactory> */
     use HasFactory;
@@ -65,6 +66,14 @@ final class InvoiceEloquentModel extends Model implements Auditable
     public function auditTeamId(): string
     {
         return $this->team_id;
+    }
+
+    public function cascadesOnDeleteTo(): array
+    {
+        return [
+            InvoiceItemEloquentModel::class => InvoiceId::getDatabaseTableColumnName(),
+            PaymentAllocationEloquentModel::class => AllocationInvoiceId::getDatabaseTableColumnName(),
+        ];
     }
 
     public function getTable(): string

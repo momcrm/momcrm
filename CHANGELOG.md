@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- The audit trail says which contact made a change in the company portal, and names both people when a staff member was viewing the portal as a contact. A contact signing in to or out of the portal is listed in the team's activity.
+- Activity now lists: environment variables added, changed, removed or revealed, and the environment applied (the variable's name, never its value); an update of MomCRM started, and from which version to which; a bank statement imported, with its files and how many lines came in; a statement or payment receipt emailed, and to whom; a wrong sign-in password, two-factor code or emailed code, and an emailed code that ran out of tries, on the account it was for.
+- The audit trail records connecting and disconnecting the Railway or Coolify token used for updates.
+
+### Fixed
+
+- Changes that left no trace in the audit trail now do: a group's or project's members and a ticket's, project's, asset's or article's labels; the tickets, project leads, groups and projects a removed team member was taken off; the records moved to a replacement when a choice is archived, or cleared when one is deleted; the categories and articles moved up when an article category is deleted.
+- Deleting a company, ticket, invoice, project, custom object, bank account or connector records each record that goes with it (a company's tickets, contacts, invoices and so on), not only the one deleted.
+- A change to an article's body alone, or to a connector's credentials, is recorded as changed, without what it held.
+
 ## [0.6.0] - 2026-12-04
 
 ### Added

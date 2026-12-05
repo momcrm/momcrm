@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Activity\ActivityEloquentModel;
 use App\Contact\ContactEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\Payment\Notifications\PaymentReceiptNotification;
@@ -68,4 +69,22 @@ it("returns not found for another team's payment", function (): void {
     actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->post(route('payments.receipt.send', PaymentEloquentModel::factory()->create()->id), ['contact_ids' => []])
         ->assertNotFound();
+});
+
+it('records who the receipt was sent to', function (): void {
+    Notification::fake();
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $payment = PaymentEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'number' => 3]);
+    $contact = ContactEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'customer_id' => $payment->customer_id, 'email' => 'accounts@acme.example']);
+
+    actingAs($user)
+        ->post(route('payments.receipt.send', $payment->id), ['contact_ids' => [$contact->id]])
+        ->assertSessionHasNoErrors();
+
+    $activity = ActivityEloquentModel::query()->where('type', 'receipt_sent')->sole();
+
+    expect($activity->user_id)->toBe($user->id)
+        ->and($activity->team_id)->toBe($user->current_team_id)
+        ->and($activity->subject_id)->toBe($payment->id)
+        ->and($activity->details)->toEqual(['reference' => 'PAY-0003', 'fields' => ['accounts@acme.example']]);
 });

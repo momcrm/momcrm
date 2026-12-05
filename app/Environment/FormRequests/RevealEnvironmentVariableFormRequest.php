@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Environment\FormRequests;
 
+use App\Activity\Actions\RecordActivity;
+use App\Activity\ActivityTypeEnum;
 use App\Environment\EnvironmentStore;
 use App\Environment\EnvironmentVariables;
 use App\Environment\Exceptions\CouldNotChangeEnvironmentVariable;
 use App\Environment\Exceptions\CouldNotFindEnvironmentVariable;
 use App\Environment\Exceptions\CouldNotReachHost;
+use App\Shared\Types;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\JsonResponse;
@@ -51,14 +54,15 @@ final class RevealEnvironmentVariableFormRequest extends FormRequest
 
     public function process(): JsonResponse
     {
-        if (EnvironmentVariables::isSecret($this->variableKey)) {
-            Log::notice('Environment variable revealed', ['key' => $this->variableKey, 'user' => $this->user()?->getAuthIdentifier()]);
-        }
-
         $value = $this->environment()->get($this->variableKey);
 
         if ($value === null) {
             throw CouldNotReachHost::because(__(':key is write-only: the host never sends its value back.', ['key' => $this->variableKey]));
+        }
+
+        if (EnvironmentVariables::isSecret($this->variableKey)) {
+            Log::notice('Environment variable revealed', ['key' => $this->variableKey, 'user' => $this->user()?->getAuthIdentifier()]);
+            RecordActivity::for(type: ActivityTypeEnum::EnvironmentVariableRevealed, userId: Types::nullableString($this->user()?->getAuthIdentifier()), details: ['fields' => [$this->variableKey]]);
         }
 
         return response()

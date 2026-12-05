@@ -1,5 +1,6 @@
 <?php
 
+use App\AuditLog\AuditLogEloquentModel;
 use App\Choice\Actions\FindChoice;
 use App\Choice\ChoiceListEnum;
 use App\Connector\Actions\FindConnector;
@@ -17,6 +18,8 @@ use App\Release\InstalledVersion;
 use App\TeamUser\TeamUserEloquentModel;
 use App\Ticket\TicketEloquentModel;
 use App\User\UserEloquentModel;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
@@ -125,6 +128,22 @@ function portalContact(array $attributes = []): ContactEloquentModel
 function portalTicket(ContactEloquentModel $contact, array $attributes = []): TicketEloquentModel
 {
     return TicketEloquentModel::factory()->create(['team_id' => $contact->team_id, 'customer_id' => $contact->customer_id, ...$attributes]);
+}
+
+/**
+ * The audit log's rows for one record with the given event, oldest first.
+ *
+ * @return Collection<int, AuditLogEloquentModel>
+ */
+function auditedEvents(Model $record, string $event): Collection
+{
+    return AuditLogEloquentModel::query()
+        ->where('auditable_type', $record->getMorphClass())
+        ->where('auditable_id', $record->getKey())
+        ->where('event', $event)
+        ->orderBy('created_at')
+        ->orderBy('id')
+        ->get();
 }
 
 /**
