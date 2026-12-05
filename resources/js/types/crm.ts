@@ -144,7 +144,14 @@ export type Contact = {
     custom_fields: CustomFieldValues;
 };
 
-export type ContactListItem = Contact & { customer_name: string | null };
+export type ContactListItem = Contact & {
+    customer_name: string | null;
+    /** Names of the records the contact's record links point at, by id. */
+    custom_field_labels?: Record<string, string>;
+    created_at: string | null;
+    updated_at: string | null;
+    can: Abilities;
+};
 
 export type Location = {
     id: string;

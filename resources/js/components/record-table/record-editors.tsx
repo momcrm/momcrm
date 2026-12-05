@@ -216,6 +216,7 @@ export function RecordSelectEditor({
     value,
     options,
     none,
+    isLoading = false,
     onSave,
     close,
 }: {
@@ -225,6 +226,8 @@ export function RecordSelectEditor({
     options: RecordEditorOption[];
     /** What picking nothing is called. Leave out when there must be a value. */
     none?: string;
+    /** The options are still being fetched. */
+    isLoading?: boolean;
     /** Called only on a change. */
     onSave: (value: string | null) => void;
     close: RecordCellClose;
@@ -279,9 +282,11 @@ export function RecordSelectEditor({
                 )}
                 {matches.length === 0 && (
                     <p className="px-2 py-1.5 text-sm text-muted-foreground">
-                        {options.length === 0
-                            ? 'Nothing to pick from yet.'
-                            : 'No matches.'}
+                        {isLoading
+                            ? 'Loading…'
+                            : options.length === 0
+                              ? 'Nothing to pick from yet.'
+                              : 'No matches.'}
                     </p>
                 )}
                 {matches.map((option) => (

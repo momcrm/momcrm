@@ -44,4 +44,15 @@ final readonly class CalculatedColumn
     {
         return new self($column, ColumnKindEnum::Date);
     }
+
+    /**
+     * A yes-or-no database column, which holds a value for the footer only
+     * when it is yes: false counts as empty, as an unticked checkbox does.
+     *
+     * @param  literal-string  $column
+     */
+    public static function boolean(string $column): self
+    {
+        return new self("case when {$column} then 1 end", ColumnKindEnum::Boolean);
+    }
 }
