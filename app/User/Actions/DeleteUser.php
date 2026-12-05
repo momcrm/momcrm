@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace App\User\Actions;
 
 use App\Activity\Actions\PurgeAccountActivities;
+use App\Attachment\Actions\CreateAttachment;
 use App\AuditLog\Actions\PurgeAccountAuditLogs;
+use App\Team\Actions\FindTeam;
+use App\Team\BeforeTeamIsDeleted;
+use App\Team\Team;
 use App\User\Properties\Id;
 use App\User\User;
 use App\User\UserEloquentModel;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 final readonly class DeleteUser
@@ -19,7 +24,11 @@ final readonly class DeleteUser
     ) {}
 
     /**
-     * Delete the user. Teams they own are removed by the owner_id cascade.
+     * Delete the user. Teams they own are removed by the owner_id cascade,
+     * and so are the files those teams uploaded.
+     *
+     * What BeforeTeamIsDeleted asks for runs first, for every team they own:
+     * if it fails for one, nothing is deleted.
      *
      * Their account-level activity and audit rows go too, including the audit
      * row of this deletion; team rows stay with the actor nulled by the FK.
@@ -29,6 +38,7 @@ final readonly class DeleteUser
     public function __invoke(): User
     {
         $userId = $this->user->getId()->toString();
+        $ownedTeams = self::prepareTeamsOwnedBy($this->user);
 
         DB::transaction(function () use ($userId): void {
             PurgeAccountActivities::fromUserId($userId);
@@ -42,7 +52,31 @@ final readonly class DeleteUser
             PurgeAccountAuditLogs::fromUserId($userId);
         });
 
+        foreach ($ownedTeams as $team) {
+            Storage::disk(CreateAttachment::disk())->deleteDirectory('attachments/'.$team->getId()->toString());
+        }
+
         return $this->user;
+    }
+
+    /**
+     * Run what BeforeTeamIsDeleted asks for on every team the user owns,
+     * without deleting anything. Call it before signing them out, so that if
+     * it fails they are still signed in and are told.
+     *
+     * @return list<Team> The teams they own.
+     *
+     * @throws Throwable
+     */
+    public static function prepareTeamsOwnedBy(User $user): array
+    {
+        $teams = array_values(FindTeam::allOwnedBy($user->getId()->toString())->all());
+
+        foreach ($teams as $team) {
+            resolve(BeforeTeamIsDeleted::class)->run($team);
+        }
+
+        return $teams;
     }
 
     /**

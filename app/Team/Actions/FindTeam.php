@@ -7,6 +7,7 @@ namespace App\Team\Actions;
 use App\Shared\Table;
 use App\Team\Properties\Id;
 use App\Team\Properties\Name;
+use App\Team\Properties\OwnerId;
 use App\Team\Properties\SuspendedAt;
 use App\Team\Team;
 use App\Team\TeamCollection;
@@ -77,6 +78,18 @@ final class FindTeam
     {
         $teams = self::memberOf($userId)
             ->orderBy(Name::getDatabaseTableColumnNameWithTable(Table::Teams))
+            ->get();
+
+        return Team::collect($teams->all(), 'fromEloquentModel');
+    }
+
+    /**
+     * The teams the user owns, which go when their account does.
+     */
+    public static function allOwnedBy(string $userId): TeamCollection
+    {
+        $teams = TeamEloquentModel::query()
+            ->where(OwnerId::getDatabaseTableColumnName(), $userId)
             ->get();
 
         return Team::collect($teams->all(), 'fromEloquentModel');

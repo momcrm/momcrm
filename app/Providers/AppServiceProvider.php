@@ -59,6 +59,7 @@ use App\Service\ServicePolicy;
 use App\Shared\MorphMapKeyEnum;
 use App\Shared\SettingsNavigation;
 use App\Shared\Types;
+use App\Team\BeforeTeamIsDeleted;
 use App\Team\SuspendedTeamAction;
 use App\Team\Team;
 use App\Team\TeamPolicy;
@@ -113,6 +114,7 @@ class AppServiceProvider extends ServiceProvider
         });
         $this->app->singleton(SettingsNavigation::class);
         $this->app->singleton(SuspendedTeamAction::class);
+        $this->app->singleton(BeforeTeamIsDeleted::class);
         $this->app->bind(EnvironmentFile::class, fn (): EnvironmentFile => new EnvironmentFile(
             path: $this->app->environmentFilePath(),
             backupDirectory: storage_path('app/private/environment-backups'),

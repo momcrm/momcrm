@@ -10,9 +10,11 @@ use App\EmailCode\Actions\VerifyEmailCode;
 use App\EmailCode\EmailCodeEloquentModel;
 use App\EmailCode\EmailCodePurposeEnum;
 use App\Shared\MorphMapKeyEnum;
+use App\Team\BeforeTeamIsDeleted;
 use App\Team\TeamEloquentModel;
 use App\TeamUser\Actions\CreateTeamUser;
 use App\User\UserEloquentModel;
+use Illuminate\Support\Facades\Storage;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertGuest;
@@ -87,4 +89,35 @@ it('keeps a passwordless account when the code is wrong', function (): void {
         ->assertSessionHasErrors(['code' => "That code isn't right. Check the email and try again."]);
 
     expect($user->fresh())->not->toBeNull();
+});
+
+it('deletes the files of the teams the user owns, and not of a team they are only in', function (): void {
+    Storage::fake('local');
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $ownTeamId = $user->current_team_id;
+    $sharedTeam = TeamEloquentModel::factory()->create();
+    CreateTeamUser::fromIds(teamId: $sharedTeam->id, userId: $user->id);
+    Storage::disk('local')->put("attachments/{$ownTeamId}/quote.pdf", 'quote');
+    Storage::disk('local')->put("attachments/{$sharedTeam->id}/invoice.pdf", 'invoice');
+
+    actingAs($user)
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertSessionHasNoErrors();
+
+    Storage::disk('local')->assertMissing("attachments/{$ownTeamId}/quote.pdf");
+    Storage::disk('local')->assertExists("attachments/{$sharedTeam->id}/invoice.pdf");
+});
+
+it('keeps the account and its teams, and says so, when what must happen to a team first fails', function (): void {
+    app()->instance(BeforeTeamIsDeleted::class, new BeforeTeamIsDeleted()->using(fn () => throw new RuntimeException('Billing is down')));
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+
+    actingAs($user)
+        ->from(route('profile.edit'))
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertRedirect(route('profile.edit'))
+        ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Your account could not be deleted just now, so nothing was removed. Try again in a moment.']);
+
+    expect($user->fresh())->not->toBeNull()
+        ->and(TeamEloquentModel::query()->find($user->current_team_id))->not->toBeNull();
 });

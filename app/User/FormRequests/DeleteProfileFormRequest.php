@@ -15,6 +15,8 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Validator;
+use Inertia\Inertia;
+use Throwable;
 
 final class DeleteProfileFormRequest extends FormRequest
 {
@@ -68,6 +70,19 @@ final class DeleteProfileFormRequest extends FormRequest
     public function process(): RedirectResponse
     {
         $user = User::fromEloquentModel($this->user());
+
+        // Anything that must happen to their teams first, such as cancelling
+        // a subscription, runs while they are still signed in, so a failure
+        // leaves them here and tells them.
+        try {
+            DeleteUser::prepareTeamsOwnedBy($user);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('Your account could not be deleted just now, so nothing was removed. Try again in a moment.')]);
+
+            return back();
+        }
 
         Auth::logout();
 
