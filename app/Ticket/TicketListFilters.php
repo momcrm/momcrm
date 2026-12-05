@@ -15,13 +15,17 @@ use App\Shared\Table;
 use App\Ticket\Actions\FindTicket;
 use App\Ticket\Properties\AssigneeId;
 use App\Ticket\Properties\CustomerId;
+use App\Ticket\Properties\FirstRespondedAt;
 use App\Ticket\Properties\GroupId;
 use App\Ticket\Properties\Number;
 use App\Ticket\Properties\PriorityId;
 use App\Ticket\Properties\ProjectId;
+use App\Ticket\Properties\ResolutionDueAt;
+use App\Ticket\Properties\ResponseDueAt;
 use App\Ticket\Properties\StatusId;
 use App\Ticket\Properties\Title;
 use App\Ticket\Properties\TypeId;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -41,6 +45,15 @@ final readonly class TicketListFilters
     public const string ASSIGNEE_ME = 'me';
 
     public const string NONE = 'none';
+
+    /** Open tickets past an SLA deadline they haven't met. */
+    public const string SLA_BREACHED = 'breached';
+
+    /** Open tickets with an SLA deadline in the next hour. */
+    public const string SLA_DUE_SOON = 'due_soon';
+
+    /** How close a deadline must be to count as due soon. */
+    public const int SLA_SOON_MINUTES = 60;
 
     /**
      * Columns the table can sort by, mapped to database columns.
@@ -74,6 +87,7 @@ final readonly class TicketListFilters
         public ?string $type = null,
         public ?string $group = null,
         public ?string $customer = null,
+        public ?string $sla = null,
         public string $sort = 'number',
         public string $direction = 'desc',
         public array $customFields = [],
@@ -106,6 +120,7 @@ final readonly class TicketListFilters
             label: self::idOrKeyword($request->query('label'), []),
             type: self::idOrKeyword($request->query('type'), [self::NONE]),
             group: self::idOrKeyword($request->query('group'), [self::NONE]),
+            sla: in_array($request->query('sla'), [self::SLA_BREACHED, self::SLA_DUE_SOON], true) ? (string) $request->query('sla') : null,
             sort: array_key_exists($sort, self::SORTS) || CustomFieldQuery::sortField($sort, $fields)->isNotNull() ? $sort : 'number',
             direction: $request->query('direction') === 'asc' ? 'asc' : 'desc',
             customFields: CustomFieldQuery::filtersFromRequest($request, $fields),
@@ -129,6 +144,7 @@ final readonly class TicketListFilters
             type: $this->type,
             group: $this->group,
             customer: $this->customer,
+            sla: $this->sla,
             sort: $this->sort,
             direction: $this->direction,
             customFields: $this->customFields,
@@ -152,6 +168,7 @@ final readonly class TicketListFilters
             type: $this->type,
             group: $this->group,
             customer: $this->customer,
+            sla: $this->sla,
             sort: $this->sort,
             direction: $this->direction,
             customFields: $this->customFields,
@@ -175,6 +192,7 @@ final readonly class TicketListFilters
             type: $this->type,
             group: $this->group,
             customer: $customerId,
+            sla: $this->sla,
             sort: $this->sort,
             direction: $this->direction,
             customFields: $this->customFields,
@@ -183,7 +201,7 @@ final readonly class TicketListFilters
     }
 
     /**
-     * @return array{view: string, status: string, search: ?string, priority: array<int, string>, assignee: ?string, project: ?string, label: ?string, type: ?string, group: ?string, customer: ?string, sort: string, direction: string, custom_fields: array<string, string>}
+     * @return array{view: string, status: string, search: ?string, priority: array<int, string>, assignee: ?string, project: ?string, label: ?string, type: ?string, group: ?string, customer: ?string, sla: ?string, sort: string, direction: string, custom_fields: array<string, string>}
      */
     public function toArray(): array
     {
@@ -198,6 +216,7 @@ final readonly class TicketListFilters
             'type' => $this->type,
             'group' => $this->group,
             'customer' => $this->customer,
+            'sla' => $this->sla,
             'sort' => $this->sort,
             'direction' => $this->direction,
             'custom_fields' => $this->customFields,
@@ -235,6 +254,7 @@ final readonly class TicketListFilters
                 ? $query->whereNull(GroupId::getDatabaseTableColumnName())
                 : $query->where(GroupId::getDatabaseTableColumnName(), $group))
             ->when($this->customer, fn (Builder $query, string $customer) => $query->where(CustomerId::getDatabaseTableColumnName(), $customer))
+            ->when($this->sla, fn (Builder $query, string $sla) => self::narrowToSla($query, $sla))
             ->when($this->search, fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
                 ->where(Title::getDatabaseTableColumnName(), 'like', "%{$search}%")
                 ->orWhere(Number::getDatabaseTableColumnName(), ltrim($search, '#'))));
@@ -297,5 +317,37 @@ final readonly class TicketListFilters
         }
 
         return in_array($value, $keywords, true) || Str::isUuid($value) ? $value : null;
+    }
+
+    /**
+     * Open tickets past a deadline they haven't met, or with one in the
+     * next hour and none missed yet.
+     *
+     * @param  Builder<TicketEloquentModel>  $query
+     */
+    private static function narrowToSla(Builder $query, string $sla): void
+    {
+        $now = CarbonImmutable::now();
+        $soon = $now->addMinutes(self::SLA_SOON_MINUTES);
+        $response = ResponseDueAt::getDatabaseTableColumnName();
+        $resolution = ResolutionDueAt::getDatabaseTableColumnName();
+        $responded = FirstRespondedAt::getDatabaseTableColumnName();
+
+        $query->whereIn(StatusId::getDatabaseTableColumnName(), TicketStatusCategoryEnum::Open->statusIds());
+
+        if ($sla === self::SLA_BREACHED) {
+            $query->where(fn (Builder $query) => $query
+                ->where(fn (Builder $query) => $query->whereNull($responded)->where($response, '<', $now))
+                ->orWhere($resolution, '<', $now));
+
+            return;
+        }
+
+        $query
+            ->where(fn (Builder $query) => $query
+                ->where(fn (Builder $query) => $query->whereNull($responded)->whereBetween($response, [$now, $soon]))
+                ->orWhereBetween($resolution, [$now, $soon]))
+            ->where(fn (Builder $query) => $query->whereNotNull($responded)->orWhereNull($response)->orWhere($response, '>=', $now))
+            ->where(fn (Builder $query) => $query->whereNull($resolution)->orWhere($resolution, '>=', $now));
     }
 }

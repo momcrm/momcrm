@@ -3,6 +3,7 @@ import { LabelChips } from '@/components/labels';
 import {
     AssigneeAvatar,
     DueChip,
+    SlaChip,
     PriorityIcon,
     StatusGlyph,
     useTicketStatus,
@@ -98,6 +99,7 @@ export default function TicketCard({
                     )}
                 </span>
                 <PriorityIcon priorityId={ticket.priority_id} />
+                <SlaChip ticket={ticket} isClosed={isClosed} />
                 <DueChip dueOn={ticket.due_on} isClosed={isClosed} />
                 <AssigneeAvatar
                     name={ticket.assignee_name}

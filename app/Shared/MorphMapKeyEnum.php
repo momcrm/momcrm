@@ -52,6 +52,7 @@ use App\Service\ServiceEloquentModel;
 use App\Shared\Traits\Enum;
 use App\Shift\ShiftEloquentModel;
 use App\ShiftBreak\ShiftBreakEloquentModel;
+use App\SlaPolicy\SlaPolicyEloquentModel;
 use App\SocialAccount\SocialAccountEloquentModel;
 use App\Team\TeamEloquentModel;
 use App\TeamInvitation\TeamInvitationEloquentModel;
@@ -122,6 +123,7 @@ enum MorphMapKeyEnum: string
     case Service = 'service';
     case Shift = 'shift';
     case ShiftBreak = 'shift_break';
+    case SlaPolicy = 'sla_policy';
     case SocialAccount = 'social_account';
     case Team = 'team';
     case TeamInvitation = 'team_invitation';
@@ -206,6 +208,7 @@ enum MorphMapKeyEnum: string
             self::Service => ServiceEloquentModel::class,
             self::Shift => ShiftEloquentModel::class,
             self::ShiftBreak => ShiftBreakEloquentModel::class,
+            self::SlaPolicy => SlaPolicyEloquentModel::class,
             self::SocialAccount => SocialAccountEloquentModel::class,
             self::Team => TeamEloquentModel::class,
             self::TeamInvitation => TeamInvitationEloquentModel::class,

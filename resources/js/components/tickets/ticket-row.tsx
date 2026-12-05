@@ -2,6 +2,7 @@ import { Check, Star } from 'lucide-react';
 import {
     AssigneeAvatar,
     DueChip,
+    SlaChip,
     PriorityIcon,
     ProjectTag,
     StatusGlyph,
@@ -81,6 +82,7 @@ export default function TicketRow({
                         </span>
                     )}
                 </span>
+                <SlaChip ticket={ticket} isClosed={isClosed} />
                 <DueChip dueOn={ticket.due_on} isClosed={isClosed} />
                 {showAssignee && <AssigneeAvatar name={ticket.assignee_name} />}
             </span>

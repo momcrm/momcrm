@@ -8,12 +8,16 @@ use App\Activity\Actions\RecordActivity;
 use App\Activity\ActivityTypeEnum;
 use App\Comment\Comment;
 use App\Comment\CommentEloquentModel;
+use App\Comment\CommentVisibilityEnum;
 use App\Comment\Notifications\MentionedInCommentNotification;
 use App\Comment\Notifications\TicketCommentedNotification;
 use App\Comment\Properties\Id;
 use App\Inbox\Actions\NotifyTicketWatchers;
+use App\Ticket\Events\TicketChanged;
+use App\Ticket\Properties\FirstRespondedAt;
 use App\Ticket\TicketEloquentModel;
 use App\User\UserEloquentModel;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -23,7 +27,8 @@ use Illuminate\Support\Str;
  * other watchers are told there's a new comment. A comment from the customer,
  * by email or in the portal, has no author in the team, so its sender is
  * named in their place, and while nobody is assigned the ticket the people
- * who should pick it up are told too.
+ * who should pick it up are told too. A member's first public reply is the
+ * ticket's first response, for its SLA.
  */
 final readonly class CreateComment
 {
@@ -56,6 +61,14 @@ final readonly class CreateComment
                     'actor_name' => $author === null ? $sender : null,
                 ], fn (mixed $value): bool => $value !== null),
             );
+
+            if ($model->user_id !== null && $model->visibility === CommentVisibilityEnum::Public->value && $ticket->first_responded_at === null) {
+                TicketEloquentModel::query()->withoutGlobalScopes()
+                    ->whereKey($ticket->id)
+                    ->whereNull(FirstRespondedAt::getDatabaseTableColumnName())
+                    ->update([FirstRespondedAt::getDatabaseTableColumnName() => $model->created_at ?? CarbonImmutable::now()]);
+                TicketChanged::later($ticket->team_id, $ticket->id);
+            }
 
             $mentioned = UserEloquentModel::query()->whereIn('id', $mentionedIds)->get();
 

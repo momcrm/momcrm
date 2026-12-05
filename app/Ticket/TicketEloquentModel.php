@@ -25,11 +25,14 @@ use App\Ticket\Properties\ClosedAt;
 use App\Ticket\Properties\ContactId;
 use App\Ticket\Properties\CustomerId;
 use App\Ticket\Properties\EstimateMinutes;
+use App\Ticket\Properties\FirstRespondedAt;
 use App\Ticket\Properties\Id;
 use App\Ticket\Properties\Number;
 use App\Ticket\Properties\ParentId;
 use App\Ticket\Properties\Position;
 use App\Ticket\Properties\ProjectId;
+use App\Ticket\Properties\ResolutionDueAt;
+use App\Ticket\Properties\ResponseDueAt;
 use App\Ticket\Scopes\VisibleTicketScope;
 use App\User\UserEloquentModel;
 use Carbon\CarbonImmutable;
@@ -51,6 +54,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $description
  * @property string|null $due_on
  * @property int|null $estimate_minutes
+ * @property CarbonImmutable|null $first_responded_at
  * @property string $id
  * @property string|null $location_id
  * @property string|null $mailbox_id
@@ -63,13 +67,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $project_id
  * @property string|null $requester_email
  * @property string|null $requester_name
+ * @property CarbonImmutable|null $resolution_due_at
+ * @property CarbonImmutable|null $resolution_warned_at
+ * @property CarbonImmutable|null $response_due_at
+ * @property CarbonImmutable|null $response_warned_at
+ * @property string|null $sla_policy_id
  * @property string|null $starts_on
  * @property string|null $status_id
  * @property string $team_id
  * @property string $title
  * @property CarbonImmutable|null $updated_at
  */
-#[ObservedBy([AuditObserver::class, TicketChangeObserver::class])]
+#[ObservedBy([TicketSlaObserver::class, AuditObserver::class, TicketChangeObserver::class])]
 #[ScopedBy([CurrentTeamScope::class, VisibleTicketScope::class])]
 final class TicketEloquentModel extends Model implements Auditable, CascadesOnDelete, ChangesTicket
 {
@@ -211,6 +220,11 @@ final class TicketEloquentModel extends Model implements Auditable, CascadesOnDe
             EstimateMinutes::getDatabaseTableColumnName() => 'integer',
             ClosedAt::getDatabaseTableColumnName() => 'immutable_datetime',
             ArchivedAt::getDatabaseTableColumnName() => 'immutable_datetime',
+            ResponseDueAt::getDatabaseTableColumnName() => 'immutable_datetime',
+            ResolutionDueAt::getDatabaseTableColumnName() => 'immutable_datetime',
+            FirstRespondedAt::getDatabaseTableColumnName() => 'immutable_datetime',
+            'response_warned_at' => 'immutable_datetime',
+            'resolution_warned_at' => 'immutable_datetime',
             CustomFieldValues::getDatabaseTableColumnName() => 'array',
         ];
     }

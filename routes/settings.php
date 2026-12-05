@@ -76,6 +76,10 @@ use App\Release\Controllers\ConnectCoolifyController;
 use App\Release\Controllers\ConnectRailwayController;
 use App\Release\Controllers\DisconnectUpdateHostController;
 use App\Release\Controllers\StartUpdateController;
+use App\SlaPolicy\Controllers\DeleteSlaPolicyController;
+use App\SlaPolicy\Controllers\ListSlaPoliciesController;
+use App\SlaPolicy\Controllers\StoreSlaPolicyController;
+use App\SlaPolicy\Controllers\UpdateSlaPolicyController;
 use App\Team\Controllers\EditBillingDetailsController;
 use App\Team\Controllers\EditSidebarController;
 use App\Team\Controllers\EditTeamController;
@@ -149,6 +153,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('settings/choices/{choice}/archive', ArchiveChoiceController::class)->whereUuid('choice')->name('choices.archive');
     Route::post('settings/choices/{choice}/restore', RestoreChoiceController::class)->whereUuid('choice')->name('choices.restore');
     Route::delete('settings/choices/{choice}', DeleteChoiceController::class)->whereUuid('choice')->name('choices.destroy');
+
+    Route::get('settings/slas', ListSlaPoliciesController::class)->name('sla-policies.index');
+    Route::post('settings/slas', StoreSlaPolicyController::class)->name('sla-policies.store');
+    Route::put('settings/slas/{slaPolicy}', UpdateSlaPolicyController::class)->whereUuid('slaPolicy')->name('sla-policies.update');
+    Route::delete('settings/slas/{slaPolicy}', DeleteSlaPolicyController::class)->whereUuid('slaPolicy')->name('sla-policies.destroy');
 
     Route::get('settings/rates', ListRatesController::class)->name('rates.index');
     Route::post('settings/rates', StoreRateController::class)->name('rates.store');

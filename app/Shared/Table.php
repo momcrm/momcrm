@@ -58,6 +58,7 @@ enum Table: string
     case Records = 'records';
     case Secrets = 'secrets';
     case Services = 'services';
+    case SlaPolicies = 'sla_policies';
     case ShiftBreaks = 'shift_breaks';
     case Shifts = 'shifts';
     case SocialAccounts = 'social_accounts';

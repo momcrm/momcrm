@@ -18,6 +18,7 @@ import {
     UserRound,
     UsersRound,
     X,
+    Timer,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
@@ -95,6 +96,7 @@ type FieldKey =
     | 'type'
     | 'group'
     | 'label'
+    | 'sla'
     | `cf:${string}`;
 
 type Field = {
@@ -265,6 +267,30 @@ export default function TicketToolbar({
                   },
               ]
             : []),
+        {
+            key: 'sla' as const,
+            label: 'SLA',
+            icon: <Timer className="size-3.5" />,
+            value:
+                filters.sla === 'breached'
+                    ? 'Breached'
+                    : filters.sla === 'due_soon'
+                      ? 'Due soon'
+                      : null,
+            canClear: filters.sla !== null,
+            clear: () => set({ sla: null }),
+            choices: (
+                <RadioChoices
+                    value={filters.sla}
+                    onChange={(sla) => set({ sla })}
+                    choices={[
+                        { value: 'breached', label: 'Breached' },
+                        { value: 'due_soon', label: 'Due within an hour' },
+                    ]}
+                    more={[]}
+                />
+            ),
+        },
         ...(!inProject
             ? [
                   {
@@ -429,6 +455,7 @@ export default function TicketToolbar({
             label: null,
             type: null,
             group: null,
+            sla: null,
             ...(inProject ? {} : { project: null }),
         });
     };

@@ -6,3 +6,4 @@ export type * from './crm';
 export type * from './onboarding';
 export type * from './portal';
 export type * from './attendance';
+export type * from './sla';

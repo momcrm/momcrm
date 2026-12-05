@@ -8,6 +8,7 @@ use App\Release\UpdateStatus;
 use App\Service\Actions\RunServiceInvoices;
 use App\Shift\Actions\RemindOpenShifts;
 use App\Ticket\Actions\RemindDueTickets;
+use App\Ticket\Actions\WarnSlaTickets;
 use App\User\Actions\SetPlatformAdmin;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
@@ -46,6 +47,15 @@ Artisan::command('tickets:remind-due', function (): int {
 })->purpose('Notify assignees of open tickets due tomorrow');
 
 Schedule::command('tickets:remind-due')->dailyAt('07:00');
+
+// Warns assignees before a ticket's SLA response or resolution runs out.
+Artisan::command('tickets:warn-sla', function (): int {
+    $this->components->info(__(':count SLA warnings sent.', ['count' => WarnSlaTickets::run()]));
+
+    return Command::SUCCESS;
+})->purpose('Warn assignees of tickets about to miss their SLA');
+
+Schedule::command('tickets:warn-sla')->everyFiveMinutes()->withoutOverlapping(10);
 
 // Tells members still clocked in well after their day should have ended.
 // It never clocks anyone out: a guessed time would end up in payroll.

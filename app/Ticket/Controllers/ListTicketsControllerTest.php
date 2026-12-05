@@ -131,6 +131,32 @@ it('filters by type and group, or by having none', function (): void {
         ->assertInertia(fn (Assert $page) => $page->where('tickets.total', 1)->where('tickets.data.0.id', $untyped->id));
 });
 
+it('filters tickets past an SLA deadline, or close to one', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $timed = function (array $sla) use ($user): TicketEloquentModel {
+        $ticket = ticketFor($user);
+        $ticket->forceFill($sla)->saveQuietly();
+
+        return $ticket;
+    };
+    $unanswered = $timed(['response_due_at' => now()->subMinutes(5)]);
+    $unresolved = $timed(['resolution_due_at' => now()->subHour()]);
+    $soon = $timed(['response_due_at' => now()->addMinutes(20), 'resolution_due_at' => now()->addHours(5)]);
+    $timed(['response_due_at' => now()->subMinutes(5), 'first_responded_at' => now()->subMinutes(10)]);
+    $timed(['resolution_due_at' => now()->addHours(3)]);
+
+    actingAs($user)
+        ->get(route('tickets.index', ['sla' => 'breached', 'sort' => 'number', 'direction' => 'asc']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('tickets.total', 2)
+            ->where('filters.sla', 'breached')
+            ->where('tickets.data', fn ($tickets): bool => collect($tickets)->pluck('id')->sort()->values()->all() === collect([$unanswered->id, $unresolved->id])->sort()->values()->all()));
+
+    actingAs($user)
+        ->get(route('tickets.index', ['sla' => 'due_soon']))
+        ->assertInertia(fn (Assert $page) => $page->where('tickets.total', 1)->where('tickets.data.0.id', $soon->id));
+});
+
 it('sorts by when tickets were created', function (): void {
     $user = UserEloquentModel::factory()->withPersonalTeam()->create();
     $middle = ticketFor($user, ['number' => 1, 'created_at' => now()->subDay()]);
