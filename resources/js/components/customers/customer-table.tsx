@@ -14,22 +14,11 @@ import {
     Receipt,
     ScanText,
     Shapes,
-    SquareCheck,
-    Tag,
-    Tags,
-    Type,
     UsersRound,
     Wallet,
 } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import { useId, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
-import { isSortableCustomField } from '@/components/custom-fields/custom-field-input';
-import {
-    CustomFieldValueView,
-    hasCustomFieldValue,
-} from '@/components/custom-fields/custom-fields-form';
-import RecordPicker from '@/components/custom-fields/record-picker';
 import {
     BillingTypeBadge,
     billingTypeLabels,
@@ -40,15 +29,12 @@ import {
     RecordChip,
     RecordLinkPill,
 } from '@/components/record-table/record-cells';
+import type { RecordCalculationValues } from '@/components/record-table/record-calculations';
+import { recordCustomFieldColumns } from '@/components/record-table/record-custom-field-columns';
 import {
-    RecordMultiSelectEditor,
     RecordSelectEditor,
     RecordTextEditor,
 } from '@/components/record-table/record-editors';
-import type {
-    RecordCalculationValues,
-    RecordColumnKind,
-} from '@/components/record-table/record-calculations';
 import type { RecordCellEditorContext } from '@/components/record-table/record-editors';
 import RecordTable, {
     recordTableColumns,
@@ -68,8 +54,6 @@ import { formatCents } from '@/lib/money';
 import { patch, show } from '@/routes/customers';
 import type {
     CustomField,
-    CustomFieldType,
-    CustomFieldValue,
     CustomFieldValues,
     CustomerBillingType,
     CustomerListItem,
@@ -93,25 +77,8 @@ export const DEFAULT_CUSTOMER_COLUMNS = [
     'updated_at',
 ];
 
-/** How a custom field's column is calculated in the footer, where not as text. */
-const calculatedKinds: Partial<Record<CustomFieldType, RecordColumnKind>> = {
-    number: 'number',
-    date: 'date',
-    checkbox: 'boolean',
-};
-
 /** The footer shows how many companies match until someone picks otherwise. */
 export const DEFAULT_CUSTOMER_CALCULATIONS = { name: 'count_all' };
-
-const customFieldIcons: Record<CustomFieldType, LucideIcon> = {
-    text: Type,
-    number: Hash,
-    date: Calendar,
-    checkbox: SquareCheck,
-    select: Tag,
-    multi_select: Tags,
-    relation: Link2,
-};
 
 type EditorContext = RecordCellEditorContext<CustomerListItem>;
 
@@ -299,117 +266,6 @@ function TaxIdEditor({ row, close }: EditorContext) {
             />
         </div>
     );
-}
-
-/**
- * What edits a custom field's cell, by the field's type.
- */
-function customFieldEditor(field: CustomField) {
-    const save = (
-        customer: CustomerListItem,
-        value: CustomFieldValue,
-        labels?: Record<string, string>,
-    ) =>
-        saveCustomer(
-            customer,
-            { custom_fields: { [field.id]: value } },
-            labels,
-        );
-    const options = field.options.map((option) => ({
-        value: option.id,
-        label: option.name,
-        hue: option.hue,
-    }));
-
-    return ({ row, close }: EditorContext) => {
-        const value = row.custom_fields[field.id];
-
-        switch (field.type) {
-            case 'text':
-            case 'number':
-            case 'date':
-                return (
-                    <RecordTextEditor
-                        label={field.name}
-                        type={field.type}
-                        value={
-                            typeof value === 'string' ||
-                            typeof value === 'number'
-                                ? value
-                                : null
-                        }
-                        maxLength={field.type === 'text' ? 1000 : undefined}
-                        onSave={(next) => save(row, next)}
-                        close={close}
-                    />
-                );
-
-            case 'checkbox':
-                return (
-                    <RecordSelectEditor
-                        label={field.name}
-                        value={value === true ? 'yes' : 'no'}
-                        options={[
-                            { value: 'yes', label: 'Yes' },
-                            { value: 'no', label: 'No' },
-                        ]}
-                        onSave={(next) =>
-                            save(row, next === 'yes' ? true : null)
-                        }
-                        close={close}
-                    />
-                );
-
-            case 'select':
-                return (
-                    <RecordSelectEditor
-                        label={field.name}
-                        value={typeof value === 'string' ? value : null}
-                        options={options}
-                        none="None"
-                        onSave={(next) => save(row, next)}
-                        close={close}
-                    />
-                );
-
-            case 'multi_select':
-                return (
-                    <RecordMultiSelectEditor
-                        label={field.name}
-                        value={Array.isArray(value) ? value : []}
-                        options={options}
-                        onSave={(next) =>
-                            save(row, next.length > 0 ? next : null)
-                        }
-                        close={close}
-                    />
-                );
-
-            case 'relation':
-                return (
-                    <RecordPicker
-                        field={field}
-                        value={typeof value === 'string' ? value : null}
-                        label={
-                            typeof value === 'string'
-                                ? row.custom_field_labels?.[value]
-                                : undefined
-                        }
-                        defaultOpen
-                        modal={false}
-                        onChange={(next, label) =>
-                            save(
-                                row,
-                                next,
-                                next && label ? { [next]: label } : undefined,
-                            )
-                        }
-                        onClose={() => close()}
-                        className="absolute inset-0 opacity-0"
-                    />
-                );
-        }
-    };
 }
 
 function CustomerType({ typeId }: { typeId: string | null }) {
@@ -747,37 +603,14 @@ export function useCustomerColumns(
     return useMemo(
         () => [
             ...builtInColumns,
-            ...column.columns(
-                customFields.map((field) =>
-                    column.accessor(
-                        (customer) => customer.custom_fields[field.id],
-                        {
-                            id: `cf:${field.id}`,
-                            header: field.name,
-                            size: 152,
-                            enableSorting: isSortableCustomField(field),
-                            meta: {
-                                calculate:
-                                    calculatedKinds[field.type] ?? 'text',
-                                icon: customFieldIcons[field.type],
-                                editor: customFieldEditor(field),
-                            },
-                            cell: (info) =>
-                                hasCustomFieldValue(field, info.getValue()) ? (
-                                    <span className="truncate">
-                                        <CustomFieldValueView
-                                            field={field}
-                                            value={info.getValue()}
-                                            labels={
-                                                info.row.original
-                                                    .custom_field_labels
-                                            }
-                                        />
-                                    </span>
-                                ) : null,
-                        },
+            ...recordCustomFieldColumns<CustomerListItem>(
+                customFields,
+                (customer, customFieldValues, labels) =>
+                    saveCustomer(
+                        customer,
+                        { custom_fields: customFieldValues },
+                        labels,
                     ),
-                ),
             ),
         ],
         [customFields],

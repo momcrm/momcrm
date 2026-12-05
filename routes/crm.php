@@ -49,11 +49,13 @@ use App\Charge\Controllers\UpdateChargeController;
 use App\Comment\Controllers\DeleteCommentController;
 use App\Comment\Controllers\StoreCommentController;
 use App\Comment\Controllers\StoreRecordCommentController;
+use App\Contact\Controllers\CalculateContactsController;
 use App\Contact\Controllers\DeleteContactController;
 use App\Contact\Controllers\EditContactController;
 use App\Contact\Controllers\InviteContactToPortalController;
 use App\Contact\Controllers\ListContactFormOptionsController;
 use App\Contact\Controllers\ListContactsController;
+use App\Contact\Controllers\PatchContactController;
 use App\Contact\Controllers\StoreContactController;
 use App\Contact\Controllers\UpdateContactController;
 use App\Contract\Controllers\DeleteContractController;
@@ -303,9 +305,11 @@ Route::middleware(StaffOrContact::STAFF_MIDDLEWARE)->group(function () {
 
     Route::get('contacts', ListContactsController::class)->name('contacts.index');
     Route::get('contacts/form-options', ListContactFormOptionsController::class)->name('contacts.form-options');
+    Route::get('contacts/calculations', CalculateContactsController::class)->name('contacts.calculations');
     Route::post('contacts', StoreContactController::class)->name('contacts.store');
     Route::get('contacts/{contact}/edit', EditContactController::class)->whereUuid('contact')->name('contacts.edit');
     Route::put('contacts/{contact}', UpdateContactController::class)->whereUuid('contact')->name('contacts.update');
+    Route::patch('contacts/{contact}', PatchContactController::class)->whereUuid('contact')->name('contacts.patch');
     Route::delete('contacts/{contact}', DeleteContactController::class)->whereUuid('contact')->name('contacts.destroy');
     Route::post('contacts/{contact}/portal-invitation', InviteContactToPortalController::class)->whereUuid('contact')->name('contacts.portal-invitation');
     Route::post('contacts/{contact}/view-in-portal', ViewPortalAsContactController::class)->whereUuid('contact')->name('contacts.view-in-portal');

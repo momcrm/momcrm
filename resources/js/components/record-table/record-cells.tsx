@@ -1,13 +1,23 @@
 import { Link } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { nameHue } from '@/components/tickets/ticket-meta';
+import { cn } from '@/lib/utils';
 import { hueStyle } from '@/lib/colors';
 
 /**
  * A record's name in its table's first column: a chip with its initial that
  * opens the record.
  */
-export function RecordChip({ name, href }: { name: string; href: string }) {
+export function RecordChip({
+    name,
+    href,
+    isPerson = false,
+}: {
+    name: string;
+    href: string;
+    /** A person's initial sits in a circle, an organisation's in a square. */
+    isPerson?: boolean;
+}) {
     return (
         <Link
             href={href}
@@ -16,7 +26,10 @@ export function RecordChip({ name, href }: { name: string; href: string }) {
         >
             <span
                 aria-hidden
-                className="inline-flex size-3.5 shrink-0 items-center justify-center rounded-[3px] hue-soft text-[9px] leading-none font-semibold uppercase"
+                className={cn(
+                    'inline-flex size-3.5 shrink-0 items-center justify-center hue-soft text-[9px] leading-none font-semibold uppercase',
+                    isPerson ? 'rounded-full' : 'rounded-[3px]',
+                )}
                 style={hueStyle(nameHue(name))}
             >
                 {name.trim().charAt(0)}
