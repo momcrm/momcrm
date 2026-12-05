@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Activity\ActivityEloquentModel;
 use App\User\UserEloquentModel;
 
 use function Pest\Laravel\actingAs;
@@ -34,4 +35,15 @@ it('forbids anyone who is not a platform admin', function (): void {
         ->assertForbidden();
 
     expect($this->file->has('MAIL_HOST'))->toBeTrue();
+});
+
+it('records who removed the variable', function (): void {
+    $admin = UserEloquentModel::factory()->platformAdmin()->create();
+
+    actingAs($admin)->delete(route('environment.variables.destroy', 'MAIL_HOST'));
+
+    $activity = ActivityEloquentModel::query()->where('type', 'environment_variable_removed')->sole();
+
+    expect($activity->user_id)->toBe($admin->id)
+        ->and($activity->details)->toEqual(['fields' => ['MAIL_HOST']]);
 });

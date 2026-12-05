@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Activity\ActivityEloquentModel;
 use App\UpdateConnection\UpdateConnectionEloquentModel;
 use App\User\UserEloquentModel;
 use Illuminate\Http\Client\Request;
@@ -69,4 +70,15 @@ it('says why the host refused the change', function (): void {
         ->patch(route('environment.variables.update', 'MAIL_HOST'), ['value' => 'smtp.acme.test'])
         ->assertRedirectToRoute('environment.edit')
         ->assertInertiaFlash('toast', ['type' => 'error', 'message' => "Coolify refused MomCRM's API token. Coolify said: \"Forbidden.\" Editing variables needs the read, read:sensitive, write, delete and deploy permissions, and Coolify's Settings → Advanced must turn API access on and allow MomCRM's server's IP address."]);
+});
+
+it('records who changed the variable, without its value', function (): void {
+    $admin = UserEloquentModel::factory()->platformAdmin()->create();
+
+    actingAs($admin)->patch(route('environment.variables.update', 'MAIL_PASSWORD'), ['value' => 'correct horse']);
+
+    $activity = ActivityEloquentModel::query()->where('type', 'environment_variable_changed')->sole();
+
+    expect($activity->user_id)->toBe($admin->id)
+        ->and($activity->details)->toEqual(['fields' => ['MAIL_PASSWORD']]);
 });

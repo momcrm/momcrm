@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Payment\FormRequests;
 
+use App\Activity\Actions\RecordActivity;
+use App\Activity\ActivityTypeEnum;
 use App\Contact\ContactRecipients;
 use App\Payment\Actions\FindPayment;
 use App\Payment\Exceptions\CouldNotFindPayment;
 use App\Payment\Notifications\PaymentReceiptNotification;
 use App\Payment\Payment;
 use App\Payment\PaymentDocument;
+use App\Payment\PaymentEloquentModel;
 use App\Shared\Types;
 use Closure;
 use Illuminate\Auth\Access\Response;
@@ -81,6 +84,14 @@ final class SendPaymentReceiptFormRequest extends FormRequest
         );
 
         Notification::route('mail', $emails)->notify(new PaymentReceiptNotification(PaymentDocument::for($this->payment)));
+
+        RecordActivity::for(
+            type: ActivityTypeEnum::ReceiptSent,
+            userId: Types::nullableString($this->user()?->getAuthIdentifier()),
+            teamId: $this->payment->getTeamId()->toString(),
+            subject: PaymentEloquentModel::query()->findOrFail($this->payment->getId()->toString()),
+            details: ['reference' => $this->payment->getReferenceNumber(), 'fields' => $emails],
+        );
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Receipt :reference sent to :emails.', [
             'reference' => $this->payment->getReferenceNumber(),

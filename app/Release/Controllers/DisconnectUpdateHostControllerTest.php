@@ -31,3 +31,12 @@ it('forbids anyone who is not a platform admin', function (): void {
 
     assertDatabaseCount('update_connections', 1);
 });
+
+it('records who disconnected the host in the audit log', function (): void {
+    $connection = UpdateConnectionEloquentModel::factory()->create();
+    $admin = UserEloquentModel::factory()->platformAdmin()->create();
+
+    actingAs($admin)->delete(route('environment.update.disconnect', 'railway'));
+
+    expect(auditedEvents($connection, 'deleted')->sole()->user_id)->toBe($admin->id);
+});

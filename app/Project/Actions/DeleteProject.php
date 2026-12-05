@@ -28,14 +28,20 @@ final readonly class DeleteProject
     public function __invoke(): void
     {
         DB::transaction(function (): void {
-            TicketEloquentModel::query()
+            $tickets = TicketEloquentModel::query()
                 ->withoutGlobalScope(CurrentTeamScope::class)
                 ->where(ProjectId::getDatabaseTableColumnName(), $this->project->getId()->toString())
                 ->get()
-                ->each(function (TicketEloquentModel $ticket): void {
-                    DeleteAttachments::for(MorphMapKeyEnum::Ticket, $ticket->id);
+                ->keyBy('id');
+
+            $tickets->each(function (TicketEloquentModel $ticket) use ($tickets): void {
+                DeleteAttachments::for(MorphMapKeyEnum::Ticket, $ticket->id);
+
+                // A subtask goes with its parent, whose deletion records it.
+                if (! $tickets->has($ticket->parent_id ?? '')) {
                     $ticket->delete();
-                });
+                }
+            });
 
             DeleteAttachments::for(MorphMapKeyEnum::Project, $this->project->getId()->toString());
 

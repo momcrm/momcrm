@@ -6,6 +6,9 @@ namespace App\Service;
 
 use App\AuditLog\AuditObserver;
 use App\AuditLog\Contracts\Auditable;
+use App\AuditLog\Contracts\CascadesOnDelete;
+use App\Charge\ChargeEloquentModel;
+use App\Charge\Properties\ServiceId as ChargeServiceId;
 use App\Contact\ContactEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\CustomField\Properties\CustomFieldValues;
@@ -55,7 +58,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 #[ObservedBy(AuditObserver::class)]
 #[ScopedBy(CurrentTeamScope::class)]
-final class ServiceEloquentModel extends Model implements Auditable
+final class ServiceEloquentModel extends Model implements Auditable, CascadesOnDelete
 {
     /** @use HasFactory<ServiceFactory> */
     use HasFactory;
@@ -67,6 +70,13 @@ final class ServiceEloquentModel extends Model implements Auditable
     public function auditTeamId(): string
     {
         return $this->team_id;
+    }
+
+    public function cascadesOnDeleteTo(): array
+    {
+        return [
+            ChargeEloquentModel::class => ChargeServiceId::getDatabaseTableColumnName(),
+        ];
     }
 
     public function getTable(): string

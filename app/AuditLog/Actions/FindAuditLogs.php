@@ -72,7 +72,7 @@ final class FindAuditLogs
     private static function newestFirst(Builder $query, string $pageName): LengthAwarePaginator
     {
         return $query
-            ->with(AuditLogRelationship::Actor->value)
+            ->with([AuditLogRelationship::Actor->value, AuditLogRelationship::Contact->value])
             ->orderByDesc(CreatedAt::getDatabaseTableColumnName())
             ->orderByDesc(Id::getDatabaseTableColumnName())
             ->paginate(perPage: self::PER_PAGE, pageName: $pageName)

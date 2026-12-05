@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Environment\FormRequests;
 
+use App\Activity\Actions\RecordActivity;
+use App\Activity\ActivityTypeEnum;
 use App\Environment\EnvironmentStore;
 use App\Environment\EnvironmentVariables;
 use App\Environment\Exceptions\CouldNotWriteEnvironmentFile;
+use App\Shared\Types;
 use Closure;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
@@ -79,6 +82,7 @@ final class StoreEnvironmentVariableFormRequest extends FormRequest
 
         EnvironmentVariables::markChanged();
         Log::notice('Environment variable added', ['key' => $key, 'user' => $this->user()?->getAuthIdentifier()]);
+        RecordActivity::for(type: ActivityTypeEnum::EnvironmentVariableAdded, userId: Types::nullableString($this->user()?->getAuthIdentifier()), details: ['fields' => [$key]]);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':key added. Apply the environment for it to take effect.', ['key' => $key])]);
 

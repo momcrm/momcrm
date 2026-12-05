@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\TeamUser\Actions;
 
+use App\AuditLog\Actions\SyncAuditedRelation;
+use App\Group\GroupEloquentModel;
+use App\Project\ProjectEloquentModel;
 use App\Shared\Table;
 use App\TeamUser\TeamUser;
 use App\TeamUser\TeamUserEloquentModel;
+use App\Ticket\TicketEloquentModel;
 use App\Ticket\TicketStatusCategoryEnum;
 use Illuminate\Support\Facades\DB;
 
@@ -27,26 +31,36 @@ final readonly class RemoveTeamMember
         $userId = $this->membership->getUserId()->toString();
 
         DB::transaction(function () use ($teamId, $userId): void {
-            DB::table(Table::GroupUser->value)
-                ->where('user_id', $userId)
-                ->whereIn('group_id', DB::table(Table::Groups->value)->select('id')->where('team_id', $teamId))
-                ->delete();
+            // One record at a time, so each group, project and ticket's audit
+            // trail says the person was taken off it.
+            GroupEloquentModel::query()
+                ->withoutGlobalScopes()
+                ->where('team_id', $teamId)
+                ->whereIn('id', DB::table(Table::GroupUser->value)->select('group_id')->where('user_id', $userId))
+                ->get()
+                ->each(fn (GroupEloquentModel $group) => SyncAuditedRelation::removing($group->members(), [$userId], 'members', 'role'));
 
-            DB::table(Table::ProjectUser->value)
-                ->where('user_id', $userId)
-                ->whereIn('project_id', DB::table(Table::Projects->value)->select('id')->where('team_id', $teamId))
-                ->delete();
+            ProjectEloquentModel::query()
+                ->withoutGlobalScopes()
+                ->where('team_id', $teamId)
+                ->whereIn('id', DB::table(Table::ProjectUser->value)->select('project_id')->where('user_id', $userId))
+                ->get()
+                ->each(fn (ProjectEloquentModel $project) => SyncAuditedRelation::removing($project->members(), [$userId], 'members'));
 
-            DB::table(Table::Projects->value)
+            ProjectEloquentModel::query()
+                ->withoutGlobalScopes()
                 ->where('team_id', $teamId)
                 ->where('lead_id', $userId)
-                ->update(['lead_id' => null]);
+                ->get()
+                ->each(fn (ProjectEloquentModel $project): bool => $project->update(['lead_id' => null]));
 
-            DB::table(Table::Tickets->value)
+            TicketEloquentModel::query()
+                ->withoutGlobalScopes()
                 ->where('team_id', $teamId)
                 ->where('assignee_id', $userId)
                 ->whereIn('status_id', TicketStatusCategoryEnum::Open->statusIds())
-                ->update(['assignee_id' => null]);
+                ->lazyById()
+                ->each(fn (TicketEloquentModel $ticket): bool => $ticket->update(['assignee_id' => null]));
 
             TeamUserEloquentModel::query()
                 ->find($this->membership->getId()->toString())

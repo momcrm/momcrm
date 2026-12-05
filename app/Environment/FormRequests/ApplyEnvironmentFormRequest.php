@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Environment\FormRequests;
 
+use App\Activity\Actions\RecordActivity;
+use App\Activity\ActivityTypeEnum;
 use App\Environment\EnvironmentStore;
 use App\Environment\EnvironmentVariables;
+use App\Shared\Types;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
@@ -39,6 +42,8 @@ final class ApplyEnvironmentFormRequest extends FormRequest
         EnvironmentVariables::markApplied();
 
         Log::notice('Environment applied', ['source' => $store->source()['kind'], 'config_cached' => app()->configurationIsCached(), 'user' => $this->user()?->getAuthIdentifier()]);
+
+        RecordActivity::for(type: ActivityTypeEnum::EnvironmentApplied, userId: Types::nullableString($this->user()?->getAuthIdentifier()));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
 

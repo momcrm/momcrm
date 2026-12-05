@@ -6,6 +6,7 @@ namespace App\Project;
 
 use App\AuditLog\AuditObserver;
 use App\AuditLog\Contracts\Auditable;
+use App\AuditLog\Contracts\CascadesOnDelete;
 use App\Choice\HasLabels;
 use App\Choice\LabelTargetEnum;
 use App\Customer\CustomerEloquentModel;
@@ -58,7 +59,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[ObservedBy(AuditObserver::class)]
 #[ScopedBy(CurrentTeamScope::class)]
-final class ProjectEloquentModel extends Model implements Auditable
+final class ProjectEloquentModel extends Model implements Auditable, CascadesOnDelete
 {
     /** @use HasFactory<ProjectFactory> */
     use HasFactory;
@@ -71,6 +72,13 @@ final class ProjectEloquentModel extends Model implements Auditable
     public function auditTeamId(): string
     {
         return $this->team_id;
+    }
+
+    public function cascadesOnDeleteTo(): array
+    {
+        return [
+            MilestoneEloquentModel::class => MilestoneProjectId::getDatabaseTableColumnName(),
+        ];
     }
 
     public function getTable(): string

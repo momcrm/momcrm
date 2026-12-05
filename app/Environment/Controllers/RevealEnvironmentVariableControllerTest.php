@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Activity\ActivityEloquentModel;
 use App\Environment\EnvironmentFile;
 use App\UpdateConnection\UpdateConnectionEloquentModel;
 use App\User\UserEloquentModel;
@@ -47,4 +48,16 @@ it('says when the host never sends a value back', function (): void {
         ->postJson(route('environment.variables.reveal', 'LICENCE_KEY'))
         ->assertStatus(502)
         ->assertJson(['message' => 'LICENCE_KEY is write-only: the host never sends its value back.']);
+});
+
+it('records who revealed a secret, and nothing for a refused reveal', function (): void {
+    $admin = UserEloquentModel::factory()->platformAdmin()->create();
+
+    actingAs($admin)->postJson(route('environment.variables.reveal', 'MAIL_PASSWORD'))->assertOk();
+    actingAs($admin)->postJson(route('environment.variables.reveal', 'APP_KEY'))->assertForbidden();
+
+    $activity = ActivityEloquentModel::query()->where('type', 'environment_variable_revealed')->sole();
+
+    expect($activity->user_id)->toBe($admin->id)
+        ->and($activity->details)->toEqual(['fields' => ['MAIL_PASSWORD']]);
 });

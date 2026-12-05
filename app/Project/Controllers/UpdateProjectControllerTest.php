@@ -149,3 +149,18 @@ it('keeps the value of an archived custom field when another setting changes', f
 
     expect($project->fresh())->status->toBe('at_risk')->custom_fields->toBe([$archived->id => 'kept']);
 });
+
+it('records a change of members in the audit log', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $colleague = UserEloquentModel::factory()->inTeam($user->current_team_id)->create();
+    $project = ProjectEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'lead_id' => $user->id]);
+    $project->members()->attach($user->id);
+
+    actingAs($user)->put(route('projects.update', $project->id), ['member_ids' => [$colleague->id]])->assertSessionHasNoErrors();
+
+    $row = auditedEvents($project, 'updated')->filter(fn ($row): bool => array_key_exists('members', $row->new_values))->sole();
+    $both = collect([$user->id, $colleague->id])->sort()->values()->all();
+
+    expect($row->old_values)->toEqual(['members' => [$user->id]])
+        ->and($row->new_values)->toEqual(['members' => $both]);
+});

@@ -6,8 +6,11 @@ namespace App\Ticket;
 
 use App\AuditLog\AuditObserver;
 use App\AuditLog\Contracts\Auditable;
+use App\AuditLog\Contracts\CascadesOnDelete;
 use App\Choice\HasLabels;
 use App\Choice\LabelTargetEnum;
+use App\Comment\CommentEloquentModel;
+use App\Comment\Properties\TicketId as CommentTicketId;
 use App\Contact\ContactEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\CustomField\Properties\CustomFieldValues;
@@ -68,7 +71,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[ObservedBy([AuditObserver::class, TicketChangeObserver::class])]
 #[ScopedBy([CurrentTeamScope::class, VisibleTicketScope::class])]
-final class TicketEloquentModel extends Model implements Auditable, ChangesTicket
+final class TicketEloquentModel extends Model implements Auditable, CascadesOnDelete, ChangesTicket
 {
     /** @use HasFactory<TicketFactory> */
     use HasFactory;
@@ -81,6 +84,14 @@ final class TicketEloquentModel extends Model implements Auditable, ChangesTicke
     public function auditTeamId(): string
     {
         return $this->team_id;
+    }
+
+    public function cascadesOnDeleteTo(): array
+    {
+        return [
+            CommentEloquentModel::class => CommentTicketId::getDatabaseTableColumnName(),
+            self::class => ParentId::getDatabaseTableColumnName(),
+        ];
     }
 
     public function changedTicketTeamId(): string

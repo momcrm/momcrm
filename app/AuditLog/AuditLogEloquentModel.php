@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\AuditLog;
 
+use App\AuditLog\Properties\ContactId;
 use App\AuditLog\Properties\CreatedAt;
 use App\AuditLog\Properties\Id;
 use App\AuditLog\Properties\NewValues;
 use App\AuditLog\Properties\OldValues;
 use App\AuditLog\Properties\UserId;
+use App\Contact\ContactEloquentModel;
 use App\Shared\Table;
 use App\User\UserEloquentModel;
 use Illuminate\Database\Eloquent\Builder;
@@ -53,6 +55,20 @@ final class AuditLogEloquentModel extends Model
             foreignKey: UserId::getDatabaseTableColumnName(),
             relation: AuditLogRelationship::Actor->value,
         );
+    }
+
+    /**
+     * The customer's contact who performed the action in the portal, if any.
+     *
+     * @return BelongsTo<ContactEloquentModel, $this>
+     */
+    public function contact(): BelongsTo
+    {
+        return $this->belongsTo(
+            related: ContactEloquentModel::class,
+            foreignKey: ContactId::getDatabaseTableColumnName(),
+            relation: AuditLogRelationship::Contact->value,
+        )->withoutGlobalScopes();
     }
 
     /**

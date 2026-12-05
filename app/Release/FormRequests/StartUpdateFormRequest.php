@@ -8,6 +8,7 @@ use App\Environment\EnvironmentVariables;
 use App\Release\Actions\StartUpdate;
 use App\Release\Exceptions\CouldNotUpdate;
 use App\Release\UpdateMethodEnum;
+use App\Shared\Types;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
@@ -39,7 +40,7 @@ final class StartUpdateFormRequest extends FormRequest
     public function process(): RedirectResponse
     {
         try {
-            $message = StartUpdate::by(UpdateMethodEnum::from($this->string('method')->toString()));
+            $message = StartUpdate::by(UpdateMethodEnum::from($this->string('method')->toString()), Types::nullableString($this->user()?->getAuthIdentifier()));
         } catch (CouldNotUpdate $exception) {
             Inertia::flash('toast', ['type' => 'error', 'message' => $exception->getMessage()]);
 

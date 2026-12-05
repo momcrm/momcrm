@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Release\Actions;
 
+use App\Activity\Actions\RecordActivity;
+use App\Activity\ActivityTypeEnum;
 use App\Release\Exceptions\CouldNotUpdate;
 use App\Release\Hosts\Coolify;
 use App\Release\Hosts\GitCheckout;
@@ -25,6 +27,7 @@ final readonly class StartUpdate
 {
     public function __construct(
         private UpdateMethodEnum $method,
+        private ?string $startedById = null,
     ) {}
 
     /**
@@ -49,19 +52,27 @@ final readonly class StartUpdate
             throw CouldNotUpdate::because(__('An update is already under way.'));
         }
 
-        return match ($this->method) {
+        $message = match ($this->method) {
             UpdateMethodEnum::Railway => $this->onRailway($version),
             UpdateMethodEnum::Coolify => $this->onCoolify($version),
             UpdateMethodEnum::Git => $this->fromGit($version),
         };
+
+        RecordActivity::for(
+            type: ActivityTypeEnum::UpdateStarted,
+            userId: $this->startedById,
+            details: ['from' => $installed ?? '', 'to' => $version, 'method' => $this->method->value],
+        );
+
+        return $message;
     }
 
     /**
      * @throws CouldNotUpdate
      */
-    public static function by(UpdateMethodEnum $method): string
+    public static function by(UpdateMethodEnum $method, ?string $startedById = null): string
     {
-        return new self($method)->handle();
+        return new self($method, $startedById)->handle();
     }
 
     /**

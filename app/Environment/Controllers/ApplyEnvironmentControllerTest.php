@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Activity\ActivityEloquentModel;
 use App\Environment\EnvironmentVariables;
 use App\UpdateConnection\UpdateConnectionEloquentModel;
 use App\User\UserEloquentModel;
@@ -47,4 +48,12 @@ it('redeploys MomCRM on the connected host when there is no .env', function (): 
         ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Coolify is redeploying MomCRM with the new values. It restarts in a few minutes.']);
 
     expect(EnvironmentVariables::hasPendingChanges())->toBeFalse();
+});
+
+it('records who applied the environment', function (): void {
+    $admin = UserEloquentModel::factory()->platformAdmin()->create();
+
+    actingAs($admin)->post(route('environment.apply'))->assertRedirectToRoute('environment.edit');
+
+    expect(ActivityEloquentModel::query()->where('type', 'environment_applied')->sole()->user_id)->toBe($admin->id);
 });

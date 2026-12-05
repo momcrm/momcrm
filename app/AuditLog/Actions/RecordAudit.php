@@ -8,6 +8,8 @@ use App\AuditLog\AuditEventEnum;
 use App\AuditLog\AuditLog;
 use App\AuditLog\AuditLogEloquentModel;
 use App\AuditLog\Contracts\Auditable;
+use App\AuditLog\Contracts\AuditsHiddenChanges;
+use App\Portal\PortalAccess;
 use App\Portal\PortalAuth;
 use App\Shared\MorphMapKeyEnum;
 use App\Shared\RequestContext;
@@ -22,6 +24,12 @@ final readonly class RecordAudit
      * Attributes never written to the audit log, on top of the model's $hidden.
      */
     private const array ALWAYS_EXCLUDED = ['created_at', 'updated_at'];
+
+    /**
+     * Stands in for the new value of a hidden attribute whose change is
+     * recorded (AuditsHiddenChanges).
+     */
+    public const string CHANGED = '(changed)';
 
     public function __construct(
         private AuditLog $auditLog,
@@ -59,6 +67,32 @@ final readonly class RecordAudit
             return AuditLog::new();
         }
 
+        return self::record($model, $event, $oldValues, $newValues);
+    }
+
+    /**
+     * Record a change to something a model holds outside its own row, such as
+     * a group's members or a ticket's labels, which fires no model event.
+     * Returns a null AuditLog when both sides are the same.
+     *
+     * @param  array<string, mixed>  $oldValues
+     * @param  array<string, mixed>  $newValues
+     */
+    public static function ofValues(Model&Auditable $model, array $oldValues, array $newValues): AuditLog
+    {
+        if ($oldValues == $newValues) {
+            return AuditLog::new();
+        }
+
+        return self::record($model, AuditEventEnum::Updated, $oldValues, $newValues);
+    }
+
+    /**
+     * @param  array<array-key, mixed>|null  $oldValues
+     * @param  array<array-key, mixed>|null  $newValues
+     */
+    private static function record(Model&Auditable $model, AuditEventEnum $event, ?array $oldValues, ?array $newValues): AuditLog
+    {
         $key = Types::string($model->getKey());
         $teamId = $model->auditTeamId();
 
@@ -67,10 +101,13 @@ final readonly class RecordAudit
             $teamId = null;
         }
 
+        [$userId, $contactId] = self::actor();
+
         return self::fromAuditLog(
             AuditLog::new()
                 ->setTeamId($teamId)
-                ->setUserId(self::actorId())
+                ->setUserId($userId)
+                ->setContactId($contactId)
                 ->setAuditableType(MorphMapKeyEnum::fromModel($model))
                 ->setAuditableId($key)
                 ->setEvent($event)
@@ -99,24 +136,40 @@ final readonly class RecordAudit
      */
     private static function changedValues(Model $model, array $excluded): array
     {
-        $newValues = Types::stringKeyed(Arr::except($model->getChanges(), $excluded));
+        $changes = $model->getChanges();
+        $newValues = Types::stringKeyed(Arr::except($changes, $excluded));
         $oldValues = Types::stringKeyed(Arr::only($model->getRawOriginal(), array_keys($newValues)));
+
+        if ($model instanceof AuditsHiddenChanges) {
+            foreach (array_intersect($model->auditedWithoutValues(), array_keys($changes)) as $attribute) {
+                $newValues[$attribute] = self::CHANGED;
+            }
+        }
 
         return [$oldValues, $newValues];
     }
 
     /**
-     * The staff member making the change; none for a customer's contact in
-     * the portal, who is not one of the team's users.
+     * Who is making the change, as a user id and a contact id. Staff: the
+     * user. A customer's contact in the portal, who is not one of the team's
+     * users: the contact. A staff member viewing the portal as a contact: both.
+     *
+     * @return array{0: string|null, 1: string|null}
      */
-    private static function actorId(): ?string
+    private static function actor(): array
     {
-        if (PortalAuth::isServingPortal()) {
-            return null;
+        if (! PortalAuth::isServingPortal()) {
+            return [self::id(Auth::id()), null];
         }
 
-        $id = Auth::id();
+        return [
+            PortalAccess::isViewingAs() ? self::id(Auth::guard('web')->id()) : null,
+            self::id(Auth::guard(PortalAuth::GUARD)->id()),
+        ];
+    }
 
+    private static function id(int|string|null $id): ?string
+    {
         return $id === null ? null : (string) $id;
     }
 }

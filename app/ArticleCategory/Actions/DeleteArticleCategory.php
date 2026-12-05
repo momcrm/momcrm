@@ -28,15 +28,18 @@ final readonly class DeleteArticleCategory
         $parentId = $this->category->getParentId()->toNullableString();
 
         DB::transaction(function () use ($id, $parentId): void {
+            // One at a time, so each move up a level is audited.
             ArticleCategoryEloquentModel::query()
                 ->withoutGlobalScope(CurrentTeamScope::class)
                 ->where(ParentId::getDatabaseTableColumnName(), $id)
-                ->update([ParentId::getDatabaseTableColumnName() => $parentId]);
+                ->get()
+                ->each(fn (ArticleCategoryEloquentModel $child): bool => $child->update([ParentId::getDatabaseTableColumnName() => $parentId]));
 
             ArticleEloquentModel::query()
                 ->withoutGlobalScope(CurrentTeamScope::class)
                 ->where(CategoryId::getDatabaseTableColumnName(), $id)
-                ->update([CategoryId::getDatabaseTableColumnName() => $parentId]);
+                ->get()
+                ->each(fn (ArticleEloquentModel $article): bool => $article->update([CategoryId::getDatabaseTableColumnName() => $parentId]));
 
             ArticleCategoryEloquentModel::query()
                 ->withoutGlobalScope(CurrentTeamScope::class)

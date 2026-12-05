@@ -427,3 +427,18 @@ it('tells open pages when only the labels change', function (): void {
 
     Event::assertDispatched(TicketChanged::class, fn (TicketChanged $event): bool => $event->ticketId === $ticket->id);
 });
+
+it('records a change of labels in the audit log, and nothing when they stay the same', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $ticket = patchableTicket($user);
+    $label = ChoiceEloquentModel::factory()->label()->create(['team_id' => $user->current_team_id]);
+
+    actingAs($user)->patch(route('tickets.patch', $ticket->id), ['label_ids' => [$label->id]]);
+    actingAs($user)->patch(route('tickets.patch', $ticket->id), ['label_ids' => [$label->id]]);
+
+    $row = auditedEvents($ticket, 'updated')->filter(fn ($row): bool => array_key_exists('labels', $row->new_values))->sole();
+
+    expect($row->old_values)->toEqual(['labels' => []])
+        ->and($row->new_values)->toEqual(['labels' => [$label->id]])
+        ->and($row->user_id)->toBe($user->id);
+});

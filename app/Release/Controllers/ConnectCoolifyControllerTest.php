@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\AuditLog\AuditLogEloquentModel;
 use App\Release\UpdateMethodEnum;
 use App\UpdateConnection\Actions\FindUpdateConnection;
 use App\User\UserEloquentModel;
@@ -62,4 +63,23 @@ it('forbids anyone who is not a platform admin', function (): void {
     actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->post(route('environment.update.coolify'), ['webhook_url' => 'https://coolify.example.com/api/v1/deploy?uuid=app-uuid', 'token' => '1|token'])
         ->assertForbidden();
+});
+
+it('records who connected the host in the audit log, without the token', function (): void {
+    Http::preventStrayRequests();
+    Http::fake(['https://coolify.example.com/api/v1/applications/app-uuid' => Http::response(['name' => 'momcrm', 'build_pack' => 'dockercompose', 'git_repository' => 'https://github.com/momcrm/momcrm.git'])]);
+    $admin = UserEloquentModel::factory()->platformAdmin()->create();
+
+    actingAs($admin)->post(route('environment.update.coolify'), [
+        'webhook_url' => 'https://coolify.example.com/api/v1/deploy?uuid=app-uuid&force=false',
+        'token' => '1|coolify-token',
+    ]);
+
+    $row = AuditLogEloquentModel::query()->where('auditable_type', 'update_connection')->sole();
+
+    expect($row->event)->toBe('created')
+        ->and($row->user_id)->toBe($admin->id)
+        ->and($row->team_id)->toBeNull()
+        ->and($row->new_values)->toHaveKey('method', 'coolify')
+        ->and($row->new_values)->not->toHaveKey('credentials');
 });

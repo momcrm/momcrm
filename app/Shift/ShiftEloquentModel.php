@@ -6,6 +6,7 @@ namespace App\Shift;
 
 use App\AuditLog\AuditObserver;
 use App\AuditLog\Contracts\Auditable;
+use App\AuditLog\Contracts\CascadesOnDelete;
 use App\Shared\Table;
 use App\Shift\Factories\ShiftFactory;
 use App\Shift\Properties\ClockedInAt;
@@ -42,7 +43,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[ObservedBy(AuditObserver::class)]
 #[ScopedBy(CurrentTeamScope::class)]
-final class ShiftEloquentModel extends Model implements Auditable
+final class ShiftEloquentModel extends Model implements Auditable, CascadesOnDelete
 {
     /** @use HasFactory<ShiftFactory> */
     use HasFactory;
@@ -54,6 +55,13 @@ final class ShiftEloquentModel extends Model implements Auditable
     public function auditTeamId(): string
     {
         return $this->team_id;
+    }
+
+    public function cascadesOnDeleteTo(): array
+    {
+        return [
+            ShiftBreakEloquentModel::class => ShiftId::getDatabaseTableColumnName(),
+        ];
     }
 
     public function getTable(): string

@@ -6,6 +6,7 @@ namespace App\Folder;
 
 use App\AuditLog\AuditObserver;
 use App\AuditLog\Contracts\Auditable;
+use App\AuditLog\Contracts\CascadesOnDelete;
 use App\Customer\CustomerEloquentModel;
 use App\Folder\Factories\FolderFactory;
 use App\Folder\Properties\CustomerId;
@@ -32,7 +33,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 #[ObservedBy(AuditObserver::class)]
 #[ScopedBy(CurrentTeamScope::class)]
-final class FolderEloquentModel extends Model implements Auditable
+final class FolderEloquentModel extends Model implements Auditable, CascadesOnDelete
 {
     /** @use HasFactory<FolderFactory> */
     use HasFactory;
@@ -44,6 +45,13 @@ final class FolderEloquentModel extends Model implements Auditable
     public function auditTeamId(): string
     {
         return $this->team_id;
+    }
+
+    public function cascadesOnDeleteTo(): array
+    {
+        return [
+            self::class => ParentId::getDatabaseTableColumnName(),
+        ];
     }
 
     public function getTable(): string

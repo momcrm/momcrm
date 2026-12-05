@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Project\FormRequests;
 
+use App\AuditLog\Actions\SyncAuditedRelation;
 use App\Choice\LabelTargetEnum;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomField\CustomFieldValueRules;
@@ -102,12 +103,12 @@ final class UpdateProjectFormRequest extends FormRequest
         $model = ProjectEloquentModel::query()->findOrFail($project->getId()->toString());
 
         if (array_key_exists(ProjectValidationRules::MEMBER_IDS, $validated)) {
-            $model->members()->sync(array_values(array_unique(array_filter([
+            SyncAuditedRelation::to($model->members(), array_values(array_unique(array_filter([
                 $project->getLeadId()->toNullableString(),
                 ...Types::stringList($validated[ProjectValidationRules::MEMBER_IDS]),
-            ]))));
+            ]))), 'members');
         } elseif ($project->getLeadId()->isNotNull()) {
-            $model->members()->syncWithoutDetaching([$project->getLeadId()->toString()]);
+            SyncAuditedRelation::adding($model->members(), [$project->getLeadId()->toString()], 'members');
         }
 
         LabelTargetEnum::syncFrom($validated, $model->labels());

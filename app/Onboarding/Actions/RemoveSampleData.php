@@ -51,10 +51,15 @@ final readonly class RemoveSampleData
                 ->where(ProjectIsSample::getDatabaseTableColumnName(), true)
                 ->get();
 
-            TicketEloquentModel::query()
+            $tickets = TicketEloquentModel::query()
                 ->withoutGlobalScope(CurrentTeamScope::class)
                 ->whereIn(TicketProjectId::getDatabaseTableColumnName(), $projects->modelKeys())
                 ->get()
+                ->keyBy('id');
+
+            // A subtask goes with its parent, whose deletion records it.
+            $tickets
+                ->reject(fn (TicketEloquentModel $ticket): bool => $tickets->has($ticket->parent_id ?? ''))
                 ->each(fn (TicketEloquentModel $ticket): ?bool => $ticket->delete());
 
             ArticleEloquentModel::query()

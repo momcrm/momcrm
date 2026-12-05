@@ -53,3 +53,19 @@ it('lets a member rename a group but not change its members', function (): void 
     expect($group->fresh()->name)->toBe('Service desk')
         ->and($group->members()->pluck('users.id')->all())->toBe([$owner->id]);
 });
+
+it('records the change of members in the audit log', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $group = GroupEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'name' => 'Support']);
+
+    actingAs($user)
+        ->put(route('groups.update', $group->id), ['name' => 'Support', 'hue' => $group->hue, 'lead_id' => $user->id, 'member_ids' => [$user->id]])
+        ->assertSessionHasNoErrors();
+
+    $row = auditedEvents($group, 'updated')->last();
+
+    expect($row->old_values)->toEqual(['members' => []])
+        ->and($row->new_values)->toEqual(['members' => [$user->id => 'lead']])
+        ->and($row->team_id)->toBe($user->current_team_id)
+        ->and($row->user_id)->toBe($user->id);
+});

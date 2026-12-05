@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace App\Choice;
 
+use App\Contact\ContactEloquentModel;
+use App\Customer\CustomerEloquentModel;
+use App\LeaveRequest\LeaveRequestEloquentModel;
 use App\Shared\HuePalette;
 use App\Shared\Table;
 use App\Shared\Traits\Enum;
 use App\Shared\Traits\EnumOptions;
+use App\Ticket\TicketEloquentModel;
 use App\Ticket\TicketStatusCategoryEnum;
 use BackedEnum;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * The lists a team can customise. Each list says which categories its
@@ -102,21 +107,21 @@ enum ChoiceListEnum: string
      * them and deleting one can count or clear them. A pivot table links many
      * choices to one record and has no team column of its own.
      *
-     * @return list<array{table: Table, column: string, isPivot: bool}>
+     * @return list<array{table: Table, column: string, isPivot: bool, model: class-string<Model>}>
      */
     public function usages(): array
     {
         return match ($this) {
-            self::ContactRole => [['table' => Table::Contacts, 'column' => 'contact_role_id', 'isPivot' => false]],
-            self::CustomerType => [['table' => Table::Customers, 'column' => 'type_id', 'isPivot' => false]],
+            self::ContactRole => [['table' => Table::Contacts, 'column' => 'contact_role_id', 'isPivot' => false, 'model' => ContactEloquentModel::class]],
+            self::CustomerType => [['table' => Table::Customers, 'column' => 'type_id', 'isPivot' => false, 'model' => CustomerEloquentModel::class]],
             self::Label => array_values(array_map(
-                fn (LabelTargetEnum $target): array => ['table' => $target->table(), 'column' => 'label_id', 'isPivot' => true],
+                fn (LabelTargetEnum $target): array => ['table' => $target->table(), 'column' => 'label_id', 'isPivot' => true, 'model' => $target->modelClass()],
                 LabelTargetEnum::cases(),
             )),
-            self::LeaveType => [['table' => Table::LeaveRequests, 'column' => 'leave_type_id', 'isPivot' => false]],
-            self::TicketPriority => [['table' => Table::Tickets, 'column' => 'priority_id', 'isPivot' => false]],
-            self::TicketStatus => [['table' => Table::Tickets, 'column' => 'status_id', 'isPivot' => false]],
-            self::TicketType => [['table' => Table::Tickets, 'column' => 'type_id', 'isPivot' => false]],
+            self::LeaveType => [['table' => Table::LeaveRequests, 'column' => 'leave_type_id', 'isPivot' => false, 'model' => LeaveRequestEloquentModel::class]],
+            self::TicketPriority => [['table' => Table::Tickets, 'column' => 'priority_id', 'isPivot' => false, 'model' => TicketEloquentModel::class]],
+            self::TicketStatus => [['table' => Table::Tickets, 'column' => 'status_id', 'isPivot' => false, 'model' => TicketEloquentModel::class]],
+            self::TicketType => [['table' => Table::Tickets, 'column' => 'type_id', 'isPivot' => false, 'model' => TicketEloquentModel::class]],
         };
     }
 

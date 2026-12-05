@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Activity\ActivityEloquentModel;
 use App\Release\Hosts\Railway;
 use App\Release\UpdateMethodEnum;
 use App\Release\UpdateProgress;
@@ -66,4 +67,34 @@ it('forbids anyone who is not a platform admin', function (): void {
     actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->post(route('environment.update.start'), ['method' => 'railway'])
         ->assertForbidden();
+});
+
+it('records who started the update and between which versions', function (): void {
+    installedVersion('0.3.0');
+    Http::preventStrayRequests();
+    latestRelease('0.4.0');
+    UpdateConnectionEloquentModel::factory()->create();
+    Http::fake([Railway::API => Http::sequence()
+        ->push(railwayEnvironment(['MomCRM' => 'ghcr.io/momcrm/momcrm:0.3.0']))
+        ->push(['data' => ['serviceInstanceUpdate' => true]])
+        ->push(['data' => ['serviceInstanceDeployV2' => 'deployment-1']])]);
+    $admin = UserEloquentModel::factory()->platformAdmin()->create();
+
+    actingAs($admin)->post(route('environment.update.start'), ['method' => 'railway']);
+
+    $activity = ActivityEloquentModel::query()->where('type', 'update_started')->sole();
+
+    expect($activity->user_id)->toBe($admin->id)
+        ->and($activity->details)->toEqual(['from' => '0.3.0', 'to' => '0.4.0', 'method' => 'railway']);
+});
+
+it('records nothing for an update that did not start', function (): void {
+    installedVersion('0.3.0');
+    Http::preventStrayRequests();
+    latestRelease('0.3.0');
+
+    actingAs(UserEloquentModel::factory()->platformAdmin()->create())
+        ->post(route('environment.update.start'), ['method' => 'git']);
+
+    expect(ActivityEloquentModel::query()->where('type', 'update_started')->exists())->toBeFalse();
 });

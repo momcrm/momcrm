@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Activity\ActivityEloquentModel;
 use App\Environment\EnvironmentVariables;
 use App\User\UserEloquentModel;
 
@@ -37,4 +38,17 @@ it('forbids anyone who is not a platform admin', function (): void {
         ->assertForbidden();
 
     expect($file->has('NEW_KEY'))->toBeFalse();
+});
+
+it('records who added the variable, without its value', function (): void {
+    temporaryEnvironmentFile("MAIL_HOST=smtp.example.com\n");
+    $admin = UserEloquentModel::factory()->platformAdmin()->create();
+
+    actingAs($admin)->post(route('environment.variables.store'), ['key' => 'MAIL_FROM_NAME', 'value' => 'MomCRM Staff']);
+
+    $activity = ActivityEloquentModel::query()->where('type', 'environment_variable_added')->sole();
+
+    expect($activity->user_id)->toBe($admin->id)
+        ->and($activity->team_id)->toBeNull()
+        ->and($activity->details)->toEqual(['fields' => ['MAIL_FROM_NAME']]);
 });

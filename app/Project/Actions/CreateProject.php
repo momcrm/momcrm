@@ -6,6 +6,7 @@ namespace App\Project\Actions;
 
 use App\Activity\Actions\RecordActivity;
 use App\Activity\ActivityTypeEnum;
+use App\AuditLog\Actions\SyncAuditedRelation;
 use App\Project\Project;
 use App\Project\ProjectEloquentModel;
 use App\Project\ProjectStatusEnum;
@@ -50,10 +51,10 @@ final readonly class CreateProject
 
             $model = ProjectEloquentModel::query()->create($this->project->forDatabaseCreate());
 
-            $model->members()->sync(array_values(array_unique(array_filter([
+            SyncAuditedRelation::to($model->members(), array_values(array_unique(array_filter([
                 $this->project->getLeadId()->toNullableString(),
                 ...$this->memberIds,
-            ]))));
+            ]))), 'members');
 
             RecordActivity::for(
                 type: ActivityTypeEnum::ProjectCreated,

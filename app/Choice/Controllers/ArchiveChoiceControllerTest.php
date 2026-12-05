@@ -89,3 +89,20 @@ it('archives any label, keeping it on its tickets, and never moves them', functi
 
     expect($ticket->labels()->pluck('choices.id')->all())->toBe([$bug->id]);
 });
+
+it('records in the audit log each ticket moved to the replacement', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $ticket = TicketEloquentModel::factory()->inStatus('In progress')->create(['team_id' => $teamId]);
+    $replacement = ticketStatusId($teamId, 'Waiting on customer');
+
+    actingAs($owner)
+        ->post(route('choices.archive', ticketStatusId($teamId, 'In progress')), ['replacement_id' => $replacement])
+        ->assertSessionHasNoErrors();
+
+    $row = auditedEvents($ticket, 'updated')->sole();
+
+    expect($row->old_values)->toEqual(['status_id' => ticketStatusId($teamId, 'In progress')])
+        ->and($row->new_values)->toEqual(['status_id' => $replacement])
+        ->and($row->user_id)->toBe($owner->id);
+});

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Portal\Actions;
 
+use App\Activity\Actions\RecordActivity;
+use App\Activity\ActivityTypeEnum;
 use App\Contact\Contact;
 use App\Contact\ContactEloquentModel;
 use App\Portal\PortalAuth;
@@ -48,6 +50,14 @@ final class LogInContact
         Auth::guard(PortalAuth::GUARD)->login($model, remember: true);
         $request->session()->regenerate();
         $request->session()->forget(PortalSession::VIEWING_AS);
+
+        RecordActivity::for(
+            type: ActivityTypeEnum::PortalSignedIn,
+            userId: null,
+            teamId: $model->team_id,
+            subject: $model,
+            details: ['actor_name' => $contact->getFullName()],
+        );
 
         return redirect()->intended(route('home'));
     }

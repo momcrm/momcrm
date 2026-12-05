@@ -4,21 +4,42 @@ declare(strict_types=1);
 
 namespace App\Customer;
 
+use App\Asset\AssetEloquentModel;
+use App\Asset\Properties\CustomerId as AssetCustomerId;
 use App\AuditLog\AuditObserver;
 use App\AuditLog\Contracts\Auditable;
+use App\AuditLog\Contracts\CascadesOnDelete;
+use App\BankRule\BankRuleEloquentModel;
+use App\BankRule\Properties\CustomerId as BankRuleCustomerId;
+use App\Charge\ChargeEloquentModel;
+use App\Charge\Properties\CustomerId as ChargeCustomerId;
 use App\Contact\ContactEloquentModel;
 use App\Contact\Properties\CustomerId;
+use App\Contract\ContractEloquentModel;
+use App\Contract\Properties\CustomerId as ContractCustomerId;
 use App\Customer\Factories\CustomerFactory;
 use App\Customer\Properties\Id;
 use App\Customer\Properties\IsSample;
 use App\Customer\Properties\Number;
 use App\Customer\Properties\TeamId;
 use App\CustomField\Properties\CustomFieldValues;
+use App\Folder\FolderEloquentModel;
+use App\Folder\Properties\CustomerId as FolderCustomerId;
+use App\Invoice\InvoiceEloquentModel;
+use App\Invoice\Properties\CustomerId as InvoiceCustomerId;
+use App\Location\LocationEloquentModel;
+use App\Location\Properties\CustomerId as LocationCustomerId;
+use App\Payment\PaymentEloquentModel;
+use App\Payment\Properties\CustomerId as PaymentCustomerId;
+use App\Secret\Properties\CustomerId as SecretCustomerId;
+use App\Secret\SecretEloquentModel;
 use App\Service\Properties\CustomerId as ServiceCustomerId;
 use App\Service\ServiceEloquentModel;
 use App\Shared\Table;
 use App\Team\Scopes\CurrentTeamScope;
 use App\Team\TeamEloquentModel;
+use App\Ticket\Properties\CustomerId as TicketCustomerId;
+use App\Ticket\TicketEloquentModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
@@ -50,7 +71,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[ObservedBy(AuditObserver::class)]
 #[ScopedBy(CurrentTeamScope::class)]
-final class CustomerEloquentModel extends Model implements Auditable
+final class CustomerEloquentModel extends Model implements Auditable, CascadesOnDelete
 {
     /** @use HasFactory<CustomerFactory> */
     use HasFactory;
@@ -62,6 +83,24 @@ final class CustomerEloquentModel extends Model implements Auditable
     public function auditTeamId(): string
     {
         return $this->team_id;
+    }
+
+    public function cascadesOnDeleteTo(): array
+    {
+        return [
+            TicketEloquentModel::class => TicketCustomerId::getDatabaseTableColumnName(),
+            InvoiceEloquentModel::class => InvoiceCustomerId::getDatabaseTableColumnName(),
+            PaymentEloquentModel::class => PaymentCustomerId::getDatabaseTableColumnName(),
+            ContactEloquentModel::class => CustomerId::getDatabaseTableColumnName(),
+            SecretEloquentModel::class => SecretCustomerId::getDatabaseTableColumnName(),
+            ServiceEloquentModel::class => ServiceCustomerId::getDatabaseTableColumnName(),
+            ContractEloquentModel::class => ContractCustomerId::getDatabaseTableColumnName(),
+            ChargeEloquentModel::class => ChargeCustomerId::getDatabaseTableColumnName(),
+            LocationEloquentModel::class => LocationCustomerId::getDatabaseTableColumnName(),
+            FolderEloquentModel::class => FolderCustomerId::getDatabaseTableColumnName(),
+            AssetEloquentModel::class => AssetCustomerId::getDatabaseTableColumnName(),
+            BankRuleEloquentModel::class => BankRuleCustomerId::getDatabaseTableColumnName(),
+        ];
     }
 
     public function getTable(): string

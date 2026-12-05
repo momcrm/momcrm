@@ -13,8 +13,12 @@ use App\Article\Properties\EditedById;
 use App\Article\Properties\Id;
 use App\Article\Properties\PublishedAt;
 use App\ArticleCategory\ArticleCategoryEloquentModel;
+use App\ArticleLink\ArticleLinkEloquentModel;
+use App\ArticleLink\Properties\ArticleId as ArticleLinkArticleId;
 use App\AuditLog\AuditObserver;
 use App\AuditLog\Contracts\Auditable;
+use App\AuditLog\Contracts\AuditsHiddenChanges;
+use App\AuditLog\Contracts\CascadesOnDelete;
 use App\Choice\HasLabels;
 use App\Choice\LabelTargetEnum;
 use App\Customer\CustomerEloquentModel;
@@ -56,7 +60,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 #[ObservedBy(AuditObserver::class)]
 #[ScopedBy(CurrentTeamScope::class)]
-final class ArticleEloquentModel extends Model implements Auditable
+final class ArticleEloquentModel extends Model implements Auditable, AuditsHiddenChanges, CascadesOnDelete
 {
     /** @use HasFactory<ArticleFactory> */
     use HasFactory;
@@ -82,6 +86,18 @@ final class ArticleEloquentModel extends Model implements Auditable
     public function auditTeamId(): string
     {
         return $this->team_id;
+    }
+
+    public function auditedWithoutValues(): array
+    {
+        return ['body'];
+    }
+
+    public function cascadesOnDeleteTo(): array
+    {
+        return [
+            ArticleLinkEloquentModel::class => ArticleLinkArticleId::getDatabaseTableColumnName(),
+        ];
     }
 
     public function getTable(): string
