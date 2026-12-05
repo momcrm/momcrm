@@ -9,6 +9,7 @@ use App\Asset\AssetEloquentModel;
 use App\Attachment\AttachmentEloquentModel;
 use App\Choice\ChoiceEloquentModel;
 use App\Contact\ContactEloquentModel;
+use App\Contract\ContractEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\Group\GroupEloquentModel;
 use App\Invoice\InvoiceEloquentModel;
@@ -18,9 +19,11 @@ use App\Payment\PaymentEloquentModel;
 use App\PaymentAllocation\PaymentAllocationEloquentModel;
 use App\Project\ProjectEloquentModel;
 use App\Rate\RateEloquentModel;
+use App\Secret\SecretEloquentModel;
 use App\Service\ServiceEloquentModel;
 use App\Ticket\TicketEloquentModel;
 use App\User\UserEloquentModel;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 use function Pest\Laravel\travelTo;
@@ -125,4 +128,28 @@ it('adds a published customer article with a diagram, labels and a category, att
     expect($links->where('linkable_type', 'ticket')->pluck('linkable_id')->sort()->values()->all())->toBe($tickets->sort()->values()->all())
         ->and($links->where('linkable_type', 'asset')->pluck('linkable_id')->all())->toBe([AssetEloquentModel::query()->withoutGlobalScopes()->where('name', 'Office firewall')->sole()->id])
         ->and($links->where('linkable_type', 'service')->pluck('linkable_id')->all())->toBe([ServiceEloquentModel::query()->withoutGlobalScopes()->where('name', 'Microsoft 365 Business Standard')->sole()->id]);
+});
+
+it("keeps the sample customers' logins as encrypted secrets, one tied to its asset, and their agreements", function (): void {
+    Storage::fake('local');
+    travelTo('2026-12-05 09:00:00');
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+
+    SeedSampleData::forTeam(teamId: $user->current_team_id, userId: $user->id);
+
+    $secrets = SecretEloquentModel::query()->withoutGlobalScopes()->orderBy('title')->get();
+    expect($secrets->pluck('title')->all())->toBe(['Cloud backup portal', 'Firewall admin', 'Microsoft 365 admin', 'Reception PC local admin'])
+        ->and($secrets->every(fn (SecretEloquentModel $secret): bool => $secret->team_id === $user->current_team_id))->toBeTrue();
+
+    $firewall = $secrets->firstWhere('title', 'Firewall admin');
+    expect($firewall->asset_id)->toBe(AssetEloquentModel::query()->withoutGlobalScopes()->where('name', 'Office firewall')->sole()->id)
+        ->and($firewall->values)->toContain(['key' => 'username', 'value' => 'admin'])
+        ->and(DB::table('secrets')->where('id', $firewall->id)->value('values'))->not->toContain('sample-only');
+    expect(collect($secrets->firstWhere('title', 'Microsoft 365 admin')->values)->pluck('key')->all())->toBe(['username', 'password', 'totp']);
+
+    $contracts = ContractEloquentModel::query()->withoutGlobalScopes()->orderBy('title')->get();
+    expect($contracts->map(fn (ContractEloquentModel $contract): array => [$contract->title, $contract->type, $contract->status, substr((string) $contract->starts_on, 0, 10), substr((string) $contract->ends_on, 0, 10)])->all())->toBe([
+        ['Managed IT services agreement', 'msa', 'active', '2026-02-01', '2027-01-31'],
+        ['Service level agreement', 'sla', 'active', '2026-08-01', '2028-07-31'],
+    ]);
 });
