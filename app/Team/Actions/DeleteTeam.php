@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Team\Actions;
 
 use App\Attachment\Actions\CreateAttachment;
+use App\Team\BeforeTeamIsDeleted;
 use App\Team\Properties\Id;
 use App\Team\Team;
 use App\Team\TeamEloquentModel;
@@ -23,6 +24,9 @@ use Throwable;
  * back, and no page in the app does this; it is for whoever runs the
  * installation.
  *
+ * What BeforeTeamIsDeleted asks for runs first; if it fails, nothing is
+ * deleted.
+ *
  * Every account keeps a team to work in: a member who was in no other team
  * gets a new, empty personal team, as a new account does. The others fall
  * back to one of their remaining teams the next time they open the app.
@@ -39,6 +43,8 @@ final readonly class DeleteTeam
     public function __invoke(): void
     {
         $teamId = $this->team->getId()->toString();
+
+        resolve(BeforeTeamIsDeleted::class)->run($this->team);
 
         DB::transaction(function () use ($teamId): void {
             $memberIds = TeamUserEloquentModel::query()

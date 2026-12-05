@@ -6,6 +6,7 @@ use App\AuditLog\AuditLogEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\Team\Actions\DeleteTeam;
 use App\Team\Actions\FindTeam;
+use App\Team\BeforeTeamIsDeleted;
 use App\Team\TeamEloquentModel;
 use App\TeamUser\Actions\CreateTeamUser;
 use App\TeamUser\TeamUserEloquentModel;
@@ -61,4 +62,12 @@ it('leaves a member who is in another team with just that team', function (): vo
 
     expect(TeamUserEloquentModel::query()->withoutGlobalScopes()->where('user_id', $member->id)->pluck('team_id')->all())->toBe([$personalTeamId])
         ->and($member->fresh()?->current_team_id)->toBeNull();
+});
+
+it('deletes nothing when what must happen first fails', function (): void {
+    app()->instance(BeforeTeamIsDeleted::class, new BeforeTeamIsDeleted()->using(fn () => throw new RuntimeException('Billing is down')));
+    $team = TeamEloquentModel::factory()->create();
+
+    expect(fn () => DeleteTeam::fromTeam(FindTeam::byId($team->id)))->toThrow(RuntimeException::class, 'Billing is down')
+        ->and(TeamEloquentModel::query()->find($team->id))->not->toBeNull();
 });
