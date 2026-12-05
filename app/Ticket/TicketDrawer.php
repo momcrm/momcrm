@@ -43,6 +43,7 @@ use App\TeamUser\Actions\FindTeamMembers;
 use App\Ticket\Events\TicketChanged;
 use App\Ticket\Properties\Number;
 use App\Ticket\Properties\TeamId;
+use App\TimeEntry\TicketTime;
 use App\User\UserEloquentModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -142,6 +143,7 @@ final class TicketDrawer
                 ->map(fn (TicketEloquentModel $subtask): array => ['id' => $subtask->id, 'number' => $subtask->number, 'title' => $subtask->title, 'status_id' => $subtask->status_id])
                 ->values()
                 ->all(),
+            'time' => TicketTime::forTicket($ticket, $user),
             'is_favorite' => in_array($model->id, FindFavorite::idsForUser($teamId, $userId, FavoritableTypeEnum::Ticket), true),
             'comments' => CommentEloquentModel::query()
                 ->withoutGlobalScopes()

@@ -46,6 +46,7 @@ import {
 } from '@/components/tickets/property-editors';
 import EmailFrame from '@/components/tickets/email-frame';
 import TicketConversation from '@/components/tickets/ticket-conversation';
+import TicketTimeSection from '@/components/tickets/ticket-time';
 import SoftBadge from '@/components/soft-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -575,6 +576,13 @@ export function TicketDetails({
                 {!ticket.parent && (
                     <Subtasks ticket={ticket} onOpen={openTicket} />
                 )}
+
+                <TicketTimeSection
+                    ticketId={ticket.id}
+                    time={ticket.time}
+                    customerName={ticket.customer_name}
+                    estimateMinutes={ticket.estimate_minutes}
+                />
 
                 <section className="space-y-2">
                     <h3 className="text-xs font-medium tracking-wide text-subtle-foreground uppercase">

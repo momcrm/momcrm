@@ -70,7 +70,7 @@ The businesses you work for, with their contacts, locations, assets, services, c
 
 ### Services and billing
 
-Keep a list of rates, each priced in every currency you bill in, and products for one-off sales. A customer's services are billed from those rates each month, prorated when they start partway through, with payment terms and one-off charges. Bill one customer now or run billing for everyone at once.
+Keep a list of rates, each priced in every currency you bill in, and products for one-off sales. A customer's services are billed from those rates each month, prorated when they start partway through, with payment terms, one-off charges and time logged on tickets at an hourly price. Bill one customer now or run billing for everyone at once.
 
 <p>
   <img src=".github/screenshots/services.webp" alt="Services" width="49%">

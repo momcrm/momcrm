@@ -225,6 +225,8 @@ use App\Ticket\Controllers\ShowTicketController;
 use App\Ticket\Controllers\ShowTimelineController;
 use App\Ticket\Controllers\StoreSubtaskController;
 use App\Ticket\Controllers\StoreTicketController;
+use App\TimeEntry\Controllers\DeleteTimeEntryController;
+use App\TimeEntry\Controllers\StoreTimeEntryController;
 use App\Timesheet\Controllers\ApproveTimesheetController;
 use App\Timesheet\Controllers\ExportTimesheetsController;
 use App\Timesheet\Controllers\RejectTimesheetController;
@@ -374,6 +376,8 @@ Route::middleware(StaffOrContact::STAFF_MIDDLEWARE)->group(function () {
     Route::post('tickets/{ticket}/comments', StoreCommentController::class)->whereUuid('ticket')->name('comments.store');
     Route::delete('comments/{comment}', DeleteCommentController::class)->whereUuid('comment')->name('comments.destroy');
     Route::post('tickets/{ticket}/attachments', StoreTicketAttachmentController::class)->whereUuid('ticket')->name('tickets.attachments.store');
+    Route::post('tickets/{ticket}/time', StoreTimeEntryController::class)->whereUuid('ticket')->name('tickets.time.store');
+    Route::delete('time-entries/{timeEntry}', DeleteTimeEntryController::class)->whereUuid('timeEntry')->name('time-entries.destroy');
     Route::post('projects/{project}/attachments', StoreProjectAttachmentController::class)->whereUuid('project')->name('projects.attachments.store');
     Route::get('attachments/{attachment}', ShowAttachmentController::class)->whereUuid('attachment')->name('attachments.show');
     Route::patch('attachments/{attachment}', UpdateAttachmentController::class)->whereUuid('attachment')->name('attachments.update');
