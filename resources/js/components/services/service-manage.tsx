@@ -167,7 +167,7 @@ export function ServiceLifecycleSections({
                     }
                     description={
                         isActive && !isArchived
-                            ? 'For things renewed with a supplier, such as a domain name.'
+                            ? 'For things renewed with a supplier, such as a domain name. When it expires, its expiry date moves on by its billing period and billing carries on.'
                             : 'Turn the service on before it can renew by itself.'
                     }
                 >

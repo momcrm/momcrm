@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Auth\Actions\RefuseSignUp;
 use App\Auth\AuthSession;
 use App\Contact\ContactEloquentModel;
 use App\EmailCode\Notifications\EmailCodeNotification;
@@ -21,6 +22,7 @@ beforeEach(function (): void {
         'services.google.client_secret' => 'secret',
         'services.microsoft.client_id' => 'id',
         'services.microsoft.client_secret' => 'secret',
+        'app.open_signup' => true,
     ]);
     Notification::fake();
 });
@@ -146,4 +148,32 @@ it('emails a code before trusting a Microsoft address for the portal', function 
 
     assertGuest('portal');
     Notification::assertSentOnDemand(EmailCodeNotification::class, fn (EmailCodeNotification $notification): bool => $notification->purpose->value === 'sign_in');
+});
+
+it('turns a new verified Google address away when sign-up is closed', function (): void {
+    config()->set('app.open_signup', false);
+    UserEloquentModel::factory()->withPersonalTeam()->create();
+    fakeProviderUser('google', ['email_verified' => true]);
+
+    get(route('auth.social.callback', 'google'))
+        ->assertRedirectToRoute('login')
+        ->assertSessionHas(AuthSession::SIGN_UP_REFUSED, RefuseSignUp::message())
+        ->assertSessionMissing(AuthSession::VERIFIED_EMAIL)
+        ->assertSessionMissing(AuthSession::PENDING_SOCIAL)
+        ->assertSessionMissing(AuthSession::SUGGESTED_NAME);
+
+    assertGuest();
+    expect(UserEloquentModel::query()->where('email', 'sam@acme.test')->exists())->toBeFalse()
+        ->and(SocialAccountEloquentModel::query()->exists())->toBeFalse();
+});
+
+it('signs a contact in to the portal with a verified Google address when sign-up is closed', function (): void {
+    config()->set('app.open_signup', false);
+    UserEloquentModel::factory()->withPersonalTeam()->create();
+    $contact = ContactEloquentModel::factory()->withPortalAccess()->create(['email' => 'sam@acme.test']);
+    fakeProviderUser('google', ['email_verified' => true]);
+
+    get(route('auth.social.callback', 'google'))->assertRedirect(route('home'));
+
+    assertAuthenticatedAs($contact, 'portal');
 });

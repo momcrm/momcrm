@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Auth\Actions;
 
 use App\Auth\AuthSession;
+use App\Auth\SignUp;
 use App\Portal\Actions\FindPortalContacts;
 use App\Portal\Actions\LogInContact;
 use App\SocialAccount\Actions\LinkSocialAccount;
@@ -17,7 +18,8 @@ use Illuminate\Http\Request;
 /**
  * Where someone goes once they have proven their email with a code, Google or
  * Microsoft. Staff go to their workspace and a customer's contact to the
- * portal; someone who is both chooses. A new address goes on to sign-up.
+ * portal; someone who is both chooses. A new address goes on to sign-up, or
+ * is turned away when this MomCRM is invite-only and it has no invitation.
  */
 final class SignInProvenEmail
 {
@@ -28,6 +30,10 @@ final class SignInProvenEmail
         $isContact = FindPortalContacts::existForEmail($email);
 
         if ($user === null && ! $isContact) {
+            if (! SignUp::allowsEmail($email)) {
+                return RefuseSignUp::andRedirect($request);
+            }
+
             $request->session()->put(AuthSession::VERIFIED_EMAIL, $email);
 
             return to_route('signup.profile');

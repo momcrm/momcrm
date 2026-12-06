@@ -662,7 +662,7 @@ function Overview({
                         </Detail>
                         <Detail label="Visibility">
                             {project.visibility === 'restricted'
-                                ? 'Members only'
+                                ? 'Members, owners and admins'
                                 : 'Everyone in the team'}
                         </Detail>
                         <Detail label="Project">#{project.number}</Detail>

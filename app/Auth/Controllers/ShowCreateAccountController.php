@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Auth\Controllers;
 
+use App\Auth\Actions\RefuseSignUp;
 use App\Auth\AuthSession;
+use App\Auth\SignUp;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
@@ -19,6 +21,10 @@ final class ShowCreateAccountController
 
         if (! is_string($email)) {
             return to_route('signup');
+        }
+
+        if (! SignUp::allowsEmail($email)) {
+            return RefuseSignUp::andRedirect($request);
         }
 
         return Inertia::render('auth/create-account', [

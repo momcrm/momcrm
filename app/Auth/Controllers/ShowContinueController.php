@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Auth\Controllers;
 
+use App\Auth\AuthSession;
 use App\SocialAccount\SocialProviderEnum;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -31,6 +32,7 @@ final class ShowContinueController
             'mode' => $mode,
             'email' => $request->string('email')->toString() ?: null,
             'status' => $request->session()->get('status'),
+            'signUpRefused' => $request->session()->get(AuthSession::SIGN_UP_REFUSED),
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
             'socialProviders' => SocialProviderEnum::configured(),
         ]);

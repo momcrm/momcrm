@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Choice\Actions\FindChoice;
 use App\Choice\ChoiceEloquentModel;
+use App\Choice\ChoiceListEnum;
+use App\Customer\CustomerEloquentModel;
 use App\Ticket\TicketEloquentModel;
 use App\User\UserEloquentModel;
 
@@ -88,6 +91,25 @@ it('archives any label, keeping it on its tickets, and never moves them', functi
         ->assertSessionHasNoErrors();
 
     expect($ticket->labels()->pluck('choices.id')->all())->toBe([$bug->id]);
+});
+
+it('archives a company type, keeping it on its companies, and never moves them', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $residential = FindChoice::byNameForTeam($teamId, ChoiceListEnum::CustomerType, 'Residential')->getId()->toString();
+    $business = FindChoice::byNameForTeam($teamId, ChoiceListEnum::CustomerType, 'Business')->getId()->toString();
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $teamId, 'type_id' => $residential]);
+
+    actingAs($owner)
+        ->post(route('choices.archive', $residential), ['replacement_id' => $business])
+        ->assertSessionHasErrors('replacement_id');
+
+    actingAs($owner)
+        ->post(route('choices.archive', $residential))
+        ->assertSessionHasNoErrors();
+
+    expect(ChoiceEloquentModel::query()->withoutGlobalScopes()->find($residential)->archived_at)->not->toBeNull()
+        ->and($customer->fresh()->type_id)->toBe($residential);
 });
 
 it('records in the audit log each ticket moved to the replacement', function (): void {

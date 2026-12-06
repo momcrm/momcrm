@@ -67,6 +67,14 @@ it('runs the clock-out reminder without errors', function (): void {
     artisan('attendance:remind')->expectsOutputToContain('Nobody to remind.')->assertSuccessful();
 });
 
+it('deals with expired services daily, after the monthly invoice run', function (): void {
+    $expire = collect(app(Schedule::class)->events())
+        ->first(fn (Event $event): bool => str_contains((string) $event->command, 'services:expire'));
+
+    expect($expire)->not->toBeNull()
+        ->and($expire->expression)->toBe('0 1 * * *');
+});
+
 it('checks for a newer MomCRM release once a day, unless turned off', function (): void {
     $check = collect(app(Schedule::class)->events())
         ->first(fn (Event $event): bool => str_contains((string) $event->command, 'momcrm:check-for-updates'));

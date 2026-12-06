@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Actions;
 
 use App\Charge\Actions\FindCharge;
+use App\Contact\ContactRecipients;
 use App\Customer\Actions\FindCustomer;
 use App\Customer\CustomerBillingTypeEnum;
 use App\Customer\CustomerStatusEnum;
@@ -13,6 +14,7 @@ use App\Customer\Properties\Status as CustomerStatus;
 use App\Invoice\Actions\DraftCustomerInvoice;
 use App\Invoice\Billing\CustomerBillingLines;
 use App\Invoice\Invoice;
+use App\Invoice\Jobs\EmailInvoiceJob;
 use App\Service\Properties\ArchivedAt;
 use App\Service\Properties\BillingStartsOn;
 use App\Service\Properties\CustomerId;
@@ -29,13 +31,21 @@ use App\Team\Scopes\CurrentTeamScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
- * Drafts the month's invoices, as Amphora's monthly invoice run does: one
- * draft per billable customer (active, billed automatically or by hand) with
- * what they are due by the day of the run (CustomerBillingLines). Running it
- * again makes nothing new, since what is on an invoice that wasn't voided
- * counts as billed. Each draft is due by its customer's payment terms.
+ * Makes the month's invoices, as Amphora's monthly invoice run does: one per
+ * billable customer (active, billed automatically or by hand) with what they
+ * are due by the day of the run (CustomerBillingLines), due by the customer's
+ * payment terms. Running it again makes nothing new, since what is on an
+ * invoice that wasn't voided counts as billed.
+ *
+ * A customer billed by hand gets a draft, for someone to check and send. One
+ * billed automatically has theirs emailed, as the invoice Email dialog would
+ * by default (ContactRecipients::invoiceEmails), once it is saved: a queued
+ * job marks it sent and emails it, so one that fails to send doesn't stop the
+ * others. When they have nobody with an email address to send to, theirs is
+ * left as a draft and named in the result.
  */
 final readonly class RunServiceInvoices
 {
@@ -45,14 +55,14 @@ final readonly class RunServiceInvoices
     ) {}
 
     /**
-     * @return int How many invoices were drafted.
+     * @return array{drafted: int, sent: int, unsent: list<string>} how many invoices were left as drafts, how many were handed over to be emailed, and the names of customers billed automatically whose invoice was left as a draft for having nobody to send it to
      */
-    public function __invoke(): int
+    public function __invoke(): array
     {
         $lines = CustomerBillingLines::forCustomers($this->billableCustomerIds(), $this->day);
         $customers = FindCustomer::byIdsForTeams(array_map(strval(...), array_keys($lines)));
         $teams = [];
-        $drafted = 0;
+        $result = ['drafted' => 0, 'sent' => 0, 'unsent' => []];
 
         foreach ($lines as $customerId => $customerLines) {
             $customer = $customers[$customerId] ?? null;
@@ -70,28 +80,57 @@ final readonly class RunServiceInvoices
                 continue;
             }
 
-            DB::transaction(fn (): Invoice => DraftCustomerInvoice::from($customer, $team, $customerLines, $this->day));
+            $invoice = DB::transaction(fn (): Invoice => DraftCustomerInvoice::from($customer, $team, $customerLines, $this->day));
 
-            $drafted++;
+            if ($customer->getBillingType()->toEnum() !== CustomerBillingTypeEnum::Automatic) {
+                $result['drafted']++;
+
+                continue;
+            }
+
+            $emails = ContactRecipients::invoiceEmails($customer->getId()->toString(), $teamId);
+
+            if ($emails === []) {
+                $result['drafted']++;
+                $result['unsent'][] = $customer->getName()->toString();
+
+                continue;
+            }
+
+            try {
+                EmailInvoiceJob::dispatch($invoice->getId()->toString(), $teamId, $emails)->afterCommit();
+                $result['sent']++;
+            } catch (Throwable $exception) {
+                report($exception);
+                $result['drafted']++;
+            }
         }
 
-        return $drafted;
+        return $result;
     }
 
     /**
-     * Drafts invoices for every team, or one team when given.
+     * Makes invoices for every team, or one team when given.
+     *
+     * @return array{drafted: int, sent: int, unsent: list<string>}
      */
-    public static function on(CarbonImmutable $day, ?string $teamId = null): int
+    public static function on(CarbonImmutable $day, ?string $teamId = null): array
     {
         return new self($day->startOfDay(), $teamId)->handle();
     }
 
-    public function handle(): int
+    /**
+     * @return array{drafted: int, sent: int, unsent: list<string>}
+     */
+    public function handle(): array
     {
         return $this->__invoke();
     }
 
-    public function execute(): int
+    /**
+     * @return array{drafted: int, sent: int, unsent: list<string>}
+     */
+    public function execute(): array
     {
         return $this->__invoke();
     }

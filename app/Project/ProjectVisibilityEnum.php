@@ -9,7 +9,7 @@ use App\Shared\Traits\EnumOptions;
 
 /**
  * Open projects are visible to the whole team; restricted ones only to their
- * members.
+ * members and the team's owners and admins.
  */
 enum ProjectVisibilityEnum: string
 {
@@ -23,7 +23,7 @@ enum ProjectVisibilityEnum: string
     {
         return match ($this) {
             self::Open => 'Everyone in the team',
-            self::Restricted => 'Members only',
+            self::Restricted => 'Members, owners and admins',
         };
     }
 }

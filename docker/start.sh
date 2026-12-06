@@ -46,8 +46,10 @@ case "${1:-web}" in
     web)
         wait_for_database
         # Safe on every start: it updates the database, and creates the first
-        # account only while there is no platform admin.
-        php artisan momcrm:install --no-interaction --skip-assets \
+        # account only while there is no platform admin. It writes no .env:
+        # one made here would be lost with the container, and the worker and
+        # the scheduler, in containers of their own, would never see it.
+        php artisan momcrm:install --no-interaction --skip-assets --without-env-file \
             --email="$ADMIN_EMAIL" \
             --first-name="${ADMIN_FIRST_NAME:-Admin}" \
             --last-name="${ADMIN_LAST_NAME:-User}" \

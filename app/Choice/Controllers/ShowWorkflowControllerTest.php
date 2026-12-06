@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Choice\Actions\FindChoice;
 use App\Choice\ChoiceListEnum;
+use App\Customer\CustomerEloquentModel;
 use App\Ticket\TicketEloquentModel;
 use App\User\UserEloquentModel;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -14,6 +15,7 @@ it("shows the owner the team's lists with how many tickets use each choice", fun
     $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
     [$ticket] = TicketEloquentModel::factory()->count(2)->create(['team_id' => $owner->current_team_id])->all();
     $ticket->labels()->attach(FindChoice::byNameForTeam($owner->current_team_id, ChoiceListEnum::Label, 'Hardware')->getId()->toString());
+    CustomerEloquentModel::factory()->create(['team_id' => $owner->current_team_id, 'type_id' => FindChoice::byNameForTeam($owner->current_team_id, ChoiceListEnum::CustomerType, 'Residential')->getId()->toString()]);
 
     actingAs($owner)
         ->get(route('workflow.edit'))
@@ -37,7 +39,15 @@ it("shows the owner the team's lists with how many tickets use each choice", fun
             ->where('lists.3.is_optional', true)
             ->where('lists.3.choices.0.name', 'Hardware')
             ->where('lists.3.choices.0.usage', 1)
-            ->where('lists.3.choices.1.usage', 0),
+            ->where('lists.3.choices.1.usage', 0)
+            ->where('lists.4.value', 'customer_type')
+            ->where('lists.4.label', 'Company types')
+            ->where('lists.4.is_optional', true)
+            ->where('lists.4.choices.0.name', 'Business')
+            ->where('lists.4.choices.0.usage', 0)
+            ->where('lists.4.choices.1.usage', 1)
+            ->where('lists.5.value', 'contact_role')
+            ->where('lists.6.value', 'leave_type'),
         );
 });
 
@@ -49,6 +59,7 @@ it('opens the list named in the query, ignoring an unknown one', function (strin
         ->assertInertia(fn (Assert $page) => $page->where('current', $current));
 })->with([
     'a list' => ['ticket_type', 'ticket_type'],
+    'company types' => ['customer_type', 'customer_type'],
     'an unknown list' => ['nope', null],
 ]);
 

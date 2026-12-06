@@ -17,6 +17,10 @@ use Carbon\CarbonImmutable;
  * way through a month pays for the days left in it, when its rate prorates,
  * and then for whole months: one starting on 19 November, billed monthly,
  * pays for 19–30 November, then December, and so on.
+ *
+ * A service that doesn't renew by itself is billed for no period starting
+ * after its expiry date; the period its expiry date falls in is billed in
+ * full (Service::isBilledForPeriodStartingOn).
  */
 final readonly class ServiceBillingPeriod
 {
@@ -45,7 +49,8 @@ final readonly class ServiceBillingPeriod
 
     /**
      * Every period of a service that starts on or before a day, oldest first,
-     * so a service never billed since it started catches up. At most $limit.
+     * so a service never billed since it started catches up, stopping at its
+     * expiry date when it doesn't renew by itself. At most $limit.
      *
      * @return list<self>
      */
@@ -54,12 +59,33 @@ final readonly class ServiceBillingPeriod
         $periods = [];
         $period = self::next($service, $rate, $price, $billedThrough);
 
-        while ($period->startsOn->lte($day) && count($periods) < $limit) {
+        while ($period->startsOn->lte($day) && $service->isBilledForPeriodStartingOn($period->startsOn) && count($periods) < $limit) {
             $periods[] = $period;
             $period = self::next($service, $rate, $price, $period->endsOn);
         }
 
         return $periods;
+    }
+
+    /**
+     * The expiry date of a service that renews by itself, moved forward by its
+     * billing period as many times as it takes to no longer have passed by the
+     * day: a yearly service that expired on 10 March 2026 expires on 10 March
+     * 2027 from 11 March 2026. Unchanged when it hasn't passed. Each date is
+     * counted from the original one, so one on the 31st stays at the end of
+     * shorter months without drifting.
+     */
+    public static function renewedExpiry(Service $service, ?Rate $rate, CarbonImmutable $day): CarbonImmutable
+    {
+        $expiresOn = $service->getEndsOn()->toCarbon()->startOfDay();
+        $months = $service->billingPeriodInMonthsOn($rate);
+        $renewedOn = $expiresOn;
+
+        for ($periods = 1; $renewedOn->lt($day->startOfDay()); $periods++) {
+            $renewedOn = $expiresOn->addMonthsNoOverflow($months * $periods);
+        }
+
+        return $renewedOn;
     }
 
     private static function startingOn(CarbonImmutable $startsOn, int $months, Rate $rate, RatePrice $price): self

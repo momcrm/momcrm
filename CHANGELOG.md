@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Company types can be added, renamed, archived and deleted in Settings → Workflow, where a company's "Edit types" link now opens them. Before, the list was nowhere to be changed.
+- `services:expire` runs every day at 01:00. A service that renews by itself has its expiry date moved on by its billing period each time the date passes. One that doesn't is turned off once its expiry date has passed and every period up to it has been billed, or straight away when nothing would bill it (no rate, or its company is inactive or Excluded), recorded as turned off like any other.
+
+### Changed
+
+- Sign-up is invite-only unless `MOMCRM_OPEN_SIGNUP=true`. Without it, an account can only be made by someone with a pending invitation, for the first account of an install, or by `momcrm:install`; anyone else, by the sign-up page, an emailed code or Google or Microsoft, is told the install is invite-only and no account or team is made. Company contacts sign in to the portal as before. **To keep letting anyone sign up, set `MOMCRM_OPEN_SIGNUP=true` before updating.**
+- Owners and admins see every project, members-only ones included, with their tickets, milestones and activity. Other people still see a members-only project only as its members, or a ticket in it they are assigned. Its option is now called "Members, owners and admins".
+- The monthly invoice run (`services:invoice`) emails the invoices of companies billed Automatic, as their billing type said it would, to the contacts who get invoices (or else the primary contact). Without an address to send to, the invoice stays a draft and the run names the company. Manual companies' invoices stay drafts. The run says how many invoices it drafted and sent.
+- A service that doesn't renew by itself isn't billed for periods that start after its expiry date. The period it expires in is billed in full.
+- The Docker image's start command runs `momcrm:install --without-env-file`: settings come from the environment only and no `.env` is written in the container, where it was lost with the container and never seen by the worker or the scheduler. The app key must be in the environment (`APP_KEY`), as `docker-compose.yaml` sets it; the installer stops and says so when it isn't.
+
+### Fixed
+
+- In a container, Settings → Environment could change the throwaway `.env` the installer had written, instead of the variables kept by the host.
+- The Update dialog's steps for Docker Compose pass `--env-file docker.env`, and its steps for a git checkout build the front end and restart the queue workers, as an update from the app does.
+
 ## [0.7.0] - 2026-12-06
 
 ### Added

@@ -33,7 +33,8 @@ it('returns the most recent tickets when there is no search term', function (): 
 });
 
 it('finds tickets, projects, customers, contacts and invoices matching the term', function (): void {
-    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $user = UserEloquentModel::factory()->inTeam($owner->current_team_id)->create();
     $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'name' => 'Harbour Dental']);
     TicketEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'customer_id' => $customer->id, 'title' => 'Harbour printer jammed']);
     ContactEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'customer_id' => $customer->id, 'first_name' => 'Harbour', 'last_name' => 'Admin']);

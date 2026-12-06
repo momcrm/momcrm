@@ -167,7 +167,7 @@ export default function ServiceSettings({
                     <SettingsRow
                         label="Expires"
                         htmlFor="ends_on"
-                        description="Optional, such as a domain's expiry date."
+                        description="Optional, such as a domain's expiry date. Unless it renews by itself, it is turned off after this day and isn't billed for periods starting later."
                         error={form.errors.ends_on}
                     >
                         <Input

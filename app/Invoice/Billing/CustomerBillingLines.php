@@ -27,7 +27,9 @@ use Carbon\CarbonImmutable;
  * out: each period of each active service on a rate that has started by then
  * and isn't on an invoice yet (ServiceBillingPeriod), in the customer's
  * currency, then each one-off charge made by then that isn't on one either.
- * A service whose rate has no price in the customer's currency is left out.
+ * A service whose rate has no price in the customer's currency is left out,
+ * and one that doesn't renew by itself isn't billed for periods starting
+ * after its expiry date, even before ExpireServices turns it off.
  */
 final class CustomerBillingLines
 {

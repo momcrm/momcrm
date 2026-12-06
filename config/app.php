@@ -152,4 +152,19 @@ return [
 
     'railway_service_id' => env('RAILWAY_SERVICE_ID'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Sign-up
+    |--------------------------------------------------------------------------
+    |
+    | Out of the box MomCRM is invite-only: an account can only be made for an
+    | address with a pending team invitation, or for the very first account on
+    | an install with no users yet. Set MOMCRM_OPEN_SIGNUP=true to let anyone
+    | who can reach the sign-up page make an account and a team of their own.
+    | Customers' contacts sign in to the portal either way.
+    |
+    */
+
+    'open_signup' => (bool) env('MOMCRM_OPEN_SIGNUP', false),
+
 ];

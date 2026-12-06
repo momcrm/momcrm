@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Activity\Actions\RecordActivity;
 use App\Activity\ActivityTypeEnum;
 use App\Project\ProjectEloquentModel;
+use App\TeamUser\TeamRoleEnum;
 use App\TeamUser\TeamUserEloquentModel;
 use App\Ticket\TicketEloquentModel;
 use App\User\UserEloquentModel;
@@ -86,6 +87,20 @@ it('shows the tickets to project members and to the assignee', function (): void
         ->get(route('tickets.mine'))
         ->assertInertia(fn (Assert $page) => $page->where('tickets.data.0.title', 'Secret ticket'));
 });
+
+it('shows tickets in members-only projects to the team’s owners and admins who are not members', function (TeamRoleEnum $role): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $viewer = $role === TeamRoleEnum::Owner ? $owner : UserEloquentModel::factory()->inTeam($teamId, $role)->create();
+    $project = ProjectEloquentModel::factory()->create(['team_id' => $teamId, 'visibility' => 'restricted']);
+    $project->members()->attach(UserEloquentModel::factory()->inTeam($teamId)->create()->id);
+    $secret = TicketEloquentModel::factory()->create(['team_id' => $teamId, 'project_id' => $project->id, 'title' => 'Secret ticket']);
+
+    actingAs($viewer)
+        ->get(route('tickets.index', ['status' => 'all']))
+        ->assertInertia(fn (Assert $page) => $page->where('tickets.data', fn ($tickets): bool => collect($tickets)->pluck('title')->all() === ['Secret ticket']));
+    actingAs($viewer)->get(route('tickets.show', $secret->id))->assertOk();
+})->with([TeamRoleEnum::Owner, TeamRoleEnum::Admin]);
 
 it('leaves activity about hidden projects and their tickets out of the feeds', function (): void {
     ['outsider' => $outsider, 'member' => $member, 'project' => $project, 'secret' => $secret, 'open' => $open] = restrictedProjectSetup();

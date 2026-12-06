@@ -12,6 +12,8 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            /** Whether a guest may make an account without an invitation. */
+            canSignUp?: boolean;
             sidebarOpen: boolean;
             hasSampleData?: boolean;
             /** What to do about the current team being suspended, if anything. */

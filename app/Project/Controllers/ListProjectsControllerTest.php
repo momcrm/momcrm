@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Choice\ChoiceEloquentModel;
 use App\Project\ProjectEloquentModel;
+use App\TeamUser\TeamRoleEnum;
 use App\Ticket\TicketEloquentModel;
 use App\User\UserEloquentModel;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -33,7 +34,8 @@ it('lists the team’s live projects with their progress', function (): void {
 });
 
 it('hides restricted projects from people who are not members', function (): void {
-    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $user = UserEloquentModel::factory()->inTeam($owner->current_team_id)->create();
     $hidden = ProjectEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'visibility' => 'restricted', 'name' => 'Hidden']);
     $mine = ProjectEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'visibility' => 'restricted', 'name' => 'Mine']);
     $mine->members()->attach($user->id);
@@ -44,6 +46,18 @@ it('hides restricted projects from people who are not members', function (): voi
 
     actingAs($user)->get(route('projects.show', $hidden->id))->assertNotFound();
 });
+
+it('shows restricted projects to the team’s owners and admins who are not members', function (TeamRoleEnum $role): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $user = $role === TeamRoleEnum::Owner ? $owner : UserEloquentModel::factory()->inTeam($owner->current_team_id, $role)->create();
+    $restricted = ProjectEloquentModel::factory()->create(['team_id' => $owner->current_team_id, 'visibility' => 'restricted', 'name' => 'Restricted']);
+
+    actingAs($user)
+        ->get(route('projects.index'))
+        ->assertInertia(fn (Assert $page) => $page->has('projects', 1)->where('projects.0.name', 'Restricted'));
+
+    actingAs($user)->get(route('projects.show', $restricted->id))->assertOk();
+})->with([TeamRoleEnum::Owner, TeamRoleEnum::Admin]);
 
 it('searches, filters by status and sorts', function (): void {
     $user = UserEloquentModel::factory()->withPersonalTeam()->create();

@@ -211,7 +211,7 @@ export default function ServiceForm({
                             <FormField
                                 id="ends_on"
                                 label="Expires"
-                                hint="Optional, such as a domain's expiry date."
+                                hint="Optional, such as a domain's expiry date. Unless it renews by itself, it is turned off after this day and isn't billed for periods starting later."
                                 error={errors.ends_on}
                             >
                                 <Input
@@ -292,7 +292,9 @@ export default function ServiceForm({
                                     </Label>
                                     <p className="text-xs text-muted-foreground">
                                         For things that renew with a supplier,
-                                        such as a domain name.
+                                        such as a domain name. When it expires,
+                                        its expiry date moves on by its billing
+                                        period and billing carries on.
                                     </p>
                                 </div>
                             </div>

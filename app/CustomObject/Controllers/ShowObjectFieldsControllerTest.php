@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Article\ArticleClassificationEnum;
+use App\Article\ArticleEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldRelationEnum;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomObject\CustomObjectEloquentModel;
-use App\Project\ProjectEloquentModel;
 use App\Record\RecordEloquentModel;
 use App\TeamUser\TeamRoleEnum;
 use App\User\UserEloquentModel;
@@ -173,14 +174,13 @@ it('loads what the preview of a new link shows after the page: every object a li
 it('previews a new link with no record the person may not see', function (): void {
     $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
     $admin = UserEloquentModel::factory()->inTeam($owner->current_team_id, TeamRoleEnum::Admin)->create();
-    ProjectEloquentModel::factory()->create(['team_id' => $owner->current_team_id, 'name' => 'Takeover', 'visibility' => 'restricted']);
+    ArticleEloquentModel::factory()->classified(ArticleClassificationEnum::StrictlyConfidential)->create(['team_id' => $owner->current_team_id, 'title' => 'Takeover']);
 
     actingAs($admin)
         ->get(route('custom-objects.fields', 'ticket'))
         ->assertInertia(fn (Assert $page) => $page
             ->loadDeferredProps(fn (Assert $reload) => $reload
-                ->where('linkPreview.objects.3.key', 'project')
-                ->where('linkPreview.objects.3.sample', null),
+                ->where('linkPreview.objects', fn (mixed $objects): bool => collect($objects)->firstWhere('key', 'article')['sample'] === null),
             ),
         );
 });

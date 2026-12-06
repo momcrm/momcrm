@@ -6,6 +6,7 @@ use App\Asset\AssetEloquentModel;
 use App\Choice\Actions\FindChoice;
 use App\Choice\ChoiceEloquentModel;
 use App\Choice\ChoiceListEnum;
+use App\Customer\CustomerEloquentModel;
 use App\Project\ProjectEloquentModel;
 use App\Ticket\TicketEloquentModel;
 use App\User\UserEloquentModel;
@@ -86,6 +87,19 @@ it('deletes a ticket type straight away, clearing it from its tickets', function
 
     expect(ChoiceEloquentModel::query()->withoutGlobalScopes()->find($type->getId()->toString()))->toBeNull()
         ->and($ticket->fresh()->type_id)->toBeNull();
+});
+
+it('deletes a company type straight away, clearing it from its companies', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $type = FindChoice::byNameForTeam($owner->current_team_id, ChoiceListEnum::CustomerType, 'Residential');
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $owner->current_team_id, 'type_id' => $type->getId()->toString()]);
+
+    actingAs($owner)
+        ->delete(route('choices.destroy', $type->getId()->toString()))
+        ->assertSessionHasNoErrors();
+
+    expect(ChoiceEloquentModel::query()->withoutGlobalScopes()->find($type->getId()->toString()))->toBeNull()
+        ->and($customer->fresh()->type_id)->toBeNull();
 });
 
 it('takes a deleted label off projects and assets too', function (): void {

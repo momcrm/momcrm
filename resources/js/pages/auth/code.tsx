@@ -1,4 +1,4 @@
-import { Form, Head, Link, router } from '@inertiajs/react';
+import { Form, Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import CodeInput, { CODE_LENGTH } from '@/components/auth/code-input';
 import InputError from '@/components/input-error';
@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import SendEmailCodeController from '@/actions/App/Auth/Controllers/SendEmailCodeController';
 import VerifyEmailCodeController from '@/actions/App/Auth/Controllers/VerifyEmailCodeController';
-import { signup } from '@/routes';
+import { login, signup } from '@/routes';
 import { store as logInWithPassword } from '@/routes/login';
 import { request as forgotPassword } from '@/routes/password';
 
@@ -23,6 +23,7 @@ type Props = {
  * "Check your email": the 6-digit code, or a password for people who set one.
  */
 export default function Code({ email, minutesValid, canResetPassword }: Props) {
+    const { canSignUp = false } = usePage().props;
     const [code, setCode] = useState('');
     const [usePassword, setUsePassword] = useState(false);
 
@@ -151,7 +152,7 @@ export default function Code({ email, minutesValid, canResetPassword }: Props) {
                         : 'Use a password instead'}
                 </button>
                 <Link
-                    href={signup()}
+                    href={canSignUp ? signup() : login()}
                     className="text-muted-foreground underline-offset-4 hover:underline"
                 >
                     Use a different email
