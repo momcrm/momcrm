@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-06
+
 ### Added
 
 - SLA timers. Settings → SLAs holds the team's policies: a first-response and a resolution target for each ticket priority, typed as "30m", "4h" or "1h 30m", counted around the clock or only in a work schedule's hours, in the policy's time zone, skipping holidays. One policy is the default; a company can be put on a policy of its own. A ticket with a company is timed from when it is raised, and again from then when its priority or company changes. Its first response is a member's first reply to the client; internal notes don't count. Tickets show a clock that turns amber in the last hour and red once missed, the drawer says whether each target was met, and the ticket views filter by SLA breached or due within an hour. The assignee, or the people who should pick up an unassigned ticket, is warned half an hour before a deadline, by `tickets:warn-sla`, which runs every five minutes. Subtasks aren't timed. SLAs aren't shown in the client portal.
@@ -20,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The audit trail says which contact made a change in the company portal, and names both people when a staff member was viewing the portal as a contact. A contact signing in to or out of the portal is listed in the team's activity.
 - Activity now lists: environment variables added, changed, removed or revealed, and the environment applied (the variable's name, never its value); an update of MomCRM started, and from which version to which; a bank statement imported, with its files and how many lines came in; a statement or payment receipt emailed, and to whom; a wrong sign-in password, two-factor code or emailed code, and an emailed code that ran out of tries, on the account it was for.
 - The audit trail records connecting and disconnecting the Railway or Coolify token used for updates.
+- Packages can hold back deleting a team: a `BeforeTeamIsDeleted` hook runs before any team is deleted for good, also for each team owned by someone deleting their account, and if it throws nothing is deleted and the person stays signed in.
 
 ### Fixed
 
@@ -27,6 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Deleting a company, ticket, invoice, project, custom object, bank account or connector records each record that goes with it (a company's tickets, contacts, invoices and so on), not only the one deleted.
 - A change to an article's body alone, or to a connector's credentials, is recorded as changed, without what it held.
 - Settings → Objects → Companies lists the built-in Tax ID field, not an ABN field companies no longer have.
+- Deleting your own account removes the files uploaded by the teams you owned, as deleting a team does. Before, they stayed in storage.
 
 ## [0.6.0] - 2026-12-04
 
@@ -128,7 +132,8 @@ The first release of MomCRM, an open-source CRM for service businesses built wit
 - **Installing and running.** `php artisan momcrm:install` sets up `.env`, the database and the first account, with or without questions. Deploy with the Railway template, on Coolify or with Docker Compose. Platform admins edit the `.env` from Settings. `TRUSTED_PROXIES` for running behind a proxy, uploads on any filesystem disk such as S3, structured JSON logs with a request id, and audit and activity retention pruned daily.
 - **Extending.** Packages can add pages to the Settings menu, suspend teams (a suspended team is read-only and scheduled work skips it) and link the suspended banner to what to do about it.
 
-[Unreleased]: https://github.com/momcrm/momcrm/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/momcrm/momcrm/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/momcrm/momcrm/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/momcrm/momcrm/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/momcrm/momcrm/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/momcrm/momcrm/compare/v0.3.0...v0.4.0
