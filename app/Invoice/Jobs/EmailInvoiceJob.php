@@ -10,8 +10,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
 /**
- * Emails one invoice from a bulk send, off the request, so sending many
- * doesn't wait on each PDF. Not retried, so nobody gets it twice.
+ * Emails one invoice from a bulk send or the monthly run (RunServiceInvoices),
+ * off the request, so sending many doesn't wait on each PDF. Not retried, so
+ * nobody gets it twice.
  */
 final class EmailInvoiceJob implements ShouldQueue
 {

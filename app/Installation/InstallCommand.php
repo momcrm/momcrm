@@ -43,6 +43,13 @@ use function Laravel\Prompts\warning;
  * settings that changed are written, and no second account is made once a
  * platform admin exists. Without a terminal (`--no-interaction`) it keeps the
  * current settings and takes the first account from the options.
+ *
+ * In a container the host hands MomCRM its settings, and a `.env` written
+ * inside it would be lost with the container and seen by none of the others
+ * (the worker and the scheduler run in their own). There it runs with
+ * `--without-env-file`: every setting comes from the environment, no `.env`
+ * is created or written, and an app key has to be given, since one made here
+ * would not outlive the container.
  */
 final class InstallCommand extends Command
 {
@@ -67,7 +74,8 @@ final class InstallCommand extends Command
         {--first-name= : First name of the first account}
         {--last-name= : Last name of the first account}
         {--password= : Password of the first account}
-        {--skip-assets : Leave the front-end assets as they are}';
+        {--skip-assets : Leave the front-end assets as they are}
+        {--without-env-file : Take every setting from the environment and write no .env, as in a container}';
 
     /**
      * @var string
@@ -146,9 +154,22 @@ final class InstallCommand extends Command
 
     /**
      * Makes sure there is a `.env` to write to and that it has an app key.
+     * Without one, the environment has to give the app key itself.
      */
     private function prepareEnvironmentFile(): bool
     {
+        if ($this->withoutEnvironmentFile()) {
+            $key = Config::get('app.key');
+
+            if (! is_string($key) || $key === '') {
+                error(__('Set APP_KEY in the environment. Without a .env, a key made here would be lost when the container is replaced, and with it every session and every secret kept in MomCRM.'));
+
+                return false;
+            }
+
+            return true;
+        }
+
         $path = $this->environment->path;
 
         if (! is_file($path)) {
@@ -574,6 +595,10 @@ final class InstallCommand extends Command
 
     private function explainNextSteps(): void
     {
+        if (! Config::boolean('app.open_signup')) {
+            note(__('Only people you invite can make an account. Invite them from Settings → Team, or set MOMCRM_OPEN_SIGNUP=true to let anyone sign up.'));
+        }
+
         if ($this->laravel->isProduction()) {
             note(implode(PHP_EOL, [
                 __('Keep a queue worker running, and run the scheduler every minute from cron:'),
@@ -595,11 +620,20 @@ final class InstallCommand extends Command
      */
     private function save(array $settings): void
     {
+        if ($this->withoutEnvironmentFile()) {
+            return;
+        }
+
         foreach ($settings as $key => $value) {
             if ($this->environment->get($key) !== $value) {
                 $this->environment->set($key, $value);
             }
         }
+    }
+
+    private function withoutEnvironmentFile(): bool
+    {
+        return (bool) $this->option('without-env-file');
     }
 
     /**

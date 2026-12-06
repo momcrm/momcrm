@@ -35,7 +35,8 @@ import type {
 } from '@/types';
 
 const billingDescriptions: Record<CustomerBillingType, string> = {
-    automatic: 'For companies whose invoices go out without review.',
+    automatic:
+        'For companies whose invoices are emailed without review, to the contacts who get invoices.',
     manual: 'For companies whose invoices someone checks first.',
     excluded: "For companies you don't bill.",
 };
@@ -215,7 +216,11 @@ export default function CustomerSettings({
                                     <>
                                         {' '}
                                         <Link
-                                            href={editWorkflow()}
+                                            href={editWorkflow({
+                                                query: {
+                                                    list: 'customer_type',
+                                                },
+                                            })}
                                             className="underline underline-offset-2 hover:text-foreground"
                                         >
                                             Edit types

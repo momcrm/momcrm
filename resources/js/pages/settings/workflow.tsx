@@ -92,7 +92,7 @@ const saveOptions = {
 };
 
 /**
- * The team's own ticket lists: an overview of every list, and each list's
+ * The team's own lists: an overview of every list, and each list's
  * editor (names, colours, order and defaults) opened from it. `?list=` keeps
  * the open list in the URL, so the back button and shared links work.
  */
@@ -136,7 +136,7 @@ export default function Workflow({
                     <Heading
                         variant="small"
                         title="Workflow"
-                        description="The lists your team's tickets, projects, assets and articles choose from. Changes apply straight away."
+                        description="The lists your team's tickets, projects, companies, contacts and more choose from. Changes apply straight away."
                     />
 
                     <ul className="divide-y rounded-lg border bg-card shadow-xs">

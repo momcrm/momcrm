@@ -22,12 +22,8 @@ const points = [
     },
 ];
 
-export default function Welcome({
-    canRegister = true,
-}: {
-    canRegister?: boolean;
-}) {
-    const { auth } = usePage().props;
+export default function Welcome() {
+    const { auth, canSignUp = false } = usePage().props;
 
     return (
         <>
@@ -66,7 +62,7 @@ export default function Welcome({
 
                         {!auth.user && (
                             <div className="flex flex-wrap gap-3">
-                                {canRegister && (
+                                {canSignUp && (
                                     <Button asChild size="lg">
                                         <Link href={signup()}>
                                             Create your free account

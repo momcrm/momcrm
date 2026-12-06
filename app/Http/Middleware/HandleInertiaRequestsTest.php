@@ -15,6 +15,7 @@ use App\User\UserEloquentModel;
 use Inertia\Testing\AssertableInertia as Assert;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\get;
 
 it('shares the open ticket (not subtask) and unread notification counts shown in the sidebar', function (): void {
     $user = UserEloquentModel::factory()->withPersonalTeam()->create(['onboarded_at' => now()]);
@@ -148,3 +149,17 @@ it("reloads the sidebar counts when the person's inbox or the team's tickets cha
         "private-teams.{$user->current_team_id}.tickets ticket.changed",
     ]);
 });
+
+it('tells guests whether they may sign up without an invitation', function (bool $openSignUp, bool $hasUsers, bool $canSignUp): void {
+    config()->set('app.open_signup', $openSignUp);
+
+    if ($hasUsers) {
+        UserEloquentModel::factory()->withPersonalTeam()->create();
+    }
+
+    get(route('home'))->assertInertia(fn (Assert $page) => $page->where('canSignUp', $canSignUp));
+})->with([
+    'open' => [true, true, true],
+    'closed' => [false, true, false],
+    'closed, but no account yet' => [false, false, true],
+]);

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Attendance\AttendanceClock;
 use App\Auth\Actions\FindProvenEmail;
+use App\Auth\SignUp;
 use App\Choice\Actions\FindChoice;
 use App\Choice\ChoiceListEnum;
 use App\Conversation\Actions\FindConversation;
@@ -93,6 +94,7 @@ class HandleInertiaRequests extends Middleware
                 'currentTeam' => fn (): ?array => $this->currentTeam($request),
                 'teams' => fn (): array => $this->teams($request),
             ],
+            'canSignUp' => fn (): bool => $request->user() === null && SignUp::isOpenToAnyone(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'hasSampleData' => fn (): bool => $this->hasSampleData($request),
             'canRemoveSampleData' => fn (): bool => $this->canRemoveSampleData($request),

@@ -107,6 +107,36 @@ it('fails when it cannot create the environment file', function (): void {
     expect($file->path)->not->toBeFile();
 });
 
+it('writes no environment file in a container, taking every setting from the environment', function (): void {
+    UserEloquentModel::factory()->platformAdmin()->create();
+    $directory = sys_get_temp_dir().'/momcrm-install-'.bin2hex(random_bytes(4));
+    mkdir($directory);
+    $file = new EnvironmentFile(path: $directory.'/.env', backupDirectory: $directory.'/backups');
+    app()->instance(EnvironmentFile::class, $file);
+    config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
+
+    startInstaller(['--no-interaction' => true, '--skip-assets' => true, '--without-env-file' => true])
+        ->doesntExpectOutputToContain('.env.example')
+        ->assertSuccessful();
+
+    expect($file->path)->not->toBeFile();
+});
+
+it('fails in a container without an app key, rather than make one that would be lost', function (): void {
+    $directory = sys_get_temp_dir().'/momcrm-install-'.bin2hex(random_bytes(4));
+    mkdir($directory);
+    $file = new EnvironmentFile(path: $directory.'/.env', backupDirectory: $directory.'/backups');
+    app()->instance(EnvironmentFile::class, $file);
+    config(['app.key' => '']);
+
+    artisan('momcrm:install', ['--no-interaction' => true, '--skip-assets' => true, '--without-env-file' => true])
+        ->expectsOutputToContain('Set APP_KEY in the environment.')
+        ->assertFailed();
+
+    expect($file->path)->not->toBeFile()
+        ->and(UserEloquentModel::query()->count())->toBe(0);
+});
+
 it('turns debugging off and explains the queue and scheduler for a live install', function (): void {
     UserEloquentModel::factory()->platformAdmin()->create();
     $file = temporaryEnvironmentFile("APP_ENV=local\nAPP_DEBUG=true\n");

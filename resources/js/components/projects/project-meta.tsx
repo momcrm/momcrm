@@ -92,11 +92,11 @@ export function RestrictedLock() {
         <Tooltip>
             <TooltipTrigger asChild>
                 <Lock
-                    aria-label="Members only"
+                    aria-label="Members, owners and admins only"
                     className="size-3 shrink-0 text-subtle-foreground"
                 />
             </TooltipTrigger>
-            <TooltipContent>Members only</TooltipContent>
+            <TooltipContent>Members, owners and admins only</TooltipContent>
         </Tooltip>
     );
 }

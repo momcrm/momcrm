@@ -22,7 +22,8 @@ it('stores a file on a project', function (): void {
 
 it('hides members-only projects from others', function (): void {
     Storage::fake('local');
-    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $user = UserEloquentModel::factory()->inTeam($owner->current_team_id)->create();
     $project = ProjectEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'visibility' => 'restricted']);
 
     actingAs($user)

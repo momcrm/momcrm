@@ -69,3 +69,29 @@ it('lists nothing while a prepaid period still runs or before billing starts', f
     'prepaid to next year' => ['2026-01-01', '2027-06-30'],
     'starting next month' => ['2027-01-01', null],
 ]);
+
+it('stops at the expiry date of a service that does not renew by itself, billing the period it falls in in full', function (bool $autoRenew, ?string $endsOn, array $startsOn): void {
+    $service = billedService('2026-09-15')->setEndsOn($endsOn)->setAutoRenew($autoRenew);
+
+    expect(array_map(fn (ServiceBillingPeriod $period): string => $period->startsOn->toDateString(), ServiceBillingPeriod::dueBy($service, billingRate(), monthlyPrice(), null, day('2026-12-02'))))
+        ->toBe($startsOn);
+})->with([
+    'expiring part way through a period' => [false, '2026-10-20', ['2026-09-15', '2026-10-01']],
+    'expiring on the day a period starts' => [false, '2026-11-01', ['2026-09-15', '2026-10-01', '2026-11-01']],
+    'expiring before billing starts' => [false, '2026-09-01', []],
+    'renewing by itself' => [true, '2026-10-20', ['2026-09-15', '2026-10-01', '2026-11-01', '2026-12-01']],
+    'with no expiry date' => [false, null, ['2026-09-15', '2026-10-01', '2026-11-01', '2026-12-01']],
+]);
+
+it('moves an expiry date that has passed on by whole billing periods until it has not', function (string $endsOn, ?int $months, int $rateMonths, string $day, string $renewedOn): void {
+    $service = billedService('2025-01-01', $months)->setEndsOn($endsOn);
+
+    expect(ServiceBillingPeriod::renewedExpiry($service, billingRate($rateMonths), day($day))->toDateString())->toBe($renewedOn);
+})->with([
+    'a yearly service, the day after' => ['2026-03-10', 12, 1, '2026-03-11', '2027-03-10'],
+    'by the rate when the service has no period' => ['2026-03-10', null, 3, '2026-03-11', '2026-06-10'],
+    'several periods missed' => ['2026-08-15', 1, 1, '2026-12-02', '2026-12-15'],
+    'landing on the day itself' => ['2026-10-02', 1, 1, '2026-12-02', '2026-12-02'],
+    'the end of a long month, without drifting' => ['2026-01-31', 1, 1, '2026-03-30', '2026-03-31'],
+    'not passed yet' => ['2026-12-02', 1, 1, '2026-12-02', '2026-12-02'],
+]);

@@ -68,6 +68,20 @@ final class FindTeamInvitation
         return TeamInvitation::collect($invitations->all(), 'fromEloquentModel');
     }
 
+    /**
+     * Whether any team has invited the address and the invitation is still
+     * waiting to be accepted.
+     */
+    public static function existsPendingForEmail(string $email): bool
+    {
+        return TeamInvitationEloquentModel::query()
+            ->withoutGlobalScope(CurrentTeamScope::class)
+            ->where(Email::getDatabaseTableColumnName(), mb_strtolower($email))
+            ->whereNull(AcceptedAt::getDatabaseTableColumnName())
+            ->where(ExpiresAt::getDatabaseTableColumnName(), '>', now())
+            ->exists();
+    }
+
     public static function hashToken(string $token): string
     {
         return hash('sha256', $token);

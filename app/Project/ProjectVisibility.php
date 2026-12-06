@@ -6,18 +6,21 @@ namespace App\Project;
 
 use App\Shared\MorphMapKeyEnum;
 use App\Shared\Table;
+use App\TeamUser\TeamRoleEnum;
 use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Query\Builder;
 
 /**
  * Who may see what in members-only projects. An open project is visible to the
- * whole team; a restricted one only to its members. A ticket in a restricted
- * project is visible to the project's members and to whoever it is assigned to.
+ * whole team; a restricted one to its members and to the team's owners and
+ * admins. A ticket in a restricted project is visible to whoever may see the
+ * project and to whoever it is assigned to.
  */
 final class ProjectVisibility
 {
     /**
-     * Limits a projects query to the ones someone may see.
+     * Limits a projects query to the ones someone may see. The owners and
+     * admins of a project's team see it whether or not they are members.
      */
     public static function constrainProjects(QueryBuilder $query, string $userId, string $table = 'projects'): void
     {
@@ -27,7 +30,13 @@ final class ProjectVisibility
                 ->selectRaw('1')
                 ->from(Table::ProjectUser->value)
                 ->whereColumn(Table::ProjectUser->value.'.project_id', "{$table}.id")
-                ->where(Table::ProjectUser->value.'.user_id', $userId)));
+                ->where(Table::ProjectUser->value.'.user_id', $userId))
+            ->orWhereExists(fn (Builder $managers) => $managers
+                ->selectRaw('1')
+                ->from(Table::TeamUser->value)
+                ->whereColumn(Table::TeamUser->value.'.team_id', "{$table}.team_id")
+                ->where(Table::TeamUser->value.'.user_id', $userId)
+                ->whereIn(Table::TeamUser->value.'.role', [TeamRoleEnum::Owner->value, TeamRoleEnum::Admin->value])));
     }
 
     /**

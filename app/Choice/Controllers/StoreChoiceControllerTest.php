@@ -38,6 +38,17 @@ it('adds a priority with an icon and no category', function (): void {
         ->toBe(['Urgent', 'High', 'Normal', 'Low', 'Someday']);
 });
 
+it('adds a company type', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+
+    actingAs($owner)
+        ->post(route('choices.store'), ['list' => 'customer_type', 'name' => 'Nonprofit'])
+        ->assertSessionHasNoErrors();
+
+    expect(FindChoice::listForTeam($owner->current_team_id, ChoiceListEnum::CustomerType)->map(fn (Choice $choice): string => $choice->getName()->toString())->all())
+        ->toBe(['Business', 'Residential', 'Nonprofit']);
+});
+
 it('needs a category for statuses, refuses one for priorities, and checks the icon and name', function (array $input, string $field): void {
     $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
 

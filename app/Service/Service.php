@@ -151,16 +151,40 @@ final class Service extends AbstractData
     }
 
     /**
-     * @return array{starts_on: string, ends_on: string, unit_price_in_cents: int, total_in_cents: int}
+     * Null when the next period starts after the service has expired, as it
+     * won't be billed.
+     *
+     * @return ?array{starts_on: string, ends_on: string, unit_price_in_cents: int, total_in_cents: int}
      */
-    private function nextInvoice(Rate $rate, RatePrice $price, ?CarbonImmutable $billedThrough): array
+    private function nextInvoice(Rate $rate, RatePrice $price, ?CarbonImmutable $billedThrough): ?array
     {
         $period = ServiceBillingPeriod::next($this, $rate, $price, $billedThrough);
+
+        if (! $this->isBilledForPeriodStartingOn($period->startsOn)) {
+            return null;
+        }
 
         return [
             ...$period->toArray(),
             'total_in_cents' => $period->unitPriceInCents * ($this->getQuantity()->toNullableInteger() ?? 1),
         ];
+    }
+
+    /**
+     * Whether a billing period starting on the day is billed. A service that
+     * doesn't renew by itself isn't billed for a period that starts after its
+     * expiry date. A period that starts on or before it is billed in full,
+     * even when it runs past it, since only a service's first period is ever
+     * cut short. One that renews by itself, or has no expiry date, is billed
+     * for every period.
+     */
+    public function isBilledForPeriodStartingOn(CarbonImmutable $startsOn): bool
+    {
+        $expiresOn = $this->getEndsOn()->toNullableCarbon();
+
+        return $expiresOn === null
+            || $this->getAutoRenew()->toBoolean()
+            || $startsOn->startOfDay()->lte($expiresOn->startOfDay());
     }
 
     public function isActive(): bool
@@ -175,12 +199,12 @@ final class Service extends AbstractData
 
     /**
      * How many months the service is billed for at a time: its own period, or
-     * else its rate's.
+     * else its rate's, or else one when it has neither.
      */
-    public function billingPeriodInMonthsOn(Rate $rate): int
+    public function billingPeriodInMonthsOn(?Rate $rate): int
     {
         return $this->getBillingPeriodInMonths()->toNullableInteger()
-            ?? $rate->getBillingPeriodInMonths()->toNullableInteger()
+            ?? $rate?->getBillingPeriodInMonths()->toNullableInteger()
             ?? 1;
     }
 

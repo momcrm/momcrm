@@ -5,6 +5,7 @@ use App\AuditLog\AuditLogEloquentModel;
 use App\Mailbox\Actions\SyncMailboxes;
 use App\Release\Actions\CheckForUpdates;
 use App\Release\UpdateStatus;
+use App\Service\Actions\ExpireServices;
 use App\Service\Actions\RunServiceInvoices;
 use App\Shift\Actions\RemindOpenShifts;
 use App\Ticket\Actions\RemindDueTickets;
@@ -76,22 +77,56 @@ Artisan::command('mailboxes:sync', function (): int {
 
 Schedule::command('mailboxes:sync')->everyFiveMinutes()->withoutOverlapping(10);
 
-// Drafts the month's invoices from customers' services, as Amphora's monthly
-// invoice run does. Safe to run again: periods already invoiced are skipped.
+// Makes the month's invoices from customers' services, as Amphora's monthly
+// invoice run does. Companies billed by hand get drafts; those billed
+// automatically have theirs emailed to the contacts who get invoices, or left
+// as drafts, and named, when nobody can be emailed. Safe to run again:
+// periods already invoiced are skipped.
 Artisan::command('services:invoice {--date= : Bill as if it were this day, YYYY-MM-DD} {--team= : Only this team}', function (): int {
     $date = $this->option('date');
     $team = $this->option('team');
-    $count = RunServiceInvoices::on(
+    $result = RunServiceInvoices::on(
         is_string($date) && $date !== '' ? CarbonImmutable::parse($date) : CarbonImmutable::today(),
         is_string($team) && $team !== '' ? $team : null,
     );
 
-    $this->components->info(trans_choice('{0} No invoices to draft.|{1} 1 invoice drafted.|[2,*] :count invoices drafted.', $count));
+    if ($result['drafted'] > 0 || $result['sent'] === 0) {
+        $this->components->info(trans_choice('{0} No invoices to draft.|{1} 1 invoice drafted.|[2,*] :count invoices drafted.', $result['drafted']));
+    }
+
+    if ($result['sent'] > 0) {
+        $this->components->info(trans_choice('{1} 1 invoice sent.|[2,*] :count invoices sent.', $result['sent']));
+    }
+
+    if ($result['unsent'] !== []) {
+        $this->components->warn(__('Left as drafts, as no contact with an email gets invoices: :names.', ['names' => implode(', ', $result['unsent'])]));
+    }
 
     return Command::SUCCESS;
-})->purpose("Draft invoices for customers' services that are due");
+})->purpose("Invoice customers' services that are due, emailing those billed automatically");
 
 Schedule::command('services:invoice')->monthlyOn(2, '00:00');
+
+// Deals with services past their expiry date: one that renews by itself has
+// its expiry date moved on by its billing period, any other is turned off
+// once everything it owes up to its expiry date has been billed, and left on
+// until then. Runs at 01:00, after the monthly invoice run at midnight on the
+// 2nd. Safe to run again.
+Artisan::command('services:expire {--date= : As if it were this day, YYYY-MM-DD}', function (): int {
+    $date = $this->option('date');
+    $result = ExpireServices::on(is_string($date) && $date !== '' ? CarbonImmutable::parse($date) : CarbonImmutable::today());
+
+    $this->components->info(trans_choice('{0} No services renewed.|{1} 1 service renewed.|[2,*] :count services renewed.', $result['renewed']));
+    $this->components->info(trans_choice('{0} No services turned off.|{1} 1 service turned off.|[2,*] :count services turned off.', $result['turned_off']));
+
+    if ($result['left_on'] > 0) {
+        $this->components->warn(trans_choice('{1} 1 expired service left on until what it owes up to its expiry date is billed.|[2,*] :count expired services left on until what they owe up to their expiry date is billed.', $result['left_on']));
+    }
+
+    return Command::SUCCESS;
+})->purpose('Renew services past their expiry date that renew by themselves, and turn off the others');
+
+Schedule::command('services:expire')->dailyAt('01:00');
 
 // Platform admins look after the installation itself, such as its `.env`.
 // There is no page for this, so no team owner can make themselves one.

@@ -3,14 +3,20 @@
 declare(strict_types=1);
 
 use App\Charge\ChargeEloquentModel;
+use App\Contact\ContactEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\Invoice\InvoiceEloquentModel;
+use App\Invoice\Notifications\InvoiceNotification;
 use App\InvoiceItem\InvoiceItemEloquentModel;
 use App\Rate\RateEloquentModel;
 use App\Service\Actions\RunServiceInvoices;
 use App\Service\ServiceEloquentModel;
 use App\Team\TeamEloquentModel;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Notifications\Dispatcher;
+use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Notification;
 
 use function Pest\Laravel\artisan;
 
@@ -28,7 +34,7 @@ it('drafts one invoice per customer, with a line for each period due, priced fro
     $backup = ServiceEloquentModel::factory()->create(['team_id' => $team->id, 'customer_id' => $customer->id, 'rate_id' => $rate->id, 'name' => 'Backup', 'quantity' => 2, 'billing_starts_on' => '2026-11-19']);
     ServiceEloquentModel::factory()->create(['team_id' => $team->id, 'customer_id' => $customer->id, 'rate_id' => $rate->id, 'name' => 'Hosting', 'billing_starts_on' => '2026-12-01']);
 
-    expect(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02')))->toBe(1);
+    expect(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02'))['drafted'])->toBe(1);
 
     $invoice = InvoiceEloquentModel::query()->withoutGlobalScopes()->sole();
     expect($invoice)
@@ -55,7 +61,7 @@ it("bills a customer in their currency, at the rate's price in it, leaving out s
     ServiceEloquentModel::factory()->create(['team_id' => $team->id, 'customer_id' => $customer->id, 'rate_id' => $both->id, 'name' => 'Backup', 'billing_starts_on' => '2026-12-01']);
     ServiceEloquentModel::factory()->create(['team_id' => $team->id, 'customer_id' => $customer->id, 'rate_id' => $audOnly->id, 'name' => 'Hosting', 'billing_starts_on' => '2026-12-01']);
 
-    expect(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02')))->toBe(1)
+    expect(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02'))['drafted'])->toBe(1)
         ->and(InvoiceEloquentModel::query()->withoutGlobalScopes()->sole()->currency)->toBe('USD')
         ->and(InvoiceItemEloquentModel::query()->withoutGlobalScopes()->get(['description', 'unit_price_in_cents'])->toArray())
         ->toBe([['description' => 'Backup · 1 Dec 2026 – 31 Dec 2026', 'unit_price_in_cents' => 2000]]);
@@ -67,11 +73,11 @@ it('makes nothing new when run again, but bills again what a voided invoice bill
     $day = CarbonImmutable::parse('2026-12-02');
 
     RunServiceInvoices::on($day);
-    expect(RunServiceInvoices::on($day))->toBe(0);
+    expect(RunServiceInvoices::on($day)['drafted'])->toBe(0);
 
     InvoiceEloquentModel::query()->withoutGlobalScopes()->update(['status' => 'void']);
 
-    expect(RunServiceInvoices::on($day))->toBe(1)
+    expect(RunServiceInvoices::on($day)['drafted'])->toBe(1)
         ->and(InvoiceEloquentModel::query()->withoutGlobalScopes()->count())->toBe(2);
 });
 
@@ -79,7 +85,7 @@ it('leaves out what is not billed', function (Closure $make): void {
     [$team, $customer, $rate] = invoiceRunSetup();
     $make($team, $customer, $rate);
 
-    expect(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02')))->toBe(0);
+    expect(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02'))['drafted'])->toBe(0);
 })->with([
     'an excluded customer' => [fn ($team, $customer, $rate) => ServiceEloquentModel::factory()->create(['team_id' => $team->id, 'customer_id' => CustomerEloquentModel::factory()->create(['team_id' => $team->id, 'billing_type' => 'excluded'])->id, 'rate_id' => $rate->id, 'billing_starts_on' => '2026-12-01'])],
     'an inactive customer' => [fn ($team, $customer, $rate) => ServiceEloquentModel::factory()->create(['team_id' => $team->id, 'customer_id' => CustomerEloquentModel::factory()->create(['team_id' => $team->id, 'status' => 'inactive'])->id, 'rate_id' => $rate->id, 'billing_starts_on' => '2026-12-01'])],
@@ -125,8 +131,8 @@ it("adds a customer's waiting one-off charges, even with no services, and bills 
     $excluded = CustomerEloquentModel::factory()->create(['team_id' => $team->id, 'billing_type' => 'excluded']);
     ChargeEloquentModel::factory()->forCustomer($excluded)->create(['charged_on' => '2026-11-28']);
 
-    expect(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02')))->toBe(2)
-        ->and(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02')))->toBe(0);
+    expect(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02'))['drafted'])->toBe(2)
+        ->and(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02'))['drafted'])->toBe(0);
 
     $lines = InvoiceItemEloquentModel::query()->withoutGlobalScopes()->whereNotNull('charge_id')->orderBy('description')->get(['description', 'quantity', 'unit_price_in_cents']);
     expect($lines->toArray())->toBe([
@@ -141,7 +147,7 @@ it('bills a charge again once the invoice it was on is voided', function (): voi
     RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02'));
     InvoiceEloquentModel::query()->withoutGlobalScopes()->update(['status' => 'void']);
 
-    expect(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02')))->toBe(1)
+    expect(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02'))['drafted'])->toBe(1)
         ->and(InvoiceItemEloquentModel::query()->withoutGlobalScopes()->where('charge_id', $charge->id)->count())->toBe(2);
 });
 
@@ -172,10 +178,95 @@ it('drafts nothing for a suspended team until it is reactivated', function (): v
     ServiceEloquentModel::factory()->create(['team_id' => $team->id, 'customer_id' => $customer->id, 'rate_id' => $rate->id, 'billing_starts_on' => '2026-12-01']);
     $team->forceFill(['suspended_at' => now()])->save();
 
-    expect(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02')))->toBe(0)
+    expect(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02'))['drafted'])->toBe(0)
         ->and(InvoiceEloquentModel::query()->withoutGlobalScopes()->count())->toBe(0);
 
     $team->forceFill(['suspended_at' => null])->save();
 
-    expect(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-03')))->toBe(1);
+    expect(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-03'))['drafted'])->toBe(1);
+});
+
+it('emails the invoices of companies billed automatically to the contacts who get invoices, and leaves the rest as drafts', function (): void {
+    Notification::fake();
+    [$team, $manual, $rate] = invoiceRunSetup();
+    $automatic = CustomerEloquentModel::factory()->create(['team_id' => $team->id, 'billing_type' => 'automatic']);
+    $nobody = CustomerEloquentModel::factory()->create(['team_id' => $team->id, 'billing_type' => 'automatic', 'name' => 'Quiet Co']);
+    ContactEloquentModel::factory()->create(['team_id' => $team->id, 'customer_id' => $automatic->id, 'email' => 'accounts@auto.example', 'receives_invoices' => true]);
+    ContactEloquentModel::factory()->create(['team_id' => $team->id, 'customer_id' => $automatic->id, 'email' => 'boss@auto.example', 'is_primary' => true]);
+    ContactEloquentModel::factory()->create(['team_id' => $team->id, 'customer_id' => $manual->id, 'email' => 'accounts@manual.example', 'receives_invoices' => true]);
+    ContactEloquentModel::factory()->create(['team_id' => $team->id, 'customer_id' => $nobody->id, 'email' => null, 'receives_invoices' => true]);
+
+    foreach ([$manual, $automatic, $nobody] as $customer) {
+        ServiceEloquentModel::factory()->create(['team_id' => $team->id, 'customer_id' => $customer->id, 'rate_id' => $rate->id, 'billing_starts_on' => '2026-12-01']);
+    }
+
+    artisan('services:invoice', ['--date' => '2026-12-02'])
+        ->expectsOutputToContain('2 invoices drafted.')
+        ->expectsOutputToContain('1 invoice sent.')
+        ->expectsOutputToContain('Left as drafts, as no contact with an email gets invoices: Quiet Co.')
+        ->assertSuccessful();
+
+    $invoices = InvoiceEloquentModel::query()->withoutGlobalScopes()->get()->keyBy('customer_id');
+    expect($invoices[$automatic->id])->status->toBe('sent')->emailed_at->not->toBeNull()
+        ->and($invoices[$manual->id])->status->toBe('draft')->emailed_at->toBeNull()
+        ->and($invoices[$nobody->id])->status->toBe('draft')->emailed_at->toBeNull();
+
+    Notification::assertSentOnDemandTimes(InvoiceNotification::class, 1);
+    Notification::assertSentOnDemand(InvoiceNotification::class, fn (InvoiceNotification $notification, array $channels, AnonymousNotifiable $notifiable): bool => $notifiable->routes['mail'] === ['accounts@auto.example']
+        && $notification->document->invoice->getId()->toString() === $invoices[$automatic->id]->id);
+
+    expect(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02')))->toBe(['drafted' => 0, 'sent' => 0, 'unsent' => []]);
+    Notification::assertSentOnDemandTimes(InvoiceNotification::class, 1);
+});
+
+it("emails the other companies' invoices when one can't be emailed, and reports it", function (): void {
+    Exceptions::fake();
+    [$team, , $rate] = invoiceRunSetup();
+    $sentTo = new ArrayObject;
+    Notification::swap(new class($sentTo) implements Dispatcher
+    {
+        public function __construct(private ArrayObject $sentTo) {}
+
+        public function send($notifiables, $notification): void
+        {
+            $this->sendNow($notifiables, $notification);
+        }
+
+        public function sendNow($notifiables, $notification, ?array $channels = null): void
+        {
+            $emails = $notifiables->routes['mail'];
+
+            if ($emails === ['down@broken.example']) {
+                throw new RuntimeException('The mail server is down.');
+            }
+
+            $this->sentTo->append($emails);
+        }
+    });
+
+    foreach (['A broken' => 'down@broken.example', 'B working' => 'accounts@working.example'] as $name => $email) {
+        $customer = CustomerEloquentModel::factory()->create(['team_id' => $team->id, 'billing_type' => 'automatic']);
+        ContactEloquentModel::factory()->create(['team_id' => $team->id, 'customer_id' => $customer->id, 'email' => $email, 'receives_invoices' => true]);
+        ServiceEloquentModel::factory()->create(['team_id' => $team->id, 'customer_id' => $customer->id, 'rate_id' => $rate->id, 'name' => $name, 'billing_starts_on' => '2026-12-01']);
+    }
+
+    expect(RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02')))->toBe(['drafted' => 1, 'sent' => 1, 'unsent' => []])
+        ->and($sentTo->getArrayCopy())->toBe([['accounts@working.example']])
+        ->and(InvoiceEloquentModel::query()->withoutGlobalScopes()->whereNotNull('emailed_at')->count())->toBe(1);
+
+    Exceptions::assertReported(fn (RuntimeException $exception): bool => $exception->getMessage() === 'The mail server is down.');
+});
+
+it('does not bill a service that does not renew by itself for periods starting after its expiry date, even before it is turned off', function (): void {
+    [$team, $customer, $rate] = invoiceRunSetup();
+    ServiceEloquentModel::factory()->create(['team_id' => $team->id, 'customer_id' => $customer->id, 'rate_id' => $rate->id, 'name' => 'Domain', 'billing_starts_on' => '2026-10-01', 'ends_on' => '2026-11-15']);
+    ServiceEloquentModel::factory()->create(['team_id' => $team->id, 'customer_id' => $customer->id, 'rate_id' => $rate->id, 'name' => 'Renewing', 'billing_starts_on' => '2026-12-01', 'ends_on' => '2026-12-01', 'auto_renew' => true]);
+
+    RunServiceInvoices::on(CarbonImmutable::parse('2026-12-02'));
+
+    expect(InvoiceItemEloquentModel::query()->withoutGlobalScopes()->orderBy('position')->pluck('description')->all())->toBe([
+        'Domain · 1 Oct 2026 – 31 Oct 2026',
+        'Domain · 1 Nov 2026 – 30 Nov 2026',
+        'Renewing · 1 Dec 2026 – 31 Dec 2026',
+    ]);
 });

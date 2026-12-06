@@ -40,6 +40,12 @@ final class AuthSession
     public const string PENDING_SOCIAL = 'auth.pending_social';
 
     /**
+     * Flashed when someone proved an address that may not make an account,
+     * holding the message the log-in page shows them.
+     */
+    public const string SIGN_UP_REFUSED = 'auth.sign_up_refused';
+
+    /**
      * The key Laravel's RequirePassword middleware reads to know someone recently confirmed it's them.
      */
     public const string PASSWORD_CONFIRMED_AT = 'auth.password_confirmed_at';

@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\Auth;
 
 /**
  * Hides tickets in members-only projects from people who are neither members
- * of the project nor the ticket's assignee. Without an authenticated user
- * (console, queue) nothing is hidden.
+ * of the project, owners or admins of its team, nor the ticket's assignee.
+ * Without an authenticated user (console, queue) nothing is hidden.
  *
  * @template TModel of Model
  *

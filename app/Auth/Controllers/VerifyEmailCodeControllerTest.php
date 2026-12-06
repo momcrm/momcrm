@@ -3,15 +3,21 @@
 declare(strict_types=1);
 
 use App\Activity\ActivityEloquentModel;
+use App\Auth\Actions\RefuseSignUp;
 use App\Auth\AuthSession;
 use App\Contact\ContactEloquentModel;
 use App\EmailCode\Actions\VerifyEmailCode;
 use App\EmailCode\EmailCodeEloquentModel;
+use App\TeamInvitation\TeamInvitationEloquentModel;
 use App\User\UserEloquentModel;
 
 use function Pest\Laravel\assertAuthenticatedAs;
 use function Pest\Laravel\assertGuest;
 use function Pest\Laravel\withSession;
+
+beforeEach(function (): void {
+    config()->set('app.open_signup', true);
+});
 
 function emailCodeFor(string $email, string $code = '123456', array $attributes = []): EmailCodeEloquentModel
 {
@@ -165,4 +171,51 @@ it('records no failed sign-in for an expired code or an address with no account'
     withSession([AuthSession::PENDING_EMAIL => 'new@acme.test'])->post(route('auth.code.verify'), ['code' => '654321']);
 
     expect(ActivityEloquentModel::query()->whereIn('type', ['sign_in_failed', 'sign_in_locked_out'])->exists())->toBeFalse();
+});
+
+it('turns a new address away on the log-in page when sign-up is closed', function (): void {
+    config()->set('app.open_signup', false);
+    UserEloquentModel::factory()->withPersonalTeam()->create();
+    emailCodeFor('new@acme.test');
+
+    withSession([AuthSession::PENDING_EMAIL => 'new@acme.test'])
+        ->post(route('auth.code.verify'), ['code' => '123456'])
+        ->assertRedirectToRoute('login')
+        ->assertSessionHas(AuthSession::SIGN_UP_REFUSED, RefuseSignUp::message())
+        ->assertSessionMissing(AuthSession::VERIFIED_EMAIL);
+
+    assertGuest();
+    expect(UserEloquentModel::query()->where('email', 'new@acme.test')->exists())->toBeFalse();
+});
+
+it('moves an invited address on to "What should we call you?" when sign-up is closed', function (): void {
+    config()->set('app.open_signup', false);
+    TeamInvitationEloquentModel::factory()->create(['email' => 'new@acme.test']);
+    emailCodeFor('new@acme.test');
+
+    withSession([AuthSession::PENDING_EMAIL => 'new@acme.test'])
+        ->post(route('auth.code.verify'), ['code' => '123456'])
+        ->assertRedirectToRoute('signup.profile')
+        ->assertSessionHas(AuthSession::VERIFIED_EMAIL, 'new@acme.test');
+});
+
+it('still logs existing staff and portal contacts in when sign-up is closed', function (): void {
+    config()->set('app.open_signup', false);
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create(['email' => 'staff@acme.test']);
+    $contact = ContactEloquentModel::factory()->withPortalAccess()->create(['email' => 'contact@acme.test']);
+    emailCodeFor('staff@acme.test');
+    emailCodeFor('contact@acme.test');
+
+    withSession([AuthSession::PENDING_EMAIL => 'contact@acme.test'])
+        ->post(route('auth.code.verify'), ['code' => '123456'])
+        ->assertRedirect(route('home'));
+
+    assertAuthenticatedAs($contact, 'portal');
+    expect(UserEloquentModel::query()->where('email', 'contact@acme.test')->exists())->toBeFalse();
+
+    withSession([AuthSession::PENDING_EMAIL => 'staff@acme.test'])
+        ->post(route('auth.code.verify'), ['code' => '123456'])
+        ->assertRedirect(route('dashboard'));
+
+    assertAuthenticatedAs($user);
 });

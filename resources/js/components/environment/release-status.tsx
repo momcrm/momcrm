@@ -186,7 +186,7 @@ function Steps({
                     lines={[
                         'git fetch --tags',
                         `git checkout v${version}`,
-                        'docker compose up -d --build',
+                        'docker compose --env-file docker.env up -d --build',
                     ]}
                 />
                 <p className="text-muted-foreground">
@@ -209,15 +209,21 @@ function Steps({
                     'git fetch --tags',
                     `git checkout v${version}`,
                     'composer install --no-dev',
-                    'php artisan momcrm:install',
+                    'npm ci',
+                    'npm run build',
+                    'php artisan momcrm:install --no-interaction --skip-assets',
+                    'php artisan queue:restart',
                 ]}
             />
             <p className="text-muted-foreground">
                 <code className="font-mono text-xs text-foreground">
                     momcrm:install
                 </code>{' '}
-                keeps your settings, updates the database and rebuilds the front
-                end. Then restart the queue workers.
+                keeps your settings and updates the database, and{' '}
+                <code className="font-mono text-xs text-foreground">
+                    queue:restart
+                </code>{' '}
+                has the queue workers pick up the new code.
             </p>
         </div>
     );

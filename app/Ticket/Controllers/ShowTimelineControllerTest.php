@@ -11,7 +11,8 @@ use Inertia\Testing\AssertableInertia as Assert;
 use function Pest\Laravel\actingAs;
 
 it('shows eight weeks of dated tickets that overlap the window, with projects and milestones', function (): void {
-    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $user = UserEloquentModel::factory()->inTeam($owner->current_team_id)->create();
     $team = ['team_id' => $user->current_team_id];
     $project = ProjectEloquentModel::factory()->create([...$team, 'name' => 'Refit', 'starts_on' => '2026-12-01', 'due_on' => '2026-12-31']);
     TicketEloquentModel::factory()->create([...$team, 'project_id' => $project->id, 'title' => 'Spans in', 'starts_on' => '2026-11-20', 'due_on' => '2026-12-09']);
