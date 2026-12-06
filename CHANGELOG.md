@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Docs: how to use MomCRM and how to run it on your own server, in `docs/`, with `docs/README.md` as their table of contents. They are also published at momcrm.app/docs.
 - Company types can be added, renamed, archived and deleted in Settings → Workflow, where a company's "Edit types" link now opens them. Before, the list was nowhere to be changed.
 - `services:expire` runs every day at 01:00. A service that renews by itself has its expiry date moved on by its billing period each time the date passes. One that doesn't is turned off once its expiry date has passed and every period up to it has been billed, or straight away when nothing would bill it (no rate, or its company is inactive or Excluded), recorded as turned off like any other.
 
