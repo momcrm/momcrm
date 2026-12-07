@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The monthly invoice run (`services:invoice`) emails the invoices of companies billed Automatic, as their billing type said it would, to the contacts who get invoices (or else the primary contact). Without an address to send to, the invoice stays a draft and the run names the company. Manual companies' invoices stay drafts. The run says how many invoices it drafted and sent.
 - A service that doesn't renew by itself isn't billed for periods that start after its expiry date. The period it expires in is billed in full.
 - Opening a contact from the Contacts page, from search or from a link to them opens their sheet over the Contacts page, which keeps its filters, sort and page, instead of taking you to their company. Saving or deleting there stays on the Contacts page. Contacts opened from a company's Contacts tab still open there.
+- A company's Contacts tab shows its contacts in the same table as the Contacts page, without the company column: cells can be changed in place, with search, filters, sort, columns to pick and figures in the footer. The main contact is still listed first until another sort is picked.
+- A company's pages use the full width of the window instead of a narrow column in the middle.
 - The Docker image's start command runs `momcrm:install --without-env-file`: settings come from the environment only and no `.env` is written in the container, where it was lost with the container and never seen by the worker or the scheduler. The app key must be in the environment (`APP_KEY`), as `docker-compose.yaml` sets it; the installer stops and says so when it isn't.
 
 ### Fixed

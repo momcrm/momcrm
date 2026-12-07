@@ -127,6 +127,8 @@ function formatValue(
  * "Count all" is left to the table, which knows the total already.
  *
  * `endpoint` takes the page's own query string plus `calc[<column>]=<figure>`.
+ * A query string of its own, such as the company a tab narrows the list to,
+ * is kept and wins over the page's.
  */
 export function useRecordCalculations(
     endpoint: string,
@@ -140,9 +142,13 @@ export function useRecordCalculations(
         Record<string, never>,
         { values: RecordCalculationValues }
     >();
+    const [path, endpointQuery = ''] = endpoint.split('?');
     const query = new URLSearchParams(url.split('?')[1] ?? '');
 
     ['page', 'sort', 'direction'].forEach((key) => query.delete(key));
+    new URLSearchParams(endpointQuery).forEach((value, key) =>
+        query.set(key, value),
+    );
     Object.entries(picked)
         .filter(
             ([columnId, calculation]) =>
@@ -156,7 +162,7 @@ export function useRecordCalculations(
         );
 
     const asks = [...query.keys()].some((key) => key.startsWith('calc['));
-    const requestUrl = `${endpoint}?${query.toString()}`;
+    const requestUrl = `${path}?${query.toString()}`;
 
     useEffect(() => {
         if (!asks) {

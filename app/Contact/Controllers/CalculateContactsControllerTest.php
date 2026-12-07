@@ -57,6 +57,17 @@ it('works the figures out over the contacts the search and filters leave', funct
         ->assertExactJson(['values' => ['email' => 1]]);
 });
 
+it("works the figures out over one company's contacts for its Contacts tab", function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $acme = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    ContactEloquentModel::factory()->count(2)->create(['team_id' => $user->current_team_id, 'customer_id' => $acme->id, 'email' => null]);
+    ContactEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'email' => null]);
+
+    actingAs($user)
+        ->getJson(route('contacts.calculations', ['customer' => $acme->id, 'calc' => ['email' => 'count_empty']]))
+        ->assertExactJson(['values' => ['email' => 2]]);
+});
+
 it('leaves out columns it has no figures for and figures that make no sense for a column', function (): void {
     $user = UserEloquentModel::factory()->withPersonalTeam()->create();
     ContactEloquentModel::factory()->create(['team_id' => $user->current_team_id]);

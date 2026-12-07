@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Customer\Controllers;
 
 use App\Contact\Actions\FindContact;
-use App\Contact\Contact;
+use App\Contact\ContactListPage;
 use App\Contact\Exceptions\CouldNotFindContact;
 use App\Contact\OpenedContact;
 use App\Customer\CustomerWorkspace;
@@ -15,7 +15,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The customer's contacts tab, main contact first. With `?contact=` it also
+ * The customer's contacts tab: their contacts as a record table, the main
+ * contact first unless another sort is picked. With `?contact=` it also
  * sends that contact's details for its sheet.
  */
 final class ListCustomerContactsController
@@ -31,10 +32,7 @@ final class ListCustomerContactsController
 
         return Inertia::render('customers/workspace/contacts', [
             ...$workspace->props($request),
-            'contacts' => FindContact::forCustomer($workspace->customerId(), $workspace->teamId)
-                ->map(fn (Contact $contact): array => $contact->toSummary())
-                ->values()
-                ->all(),
+            ...ContactListPage::props($request, $workspace->teamId, $workspace->customerId(), 'is_primary', 'desc'),
             ...(is_string($opened) ? self::opened($request, $workspace, $opened) : ['opened' => null]),
         ]);
     }

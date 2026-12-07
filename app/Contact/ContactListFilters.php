@@ -12,8 +12,8 @@ use Illuminate\Support\Str;
 /**
  * What the contact list is narrowed by, read from the query string: a
  * search, a portal role, whether they are their company's primary contact,
- * whether they may sign in to the portal, and custom field values. Values
- * that make no sense are ignored.
+ * whether they may sign in to the portal, custom field values, and the
+ * company they belong to. Values that make no sense are ignored.
  */
 final readonly class ContactListFilters
 {
@@ -26,6 +26,7 @@ final readonly class ContactListFilters
         public ?bool $isPrimary,
         public ?bool $hasPortalAccess,
         public array $customFields,
+        public ?string $customerId = null,
     ) {}
 
     public static function fromRequest(Request $request, CustomFieldCollection $fields): self
@@ -36,7 +37,16 @@ final readonly class ContactListFilters
             isPrimary: self::yesOrNo($request->string('primary')->toString()),
             hasPortalAccess: self::yesOrNo($request->string('portal')->toString()),
             customFields: CustomFieldQuery::filtersFromRequest($request, $fields),
+            customerId: Str::isUuid($request->string('customer')->toString()) ? $request->string('customer')->toString() : null,
         );
+    }
+
+    /**
+     * The same filters, narrowed to one company's contacts.
+     */
+    public function forCustomer(string $customerId): self
+    {
+        return new self($this->search, $this->roleId, $this->isPrimary, $this->hasPortalAccess, $this->customFields, $customerId);
     }
 
     /**
