@@ -186,6 +186,7 @@ use App\Service\Controllers\ActivateServiceController;
 use App\Service\Controllers\ArchiveServiceController;
 use App\Service\Controllers\BulkChangeServicesController;
 use App\Service\Controllers\BulkUpdateServicesController;
+use App\Service\Controllers\CalculateServicesController;
 use App\Service\Controllers\ChangeServiceRateController;
 use App\Service\Controllers\DeactivateServiceController;
 use App\Service\Controllers\DeleteServiceController;
@@ -329,6 +330,7 @@ Route::middleware(StaffOrContact::STAFF_MIDDLEWARE)->group(function () {
     Route::delete('assets/{asset}', DeleteAssetController::class)->whereUuid('asset')->name('assets.destroy');
 
     Route::get('services', StaffOrContact::serve(ListServicesController::class, contact: ListPortalServicesController::class))->name('services.index');
+    Route::get('services/calculations', CalculateServicesController::class)->name('services.calculations');
     Route::patch('services/bulk', BulkUpdateServicesController::class)->name('services.bulk.update');
     Route::post('services/bulk/change', BulkChangeServicesController::class)->name('services.bulk.change');
     Route::post('customers/{customer}/services', StoreServiceController::class)->whereUuid('customer')->name('services.store');

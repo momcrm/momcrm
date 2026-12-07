@@ -6,16 +6,19 @@ namespace App\Customer\Controllers;
 
 use App\Customer\CustomerWorkspace;
 use App\Customer\Exceptions\CouldNotFindCustomer;
+use App\Rate\Actions\FindRate;
 use App\Service\Actions\FindService;
-use App\Service\Service;
 use App\Service\ServiceFormOptions;
+use App\Service\ServiceLifecycleEnum;
+use App\Service\ServiceListPage;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * The customer's services tab, with what the Add service dialog offers.
- * Archived services are left out unless `?archived=1` asks for them.
+ * The customer's services tab: their services as a record table, with what
+ * the Add service dialog offers. Archived services are left out unless the
+ * Archived status is picked.
  */
 final class ListCustomerServicesController
 {
@@ -25,14 +28,13 @@ final class ListCustomerServicesController
     public function __invoke(Request $request, string $customer): Response
     {
         $workspace = CustomerWorkspace::open($request, $customer);
-        $services = FindService::forCustomer($workspace->customerId(), $workspace->teamId);
-        $showsArchived = $request->boolean('archived');
 
         return Inertia::render('customers/workspace/services', [
             ...$workspace->props($request),
-            'services' => ($showsArchived ? $services : $services->withoutArchived())->toListItems(),
-            'archivedCount' => $services->filter(fn (Service $service): bool => $service->isArchived())->count(),
-            'showsArchived' => $showsArchived,
+            ...ServiceListPage::props($request, $workspace->teamId, $workspace->customerId()),
+            'archivedCount' => FindService::countArchivedForCustomer($workspace->customerId(), $workspace->teamId),
+            'statuses' => ServiceLifecycleEnum::options(),
+            'rates' => FindRate::listForTeam($workspace->teamId, withArchived: true)->toSummaries(),
             'serviceForm' => ServiceFormOptions::for($workspace->customerId(), $workspace->teamId),
         ]);
     }
