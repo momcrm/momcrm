@@ -44,7 +44,8 @@ import {
 } from '@/components/tickets/ticket-meta';
 import type { RecordTablePrefs } from '@/hooks/use-record-table-prefs';
 import { timeAgo } from '@/lib/format';
-import { edit, formOptions, patch } from '@/routes/contacts';
+import { visitWithQuery } from '@/lib/query';
+import { formOptions, patch } from '@/routes/contacts';
 import { show as showCustomer } from '@/routes/customers';
 import type {
     ContactListItem,
@@ -364,6 +365,34 @@ function PhonePill({ phone }: { phone: string | null }) {
     ) : null;
 }
 
+/** What the page reloads to open or close a contact's sheet. */
+export const OPEN_CONTACT_PROPS = ['opened', 'customFieldLabels'];
+
+/**
+ * The contact's name as a chip that opens their sheet over the page, keeping
+ * its filters, sort and page.
+ */
+function ContactNameChip({
+    name,
+    contactId,
+}: {
+    name: string;
+    contactId: string;
+}) {
+    const [path, query = ''] = usePage().url.split('?');
+    const params = new URLSearchParams(query);
+    params.set('contact', contactId);
+
+    return (
+        <RecordChip
+            name={name}
+            href={`${path}?${params}`}
+            isPerson
+            only={OPEN_CONTACT_PROPS}
+        />
+    );
+}
+
 const builtInColumns = column.columns([
     column.accessor('full_name', {
         id: CONTACT_IDENTIFIER_COLUMN,
@@ -377,10 +406,9 @@ const builtInColumns = column.columns([
         },
         cell: (info) => (
             <>
-                <RecordChip
+                <ContactNameChip
                     name={info.getValue()}
-                    href={edit.url(info.row.original.id)}
-                    isPerson
+                    contactId={info.row.original.id}
                 />
                 {info.row.original.is_primary && (
                     <SoftBadge tone="primary" className="ml-1.5 shrink-0">
@@ -591,8 +619,8 @@ export function useContactColumns(
 
 /**
  * The contacts as a record table. Cells are changed in place by those who may
- * update the contact, and the name's chip or ↗ opens the contact on its
- * company; the page owns the columns, the sort and the filters so its view
+ * update the contact, and the name's chip or ↗ opens the contact's sheet over
+ * the page; the page owns the columns, the sort and the filters so its view
  * bar can share them.
  */
 export default function ContactRecordTable({
@@ -632,7 +660,12 @@ export default function ContactRecordTable({
             onSortChange={onSortChange}
             filters={filters}
             rowLabel={(contact) => contact.full_name}
-            onOpen={(contact) => router.visit(edit.url(contact.id))}
+            onOpen={(contact) =>
+                visitWithQuery(
+                    { contact: contact.id },
+                    { only: OPEN_CONTACT_PROPS, keepPage: true },
+                )
+            }
             canEdit={(contact) => contact.can.update === true}
             onAdd={onAdd}
             customizeHref={customizeHref}

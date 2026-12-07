@@ -7,6 +7,7 @@ namespace App\Contact\FormRequests;
 use App\Contact\Actions\DeleteContact;
 use App\Contact\Actions\FindContact;
 use App\Contact\Contact;
+use App\Contact\ContactSheetReturn;
 use App\Contact\Exceptions\CouldNotFindContact;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
@@ -53,6 +54,6 @@ final class DeleteContactFormRequest extends FormRequest
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name deleted.', ['name' => $this->contact->getFullName()])]);
 
-        return to_route('customers.contacts', $this->contact->getCustomerId()->toString());
+        return redirect()->to(ContactSheetReturn::to($this->contact->getCustomerId()->toString()));
     }
 }

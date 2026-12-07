@@ -4,21 +4,13 @@ declare(strict_types=1);
 
 namespace App\Customer\Controllers;
 
-use App\AccessRule\AccessResourceEnum;
-use App\AccessRule\Engine\AccessAbilities;
 use App\Contact\Actions\FindContact;
 use App\Contact\Contact;
 use App\Contact\Exceptions\CouldNotFindContact;
-use App\Customer\Actions\FindCustomer;
+use App\Contact\OpenedContact;
 use App\Customer\CustomerWorkspace;
 use App\Customer\Exceptions\CouldNotFindCustomer;
-use App\CustomField\Actions\FindLinkedRecords;
-use App\CustomField\CustomFieldRelationEnum;
-use App\CustomField\CustomFieldRelationLabels;
-use App\CustomField\CustomFieldTargetEnum;
-use App\Team\Actions\FindTeam;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -48,7 +40,7 @@ final class ListCustomerContactsController
     }
 
     /**
-     * The contact open in its sheet, what links to it and what may be done with it.
+     * The contact open in its sheet, which must be one of this customer's.
      *
      * @return array{opened: array<string, mixed>, customFieldLabels: array<string, string>}
      *
@@ -62,19 +54,6 @@ final class ListCustomerContactsController
             throw CouldNotFindContact::notFound();
         }
 
-        return [
-            'opened' => [
-                'contact' => $contact->toSummary(),
-                'can' => AccessAbilities::for($request->user(), AccessResourceEnum::Contact, $contact),
-                'canViewInPortal' => Gate::allows('viewPortalAsContact', FindTeam::byId($workspace->teamId)),
-                'customers' => FindCustomer::optionsForTeam($workspace->teamId),
-                'linkedRecords' => FindLinkedRecords::to($workspace->teamId, $workspace->userId, CustomFieldRelationEnum::Contact, $contactId),
-                'dates' => [
-                    'created_at' => $contact->getCreatedAt()->toNullableISOString(),
-                    'updated_at' => $contact->getUpdatedAt()->toNullableISOString(),
-                ],
-            ],
-            'customFieldLabels' => CustomFieldRelationLabels::for($workspace->teamId, CustomFieldTargetEnum::Contact, $contact->getCustomFields()->toValues()),
-        ];
+        return OpenedContact::props($request, $contact);
     }
 }

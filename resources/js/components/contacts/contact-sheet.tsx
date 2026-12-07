@@ -35,10 +35,7 @@ import { cn } from '@/lib/utils';
 import DeleteContactController from '@/actions/App/Contact/Controllers/DeleteContactController';
 import UpdateContactController from '@/actions/App/Contact/Controllers/UpdateContactController';
 import { portalInvitation, viewInPortal } from '@/routes/contacts';
-import {
-    contacts as contactsTab,
-    show as showCustomer,
-} from '@/routes/customers';
+import { show as showCustomer } from '@/routes/customers';
 import type {
     Abilities,
     Contact,
@@ -51,6 +48,8 @@ import type {
  */
 export type OpenedContact = {
     contact: Contact;
+    /** The company the contact is at. */
+    customer: CustomerOption;
     can: Abilities;
     /** Whether they may open the portal as this contact (owners and admins). */
     canViewInPortal: boolean;
@@ -194,14 +193,8 @@ function ContactPortal({ opened }: { opened: OpenedContact }) {
  * Who the contact is at a glance: whose they are, how to reach them, their
  * role, their custom fields, the portal, and the records that link to them.
  */
-function ContactOverview({
-    customer,
-    opened,
-}: {
-    customer: CustomerOption;
-    opened: OpenedContact;
-}) {
-    const { contact, linkedRecords, dates } = opened;
+function ContactOverview({ opened }: { opened: OpenedContact }) {
+    const { contact, customer, linkedRecords, dates } = opened;
     const customFields = useCustomFields('contact');
     const role = (usePage().props.choices?.contact_role ?? []).find(
         (option) => option.id === contact.contact_role_id,
@@ -305,16 +298,17 @@ function ContactOverview({
 }
 
 /**
- * A contact in a sheet beside its customer's Contacts tab, in tabs: an
- * overview of them, and their settings, where they are edited or deleted.
- * Closing goes back to the tab.
+ * A contact in a sheet beside the Contacts page or their company's Contacts
+ * tab, in tabs: an overview of them, and their settings, where they are
+ * edited or deleted. Closing goes back to the page underneath.
  */
 export default function ContactSheet({
-    customer,
     opened,
+    onClose,
 }: {
-    customer: CustomerOption;
     opened: OpenedContact;
+    /** Takes the contact out of the page's address once the sheet closes. */
+    onClose: () => void;
 }) {
     const { contact, can } = opened;
     const canManage = Boolean(can.update || can.delete);
@@ -326,7 +320,7 @@ export default function ContactSheet({
 
     const close = () => {
         setIsOpen(false);
-        router.get(contactsTab(customer.id).url, {}, { preserveScroll: true });
+        onClose();
     };
 
     return (
@@ -391,10 +385,7 @@ export default function ContactSheet({
                         className="min-h-0 flex-1 overflow-y-auto px-5 py-4"
                     >
                         {tab === 'overview' && (
-                            <ContactOverview
-                                customer={customer}
-                                opened={opened}
-                            />
+                            <ContactOverview opened={opened} />
                         )}
                         {tab === 'settings' && (
                             <div className="space-y-8">

@@ -7,6 +7,7 @@ namespace App\Contact\FormRequests;
 use App\Contact\Actions\FindContact;
 use App\Contact\Actions\UpdateContact;
 use App\Contact\Contact;
+use App\Contact\ContactSheetReturn;
 use App\Contact\ContactValidationRules;
 use App\Contact\Exceptions\CouldNotFindContact;
 use App\Contact\Properties\IsPrimary;
@@ -92,6 +93,6 @@ final class UpdateContactFormRequest extends FormRequest
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __(':name saved.', ['name' => $contact->getFullName()])]);
 
-        return to_route('customers.contacts', [$contact->getCustomerId()->toString(), 'contact' => $contact->getId()->toString()]);
+        return redirect()->to(ContactSheetReturn::to($contact->getCustomerId()->toString(), $contact->getId()->toString()));
     }
 }
