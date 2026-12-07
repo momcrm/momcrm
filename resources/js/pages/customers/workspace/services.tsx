@@ -1,30 +1,59 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { TabHeader } from '@/components/customers/workspace-tab';
 import EmptyState from '@/components/empty-state';
+import { useRecordCalculations } from '@/components/record-table/record-calculations';
+import {
+    recordFields,
+    RecordTablePager,
+} from '@/components/record-table/record-table';
+import RecordViewBar from '@/components/record-table/record-view-bar';
 import AddServiceDialog from '@/components/services/add-service-dialog';
-import ServiceTable from '@/components/services/service-table';
+import ServiceRecordTable, {
+    DEFAULT_SERVICE_CALCULATIONS,
+    DEFAULT_SERVICE_COLUMNS,
+    SERVICE_IDENTIFIER_COLUMN,
+    SERVICE_LIST_RELOAD,
+    serviceColumns,
+    useServiceListView,
+} from '@/components/services/service-record-table';
+import type { ServiceListFilters } from '@/components/services/service-record-table';
 import { Button } from '@/components/ui/button';
+import { useRecordTablePrefs } from '@/hooks/use-record-table-prefs';
 import { useWorkspaceBreadcrumbs } from '@/layouts/customer/layout';
+import { visitWithQuery } from '@/lib/query';
 import { services as servicesTab } from '@/routes/customers';
+import { calculations as calculationsRoute } from '@/routes/services';
 import type {
     CustomerWorkspace,
+    Option,
+    Paginated,
+    Rate,
     ServiceFormOptions,
     ServiceListItem,
 } from '@/types';
 
+/** The tab's columns: the Services page's, less the company. */
+const DEFAULT_COLUMNS = DEFAULT_SERVICE_COLUMNS.filter(
+    (columnId) => columnId !== 'customer',
+);
+
 export default function CustomerServices({
     workspace,
     services,
+    filters,
     archivedCount,
-    showsArchived,
+    statuses,
+    rates,
     serviceForm,
 }: {
     workspace: CustomerWorkspace;
-    services: ServiceListItem[];
+    services: Paginated<ServiceListItem>;
+    filters: ServiceListFilters;
     archivedCount: number;
-    showsArchived: boolean;
+    statuses: Option[];
+    rates: Rate[];
     serviceForm: ServiceFormOptions;
 }) {
     const { customer } = workspace;
@@ -33,23 +62,27 @@ export default function CustomerServices({
         href: servicesTab(customer.id),
     });
     const [isAdding, setIsAdding] = useState(false);
-    const add = (
-        <Button variant="outline" size="sm" onClick={() => setIsAdding(true)}>
-            <Plus />
-            Add service
-        </Button>
+    const add = () => setIsAdding(true);
+    const columns = useMemo(() => serviceColumns(true), []);
+    const prefs = useRecordTablePrefs(
+        'customer.services.table',
+        DEFAULT_COLUMNS,
+        DEFAULT_SERVICE_CALCULATIONS,
     );
-    const archiveToggle = archivedCount > 0 && (
-        <Link
-            href={servicesTab(customer.id, {
-                query: showsArchived ? {} : { archived: 1 },
-            })}
-            preserveScroll
-            className="text-xs text-muted-foreground hover:text-foreground"
-        >
-            {showsArchived ? 'Hide archived' : `Show ${archivedCount} archived`}
-        </Link>
+    const calculationValues = useRecordCalculations(
+        calculationsRoute.url({ query: { customer: customer.id } }),
+        prefs.calculations,
+        [SERVICE_IDENTIFIER_COLUMN, ...prefs.shown],
+        services,
     );
+    const {
+        recordFilters,
+        sort,
+        initialSort,
+        onSortChange,
+        reset,
+        isFiltered,
+    } = useServiceListView(filters, statuses, rates);
 
     return (
         <>
@@ -57,24 +90,74 @@ export default function CustomerServices({
             <TabHeader
                 title="Services"
                 description="What the company gets from you, so billing and support stay in step."
-                action={services.length > 0 && add}
             />
-            {services.length > 0 ? (
-                <div className="space-y-2">
-                    <ServiceTable services={services} withoutCustomer />
-                    {archiveToggle}
-                </div>
-            ) : (
+            {services.total === 0 && !isFiltered ? (
                 <EmptyState
                     title="No services yet"
                     description={`List what ${customer.name} gets from you, so billing and support stay in step.`}
                     action={
                         <div className="flex flex-col items-center gap-2">
-                            {add}
-                            {archiveToggle}
+                            <Button variant="outline" size="sm" onClick={add}>
+                                <Plus />
+                                Add service
+                            </Button>
+                            {archivedCount > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        visitWithQuery(
+                                            { status: 'archived' },
+                                            { only: SERVICE_LIST_RELOAD },
+                                        )
+                                    }
+                                    className="text-xs text-muted-foreground hover:text-foreground"
+                                >
+                                    Show {archivedCount} archived
+                                </button>
+                            )}
                         </div>
                     }
                 />
+            ) : (
+                <div className="overflow-hidden rounded-lg border bg-background">
+                    <RecordViewBar
+                        title="All services"
+                        count={services.total}
+                        search={{
+                            value: filters.search,
+                            placeholder: 'Search by name or short name',
+                            only: SERVICE_LIST_RELOAD,
+                        }}
+                        filters={recordFilters}
+                        sort={{
+                            value: sort,
+                            initial: initialSort,
+                            onChange: onSortChange,
+                        }}
+                        fields={recordFields(columns)}
+                        identifierColumn={SERVICE_IDENTIFIER_COLUMN}
+                        prefs={prefs}
+                        onReset={reset}
+                        actions={
+                            <Button size="sm" onClick={add}>
+                                <Plus />
+                                Add service
+                            </Button>
+                        }
+                    />
+                    <ServiceRecordTable
+                        services={services.data}
+                        columns={columns}
+                        prefs={prefs}
+                        sort={sort}
+                        onSortChange={onSortChange}
+                        filters={recordFilters}
+                        onAdd={add}
+                        total={services.total}
+                        calculationValues={calculationValues}
+                    />
+                    <RecordTablePager page={services} only="services" />
+                </div>
             )}
             <AddServiceDialog
                 customer={{ id: customer.id, name: customer.name }}
