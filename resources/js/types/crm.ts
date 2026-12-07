@@ -261,6 +261,9 @@ export type ServiceListItem = Service & {
     customer_name: string | null;
     location_name: string | null;
     updated_at: string | null;
+    /** Names of the records the service's record links point at, by id. */
+    custom_field_labels?: Record<string, string>;
+    can: Abilities;
 };
 
 /**

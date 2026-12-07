@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\AccessRule\AccessResourceEnum;
+use App\AccessRule\Engine\AccessAbilities;
+use App\CustomField\Actions\FindCustomField;
+use App\CustomField\CustomFieldRelationLabels;
+use App\CustomField\CustomFieldTargetEnum;
 use App\Service\Actions\FindService;
 use Illuminate\Http\Request;
 
@@ -23,17 +28,27 @@ final class ServiceListPage
      */
     public static function props(Request $request, string $teamId, ?string $customerId = null): array
     {
-        $filters = ServiceListFilters::fromRequest($request);
+        $fields = FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Service);
+        $filters = ServiceListFilters::fromRequest($request, $fields);
         $filters = $customerId === null ? $filters : $filters->forCustomer($customerId);
         $sort = $request->string('sort')->toString();
-        $sort = FindService::sorts($sort) ? $sort : 'name';
+        $sort = FindService::sorts($sort, $fields) ? $sort : 'name';
         $direction = $request->query('direction') === 'desc' ? 'desc' : 'asc';
 
         $services = FindService::paginateForTeam($teamId, $filters, $sort, $direction);
         $rows = ServiceCollection::make($services->items())->toListItems();
+        $labels = CustomFieldRelationLabels::for(
+            $teamId,
+            CustomFieldTargetEnum::Service,
+            ...array_map(fn (Service $service): array => $service->getCustomFields()->toValues(), $services->items()),
+        );
 
         return [
-            'services' => $services->through(fn (Service $service, int $index): array => $rows[$index]),
+            'services' => $services->through(fn (Service $service, int $index): array => [
+                ...$rows[$index],
+                'custom_field_labels' => CustomFieldRelationLabels::only($labels, $service->getCustomFields()->toValues()),
+                'can' => AccessAbilities::for($request->user(), AccessResourceEnum::Service, $service),
+            ]),
             'filters' => [
                 ...$filters->toArray(),
                 'sort' => $sort,

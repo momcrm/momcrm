@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service\Controllers;
 
+use App\CustomField\Actions\FindCustomField;
+use App\CustomField\CustomFieldTargetEnum;
 use App\Service\Actions\FindService;
 use App\Service\ServiceListFilters;
 use App\Shared\Calculations\ColumnCalculationEnum;
@@ -31,10 +33,12 @@ final class CalculateServicesController
             }
         }
 
+        $teamId = (string) $request->user()?->current_team_id;
+
         return response()->json([
             'values' => (object) FindService::calculateForTeam(
-                (string) $request->user()?->current_team_id,
-                ServiceListFilters::fromRequest($request),
+                $teamId,
+                ServiceListFilters::fromRequest($request, FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Service)),
                 $calculations,
             ),
         ]);

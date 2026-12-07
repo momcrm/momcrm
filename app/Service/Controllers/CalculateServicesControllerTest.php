@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use App\Customer\CustomerEloquentModel;
+use App\CustomField\CustomFieldEloquentModel;
+use App\CustomField\CustomFieldTargetEnum;
+use App\CustomField\CustomFieldTypeEnum;
 use App\Rate\RateEloquentModel;
 use App\Service\ServiceEloquentModel;
 use App\User\UserEloquentModel;
@@ -47,6 +50,21 @@ it("works the figures out over one company's services, as filtered, for its Serv
     actingAs($user)
         ->getJson(route('services.calculations', ['customer' => $acme->id, 'status' => 'active', 'calc' => ['quantity' => 'sum']]))
         ->assertExactJson(['values' => ['quantity' => 2]]);
+});
+
+it('works out figures over a custom field, filtered by another', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $user->current_team_id;
+    $seats = CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Service)->ofType(CustomFieldTypeEnum::Number)->create(['team_id' => $teamId]);
+    $tier = CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Service)->select(['Gold', 'Silver'])->create(['team_id' => $teamId]);
+    $gold = $tier->options[0]['id'];
+    ServiceEloquentModel::factory()->create(['team_id' => $teamId, 'custom_fields' => [$seats->id => 10, $tier->id => $gold]]);
+    ServiceEloquentModel::factory()->create(['team_id' => $teamId, 'custom_fields' => [$seats->id => 30, $tier->id => $gold]]);
+    ServiceEloquentModel::factory()->create(['team_id' => $teamId, 'custom_fields' => [$seats->id => 99]]);
+
+    actingAs($user)
+        ->getJson(route('services.calculations', ['cf' => [$tier->id => $gold], 'calc' => ["cf:{$seats->id}" => 'sum']]))
+        ->assertExactJson(['values' => ["cf:{$seats->id}" => 40]]);
 });
 
 it('leaves out columns it has no figures for and figures that make no sense for a column', function (): void {
