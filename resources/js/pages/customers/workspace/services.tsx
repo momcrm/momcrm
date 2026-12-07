@@ -1,6 +1,7 @@
-import { Head } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Plus, Settings } from 'lucide-react';
+import { useState } from 'react';
+import { useCustomFields } from '@/components/custom-fields/custom-field-input';
 import { TabHeader } from '@/components/customers/workspace-tab';
 import EmptyState from '@/components/empty-state';
 import { useRecordCalculations } from '@/components/record-table/record-calculations';
@@ -15,15 +16,17 @@ import ServiceRecordTable, {
     DEFAULT_SERVICE_COLUMNS,
     SERVICE_IDENTIFIER_COLUMN,
     SERVICE_LIST_RELOAD,
-    serviceColumns,
+    useServiceColumns,
     useServiceListView,
 } from '@/components/services/service-record-table';
 import type { ServiceListFilters } from '@/components/services/service-record-table';
 import { Button } from '@/components/ui/button';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { useRecordTablePrefs } from '@/hooks/use-record-table-prefs';
 import { useWorkspaceBreadcrumbs } from '@/layouts/customer/layout';
 import { visitWithQuery } from '@/lib/query';
 import { services as servicesTab } from '@/routes/customers';
+import { fields as objectFields } from '@/routes/custom-objects';
 import { calculations as calculationsRoute } from '@/routes/services';
 import type {
     CustomerWorkspace,
@@ -63,7 +66,12 @@ export default function CustomerServices({
     });
     const [isAdding, setIsAdding] = useState(false);
     const add = () => setIsAdding(true);
-    const columns = useMemo(() => serviceColumns(true), []);
+    const { canManageCustomObjects } = usePage().props;
+    const customFields = useCustomFields('service');
+    const columns = useServiceColumns(customFields, true);
+    const customizeHref = canManageCustomObjects
+        ? objectFields.url('service')
+        : undefined;
     const prefs = useRecordTablePrefs(
         'customer.services.table',
         DEFAULT_COLUMNS,
@@ -82,7 +90,7 @@ export default function CustomerServices({
         onSortChange,
         reset,
         isFiltered,
-    } = useServiceListView(filters, statuses, rates);
+    } = useServiceListView(filters, statuses, rates, customFields);
 
     return (
         <>
@@ -138,6 +146,16 @@ export default function CustomerServices({
                         identifierColumn={SERVICE_IDENTIFIER_COLUMN}
                         prefs={prefs}
                         onReset={reset}
+                        options={
+                            customizeHref && (
+                                <DropdownMenuItem asChild>
+                                    <Link href={customizeHref}>
+                                        <Settings />
+                                        Customize fields
+                                    </Link>
+                                </DropdownMenuItem>
+                            )
+                        }
                         actions={
                             <Button size="sm" onClick={add}>
                                 <Plus />
@@ -153,6 +171,7 @@ export default function CustomerServices({
                         onSortChange={onSortChange}
                         filters={recordFilters}
                         onAdd={add}
+                        customizeHref={customizeHref}
                         total={services.total}
                         calculationValues={calculationValues}
                     />

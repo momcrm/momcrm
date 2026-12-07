@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Customer\CustomerEloquentModel;
+use App\CustomField\CustomFieldEloquentModel;
+use App\CustomField\CustomFieldTargetEnum;
 use App\Location\LocationEloquentModel;
 use App\Rate\RateEloquentModel;
 use App\Service\ServiceEloquentModel;
@@ -119,4 +121,31 @@ it("returns not found for another team's customer", function (): void {
     actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->get(route('customers.services', CustomerEloquentModel::factory()->create()->id))
         ->assertNotFound();
+});
+
+it("filters and sorts the customer's services by a custom field, and says what each may change", function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $user->current_team_id;
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $teamId]);
+    $tier = CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Service)->select(['Gold', 'Silver'])->create(['team_id' => $teamId]);
+    [$gold, $silver] = array_column($tier->options, 'id');
+    $ours = ['team_id' => $teamId, 'customer_id' => $customer->id];
+    ServiceEloquentModel::factory()->create([...$ours, 'name' => 'Alpha', 'custom_fields' => [$tier->id => $silver]]);
+    ServiceEloquentModel::factory()->create([...$ours, 'name' => 'Beta', 'custom_fields' => [$tier->id => $gold]]);
+    ServiceEloquentModel::factory()->create([...$ours, 'name' => 'Gamma']);
+
+    $names = fn (array $query): array => collect(actingAs($user)
+        ->get(route('customers.services', [$customer->id, ...$query]))
+        ->inertiaProps('services.data'))->pluck('name')->all();
+
+    expect($names(['cf' => [$tier->id => $gold]]))->toBe(['Beta'])
+        ->and($names(['cf' => [$tier->id => 'none']]))->toBe(['Gamma'])
+        ->and($names(['sort' => "cf:{$tier->id}", 'direction' => 'desc']))->toBe(['Alpha', 'Beta', 'Gamma']);
+
+    actingAs($user)
+        ->get(route('customers.services', $customer->id))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('services.data.0.can.update', true)
+            ->where('filters.custom_fields', []),
+        );
 });

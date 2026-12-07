@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Service\Actions;
 
 use App\Customer\Properties\Name as CustomerName;
-use App\Location\LocationEloquentModel;
-use App\Rate\RateEloquentModel;
+use App\CustomField\Actions\FindCustomField;
+use App\CustomField\CustomFieldCollection;
+use App\CustomField\CustomFieldQuery;
+use App\CustomField\CustomFieldTargetEnum;
 use App\Service\Properties\ArchivedAt;
 use App\Service\Properties\AutoRenew;
 use App\Service\Properties\CustomerId;
 use App\Service\Properties\Id;
-use App\Service\Properties\LocationId;
 use App\Service\Properties\Name;
 use App\Service\Properties\RateId;
 use App\Service\Properties\ShortName;
@@ -29,6 +30,7 @@ use App\Shared\Table;
 use App\Team\Scopes\CurrentTeamScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 
 final class FindService
 {
@@ -40,7 +42,6 @@ final class FindService
     public const array SORTS = [
         'name' => 'services.name',
         'short_name' => 'services.short_name',
-        'customer' => 'customers.name',
         'quantity' => 'services.quantity',
         'status' => 'services.status',
         'auto_renew' => 'services.auto_renew',
@@ -50,18 +51,27 @@ final class FindService
         'updated_at' => 'services.updated_at',
     ];
 
-    /** Sorts by the name of the service's rate. */
-    public const string SORT_BY_RATE = 'rate';
-
-    /** Sorts by the name of the service's location. */
-    public const string SORT_BY_LOCATION = 'location';
+    /**
+     * The sorts by the name of a record the service points at, and the
+     * table and column of the service that point at it.
+     *
+     * @var array<string, array{Table, string}>
+     */
+    private const array SORTS_BY_NAME = [
+        'customer' => [Table::Customers, 'customer_id'],
+        'rate' => [Table::Rates, 'rate_id'],
+        'location' => [Table::Locations, 'location_id'],
+    ];
 
     /**
-     * Whether the services list can sort by `$sort`.
+     * Whether the services list can sort by `$sort`: one of its columns, or
+     * one of the team's service custom fields as `cf:<id>`.
      */
-    public static function sorts(string $sort): bool
+    public static function sorts(string $sort, CustomFieldCollection $fields): bool
     {
-        return array_key_exists($sort, self::SORTS) || in_array($sort, [self::SORT_BY_RATE, self::SORT_BY_LOCATION], true);
+        return array_key_exists($sort, self::SORTS)
+            || array_key_exists($sort, self::SORTS_BY_NAME)
+            || CustomFieldQuery::sortField($sort, $fields)->isNotNull();
     }
 
     /**
@@ -79,24 +89,22 @@ final class FindService
     ): LengthAwarePaginator {
         $services = Table::Services->value;
         $direction = $direction === 'desc' ? 'desc' : 'asc';
+        $fields = $filters->customFields === [] && ! str_starts_with($sort, CustomFieldQuery::SORT_PREFIX)
+            ? CustomFieldCollection::make()
+            : FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Service);
 
-        return self::filtered($teamId, $filters)
-            ->tap(fn (Builder $query) => match ($sort) {
-                self::SORT_BY_RATE => $query->orderBy(
-                    RateEloquentModel::query()
-                        ->withoutGlobalScope(CurrentTeamScope::class)
-                        ->select('name')
-                        ->whereColumn(Table::Rates->value.'.id', RateId::getDatabaseTableColumnNameWithTable($services)),
-                    $direction,
-                ),
-                self::SORT_BY_LOCATION => $query->orderBy(
-                    LocationEloquentModel::query()
-                        ->withoutGlobalScope(CurrentTeamScope::class)
-                        ->select('name')
-                        ->whereColumn(Table::Locations->value.'.id', LocationId::getDatabaseTableColumnNameWithTable($services)),
-                    $direction,
-                ),
-                default => $query->orderBy(self::SORTS[$sort] ?? self::SORTS['name'], $direction),
+        return self::filtered($teamId, $filters, $fields)
+            ->tap(function (Builder $query) use ($fields, $sort, $direction, $services): void {
+                $customField = CustomFieldQuery::sortField($sort, $fields);
+
+                if ($customField->isNotNull()) {
+                    CustomFieldQuery::sort($query, $customField, $direction);
+                } elseif (array_key_exists($sort, self::SORTS_BY_NAME)) {
+                    [$table, $column] = self::SORTS_BY_NAME[$sort];
+                    $query->orderBy(DB::table($table->value)->select('name')->whereColumn("{$table->value}.id", "{$services}.{$column}"), $direction);
+                } else {
+                    $query->orderBy(self::SORTS[$sort] ?? self::SORTS['name'], $direction);
+                }
             })
             ->orderBy(Name::getDatabaseTableColumnNameWithTable($services))
             ->orderBy(Id::getDatabaseTableColumnNameWithTable($services))
@@ -115,7 +123,9 @@ final class FindService
      */
     public static function calculateForTeam(string $teamId, ServiceListFilters $filters, array $calculations): array
     {
-        $columns = self::calculatedColumns();
+        $fields = FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Service);
+        $query = self::filtered($teamId, $filters, $fields);
+        $columns = self::calculatedColumns($fields, $query->getModel()->getConnection()->getDriverName());
         $asked = [];
 
         foreach ($calculations as $columnId => $calculation) {
@@ -126,7 +136,7 @@ final class FindService
             }
         }
 
-        return CalculateColumns::over(self::filtered($teamId, $filters), $asked);
+        return CalculateColumns::over($query, $asked);
     }
 
     /**
@@ -170,24 +180,22 @@ final class FindService
     }
 
     /**
-     * The team's services that the filters match, each row a service's own
-     * columns. The search looks at the name, the short name and the
-     * company's name.
+     * The team's services that the filters match, in no particular order.
+     * The search looks at the name, the short name and the company's name.
      *
      * @return Builder<ServiceEloquentModel>
      */
-    private static function filtered(string $teamId, ServiceListFilters $filters): Builder
+    private static function filtered(string $teamId, ServiceListFilters $filters, CustomFieldCollection $fields): Builder
     {
         $services = Table::Services->value;
-        $customers = Table::Customers->value;
 
         return self::query($teamId)
-            ->join($customers, "{$customers}.id", '=', CustomerId::getDatabaseTableColumnNameWithTable($services))
-            ->select("{$services}.*")
             ->when($filters->search, fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
                 ->where(Name::getDatabaseTableColumnNameWithTable($services), 'like', "%{$search}%")
                 ->orWhere(ShortName::getDatabaseTableColumnNameWithTable($services), 'like', "%{$search}%")
-                ->orWhere(CustomerName::getDatabaseTableColumnNameWithTable($customers), 'like', "%{$search}%")))
+                ->orWhereIn(CustomerId::getDatabaseTableColumnNameWithTable($services), DB::table(Table::Customers->value)
+                    ->select('id')
+                    ->where(CustomerName::getDatabaseTableColumnName(), 'like', "%{$search}%"))))
             ->tap(fn (Builder $query) => match ($filters->lifecycle) {
                 null => $query->whereNull(ArchivedAt::getDatabaseTableColumnNameWithTable($services)),
                 ServiceLifecycleEnum::Archived => $query->whereNotNull(ArchivedAt::getDatabaseTableColumnNameWithTable($services)),
@@ -197,7 +205,16 @@ final class FindService
             })
             ->when($filters->rateId, fn (Builder $query, string $rateId) => $query->where(RateId::getDatabaseTableColumnNameWithTable($services), $rateId))
             ->when($filters->customerId, fn (Builder $query, string $customerId) => $query->where(CustomerId::getDatabaseTableColumnNameWithTable($services), $customerId))
-            ->when($filters->autoRenew !== null, fn (Builder $query) => $query->where(AutoRenew::getDatabaseTableColumnNameWithTable($services), $filters->autoRenew));
+            ->when($filters->autoRenew !== null, fn (Builder $query) => $query->where(AutoRenew::getDatabaseTableColumnNameWithTable($services), $filters->autoRenew))
+            ->tap(function (Builder $query) use ($fields, $filters): void {
+                foreach ($fields as $field) {
+                    $value = $filters->customFields[$field->getId()->toString()] ?? null;
+
+                    if ($value !== null) {
+                        CustomFieldQuery::filter($query, $field, $value);
+                    }
+                }
+            });
     }
 
     /**
@@ -206,9 +223,9 @@ final class FindService
      *
      * @return array<string, CalculatedColumn>
      */
-    private static function calculatedColumns(): array
+    private static function calculatedColumns(CustomFieldCollection $fields, string $driver): array
     {
-        return [
+        $columns = [
             'name' => CalculatedColumn::text('name'),
             'short_name' => CalculatedColumn::text('short_name'),
             'customer' => CalculatedColumn::text('customer_id'),
@@ -222,6 +239,12 @@ final class FindService
             'created_at' => CalculatedColumn::date('created_at'),
             'updated_at' => CalculatedColumn::date('updated_at'),
         ];
+
+        foreach ($fields as $field) {
+            $columns[CustomFieldQuery::SORT_PREFIX.$field->getId()->toString()] = CustomFieldQuery::calculatedColumn($field, $driver);
+        }
+
+        return $columns;
     }
 
     /**

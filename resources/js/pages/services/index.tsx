@@ -1,16 +1,28 @@
-import { Head } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Settings } from 'lucide-react';
+import { useCustomFields } from '@/components/custom-fields/custom-field-input';
 import EmptyState from '@/components/empty-state';
-import NativeSelect from '@/components/native-select';
-import PageHeader from '@/components/page-header';
-import Pager from '@/components/pager';
-import RateCombobox from '@/components/rates/rate-combobox';
-import SearchInput from '@/components/search-input';
+import { useRecordCalculations } from '@/components/record-table/record-calculations';
+import {
+    recordFields,
+    RecordTablePager,
+} from '@/components/record-table/record-table';
+import RecordViewBar from '@/components/record-table/record-view-bar';
 import { ServiceBulkBar } from '@/components/services/service-bulk';
-import ServiceTable from '@/components/services/service-table';
+import ServiceRecordTable, {
+    DEFAULT_SERVICE_CALCULATIONS,
+    DEFAULT_SERVICE_COLUMNS,
+    SERVICE_IDENTIFIER_COLUMN,
+    SERVICE_LIST_RELOAD,
+    useServiceColumns,
+    useServiceListView,
+} from '@/components/services/service-record-table';
+import type { ServiceListFilters } from '@/components/services/service-record-table';
 import { useTicketSelection } from '@/components/tickets/ticket-bulk';
-import { visitWithQuery } from '@/lib/query';
-import { index } from '@/routes/services';
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
+import { useRecordTablePrefs } from '@/hooks/use-record-table-prefs';
+import { fields as objectFields } from '@/routes/custom-objects';
+import { calculations as calculationsRoute, index } from '@/routes/services';
 import type {
     CustomerOption,
     Option,
@@ -18,41 +30,6 @@ import type {
     Rate,
     ServiceListItem,
 } from '@/types';
-
-type Filters = {
-    search: string | null;
-    status: string | null;
-    rate: string | null;
-    customer: string | null;
-    auto_renew: string | null;
-    sort: string;
-    direction: 'asc' | 'desc';
-};
-
-const RELOAD = ['services', 'filters'];
-
-function FilterSelect({
-    label,
-    value,
-    onChange,
-    children,
-}: {
-    label: string;
-    value: string | null;
-    onChange: (value: string) => void;
-    children: ReactNode;
-}) {
-    return (
-        <NativeSelect
-            aria-label={label}
-            value={value ?? ''}
-            onChange={(event) => onChange(event.target.value)}
-            className="h-8 w-auto text-[13px]"
-        >
-            {children}
-        </NativeSelect>
-    );
-}
 
 export default function ServicesIndex({
     services,
@@ -63,122 +40,106 @@ export default function ServicesIndex({
     billingPeriods,
 }: {
     services: Paginated<ServiceListItem>;
-    filters: Filters;
+    filters: ServiceListFilters;
     statuses: Option[];
     rates: Rate[];
     customers: CustomerOption[];
     billingPeriods: number[];
 }) {
+    const { canManageCustomObjects } = usePage().props;
+    const customFields = useCustomFields('service');
+    const columns = useServiceColumns(customFields);
+    const prefs = useRecordTablePrefs(
+        'services.table',
+        DEFAULT_SERVICE_COLUMNS,
+        DEFAULT_SERVICE_CALCULATIONS,
+    );
+    const calculationValues = useRecordCalculations(
+        calculationsRoute.url(),
+        prefs.calculations,
+        [SERVICE_IDENTIFIER_COLUMN, ...prefs.shown],
+        services,
+    );
     const selection = useTicketSelection(
         services.data.map((service) => service.id),
     );
-    const isFiltered = Boolean(
-        filters.search ||
-        filters.status ||
-        filters.rate ||
-        filters.customer ||
-        filters.auto_renew,
-    );
-    const filter = (key: string) => (value: string) =>
-        visitWithQuery({ [key]: value }, { only: RELOAD });
+    const {
+        recordFilters,
+        sort,
+        initialSort,
+        onSortChange,
+        reset,
+        isFiltered,
+    } = useServiceListView(filters, statuses, rates, customFields, customers);
+    const customizeHref = canManageCustomObjects
+        ? objectFields.url('service')
+        : undefined;
 
     return (
         <>
             <Head title="Services" />
 
-            <div className="flex flex-col gap-6 p-4 md:p-6">
-                <PageHeader
-                    title="Services"
-                    description="Everything your customers get from you, and what it's billed at. Add a service from its company."
-                />
-
-                <div className="flex flex-wrap items-center gap-2">
-                    <SearchInput
-                        value={filters.search}
-                        placeholder="Search by name, short name or company"
-                        only={RELOAD}
+            {services.total === 0 && !isFiltered ? (
+                <div className="p-4 md:p-6">
+                    <EmptyState
+                        title="No services yet"
+                        description="Open a company and add what it gets from you, priced from one of your rates."
                     />
-                    <FilterSelect
-                        label="Status"
-                        value={filters.status}
-                        onChange={filter('status')}
-                    >
-                        <option value="">Active and inactive</option>
-                        {statuses.map((status) => (
-                            <option key={status.value} value={status.value}>
-                                {status.label}
-                            </option>
-                        ))}
-                    </FilterSelect>
-                    <RateCombobox
-                        aria-label="Rate"
-                        rates={rates}
-                        value={filters.rate ?? ''}
-                        onValueChange={filter('rate')}
-                        emptyLabel="Any rate"
-                        className="h-8 w-56 text-[13px]"
-                    />
-                    <FilterSelect
-                        label="Company"
-                        value={filters.customer}
-                        onChange={filter('customer')}
-                    >
-                        <option value="">Any company</option>
-                        {customers.map((customer) => (
-                            <option key={customer.id} value={customer.id}>
-                                {customer.name}
-                            </option>
-                        ))}
-                    </FilterSelect>
-                    <FilterSelect
-                        label="Auto-renew"
-                        value={filters.auto_renew}
-                        onChange={filter('auto_renew')}
-                    >
-                        <option value="">Renewing or not</option>
-                        <option value="1">Renews by itself</option>
-                        <option value="0">Doesn't renew</option>
-                    </FilterSelect>
                 </div>
-
-                {services.data.length === 0 ? (
-                    isFiltered ? (
-                        <EmptyState
-                            title="No matching services"
-                            description="Check the spelling, or clear a filter."
-                        />
-                    ) : (
-                        <EmptyState
-                            title="No services yet"
-                            description="Open a company and add what it gets from you, priced from one of your rates."
-                        />
-                    )
-                ) : (
-                    <>
-                        <ServiceTable
-                            services={services.data}
-                            selection={selection}
-                            sort={{
-                                column: filters.sort,
-                                direction: filters.direction,
-                            }}
-                            onSortChange={({ column, direction }) =>
-                                visitWithQuery(
-                                    { sort: column, direction },
-                                    { only: RELOAD },
-                                )
-                            }
-                        />
-                        <Pager page={services} only="services" />
-                        <ServiceBulkBar
-                            selection={selection}
-                            rates={rates}
-                            billingPeriods={billingPeriods}
-                            showsArchived={filters.status === 'archived'}
-                        />
-                    </>
-                )}
-            </div>
+            ) : (
+                <div className="flex min-h-0 flex-[1_1_0px] flex-col">
+                    <RecordViewBar
+                        title="All services"
+                        count={services.total}
+                        search={{
+                            value: filters.search,
+                            placeholder:
+                                'Search by name, short name or company',
+                            only: SERVICE_LIST_RELOAD,
+                        }}
+                        filters={recordFilters}
+                        sort={{
+                            value: sort,
+                            initial: initialSort,
+                            onChange: onSortChange,
+                        }}
+                        fields={recordFields(columns)}
+                        identifierColumn={SERVICE_IDENTIFIER_COLUMN}
+                        prefs={prefs}
+                        onReset={reset}
+                        options={
+                            customizeHref && (
+                                <DropdownMenuItem asChild>
+                                    <Link href={customizeHref}>
+                                        <Settings />
+                                        Customize fields
+                                    </Link>
+                                </DropdownMenuItem>
+                            )
+                        }
+                    />
+                    <ServiceRecordTable
+                        services={services.data}
+                        columns={columns}
+                        prefs={prefs}
+                        sort={sort}
+                        onSortChange={onSortChange}
+                        filters={recordFilters}
+                        selection={selection}
+                        customizeHref={customizeHref}
+                        total={services.total}
+                        calculationValues={calculationValues}
+                        className="min-h-0"
+                    />
+                    <RecordTablePager page={services} only="services" />
+                    <ServiceBulkBar
+                        selection={selection}
+                        rates={rates}
+                        billingPeriods={billingPeriods}
+                        showsArchived={filters.status === 'archived'}
+                    />
+                </div>
+            )}
         </>
     );
 }
