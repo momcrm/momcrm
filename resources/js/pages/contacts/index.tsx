@@ -11,8 +11,11 @@ import ContactRecordTable, {
     CONTACT_IDENTIFIER_COLUMN,
     DEFAULT_CONTACT_CALCULATIONS,
     DEFAULT_CONTACT_COLUMNS,
+    OPEN_CONTACT_PROPS,
     useContactColumns,
 } from '@/components/contacts/contact-record-table';
+import ContactSheet from '@/components/contacts/contact-sheet';
+import type { OpenedContact } from '@/components/contacts/contact-sheet';
 import { useCreateContact } from '@/components/contacts/create-contact-dialog';
 import {
     isFilterableCustomField,
@@ -61,9 +64,12 @@ const YES_NO = [
 export default function ContactsIndex({
     contacts,
     filters,
+    opened,
 }: {
     contacts: Paginated<ContactListItem>;
     filters: Filters;
+    /** The contact open in its sheet, from `?contact=`. */
+    opened: OpenedContact | null;
 }) {
     const { canManageCustomObjects, choices } = usePage().props;
     const roles = liveOrInUse(choices?.contact_role ?? [], [filters.role]);
@@ -247,6 +253,18 @@ export default function ContactsIndex({
                     />
                     <RecordTablePager page={contacts} only="contacts" />
                 </div>
+            )}
+            {opened && (
+                <ContactSheet
+                    key={opened.contact.id}
+                    opened={opened}
+                    onClose={() =>
+                        visitWithQuery(
+                            { contact: null },
+                            { only: OPEN_CONTACT_PROPS, keepPage: true },
+                        )
+                    }
+                />
             )}
         </>
     );

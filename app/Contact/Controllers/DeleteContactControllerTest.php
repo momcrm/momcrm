@@ -19,6 +19,16 @@ it('deletes a contact', function (): void {
     assertModelMissing($contact);
 });
 
+it('goes back to the Contacts page as it was, with no contact open, when deleted from there', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $contact = ContactEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+
+    actingAs($user)
+        ->from(route('contacts.index', ['search' => 'sam', 'contact' => $contact->id]))
+        ->delete(route('contacts.destroy', $contact->id))
+        ->assertRedirect(route('contacts.index', ['search' => 'sam']));
+});
+
 it("returns not found for another team's contact", function (): void {
     $other = ContactEloquentModel::factory()->create();
 

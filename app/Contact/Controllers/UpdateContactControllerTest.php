@@ -24,6 +24,16 @@ it('saves changes to a contact', function (): void {
         ->is_primary->toBeFalse();
 });
 
+it('goes back to the Contacts page as it was when saved from there', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $contact = ContactEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+
+    actingAs($user)
+        ->from(route('contacts.index', ['search' => 'sam', 'page' => 2, 'contact' => $contact->id]))
+        ->put(route('contacts.update', $contact->id), ['customer_id' => $contact->customer_id, 'first_name' => 'Renamed'])
+        ->assertRedirect(route('contacts.index', ['search' => 'sam', 'page' => 2, 'contact' => $contact->id]));
+});
+
 it("returns not found for another team's contact", function (): void {
     $other = ContactEloquentModel::factory()->create(['first_name' => 'Theirs']);
 

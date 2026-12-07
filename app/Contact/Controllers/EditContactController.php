@@ -10,8 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * Contacts are edited in a sheet on their customer's Contacts tab, so this
- * opens that tab with the contact's sheet showing.
+ * Opens the contact in its sheet on the Contacts page.
  */
 final class EditContactController
 {
@@ -26,6 +25,6 @@ final class EditContactController
             throw CouldNotFindContact::notFound();
         }
 
-        return to_route('customers.contacts', [$found->getCustomerId()->toString(), 'contact' => $found->getId()->toString()]);
+        return to_route('contacts.index', ['contact' => $found->getId()->toString()]);
     }
 }

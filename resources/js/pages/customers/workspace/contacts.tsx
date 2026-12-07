@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, router } from '@inertiajs/react';
 import ContactSheet from '@/components/contacts/contact-sheet';
 import type { OpenedContact } from '@/components/contacts/contact-sheet';
 import ContactTable from '@/components/contacts/contact-table';
@@ -64,8 +64,14 @@ export default function CustomerContacts({
             {opened && (
                 <ContactSheet
                     key={opened.contact.id}
-                    customer={customer}
                     opened={opened}
+                    onClose={() =>
+                        router.get(
+                            contactsTab(customer.id).url,
+                            {},
+                            { preserveScroll: true },
+                        )
+                    }
                 />
             )}
         </>

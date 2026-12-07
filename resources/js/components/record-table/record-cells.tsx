@@ -12,15 +12,26 @@ export function RecordChip({
     name,
     href,
     isPerson = false,
+    only,
 }: {
     name: string;
     href: string;
     /** A person's initial sits in a circle, an organisation's in a square. */
     isPerson?: boolean;
+    /**
+     * When the chip opens something over the current page, the props to
+     * reload; the page keeps its state and scroll.
+     */
+    only?: string[];
 }) {
     return (
         <Link
             href={href}
+            {...(only && {
+                only,
+                preserveState: true,
+                preserveScroll: true,
+            })}
             onClick={(event) => event.stopPropagation()}
             className="inline-flex h-5 min-w-0 items-center gap-1 rounded-[4px] bg-foreground/[0.04] pr-1.5 pl-1 text-foreground outline-none hover:bg-foreground/[0.08] focus-visible:ring-2 focus-visible:ring-ring"
         >

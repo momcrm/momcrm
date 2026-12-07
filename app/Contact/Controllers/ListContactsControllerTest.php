@@ -122,3 +122,25 @@ it('says for each contact whether the viewer may change it', function (): void {
     actingAs($member)->get(route('contacts.index'))
         ->assertInertia(fn (Assert $page) => $page->where('contacts.data.0.can.update', false));
 });
+
+it('opens a contact in its sheet with their company and what may be done with them', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'name' => 'Acme IT']);
+    $contact = ContactEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'customer_id' => $customer->id, 'first_name' => 'Sam']);
+
+    actingAs($user)
+        ->get(route('contacts.index', ['contact' => $contact->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('contacts/index')
+            ->where('opened.contact.first_name', 'Sam')
+            ->where('opened.customer', ['id' => $customer->id, 'name' => 'Acme IT'])
+            ->where('opened.can.update', true),
+        );
+});
+
+it("returns not found when opening another team's contact", function (): void {
+    actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
+        ->get(route('contacts.index', ['contact' => ContactEloquentModel::factory()->create()->id]))
+        ->assertNotFound();
+});
