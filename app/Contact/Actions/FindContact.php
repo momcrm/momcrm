@@ -92,7 +92,7 @@ final class FindContact
     /**
      * A page of the team's contacts with their company, by name unless
      * another sort is asked for: one of SORTS, the company's name, or a
-     * custom field as `cf:<id>`.
+     * custom field as `cf:<id>`. With `$customerId`, only that company's.
      *
      * @param  array<string, string>  $customFields  Filters on custom fields, by field id.
      * @param  'asc'|'desc'  $direction
@@ -108,12 +108,13 @@ final class FindContact
         array $customFields = [],
         string $sort = 'name',
         string $direction = 'asc',
+        ?string $customerId = null,
     ): LengthAwarePaginator {
         $fields = $customFields === [] && ! str_starts_with($sort, CustomFieldQuery::SORT_PREFIX)
             ? CustomFieldCollection::make()
             : FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Contact);
 
-        return self::filtered($teamId, $search, $roleId, $isPrimary, $hasPortalAccess, $customFields, $fields)
+        return self::filtered($teamId, $search, $roleId, $isPrimary, $hasPortalAccess, $customFields, $fields, $customerId)
             ->with(ContactRelationship::Customer->value)
             ->tap(function (Builder $query) use ($fields, $sort, $direction): void {
                 $customField = CustomFieldQuery::sortField($sort, $fields);
@@ -157,9 +158,10 @@ final class FindContact
         ?bool $hasPortalAccess = null,
         array $customFields = [],
         array $calculations = [],
+        ?string $customerId = null,
     ): array {
         $fields = FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Contact);
-        $query = self::filtered($teamId, $search, $roleId, $isPrimary, $hasPortalAccess, $customFields, $fields);
+        $query = self::filtered($teamId, $search, $roleId, $isPrimary, $hasPortalAccess, $customFields, $fields, $customerId);
         $columns = self::calculatedColumns($fields, $query->getModel()->getConnection()->getDriverName());
         $asked = [];
 
@@ -209,7 +211,7 @@ final class FindContact
     /**
      * The team's contacts matching the list's search and filters, in no
      * particular order. The search looks at their name, email address and
-     * company's name.
+     * company's name. With `$customerId`, only that company's.
      *
      * @param  array<string, string>  $customFields  Filters on custom fields, by field id.
      * @return Builder<ContactEloquentModel>
@@ -222,8 +224,10 @@ final class FindContact
         ?bool $hasPortalAccess,
         array $customFields,
         CustomFieldCollection $fields,
+        ?string $customerId = null,
     ): Builder {
         return self::query($teamId)
+            ->when($customerId, fn (Builder $query, string $customerId) => $query->where(CustomerId::getDatabaseTableColumnName(), $customerId))
             ->when($search, fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
                 ->where(FirstName::getDatabaseTableColumnName(), 'like', "%{$search}%")
                 ->orWhere(LastName::getDatabaseTableColumnName(), 'like', "%{$search}%")

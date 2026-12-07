@@ -27,9 +27,31 @@ it("lists the customer's contacts, main contact first", function (): void {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('customers/workspace/contacts')
-            ->has('contacts', 2)
-            ->where('contacts.0.first_name', 'Zed')
-            ->where('contacts.1.first_name', 'Amy'),
+            ->has('contacts.data', 2)
+            ->where('contacts.data.0.first_name', 'Zed')
+            ->where('contacts.data.1.first_name', 'Amy')
+            ->where('contacts.data.0.can.update', true)
+            ->where('filters.sort', 'is_primary')
+            ->where('filters.direction', 'desc'),
+        );
+});
+
+it("searches and sorts only the customer's contacts", function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    $ours = ['team_id' => $user->current_team_id, 'customer_id' => $customer->id];
+    ContactEloquentModel::factory()->create([...$ours, 'first_name' => 'Sam', 'last_name' => 'Able']);
+    ContactEloquentModel::factory()->create([...$ours, 'first_name' => 'Sam', 'last_name' => 'Zane', 'is_primary' => true]);
+    ContactEloquentModel::factory()->create([...$ours, 'first_name' => 'Kim']);
+    ContactEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'first_name' => 'Sam']);
+
+    actingAs($user)
+        ->get(route('customers.contacts', [$customer->id, 'search' => 'sam', 'sort' => 'name', 'direction' => 'asc']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('contacts.data', 2)
+            ->where('contacts.data.0.last_name', 'Able')
+            ->where('contacts.data.1.last_name', 'Zane')
+            ->where('filters.search', 'sam'),
         );
 });
 

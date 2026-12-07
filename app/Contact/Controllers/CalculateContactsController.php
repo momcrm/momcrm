@@ -15,7 +15,8 @@ use Illuminate\Http\Request;
 /**
  * The figures the contacts list's footer shows under its columns, over
  * every contact its search and filters match: `calc[<column id>]=<figure>`
- * alongside the list's own query string.
+ * alongside the list's own query string. `customer=<id>` narrows it to one
+ * company's contacts, for its Contacts tab.
  */
 final class CalculateContactsController
 {
@@ -43,6 +44,7 @@ final class CalculateContactsController
                 $filters->hasPortalAccess,
                 $filters->customFields,
                 $calculations,
+                $filters->customerId,
             ),
         ]);
     }

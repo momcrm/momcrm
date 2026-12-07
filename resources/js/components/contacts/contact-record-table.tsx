@@ -10,6 +10,7 @@ import {
     Mail,
     Phone,
     Receipt,
+    SlidersHorizontal,
     Smartphone,
     Star,
     BriefcaseBusiness,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { isFilterableCustomField } from '@/components/custom-fields/custom-field-input';
 import type { DataTableSort } from '@/components/data-table';
 import type { RecordCalculationValues } from '@/components/record-table/record-calculations';
 import {
@@ -594,14 +596,18 @@ const builtInColumns = column.columns([
 
 /**
  * Every column the contact table can show: the built-in ones, then one for
- * each of the team's custom fields, as `cf:<id>`.
+ * each of the team's custom fields, as `cf:<id>`. A company's own Contacts
+ * tab leaves out the company with `withoutCompany`.
  */
 export function useContactColumns(
     customFields: CustomField[],
+    withoutCompany = false,
 ): RecordTableColumn<ContactListItem>[] {
     return useMemo(
         () => [
-            ...builtInColumns,
+            ...builtInColumns.filter(
+                (builtIn) => !withoutCompany || builtIn.id !== 'customer',
+            ),
             ...recordCustomFieldColumns<ContactListItem>(
                 customFields,
                 (contact, customFieldValues, labels) =>
@@ -613,8 +619,147 @@ export function useContactColumns(
                     ),
             ),
         ],
-        [customFields],
+        [customFields, withoutCompany],
     );
+}
+
+/** What a contact list is narrowed and ordered by, as the server sent it. */
+export type ContactListFilters = {
+    search: string | null;
+    role: string | null;
+    /** '1' for primary contacts only, '0' for the others. */
+    primary: string | null;
+    /** '1' for those who may sign in to the portal, '0' for the others. */
+    portal: string | null;
+    /** Filters on custom fields, by field id. */
+    custom_fields: Record<string, string>;
+    sort: string;
+    direction: 'asc' | 'desc';
+};
+
+/** What a contact list reloads when its search, filters or sort change. */
+export const CONTACT_LIST_RELOAD = ['contacts', 'filters'];
+
+const YES_NO = [
+    { value: '1', label: 'Yes' },
+    { value: '0', label: 'No' },
+];
+
+/**
+ * The view bar's filters and sort for a contact list, kept in the URL. A
+ * sort equal to `initialSort` is left out of it.
+ */
+export function useContactListView(
+    filters: ContactListFilters,
+    customFields: CustomField[],
+    initialSort: DataTableSort,
+): {
+    recordFilters: RecordFilter[];
+    sort: DataTableSort;
+    onSortChange: (sort: DataTableSort) => void;
+    reset: () => void;
+    isFiltered: boolean;
+} {
+    const { choices } = usePage().props;
+    const roles = liveOrInUse(choices?.contact_role ?? [], [filters.role]);
+    const set = (changes: Record<string, string | null>) =>
+        visitWithQuery(changes, { only: CONTACT_LIST_RELOAD });
+    const sort: DataTableSort = {
+        column: filters.sort,
+        direction: filters.direction,
+    };
+    const onSortChange = (next: DataTableSort) =>
+        set({
+            sort: next.column === initialSort.column ? null : next.column,
+            direction:
+                next.direction === initialSort.direction
+                    ? null
+                    : next.direction,
+        });
+
+    const recordFilters: RecordFilter[] = [
+        ...(roles.length > 0
+            ? [
+                  {
+                      key: 'role',
+                      label: 'Portal role',
+                      icon: CircleUserRound,
+                      value: filters.role,
+                      choices: roles.map((role) => ({
+                          value: role.id,
+                          label: role.name,
+                          hue: role.hue,
+                      })),
+                      onChange: (role: string | null) => set({ role }),
+                  },
+              ]
+            : []),
+        {
+            key: 'is_primary',
+            label: 'Primary contact',
+            icon: Star,
+            value: filters.primary,
+            choices: YES_NO,
+            onChange: (primary) => set({ primary }),
+        },
+        {
+            key: 'portal_access',
+            label: 'Portal access',
+            icon: DoorOpen,
+            value: filters.portal,
+            choices: YES_NO,
+            onChange: (portal) => set({ portal }),
+        },
+        ...customFields.filter(isFilterableCustomField).map((field) => ({
+            key: `cf:${field.id}`,
+            label: field.name,
+            icon: SlidersHorizontal,
+            value: filters.custom_fields[field.id] ?? null,
+            choices:
+                field.type === 'checkbox'
+                    ? YES_NO
+                    : [
+                          { value: 'none', label: `No ${field.name}` },
+                          ...field.options.map((option) => ({
+                              value: option.id,
+                              label: option.name,
+                              hue: option.hue,
+                          })),
+                      ],
+            onChange: (value: string | null) =>
+                set({ [`cf[${field.id}]`]: value }),
+        })),
+    ];
+
+    const reset = () =>
+        set({
+            search: null,
+            role: null,
+            primary: null,
+            portal: null,
+            sort: null,
+            direction: null,
+            ...Object.fromEntries(
+                Object.keys(filters.custom_fields).map((id) => [
+                    `cf[${id}]`,
+                    null,
+                ]),
+            ),
+        });
+
+    return {
+        recordFilters,
+        sort,
+        onSortChange,
+        reset,
+        isFiltered: Boolean(
+            filters.search ||
+            filters.role ||
+            filters.primary ||
+            filters.portal ||
+            Object.keys(filters.custom_fields).length > 0,
+        ),
+    };
 }
 
 /**
