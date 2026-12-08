@@ -19,6 +19,7 @@ void createInertiaApp({
     layout: (name, page) => {
         switch (true) {
             case name === 'welcome':
+            case name.startsWith('forms/'):
                 return null;
             case name === 'error':
                 return (page.props as { auth?: { user?: unknown } }).auth?.user

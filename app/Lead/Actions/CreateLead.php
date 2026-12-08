@@ -22,13 +22,16 @@ use Illuminate\Support\Facades\DB;
 /**
  * Adds a lead. With no status it starts in the team's default open one,
  * and it goes to the top of its status's column on the board. The new
- * owner is told, unless they added it themselves.
+ * owner is told, unless they added it themselves or the caller tells them
+ * its own way.
  */
 final readonly class CreateLead
 {
     public function __construct(
         private Lead $lead,
         private ?string $createdById = null,
+        private bool $tellsOwner = true,
+        private ?string $actorName = null,
     ) {}
 
     public function __invoke(): Lead
@@ -59,12 +62,15 @@ final readonly class CreateLead
                 userId: $this->createdById,
                 teamId: $teamId,
                 subject: $model,
-                details: ['name' => $lead->getDisplayName()],
+                details: array_filter([
+                    'name' => $lead->getDisplayName(),
+                    'actor_name' => $this->createdById === null ? $this->actorName : null,
+                ], fn (?string $value): bool => $value !== null),
             );
 
             $ownerId = $lead->getOwnerId()->toNullableString();
 
-            if ($ownerId !== null && $ownerId !== $this->createdById) {
+            if ($this->tellsOwner && $ownerId !== null && $ownerId !== $this->createdById) {
                 UserEloquentModel::query()->find($ownerId)?->notify(new LeadAssignedNotification(
                     $model,
                     $this->createdById === null ? null : UserEloquentModel::query()->find($this->createdById),
@@ -75,9 +81,12 @@ final readonly class CreateLead
         });
     }
 
-    public static function fromLead(Lead $lead, ?string $createdById = null): Lead
+    /**
+     * @param  string|null  $actorName  Who added it when nobody in the team did, such as someone filling in the web form.
+     */
+    public static function fromLead(Lead $lead, ?string $createdById = null, bool $tellsOwner = true, ?string $actorName = null): Lead
     {
-        return new self($lead, $createdById)->handle();
+        return new self($lead, $createdById, $tellsOwner, $actorName)->handle();
     }
 
     public function handle(): Lead

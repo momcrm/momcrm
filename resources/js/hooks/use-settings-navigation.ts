@@ -5,6 +5,7 @@ import {
     BookOpen,
     Boxes,
     Building2,
+    ClipboardList,
     Clock,
     CreditCard,
     FileCog,
@@ -37,6 +38,7 @@ import { edit as editEnvironment } from '@/routes/environment';
 import { index as mailboxesIndex } from '@/routes/mailboxes';
 import { edit as editNotificationSettings } from '@/routes/notification-settings';
 import { index as productsIndex } from '@/routes/products';
+import { edit as editLeadForm } from '@/routes/lead-form-settings';
 import { edit as editProfile } from '@/routes/profile';
 import { index as ratesIndex } from '@/routes/rates';
 import { edit as editSecurity } from '@/routes/security';
@@ -188,6 +190,11 @@ export function useSettingsNavigation(): NavSection[] {
                     title: 'Email',
                     href: mailboxesIndex(),
                     icon: Mail,
+                }),
+                ...item(canManageWorkflow, {
+                    title: 'Lead form',
+                    href: editLeadForm(),
+                    icon: ClipboardList,
                 }),
                 ...item(canManageConnectors, {
                     title: 'Connectors',

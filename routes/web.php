@@ -3,14 +3,20 @@
 use App\Connector\Controllers\ReceiveCloudflareMailController;
 use App\Dashboard\Controllers\ShowDashboardController;
 use App\Dashboard\Controllers\ShowWelcomeController;
+use App\LeadForm\Controllers\ShowLeadFormController;
+use App\LeadForm\Controllers\ShowLeadFormThanksController;
+use App\LeadForm\Controllers\SubmitLeadFormController;
+use App\LeadForm\Properties\Token;
 use App\Onboarding\Controllers\DismissGettingStartedController;
 use App\Onboarding\Middleware\EnsureOnboarded;
 use App\Portal\Controllers\ShowPortalDashboardController;
 use App\Portal\StaffOrContact;
 use App\Search\Controllers\SearchWorkspaceController;
 use App\Team\Controllers\SwitchCurrentTeamController;
+use App\Team\Middleware\KeepSuspendedTeamReadOnly;
 use App\TeamInvitation\Controllers\AcceptTeamInvitationController;
 use App\TeamInvitation\Controllers\ShowTeamInvitationController;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -31,6 +37,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('design-system', fn (): Response => Inertia::render('design-system'))->name('design-system');
     Route::get('search', SearchWorkspaceController::class)->name('search');
 });
+
+/**
+ * A team's lead form, for anyone with its address. It can be sent from the
+ * team's own website too, so it takes no form token, and each address and
+ * each form may only send so many.
+ */
+Route::get('forms/leads/{token}', ShowLeadFormController::class)->where('token', Token::PATTERN)->name('lead-forms.show');
+Route::post('forms/leads/{token}', SubmitLeadFormController::class)
+    ->where('token', Token::PATTERN)
+    ->middleware('throttle:lead-form')
+    ->withoutMiddleware([PreventRequestForgery::class, KeepSuspendedTeamReadOnly::class])
+    ->name('lead-forms.submit');
+Route::get('forms/leads/{token}/thanks', ShowLeadFormThanksController::class)->where('token', Token::PATTERN)->name('lead-forms.thanks');
 
 /**
  * Where the Worker in a connected Cloudflare account hands mail over. It

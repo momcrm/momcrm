@@ -75,6 +75,7 @@ use App\User\UserEloquentModel;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -86,6 +87,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Inertia\ExceptionResponse;
@@ -142,6 +144,19 @@ class AppServiceProvider extends ServiceProvider
         $this->configureListeners();
         $this->configureMail();
         $this->configureErrorPages();
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * A lead form takes a few enquiries a minute from one address, and only
+     * so many an hour in all, so a bot can't flood a team with leads.
+     */
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('lead-form', fn (Request $request): array => [
+            Limit::perMinute(5)->by('lead-form-ip:'.$request->ip()),
+            Limit::perHour(300)->by('lead-form:'.Types::string($request->route('token'))),
+        ]);
     }
 
     /**

@@ -30,7 +30,7 @@ function lostReasonId(string $teamId, string $name): string
 
 it('changes only the fields sent, records their names and goes back', function (): void {
     $user = UserEloquentModel::factory()->withPersonalTeam()->create();
-    $lead = LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'first_name' => 'Ada', 'last_name' => 'Byrne', 'email' => 'ada@northwind.test', 'organization' => 'Northwind']);
+    $lead = LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'first_name' => 'Ada', 'last_name' => 'Byrne', 'email' => 'ada@northwind.test', 'organization' => 'Northwind', 'job_title' => 'Office manager']);
 
     actingAs($user)
         ->from(route('leads.index'))
