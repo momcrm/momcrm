@@ -44,7 +44,10 @@ final readonly class CreateLeadComment
                 userId: $model->user_id,
                 teamId: $model->team_id,
                 subject: $lead,
-                details: ['name' => Lead::fromEloquentModel($lead)->getDisplayName()],
+                details: array_filter([
+                    'name' => Lead::fromEloquentModel($lead)->getDisplayName(),
+                    'actor_name' => $author === null ? $model->sender_name : null,
+                ], fn (?string $value): bool => $value !== null),
             );
 
             $mentioned = UserEloquentModel::query()->whereIn('id', $mentionedIds)->get();

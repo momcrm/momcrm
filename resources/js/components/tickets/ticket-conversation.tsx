@@ -33,6 +33,7 @@ export default function TicketConversation({
     members,
     reload,
     reply,
+    senderBadge = 'Customer',
 }: {
     /** Where a new comment is posted: the ticket's or record's comments. */
     storeUrl: string;
@@ -42,6 +43,8 @@ export default function TicketConversation({
     reload: string[];
     /** Who a reply to the customer goes to and where from, on a ticket. */
     reply?: TicketReply;
+    /** What a comment from outside the team is marked as, such as "Web form". */
+    senderBadge?: string;
 }) {
     const [tab, setTab] = useState<Tab>('comments');
 
@@ -105,6 +108,7 @@ export default function TicketConversation({
                                 comment={comment}
                                 members={members}
                                 reload={reload}
+                                senderBadge={senderBadge}
                             />
                         ))}
                     </ol>
@@ -152,10 +156,12 @@ function Comment({
     comment,
     members,
     reload,
+    senderBadge,
 }: {
     comment: TicketComment;
     members: CustomerOption[];
     reload: string[];
+    senderBadge: string;
 }) {
     const emailId = comment.original_email_id ?? null;
     const [showsEmail, setShowsEmail] = useState(true);
@@ -175,8 +181,8 @@ function Comment({
                         <span title={comment.sender_email}>
                             <SoftBadge tone="info">
                                 {comment.from_portal
-                                    ? 'Customer · portal'
-                                    : 'Customer'}
+                                    ? `${senderBadge} · portal`
+                                    : senderBadge}
                             </SoftBadge>
                         </span>
                     )}

@@ -56,6 +56,9 @@ use App\Holiday\Controllers\DeleteHolidayController;
 use App\Holiday\Controllers\StoreHolidayController;
 use App\Inbox\Controllers\EditNotificationEmailsController;
 use App\Inbox\Controllers\UpdateNotificationEmailsController;
+use App\LeadForm\Controllers\RegenerateLeadFormTokenController;
+use App\LeadForm\Controllers\ShowLeadFormSettingsController;
+use App\LeadForm\Controllers\UpdateLeadFormController;
 use App\Mailbox\Controllers\DeleteMailboxController;
 use App\Mailbox\Controllers\ShowEmailSettingsController;
 use App\Mailbox\Controllers\StoreMailboxController;
@@ -211,6 +214,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('settings/objects/{customObject}/archive', ArchiveCustomObjectController::class)->whereUuid('customObject')->name('custom-objects.archive');
     Route::post('settings/objects/{customObject}/restore', RestoreCustomObjectController::class)->whereUuid('customObject')->name('custom-objects.restore');
     Route::delete('settings/objects/{customObject}', DeleteCustomObjectController::class)->whereUuid('customObject')->name('custom-objects.destroy');
+
+    Route::get('settings/lead-form', ShowLeadFormSettingsController::class)->name('lead-form-settings.edit');
+    Route::put('settings/lead-form', UpdateLeadFormController::class)->name('lead-form-settings.update');
+    Route::post('settings/lead-form/token', RegenerateLeadFormTokenController::class)->name('lead-form-settings.token');
 
     Route::get('settings/connectors', ShowConnectorsController::class)->name('connectors.index');
     Route::post('settings/connectors/{type}', StoreConnectorController::class)->name('connectors.store');

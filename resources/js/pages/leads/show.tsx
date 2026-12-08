@@ -308,6 +308,7 @@ function LeadPage({
                             activity={activity}
                             members={members}
                             reload={['comments', 'activity']}
+                            senderBadge="Web form"
                         />
                     </div>
                 </div>
