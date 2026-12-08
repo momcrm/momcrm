@@ -77,6 +77,7 @@ use App\Customer\Controllers\ListCustomerArticlesController;
 use App\Customer\Controllers\ListCustomerAssetsController;
 use App\Customer\Controllers\ListCustomerContactsController;
 use App\Customer\Controllers\ListCustomerContractsController;
+use App\Customer\Controllers\ListCustomerDealsController;
 use App\Customer\Controllers\ListCustomerFilesController;
 use App\Customer\Controllers\ListCustomerFormOptionsController;
 use App\Customer\Controllers\ListCustomerInvoicesController;
@@ -277,6 +278,7 @@ Route::middleware(StaffOrContact::STAFF_MIDDLEWARE)->group(function () {
     Route::get('customers/{customer}/locations', ListCustomerLocationsController::class)->whereUuid('customer')->name('customers.locations');
     Route::get('customers/{customer}/assets', ListCustomerAssetsController::class)->whereUuid('customer')->name('customers.assets');
     Route::get('customers/{customer}/services', ListCustomerServicesController::class)->whereUuid('customer')->name('customers.services');
+    Route::get('customers/{customer}/deals', ListCustomerDealsController::class)->whereUuid('customer')->name('customers.deals');
     Route::get('customers/{customer}/files', ListCustomerFilesController::class)->whereUuid('customer')->name('customers.files');
     Route::post('customers/{customer}/files', StoreCustomerAttachmentController::class)->whereUuid('customer')->name('customers.files.store');
     Route::post('customers/{customer}/folders', StoreFolderController::class)->whereUuid('customer')->name('folders.store');

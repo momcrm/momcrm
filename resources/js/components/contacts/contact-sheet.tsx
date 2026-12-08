@@ -21,6 +21,7 @@ import {
     hasCustomFieldValue,
 } from '@/components/custom-fields/custom-fields-form';
 import LinkedRecords from '@/components/custom-fields/linked-records';
+import { dealAmount, useDealStatuses } from '@/components/deals/deal-meta';
 import { formatDay } from '@/components/services/service-detail';
 import SoftBadge from '@/components/soft-badge';
 import { Button } from '@/components/ui/button';
@@ -36,12 +37,15 @@ import DeleteContactController from '@/actions/App/Contact/Controllers/DeleteCon
 import UpdateContactController from '@/actions/App/Contact/Controllers/UpdateContactController';
 import { portalInvitation, viewInPortal } from '@/routes/contacts';
 import { show as showCustomer } from '@/routes/customers';
+import { show as showDeal } from '@/routes/deals';
 import type {
     Abilities,
     Contact,
     CustomerOption,
+    Deal,
     LinkedRecordGroup,
 } from '@/types';
+import { ChoiceTag } from '@/components/tickets/ticket-meta';
 
 /**
  * The contact open in its sheet, with what links to it.
@@ -55,6 +59,8 @@ export type OpenedContact = {
     canViewInPortal: boolean;
     /** The companies the contact may be moved to. */
     customers: CustomerOption[];
+    /** The contact's deals, newest first. */
+    deals: Deal[];
     /** What points at this contact through record-link custom fields. */
     linkedRecords: LinkedRecordGroup[];
     dates: { created_at: string | null; updated_at: string | null };
@@ -193,6 +199,48 @@ function ContactPortal({ opened }: { opened: OpenedContact }) {
  * Who the contact is at a glance: whose they are, how to reach them, their
  * role, their custom fields, the portal, and the records that link to them.
  */
+/**
+ * The deals the contact is on, each with its status and amount, opening the
+ * deal's page; nothing when there are none.
+ */
+function ContactDeals({ deals }: { deals: Deal[] }) {
+    const statuses = useDealStatuses(...deals.map((deal) => deal.status_id));
+
+    if (deals.length === 0) {
+        return null;
+    }
+
+    return (
+        <section className="space-y-2">
+            <SectionHeading title="Deals" />
+            <ul className="divide-y rounded-lg border bg-card text-sm">
+                {deals.map((deal) => {
+                    const status = statuses.find(
+                        (choice) => choice.id === deal.status_id,
+                    );
+
+                    return (
+                        <li key={deal.id}>
+                            <Link
+                                href={showDeal(deal.id)}
+                                className="flex min-w-0 items-center gap-3 px-3.5 py-2.5 hover:bg-accent/50"
+                            >
+                                <span className="min-w-0 flex-1 truncate font-medium">
+                                    {deal.name}
+                                </span>
+                                {status && <ChoiceTag choice={status} />}
+                                <span className="w-24 shrink-0 text-right text-muted-foreground tabular-nums">
+                                    {dealAmount(deal, deal.amount_in_cents)}
+                                </span>
+                            </Link>
+                        </li>
+                    );
+                })}
+            </ul>
+        </section>
+    );
+}
+
 function ContactOverview({ opened }: { opened: OpenedContact }) {
     const { contact, customer, linkedRecords, dates } = opened;
     const customFields = useCustomFields('contact');
@@ -291,6 +339,8 @@ function ContactOverview({ opened }: { opened: OpenedContact }) {
             </section>
 
             <ContactPortal opened={opened} />
+
+            <ContactDeals deals={opened.deals} />
 
             <LinkedRecords groups={linkedRecords} />
         </div>

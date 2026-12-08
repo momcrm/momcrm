@@ -12,6 +12,7 @@ use App\CustomField\CustomFieldCollection;
 use App\CustomField\CustomFieldQuery;
 use App\CustomField\CustomFieldTargetEnum;
 use App\Deal\Deal;
+use App\Deal\DealCollection;
 use App\Deal\DealEloquentModel;
 use App\Deal\DealListFilters;
 use App\Deal\Properties\ContactId;
@@ -68,6 +69,28 @@ final class FindDeal
         }
 
         return Deal::fromEloquentModel(self::query($teamId)->where(Id::getDatabaseTableColumnName(), $id)->first());
+    }
+
+    /**
+     * How many deals the company has, whatever their status.
+     */
+    public static function countForCustomer(string $customerId, string $teamId): int
+    {
+        return self::query($teamId)->where(CustomerId::getDatabaseTableColumnName(), $customerId)->count();
+    }
+
+    /**
+     * The contact's deals, newest first.
+     */
+    public static function forContact(string $contactId, string $teamId): DealCollection
+    {
+        $deals = self::query($teamId)
+            ->where(ContactId::getDatabaseTableColumnName(), $contactId)
+            ->orderByDesc(CreatedAt::getDatabaseTableColumnName())
+            ->orderBy(Id::getDatabaseTableColumnName())
+            ->get();
+
+        return Deal::collect($deals->all(), 'fromEloquentModel');
     }
 
     /**

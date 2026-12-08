@@ -39,6 +39,7 @@ export default function CreateDealDialog({
     contacts,
     currencies,
     statusId = null,
+    customerId = null,
 }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
@@ -48,6 +49,8 @@ export default function CreateDealDialog({
     currencies: Option[];
     /** The status to start in, such as the board column it was added from. */
     statusId?: string | null;
+    /** The company to start with, such as the one whose Deals tab it was opened from. */
+    customerId?: string | null;
 }) {
     const currentUserId = usePage().props.auth.user?.id as string | undefined;
     const statuses = useDealStatuses().filter(
@@ -63,20 +66,29 @@ export default function CreateDealDialog({
     const [openCount, setOpenCount] = useState(0);
     const [name, setName] = useState('');
     const [isNameTyped, setIsNameTyped] = useState(false);
+    const [wasOpen, setWasOpen] = useState(false);
+
+    // Starts afresh each time it opens, whoever opens it.
+    if (open !== wasOpen) {
+        setWasOpen(open);
+
+        if (open) {
+            setOpenCount((count) => count + 1);
+            setName(
+                customerId
+                    ? companyName(
+                          customers.find(
+                              (customer) => customer.id === customerId,
+                          ),
+                      )
+                    : '',
+            );
+            setIsNameTyped(false);
+        }
+    }
 
     return (
-        <Dialog
-            open={open}
-            onOpenChange={(next) => {
-                if (next) {
-                    setOpenCount((count) => count + 1);
-                    setName('');
-                    setIsNameTyped(false);
-                }
-
-                onOpenChange(next);
-            }}
-        >
+        <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-h-[90vh] sm:max-w-xl">
                 <DialogTitle>New deal</DialogTitle>
                 <DialogDescription>
@@ -135,7 +147,7 @@ export default function CreateDealDialog({
                                         <NativeSelect
                                             id="deal-customer_id"
                                             name="customer_id"
-                                            defaultValue=""
+                                            defaultValue={customerId ?? ''}
                                             onChange={(event) => {
                                                 if (!isNameTyped) {
                                                     setName(

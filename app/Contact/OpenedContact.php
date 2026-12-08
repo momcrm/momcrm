@@ -11,6 +11,9 @@ use App\CustomField\Actions\FindLinkedRecords;
 use App\CustomField\CustomFieldRelationEnum;
 use App\CustomField\CustomFieldRelationLabels;
 use App\CustomField\CustomFieldTargetEnum;
+use App\Deal\Actions\FindDeal;
+use App\Deal\Deal;
+use App\Deal\DealListPage;
 use App\Team\Actions\FindTeam;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -22,8 +25,8 @@ use Illuminate\Support\Facades\Gate;
 final class OpenedContact
 {
     /**
-     * The contact, their company, what links to them and what may be done
-     * with them, with the labels of their record-link custom fields.
+     * The contact, their company, their deals, what links to them and what
+     * may be done with them, with the labels of their record-link custom fields.
      *
      * @return array{opened: array<string, mixed>, customFieldLabels: array<string, string>}
      */
@@ -31,6 +34,7 @@ final class OpenedContact
     {
         $teamId = $contact->getTeamId()->toString();
         $customer = FindCustomer::byIdForTeam($contact->getCustomerId()->toString(), $teamId);
+        $deals = FindDeal::forContact($contact->getId()->toString(), $teamId)->values()->all();
 
         return [
             'opened' => [
@@ -42,6 +46,10 @@ final class OpenedContact
                 'can' => AccessAbilities::for($request->user(), AccessResourceEnum::Contact, $contact),
                 'canViewInPortal' => Gate::allows('viewPortalAsContact', FindTeam::byId($teamId)),
                 'customers' => FindCustomer::optionsForTeam($teamId),
+                'deals' => array_map(
+                    fn (Deal $deal): array => DealListPage::listItem($deal, FindDeal::partyNamesForTeam($teamId, $deals)),
+                    $deals,
+                ),
                 'linkedRecords' => FindLinkedRecords::to($teamId, (string) $request->user()?->id, CustomFieldRelationEnum::Contact, $contact->getId()->toString()),
                 'dates' => [
                     'created_at' => $contact->getCreatedAt()->toNullableISOString(),

@@ -70,6 +70,22 @@ final readonly class DealListFilters
         ];
     }
 
+    /**
+     * The same filters, narrowed to one company's deals.
+     */
+    public function forCustomer(string $customerId): self
+    {
+        return new self(
+            search: $this->search,
+            statusId: $this->statusId,
+            sourceId: $this->sourceId,
+            customerId: $customerId,
+            ownerId: $this->ownerId,
+            customFields: $this->customFields,
+            view: $this->view,
+        );
+    }
+
     public function isBoard(): bool
     {
         return $this->view === self::VIEW_BOARD;

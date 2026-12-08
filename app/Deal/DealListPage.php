@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
  * What the deals page sends: a page of deals as the record table shows
  * them, or every deal (up to a limit) in board order for the board, and
  * the view, search, filters and sort it was asked for. The table's sort is
- * kept while the board is shown.
+ * kept while the board is shown. A company's Deals tab lists only its own.
  */
 final class DealListPage
 {
@@ -31,10 +31,14 @@ final class DealListPage
     /**
      * @return array{deals: mixed, filters: array<string, mixed>}
      */
-    public static function props(Request $request, string $teamId): array
+    public static function props(Request $request, string $teamId, ?string $customerId = null): array
     {
         $fields = FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Deal);
         $filters = DealListFilters::fromRequest($request, $fields);
+
+        if ($customerId !== null) {
+            $filters = $filters->forCustomer($customerId);
+        }
         $sort = $request->string('sort')->toString();
         $sort = FindDeal::isKnownSort($sort, $fields) ? $sort : self::DEFAULT_SORT;
         $direction = $request->query('direction') === 'asc' ? 'asc' : 'desc';

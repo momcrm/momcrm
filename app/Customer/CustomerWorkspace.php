@@ -16,6 +16,7 @@ use App\Customer\Actions\FindCustomer;
 use App\Customer\Exceptions\CouldNotFindCustomer;
 use App\CustomField\CustomFieldRelationLabels;
 use App\CustomField\CustomFieldTargetEnum;
+use App\Deal\Actions\FindDeal;
 use App\Invoice\Actions\FindInvoice;
 use App\Location\Actions\FindLocation;
 use App\Payment\Actions\FindPayment;
@@ -94,6 +95,7 @@ final readonly class CustomerWorkspace
             'locations' => FindLocation::forCustomer($customerId, $this->teamId)->count(),
             'assets' => FindAsset::forCustomer($customerId, $this->teamId)->count(),
             'services' => FindService::forCustomer($customerId, $this->teamId)->withoutArchived()->count(),
+            'deals' => FindDeal::countForCustomer($customerId, $this->teamId),
             'files' => FindAttachment::countForCustomer($customerId),
             'contracts' => FindContract::countForCustomer($customerId, $this->teamId),
             'secrets' => FindSecret::countForCustomer($customerId, $this->teamId),
