@@ -179,9 +179,21 @@ export type Lead = {
     lost_reason_id: string | null;
     lost_notes: string | null;
     position: number;
+    /** When it was converted into a deal; null while it is still a lead. */
+    converted_at: string | null;
     custom_fields: CustomFieldValues;
     created_at: string | null;
     updated_at: string | null;
+};
+
+/**
+ * The deal a converted lead became, or else the company and contact that
+ * converting it would suggest (same name, same email address).
+ */
+export type LeadConversion = {
+    deal: { id: string; name: string } | null;
+    customer: { id: string; name: string } | null;
+    contact: { id: string; name: string } | null;
 };
 
 export type LeadListItem = Lead & {

@@ -80,7 +80,7 @@ final class SearchWorkspaceController
                     'url' => route('contacts.edit', $contact->getId()->toString()),
                 ])
                 ->all(),
-            'leads' => FindLead::paginateForTeam($teamId, new LeadListFilters(search: $term), perPage: self::RESULTS_PER_GROUP)
+            'leads' => FindLead::paginateForTeam($teamId, new LeadListFilters(search: $term, converted: LeadListFilters::CONVERTED_TOO), perPage: self::RESULTS_PER_GROUP)
                 ->getCollection()
                 ->map(fn (Lead $lead): array => [
                     'id' => $lead->getId()->toString(),

@@ -7,6 +7,7 @@ use App\Attachment\AttachmentEloquentModel;
 use App\Comment\CommentEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\Deal\DealEloquentModel;
+use App\Lead\LeadEloquentModel;
 use App\User\UserEloquentModel;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -57,6 +58,19 @@ it('says whether the viewer may change the deal', function (): void {
             ->where('can.update', false)
             ->where('can.delete', false),
         );
+});
+
+it('links a deal to the lead it was converted from', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $lead = LeadEloquentModel::factory()->converted()->create(['team_id' => $user->current_team_id, 'first_name' => 'Ada', 'last_name' => 'Byrne']);
+    $converted = DealEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'lead_id' => $lead->id]);
+    $added = DealEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+
+    actingAs($user)->get(route('deals.show', $converted->id))
+        ->assertInertia(fn (Assert $page) => $page->where('lead', ['id' => $lead->id, 'name' => 'Ada Byrne']));
+
+    actingAs($user)->get(route('deals.show', $added->id))
+        ->assertInertia(fn (Assert $page) => $page->where('lead', null));
 });
 
 it("returns not found for another team's deal", function (): void {

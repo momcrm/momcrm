@@ -134,6 +134,24 @@ it('lists leads in board order for the board, keeping the filters and the table 
         ->assertInertia(fn (Assert $page) => $page->where('filters.view', 'table'));
 });
 
+it('leaves converted leads out unless asked for them', function (?string $converted, array $names): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'first_name' => 'Open', 'last_name' => null, 'created_at' => now()->subDay()]);
+    LeadEloquentModel::factory()->converted()->create(['team_id' => $user->current_team_id, 'first_name' => 'Converted', 'last_name' => null]);
+
+    actingAs($user)
+        ->get(route('leads.index', ['converted' => $converted]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.converted', in_array($converted, ['only', 'all'], true) ? $converted : null)
+            ->where('leads.data', fn ($leads): bool => collect($leads)->pluck('name')->all() === $names),
+        );
+})->with([
+    'by default' => [null, ['Open']],
+    'converted only' => ['only', ['Converted']],
+    'converted too' => ['all', ['Converted', 'Open']],
+    'nonsense' => ['sometimes', ['Open']],
+]);
+
 it('says for each lead whether the viewer may change it', function (): void {
     $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
     $member = UserEloquentModel::factory()->inTeam($owner->current_team_id)->create();

@@ -12,6 +12,7 @@ use App\CustomField\CustomFieldTargetEnum;
 use App\Lead\Lead;
 use App\Lead\LeadEloquentModel;
 use App\Lead\LeadListFilters;
+use App\Lead\Properties\ConvertedAt;
 use App\Lead\Properties\CreatedAt;
 use App\Lead\Properties\Email;
 use App\Lead\Properties\FirstName;
@@ -194,7 +195,7 @@ final class FindLead
     /**
      * The team's leads matching the list's search and filters, in no
      * particular order. The search looks at the person's name, email
-     * address and organisation.
+     * address and organisation. Converted leads are left out unless asked for.
      *
      * @return Builder<LeadEloquentModel>
      */
@@ -210,6 +211,8 @@ final class FindLead
             ->when($filters->sourceId, fn (Builder $query, string $sourceId) => $query->where(SourceId::getDatabaseTableColumnName(), $sourceId))
             ->when($filters->ownerId === LeadListFilters::NOBODY, fn (Builder $query) => $query->whereNull(OwnerId::getDatabaseTableColumnName()))
             ->when($filters->ownerId !== null && $filters->ownerId !== LeadListFilters::NOBODY, fn (Builder $query) => $query->where(OwnerId::getDatabaseTableColumnName(), $filters->ownerId))
+            ->when($filters->converted === null, fn (Builder $query) => $query->whereNull(ConvertedAt::getDatabaseTableColumnName()))
+            ->when($filters->converted === LeadListFilters::CONVERTED_ONLY, fn (Builder $query) => $query->whereNotNull(ConvertedAt::getDatabaseTableColumnName()))
             ->tap(function (Builder $query) use ($fields, $filters): void {
                 foreach ($fields as $field) {
                     $value = $filters->customFields[$field->getId()->toString()] ?? null;

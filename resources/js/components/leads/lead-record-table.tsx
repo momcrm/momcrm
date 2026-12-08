@@ -8,6 +8,7 @@ import {
     Coins,
     Factory,
     Globe,
+    Handshake,
     Mail,
     Phone,
     Radio,
@@ -591,6 +592,8 @@ export type LeadListFilters = {
     source: string | null;
     /** A member's id, or 'none' for leads nobody owns. */
     owner: string | null;
+    /** 'only' for converted leads alone, 'all' for them too; else they are hidden. */
+    converted: 'only' | 'all' | null;
     /** Filters on custom fields, by field id. */
     custom_fields: Record<string, string>;
     sort: string;
@@ -677,6 +680,17 @@ export function useLeadListView(
             ],
             onChange: (owner) => set({ owner }),
         },
+        {
+            key: 'converted',
+            label: 'Converted',
+            icon: Handshake,
+            value: filters.converted,
+            choices: [
+                { value: 'only', label: 'Converted only' },
+                { value: 'all', label: 'Converted too' },
+            ],
+            onChange: (converted) => set({ converted }),
+        },
         ...customFields.filter(isFilterableCustomField).map((field) => ({
             key: `cf:${field.id}`,
             label: field.name,
@@ -704,6 +718,7 @@ export function useLeadListView(
             status: null,
             source: null,
             owner: null,
+            converted: null,
             sort: null,
             direction: null,
             ...Object.fromEntries(
@@ -724,6 +739,7 @@ export function useLeadListView(
             filters.status ||
             filters.source ||
             filters.owner ||
+            filters.converted ||
             Object.keys(filters.custom_fields).length > 0,
         ),
     };

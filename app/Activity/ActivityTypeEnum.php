@@ -28,6 +28,7 @@ enum ActivityTypeEnum: string
     case DealUpdated = 'deal_updated';
     case LeadAssigned = 'lead_assigned';
     case LeadCommented = 'lead_commented';
+    case LeadConverted = 'lead_converted';
     case LeadCreated = 'lead_created';
     case LeadStatusChanged = 'lead_status_changed';
     case LeadUpdated = 'lead_updated';
@@ -89,7 +90,7 @@ enum ActivityTypeEnum: string
             self::TicketAssigned, self::TicketCommented, self::TicketArchived, self::TicketRestored,
             self::ProjectCreated, self::ProjectStatusChanged, self::ProjectArchived, self::ProjectRestored,
             self::RecordCreated, self::RecordUpdated, self::RecordCommented,
-            self::LeadCreated, self::LeadUpdated, self::LeadStatusChanged, self::LeadAssigned, self::LeadCommented,
+            self::LeadCreated, self::LeadUpdated, self::LeadStatusChanged, self::LeadAssigned, self::LeadCommented, self::LeadConverted,
             self::DealCreated, self::DealUpdated, self::DealStatusChanged, self::DealAssigned, self::DealCommented,
             self::ServiceActivated, self::ServiceDeactivated, self::ServiceArchived, self::ServiceRestored, self::ServiceRateChanged,
             self::AttachmentAdded, self::CustomersImported,
@@ -119,6 +120,7 @@ enum ActivityTypeEnum: string
             self::DealStatusChanged => 'Changed a deal\'s status',
             self::DealUpdated => 'Changed a deal',
             self::LeadAssigned => 'Gave a lead an owner',
+            self::LeadConverted => 'Converted a lead into a deal',
             self::LeadCommented => 'Commented on a lead',
             self::LeadCreated => 'Added a lead',
             self::LeadStatusChanged => 'Changed a lead\'s status',
