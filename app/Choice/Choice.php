@@ -15,6 +15,7 @@ use App\Choice\Properties\IsDefault;
 use App\Choice\Properties\ListName;
 use App\Choice\Properties\Name;
 use App\Choice\Properties\Position;
+use App\Choice\Properties\Probability;
 use App\Choice\Properties\TeamId;
 use App\Choice\Properties\UpdatedAt;
 use BackedEnum;
@@ -41,6 +42,7 @@ final class Choice extends AbstractData
         public ListName $listName,
         public Name $name,
         public Position $position,
+        public Probability $probability,
         public TeamId $teamId,
         public UpdatedAt $updatedAt,
     ) {}
@@ -70,7 +72,7 @@ final class Choice extends AbstractData
     /**
      * The fields the frontend needs to show the choice.
      *
-     * @return array{id: string, name: string, hue: ?int, icon: ?string, category: ?string, position: int, is_default: bool, is_archived: bool}
+     * @return array{id: string, name: string, hue: ?int, icon: ?string, category: ?string, position: int, probability: ?int, is_default: bool, is_archived: bool}
      */
     public function toSummary(): array
     {
@@ -81,6 +83,7 @@ final class Choice extends AbstractData
             'icon' => $this->getIcon()->toNullableString(),
             'category' => $this->getCategory()->toNullableString(),
             'position' => $this->getPosition()->toInteger(),
+            'probability' => $this->getProbability()->toNullableInteger(),
             'is_default' => $this->getIsDefault()->toBoolean(),
             'is_archived' => $this->isArchived(),
         ];
@@ -208,6 +211,18 @@ final class Choice extends AbstractData
     public function setPosition(mixed $position): self
     {
         $this->position = new Position($position instanceof AbstractValue ? $position->toValue() : $position);
+
+        return $this;
+    }
+
+    public function getProbability(): Probability
+    {
+        return $this->probability;
+    }
+
+    public function setProbability(mixed $probability): self
+    {
+        $this->probability = new Probability($probability instanceof AbstractValue ? $probability->toValue() : $probability);
 
         return $this;
     }

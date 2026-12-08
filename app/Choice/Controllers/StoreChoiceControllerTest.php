@@ -49,6 +49,25 @@ it('adds a company type', function (): void {
         ->toBe(['Business', 'Residential', 'Nonprofit']);
 });
 
+it('adds a deal status with its probability, and refuses a probability on any other list', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+
+    actingAs($owner)
+        ->post(route('choices.store'), ['list' => 'deal_status', 'name' => 'Verbal yes', 'category' => 'open', 'probability' => 80])
+        ->assertSessionHasNoErrors();
+
+    actingAs($owner)
+        ->post(route('choices.store'), ['list' => 'deal_status', 'name' => 'Too likely', 'category' => 'open', 'probability' => 120])
+        ->assertSessionHasErrors('probability');
+
+    actingAs($owner)
+        ->post(route('choices.store'), ['list' => 'lead_status', 'name' => 'Warm', 'category' => 'open', 'probability' => 40])
+        ->assertSessionHasErrors('probability');
+
+    expect(FindChoice::byNameForTeam($owner->current_team_id, ChoiceListEnum::DealStatus, 'Verbal yes')->getProbability()->toNullableInteger())->toBe(80)
+        ->and(FindChoice::byNameForTeam($owner->current_team_id, ChoiceListEnum::LeadStatus, 'Warm')->isNull())->toBeTrue();
+});
+
 it('needs a category for statuses, refuses one for priorities, and checks the icon and name', function (array $input, string $field): void {
     $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
 

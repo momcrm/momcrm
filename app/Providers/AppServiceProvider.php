@@ -29,6 +29,8 @@ use App\Contract\Contract;
 use App\Contract\ContractPolicy;
 use App\Customer\Customer;
 use App\Customer\CustomerPolicy;
+use App\Deal\Deal;
+use App\Deal\DealPolicy;
 use App\Environment\EnvironmentFile;
 use App\Environment\EnvironmentPolicy;
 use App\Environment\EnvironmentStore;
@@ -237,6 +239,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Group::class, GroupPolicy::class);
         Gate::policy(Invoice::class, InvoicePolicy::class);
         Gate::policy(Lead::class, LeadPolicy::class);
+        Gate::policy(Deal::class, DealPolicy::class);
         Gate::policy(Location::class, LocationPolicy::class);
         Gate::policy(Milestone::class, MilestonePolicy::class);
         Gate::policy(Payment::class, PaymentPolicy::class);

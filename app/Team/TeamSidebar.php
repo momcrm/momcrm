@@ -32,7 +32,7 @@ final class TeamSidebar
                 self::links(null, SidebarItemEnum::Home, SidebarItemEnum::Inbox, SidebarItemEnum::MyTickets),
                 self::block(SidebarItemEnum::FavoritesBlock),
                 self::links('Workspace', SidebarItemEnum::Overview, SidebarItemEnum::Projects, SidebarItemEnum::Tickets, SidebarItemEnum::Calendar, SidebarItemEnum::Timeline, SidebarItemEnum::KnowledgeBase, SidebarItemEnum::Attendance, SidebarItemEnum::Members),
-                self::links('CRM', SidebarItemEnum::Customers, SidebarItemEnum::Contacts, SidebarItemEnum::Leads, SidebarItemEnum::Services),
+                self::links('CRM', SidebarItemEnum::Customers, SidebarItemEnum::Contacts, SidebarItemEnum::Leads, SidebarItemEnum::Deals, SidebarItemEnum::Services),
                 self::links('Billing', SidebarItemEnum::Invoices, SidebarItemEnum::Payments, SidebarItemEnum::BankFeeds),
                 self::block(SidebarItemEnum::RecentProjectsBlock),
                 self::block(SidebarItemEnum::GroupsBlock),

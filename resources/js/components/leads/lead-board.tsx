@@ -4,12 +4,12 @@ import { useEffect, useState } from 'react';
 import type { DragEvent } from 'react';
 import { toast } from 'sonner';
 import {
-    isLostStatus,
     useChangeLeadStatus,
     useLeadStatuses,
 } from '@/components/leads/lead-meta';
 import type { LeadChanges } from '@/components/leads/lead-meta';
 import { LEAD_LIST_RELOAD } from '@/components/leads/lead-record-table';
+import { isLostStatus } from '@/components/lost-reason-dialog';
 import { AssigneeAvatar } from '@/components/tickets/ticket-meta';
 import { hueStyle } from '@/lib/colors';
 import { timeAgo } from '@/lib/format';

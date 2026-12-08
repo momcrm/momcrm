@@ -29,6 +29,7 @@ final readonly class SeedDefaultChoices
                         ->setIcon($default['icon'])
                         ->setCategory($default['category'])
                         ->setPosition($position)
+                        ->setProbability($list->probabilities()[$default['name']] ?? null)
                         ->setIsDefault($default['is_default']),
                 );
             }

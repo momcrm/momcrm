@@ -21,6 +21,11 @@ enum ActivityTypeEnum: string
     case EnvironmentVariableRevealed = 'environment_variable_revealed';
     case InvitationAccepted = 'invitation_accepted';
     case InvitationSent = 'invitation_sent';
+    case DealAssigned = 'deal_assigned';
+    case DealCommented = 'deal_commented';
+    case DealCreated = 'deal_created';
+    case DealStatusChanged = 'deal_status_changed';
+    case DealUpdated = 'deal_updated';
     case LeadAssigned = 'lead_assigned';
     case LeadCommented = 'lead_commented';
     case LeadCreated = 'lead_created';
@@ -85,6 +90,7 @@ enum ActivityTypeEnum: string
             self::ProjectCreated, self::ProjectStatusChanged, self::ProjectArchived, self::ProjectRestored,
             self::RecordCreated, self::RecordUpdated, self::RecordCommented,
             self::LeadCreated, self::LeadUpdated, self::LeadStatusChanged, self::LeadAssigned, self::LeadCommented,
+            self::DealCreated, self::DealUpdated, self::DealStatusChanged, self::DealAssigned, self::DealCommented,
             self::ServiceActivated, self::ServiceDeactivated, self::ServiceArchived, self::ServiceRestored, self::ServiceRateChanged,
             self::AttachmentAdded, self::CustomersImported,
         ];
@@ -107,6 +113,11 @@ enum ActivityTypeEnum: string
             self::EnvironmentVariableRevealed => 'Revealed an environment variable',
             self::InvitationAccepted => 'Joined the team',
             self::InvitationSent => 'Invited someone to the team',
+            self::DealAssigned => 'Gave a deal an owner',
+            self::DealCommented => 'Commented on a deal',
+            self::DealCreated => 'Added a deal',
+            self::DealStatusChanged => 'Changed a deal\'s status',
+            self::DealUpdated => 'Changed a deal',
             self::LeadAssigned => 'Gave a lead an owner',
             self::LeadCommented => 'Commented on a lead',
             self::LeadCreated => 'Added a lead',

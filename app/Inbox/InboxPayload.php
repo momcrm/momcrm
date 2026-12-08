@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Inbox;
 
+use App\Deal\Deal;
+use App\Deal\DealEloquentModel;
 use App\Lead\Lead;
 use App\Lead\LeadEloquentModel;
 use App\LeaveRequest\LeaveRequestEloquentModel;
@@ -104,6 +106,28 @@ final class InboxPayload
             'number' => 0,
             'title' => Lead::fromEloquentModel($lead)->getDisplayName(),
             'project_name' => __('Leads'),
+            'message' => $message,
+            'excerpt' => $excerpt,
+        ];
+    }
+
+    /**
+     * A notification about a deal, which links to the deal's page.
+     *
+     * @return array{kind: string, team_id: string, actor_id: ?string, actor_name: ?string, subject_type: string, subject_id: string, number: int, title: string, project_name: ?string, message: string, excerpt: ?string}
+     */
+    public static function forDeal(InboxKindEnum $kind, DealEloquentModel $deal, ?UserEloquentModel $actor, string $message, ?string $excerpt = null): array
+    {
+        return [
+            'kind' => $kind->value,
+            'team_id' => $deal->team_id,
+            'actor_id' => $actor?->id,
+            'actor_name' => $actor?->name,
+            'subject_type' => 'deal',
+            'subject_id' => $deal->id,
+            'number' => 0,
+            'title' => Deal::fromEloquentModel($deal)->getDisplayName(),
+            'project_name' => __('Deals'),
             'message' => $message,
             'excerpt' => $excerpt,
         ];

@@ -80,18 +80,19 @@ it('lists the other ends of the links that point at the object, each with its fi
     actingAs($owner)
         ->get(route('custom-objects.fields', 'contact'))
         ->assertInertia(fn (Assert $page) => $page
-            ->has('incomingLinks', 3)
+            ->has('incomingLinks', 4)
             ->where('incomingLinks.0', ['object' => 'ticket', 'field' => 'Contact', 'name' => 'Tickets', 'icon' => null, 'is_standard' => true, 'custom_field' => null, 'junction_options' => []])
-            ->where('incomingLinks.1', fn (mixed $link): bool => collect($link)->except('custom_field', 'junction_options')->all() === ['object' => $vehicles->id, 'field' => 'Driver', 'name' => 'Vehicles', 'icon' => null, 'is_standard' => false])
-            ->where('incomingLinks.1.custom_field.id', $driver->id)
-            ->where('incomingLinks.1.custom_field.is_archived', false)
-            ->where('incomingLinks.2', fn (mixed $link): bool => collect($link)->except('custom_field', 'junction_options')->all() === ['object' => 'asset', 'field' => 'Keeper', 'name' => 'Kept assets', 'icon' => 'box', 'is_standard' => false])
-            ->where('incomingLinks.2.custom_field.id', $keeper->id)
-            ->where('incomingLinks.2.custom_field.is_archived', true)
+            ->where('incomingLinks.1', ['object' => 'deal', 'field' => 'Contact', 'name' => 'Deals', 'icon' => null, 'is_standard' => true, 'custom_field' => null, 'junction_options' => []])
+            ->where('incomingLinks.2', fn (mixed $link): bool => collect($link)->except('custom_field', 'junction_options')->all() === ['object' => $vehicles->id, 'field' => 'Driver', 'name' => 'Vehicles', 'icon' => null, 'is_standard' => false])
+            ->where('incomingLinks.2.custom_field.id', $driver->id)
+            ->where('incomingLinks.2.custom_field.is_archived', false)
+            ->where('incomingLinks.3', fn (mixed $link): bool => collect($link)->except('custom_field', 'junction_options')->all() === ['object' => 'asset', 'field' => 'Keeper', 'name' => 'Kept assets', 'icon' => 'box', 'is_standard' => false])
+            ->where('incomingLinks.3.custom_field.id', $keeper->id)
+            ->where('incomingLinks.3.custom_field.is_archived', true)
             ->where('relationTypes', [['value' => 'belongs_to', 'label' => 'Belongs to'], ['value' => 'has_many', 'label' => 'Has many']])
-            ->has('catalog', 13)
+            ->has('catalog', 14)
             ->where('catalog.0', ['key' => 'ticket', 'label' => 'Tickets', 'icon' => 'ticket', 'hue' => null])
-            ->where('catalog.12', ['key' => $vehicles->id, 'label' => 'Vehicles', 'icon' => 'truck', 'hue' => 120]),
+            ->where('catalog.13', ['key' => $vehicles->id, 'label' => 'Vehicles', 'icon' => 'truck', 'hue' => 120]),
         );
 });
 
@@ -109,10 +110,10 @@ it("offers the other links on a junction object for a link's end to skip through
     actingAs($owner)
         ->get(route('custom-objects.fields', 'customer'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('incomingLinks.5.custom_field.id', $company->id)
-            ->where('incomingLinks.5.name', 'Contacts')
-            ->where('incomingLinks.5.custom_field.junction_field_id', $driver->id)
-            ->where('incomingLinks.5.junction_options', [['value' => $driver->id, 'label' => 'Driver → Contacts', 'object' => 'contact']]),
+            ->where('incomingLinks.6.custom_field.id', $company->id)
+            ->where('incomingLinks.6.name', 'Contacts')
+            ->where('incomingLinks.6.custom_field.junction_field_id', $driver->id)
+            ->where('incomingLinks.6.junction_options', [['value' => $driver->id, 'label' => 'Driver → Contacts', 'object' => 'contact']]),
         );
 });
 

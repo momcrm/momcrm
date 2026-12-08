@@ -57,15 +57,29 @@ type WorkflowList = {
     icons: string[];
     /** Records may have none, as a ticket may have no labels: no default, and deleting takes it off them. */
     is_optional: boolean;
+    /** Its choices carry the chance a deal in them is won, as deal statuses do. */
+    has_probability: boolean;
     choices: WorkflowChoice[];
 };
 
 /**
- * What each category means, shown under its heading.
+ * What each category of a list means, shown under its heading.
  */
-const categoryHints: Record<string, string> = {
-    open: 'Tickets still being worked on. New tickets start in the default.',
-    closed: 'Finished tickets. Moving a ticket here closes it, and Close uses the default.',
+const categoryHints: Partial<Record<ChoiceList, Record<string, string>>> = {
+    ticket_status: {
+        open: 'Tickets still being worked on. New tickets start in the default.',
+        closed: 'Finished tickets. Moving a ticket here closes it, and Close uses the default.',
+    },
+    lead_status: {
+        open: 'Leads still being worked on. New leads start in the default.',
+        won: 'Leads that turned out to be worth pursuing.',
+        lost: 'Leads given up on. Moving a lead here asks why.',
+    },
+    deal_status: {
+        open: 'Deals still being worked towards. New deals start in the default.',
+        won: 'Deals that were won. Moving a deal here records the day it closed.',
+        lost: 'Deals that were lost. Moving a deal here asks why, and records the day it closed.',
+    },
 };
 
 /**
@@ -250,9 +264,16 @@ function ListEditor({ list }: { list: WorkflowList }) {
                     contact_role: { one: 'contact', many: 'contacts' },
                     customer_type: { one: 'company', many: 'companies' },
                     leave_type: { one: 'request', many: 'requests' },
-                    lead_source: { one: 'lead', many: 'leads' },
+                    deal_status: { one: 'deal', many: 'deals' },
+                    lead_source: {
+                        one: 'lead or deal',
+                        many: 'leads and deals',
+                    },
                     lead_status: { one: 'lead', many: 'leads' },
-                    lost_reason: { one: 'lead', many: 'leads' },
+                    lost_reason: {
+                        one: 'lead or deal',
+                        many: 'leads and deals',
+                    },
                 }[list.value as string] ?? { one: 'ticket', many: 'tickets' }
             }
         >
@@ -268,7 +289,11 @@ function ListEditor({ list }: { list: WorkflowList }) {
                                     {group.label}
                                 </h2>
                                 <p className="text-xs text-muted-foreground">
-                                    {categoryHints[group.category]}
+                                    {
+                                        categoryHints[list.value]?.[
+                                            group.category
+                                        ]
+                                    }
                                 </p>
                             </div>
                         )}
@@ -449,6 +474,50 @@ function ChoiceRow({
             />
 
             {choice.is_default && <SoftBadge tone="primary">Default</SoftBadge>}
+            {list.has_probability && (
+                <label className="flex items-center gap-1 text-xs text-subtle-foreground">
+                    <input
+                        key={choice.probability ?? 'none'}
+                        type="number"
+                        min={0}
+                        max={100}
+                        defaultValue={choice.probability ?? ''}
+                        aria-label={`Probability of ${choice.name}`}
+                        onBlur={(event) => {
+                            const value = event.target.value.trim();
+                            const probability =
+                                value === ''
+                                    ? null
+                                    : Math.min(
+                                          100,
+                                          Math.max(
+                                              0,
+                                              Math.round(Number(value)),
+                                          ),
+                                      );
+
+                            if (
+                                probability !== (choice.probability ?? null) &&
+                                (probability === null ||
+                                    !Number.isNaN(probability))
+                            ) {
+                                save({ probability });
+                            } else {
+                                event.target.value = String(
+                                    choice.probability ?? '',
+                                );
+                            }
+                        }}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Enter') {
+                                event.currentTarget.blur();
+                            }
+                        }}
+                        className="h-8 w-16 rounded-md border border-transparent bg-transparent px-2 text-right text-sm text-foreground tabular-nums hover:border-border focus:border-ring focus:outline-none"
+                    />
+                    %
+                </label>
+            )}
             <span className="w-20 text-right text-xs text-subtle-foreground tabular-nums">
                 {usageCount(choice.usage)}
             </span>
@@ -748,6 +817,7 @@ function AddChoice({
     const noun = {
         contact_role: 'role',
         customer_type: 'type',
+        deal_status: 'status',
         label: 'label',
         lead_source: 'source',
         lead_status: 'status',

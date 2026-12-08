@@ -7,6 +7,7 @@ use App\Article\ArticleEloquentModel;
 use App\Contact\ContactEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\CustomObject\CustomObjectEloquentModel;
+use App\Deal\DealEloquentModel;
 use App\Invoice\InvoiceEloquentModel;
 use App\Project\ProjectEloquentModel;
 use App\Record\RecordEloquentModel;
@@ -51,6 +52,20 @@ it('finds tickets, projects, customers, contacts and invoices matching the term'
         ->assertJsonCount(1, 'projects')
         ->assertJsonPath('projects.0.url', route('projects.show', $project->id))
         ->assertJsonCount(0, 'invoices');
+});
+
+it("finds deals by their name or their company's, with the company beneath", function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'name' => 'Harbour Dental']);
+    $deal = DealEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'customer_id' => $customer->id, 'name' => 'New surgery fit-out']);
+    DealEloquentModel::factory()->create(['name' => 'Harbour for another team']);
+
+    actingAs($user)
+        ->getJson(route('search', ['q' => 'harbour']))
+        ->assertJsonCount(1, 'deals')
+        ->assertJsonPath('deals.0.title', 'New surgery fit-out')
+        ->assertJsonPath('deals.0.subtitle', 'Harbour Dental')
+        ->assertJsonPath('deals.0.url', route('deals.show', $deal->id));
 });
 
 it('finds an invoice by its number', function (): void {
