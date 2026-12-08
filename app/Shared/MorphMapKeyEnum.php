@@ -42,6 +42,7 @@ use App\Mailbox\MailboxEloquentModel;
 use App\MailboxMessage\MailboxMessageEloquentModel;
 use App\Message\MessageEloquentModel;
 use App\Milestone\MilestoneEloquentModel;
+use App\Note\NoteEloquentModel;
 use App\Passkey\PasskeyEloquentModel;
 use App\Payment\PaymentEloquentModel;
 use App\PaymentAllocation\PaymentAllocationEloquentModel;
@@ -117,6 +118,7 @@ enum MorphMapKeyEnum: string
     case MailboxMessage = 'mailbox_message';
     case Message = 'message';
     case Milestone = 'milestone';
+    case Note = 'note';
     case Passkey = 'passkey';
     case Payment = 'payment';
     case PaymentAllocation = 'payment_allocation';
@@ -205,6 +207,7 @@ enum MorphMapKeyEnum: string
             self::MailboxMessage => MailboxMessageEloquentModel::class,
             self::Message => MessageEloquentModel::class,
             self::Milestone => MilestoneEloquentModel::class,
+            self::Note => NoteEloquentModel::class,
             self::Passkey => PasskeyEloquentModel::class,
             self::Payment => PaymentEloquentModel::class,
             self::PaymentAllocation => PaymentAllocationEloquentModel::class,

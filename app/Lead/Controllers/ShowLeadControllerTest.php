@@ -9,6 +9,7 @@ use App\Contact\ContactEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\Deal\DealEloquentModel;
 use App\Lead\LeadEloquentModel;
+use App\Note\NoteEloquentModel;
 use App\Task\TaskEloquentModel;
 use App\User\UserEloquentModel;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -113,6 +114,22 @@ it('lists the lead\'s tasks, open ones first and soonest due first, with the tas
             ->where('tasks.0.due_on', '2027-01-01')
             ->where('taskStatuses', fn ($statuses): bool => collect($statuses)->pluck('value')->all() === ['backlog', 'todo', 'in_progress', 'done', 'canceled'])
             ->where('taskPriorities', fn ($priorities): bool => collect($priorities)->pluck('value')->all() === ['low', 'medium', 'high']),
+        );
+});
+
+it('lists the lead\'s notes, newest first, with who wrote them', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $lead = LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    NoteEloquentModel::factory()->forLead($lead)->create(['title' => 'First', 'user_id' => $user->id, 'created_at' => now()->subDay()]);
+    NoteEloquentModel::factory()->forLead($lead)->create(['title' => 'Latest', 'body' => '<p>Signed</p>', 'user_id' => $user->id]);
+    NoteEloquentModel::factory()->forLead(LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id]))->create(['title' => 'Elsewhere']);
+
+    actingAs($user)
+        ->get(route('leads.show', $lead->id))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('notes', fn ($notes): bool => collect($notes)->pluck('title')->all() === ['Latest', 'First'])
+            ->where('notes.0.body', '<p>Signed</p>')
+            ->where('notes.0.user_id', $user->id),
         );
 });
 

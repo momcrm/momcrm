@@ -8,12 +8,13 @@ use App\AccessRule\Actions\PruneDeletedRecordsFromAccessRules;
 use App\Attachment\Actions\DeleteAttachments;
 use App\Deal\Deal;
 use App\Deal\DealEloquentModel;
+use App\Note\Actions\DeleteNotes;
 use App\Shared\MorphMapKeyEnum;
 use App\Task\Actions\DeleteTasks;
 use App\Team\Scopes\CurrentTeamScope;
 
 /**
- * Deletes a deal with its comments, files and tasks.
+ * Deletes a deal with its comments, files, tasks and notes.
  */
 final readonly class DeleteDeal
 {
@@ -25,6 +26,7 @@ final readonly class DeleteDeal
     {
         DeleteAttachments::for(MorphMapKeyEnum::Deal, $this->deal->getId()->toString());
         DeleteTasks::for(MorphMapKeyEnum::Deal, $this->deal->getId()->toString());
+        DeleteNotes::for(MorphMapKeyEnum::Deal, $this->deal->getId()->toString());
 
         DealEloquentModel::query()
             ->withoutGlobalScope(CurrentTeamScope::class)

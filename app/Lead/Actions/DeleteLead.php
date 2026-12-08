@@ -8,12 +8,13 @@ use App\AccessRule\Actions\PruneDeletedRecordsFromAccessRules;
 use App\Attachment\Actions\DeleteAttachments;
 use App\Lead\Lead;
 use App\Lead\LeadEloquentModel;
+use App\Note\Actions\DeleteNotes;
 use App\Shared\MorphMapKeyEnum;
 use App\Task\Actions\DeleteTasks;
 use App\Team\Scopes\CurrentTeamScope;
 
 /**
- * Deletes a lead with its comments, files and tasks.
+ * Deletes a lead with its comments, files, tasks and notes.
  */
 final readonly class DeleteLead
 {
@@ -25,6 +26,7 @@ final readonly class DeleteLead
     {
         DeleteAttachments::for(MorphMapKeyEnum::Lead, $this->lead->getId()->toString());
         DeleteTasks::for(MorphMapKeyEnum::Lead, $this->lead->getId()->toString());
+        DeleteNotes::for(MorphMapKeyEnum::Lead, $this->lead->getId()->toString());
 
         LeadEloquentModel::query()
             ->withoutGlobalScope(CurrentTeamScope::class)

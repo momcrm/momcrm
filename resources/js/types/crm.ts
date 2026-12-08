@@ -213,6 +213,17 @@ export type Task = {
     created_at: string | null;
 };
 
+export type Note = {
+    id: string;
+    title: string | null;
+    /** Sanitised HTML from the rich text editor. */
+    body: string;
+    /** Who wrote it. */
+    user_id: string | null;
+    created_at: string | null;
+    updated_at: string | null;
+};
+
 export type LeadListItem = Lead & {
     /** Names of the records the lead's record links point at, by id. */
     custom_field_labels?: Record<string, string>;
