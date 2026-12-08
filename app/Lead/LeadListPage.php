@@ -14,12 +14,19 @@ use Illuminate\Http\Request;
 
 /**
  * What the leads page sends: a page of leads as the record table shows
- * them, and the search, filters and sort it was asked for.
+ * them, or every lead (up to a limit) in board order for the board, and
+ * the view, search, filters and sort it was asked for. The table's sort is
+ * kept while the board is shown.
  */
 final class LeadListPage
 {
     /** With no sort asked for, the newest leads come first. A sort is descending unless `direction=asc` is asked for. */
     public const string DEFAULT_SORT = 'created_at';
+
+    /** The board shows every lead it can at once, as the ticket board does. */
+    private const int BOARD_LIMIT = 500;
+
+    private const int TABLE_PAGE_SIZE = 50;
 
     /**
      * @return array{leads: mixed, filters: array<string, mixed>}
@@ -32,7 +39,9 @@ final class LeadListPage
         $sort = FindLead::isKnownSort($sort, $fields) ? $sort : self::DEFAULT_SORT;
         $direction = $request->query('direction') === 'asc' ? 'asc' : 'desc';
 
-        $leads = FindLead::paginateForTeam($teamId, $filters, $sort, $direction);
+        $leads = $filters->isBoard()
+            ? FindLead::paginateForTeam($teamId, $filters, FindLead::BOARD_SORT, 'asc', self::BOARD_LIMIT)
+            : FindLead::paginateForTeam($teamId, $filters, $sort, $direction, self::TABLE_PAGE_SIZE);
         $labels = CustomFieldRelationLabels::for(
             $teamId,
             CustomFieldTargetEnum::Lead,

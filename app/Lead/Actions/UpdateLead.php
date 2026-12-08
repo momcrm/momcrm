@@ -17,9 +17,10 @@ use App\User\UserEloquentModel;
 
 /**
  * Saves a lead, and records what changed in the team's activity: its
- * status, its owner, and the names of any other fields. Leaving a lost
- * status clears the reason it was lost. A new owner is told, unless they
- * made the change.
+ * status (with the reason when it was lost), its owner, and the names of
+ * any other fields. The lost reason and notes are not named again when
+ * the status changed with them. Leaving a lost status clears the reason
+ * it was lost. A new owner is told, unless they made the change.
  */
 final readonly class UpdateLead
 {
@@ -61,6 +62,7 @@ final readonly class UpdateLead
                     'name' => $name,
                     'from' => FindChoice::byIdForTeam($before->getStatusId()->toNullableString(), $teamId)->getName()->toString(),
                     'to' => $status->getName()->toString(),
+                    'reason' => FindChoice::byIdForTeam($this->lead->getLostReasonId()->toNullableString(), $teamId)->getName()->toNullableString(),
                 ],
             );
         }
@@ -85,6 +87,10 @@ final readonly class UpdateLead
         }
 
         $changed = LeadFieldNames::changed($teamId, $before, $this->lead);
+
+        if ($statusChanged) {
+            $changed = array_values(array_diff($changed, LeadFieldNames::LOST));
+        }
 
         if ($changed !== []) {
             RecordActivity::for(

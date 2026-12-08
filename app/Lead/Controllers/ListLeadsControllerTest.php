@@ -111,6 +111,29 @@ it("sorts leads by a column, a status's place in the list or a custom field, and
         );
 });
 
+it('lists leads in board order for the board, keeping the filters and the table sort', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = (string) $user->current_team_id;
+    LeadEloquentModel::factory()->create(['team_id' => $teamId, 'first_name' => 'Second', 'position' => 1]);
+    LeadEloquentModel::factory()->create(['team_id' => $teamId, 'first_name' => 'First', 'position' => 0, 'created_at' => now()->subDay()]);
+    LeadEloquentModel::factory()->create(['team_id' => $teamId, 'first_name' => 'Owned', 'owner_id' => $user->id, 'position' => 2]);
+
+    actingAs($user)
+        ->get(route('leads.index', ['view' => 'board', 'owner' => 'none', 'sort' => 'email', 'direction' => 'asc']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.view', 'board')
+            ->where('filters.sort', 'email')
+            ->where('filters.direction', 'asc')
+            ->where('leads.total', 2)
+            ->where('leads.data.0.first_name', 'First')
+            ->where('leads.data.1.first_name', 'Second'),
+        );
+
+    actingAs($user)
+        ->get(route('leads.index', ['view' => 'gallery']))
+        ->assertInertia(fn (Assert $page) => $page->where('filters.view', 'table'));
+});
+
 it('says for each lead whether the viewer may change it', function (): void {
     $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
     $member = UserEloquentModel::factory()->inTeam($owner->current_team_id)->create();

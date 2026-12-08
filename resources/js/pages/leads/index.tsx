@@ -1,10 +1,11 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Plus, Settings } from 'lucide-react';
+import { Kanban, Plus, Settings, Table2 } from 'lucide-react';
 import { useState } from 'react';
 import { useCustomFields } from '@/components/custom-fields/custom-field-input';
 import type { DataTableSort } from '@/components/data-table';
 import EmptyState from '@/components/empty-state';
 import CreateLeadDialog from '@/components/leads/create-lead-dialog';
+import LeadBoard from '@/components/leads/lead-board';
 import { LostReasonProvider } from '@/components/leads/lead-meta';
 import LeadRecordTable, {
     DEFAULT_LEAD_CALCULATIONS,
@@ -21,9 +22,11 @@ import {
     RecordTablePager,
 } from '@/components/record-table/record-table';
 import RecordViewBar from '@/components/record-table/record-view-bar';
+import type { RecordView } from '@/components/record-table/record-view-bar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { useRecordTablePrefs } from '@/hooks/use-record-table-prefs';
+import { visitWithQuery } from '@/lib/query';
 import { fields as objectFields } from '@/routes/custom-objects';
 import { calculations as calculationsRoute, index } from '@/routes/leads';
 import type {
@@ -35,6 +38,11 @@ import type {
 } from '@/types';
 
 const INITIAL_SORT: DataTableSort = { column: 'created_at', direction: 'desc' };
+
+const VIEWS: RecordView[] = [
+    { value: 'table', label: 'All leads', icon: Table2, kind: 'table' },
+    { value: 'board', label: 'Board', icon: Kanban, kind: 'board' },
+];
 
 export default function LeadsIndex(props: {
     leads: Paginated<LeadListItem>;
@@ -71,17 +79,23 @@ function Leads({
         DEFAULT_LEAD_COLUMNS,
         DEFAULT_LEAD_CALCULATIONS,
     );
+    const isBoard = filters.view === 'board';
     const calculationValues = useRecordCalculations(
         calculationsRoute.url(),
         prefs.calculations,
-        [LEAD_IDENTIFIER_COLUMN, ...prefs.shown],
+        isBoard ? [] : [LEAD_IDENTIFIER_COLUMN, ...prefs.shown],
         leads,
     );
     const { recordFilters, sort, onSortChange, reset, isFiltered } =
         useLeadListView(filters, customFields, INITIAL_SORT);
     const [isCreating, setIsCreating] = useState(false);
+    const [createStatusId, setCreateStatusId] = useState<string | null>(null);
     const canCreate = can.create === true;
-    const openCreate = canCreate ? () => setIsCreating(true) : undefined;
+    const openCreateIn = (statusId: string | null) => {
+        setCreateStatusId(statusId);
+        setIsCreating(true);
+    };
+    const openCreate = canCreate ? () => openCreateIn(null) : undefined;
     const customizeHref = canManageCustomObjects
         ? objectFields.url('lead')
         : undefined;
@@ -106,6 +120,15 @@ function Leads({
                 <div className="flex min-h-0 flex-[1_1_0px] flex-col">
                     <RecordViewBar
                         title="All leads"
+                        views={{
+                            value: filters.view,
+                            options: VIEWS,
+                            onChange: (view) =>
+                                visitWithQuery(
+                                    { view: view === 'board' ? view : null },
+                                    { only: LEAD_LIST_RELOAD },
+                                ),
+                        }}
                         count={leads.total}
                         search={{
                             value: filters.search,
@@ -142,20 +165,30 @@ function Leads({
                             )
                         }
                     />
-                    <LeadRecordTable
-                        leads={leads.data}
-                        columns={columns}
-                        prefs={prefs}
-                        sort={sort}
-                        onSortChange={onSortChange}
-                        filters={recordFilters}
-                        onAdd={openCreate}
-                        customizeHref={customizeHref}
-                        total={leads.total}
-                        calculationValues={calculationValues}
-                        className="min-h-0"
-                    />
-                    <RecordTablePager page={leads} only="leads" />
+                    {isBoard ? (
+                        <LeadBoard
+                            leads={leads.data}
+                            members={members}
+                            onAdd={canCreate ? openCreateIn : undefined}
+                        />
+                    ) : (
+                        <>
+                            <LeadRecordTable
+                                leads={leads.data}
+                                columns={columns}
+                                prefs={prefs}
+                                sort={sort}
+                                onSortChange={onSortChange}
+                                filters={recordFilters}
+                                onAdd={openCreate}
+                                customizeHref={customizeHref}
+                                total={leads.total}
+                                calculationValues={calculationValues}
+                                className="min-h-0"
+                            />
+                            <RecordTablePager page={leads} only="leads" />
+                        </>
+                    )}
                 </div>
             )}
 
@@ -164,6 +197,7 @@ function Leads({
                 onOpenChange={setIsCreating}
                 members={members}
                 employeeOptions={employeeOptions}
+                statusId={createStatusId}
             />
         </>
     );

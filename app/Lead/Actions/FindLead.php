@@ -19,6 +19,7 @@ use App\Lead\Properties\Id;
 use App\Lead\Properties\LastName;
 use App\Lead\Properties\Organization;
 use App\Lead\Properties\OwnerId;
+use App\Lead\Properties\Position;
 use App\Lead\Properties\SourceId;
 use App\Lead\Properties\StatusId;
 use App\Lead\Properties\TeamId;
@@ -53,6 +54,9 @@ final class FindLead
         'updated_at' => 'updated_at',
     ];
 
+    /** The board's order: each status column by its cards' positions. */
+    public const string BOARD_SORT = 'position';
+
     /** The sorts that order leads by a choice's place in the team's list. */
     public const array CHOICE_SORTS = [
         'status' => 'status_id',
@@ -81,7 +85,8 @@ final class FindLead
 
     /**
      * A page of the team's leads matching the filters, newest first unless
-     * another sort is asked for.
+     * another sort is asked for. BOARD_SORT orders them by their place on
+     * the board, newest first among equals.
      *
      * @param  'asc'|'desc'  $direction
      * @return LengthAwarePaginator<int, Lead>
@@ -99,7 +104,9 @@ final class FindLead
             ->tap(function (Builder $query) use ($fields, $sort, $direction): void {
                 $customField = CustomFieldQuery::sortField($sort, $fields);
 
-                if ($customField->isNotNull()) {
+                if ($sort === self::BOARD_SORT) {
+                    $query->orderBy(Position::getDatabaseTableColumnName());
+                } elseif ($customField->isNotNull()) {
                     CustomFieldQuery::sort($query, $customField, $direction);
                 } elseif (array_key_exists($sort, self::CHOICE_SORTS)) {
                     $query->orderBy(

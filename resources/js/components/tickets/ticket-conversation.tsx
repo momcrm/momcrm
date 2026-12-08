@@ -254,8 +254,9 @@ export function describe(item: ActivityItem): string {
     switch (item.type) {
         case 'ticket_status_changed':
         case 'project_status_changed':
-        case 'lead_status_changed':
             return `changed the status from ${text(details.from, '?')} to ${text(details.to, '?')}`;
+        case 'lead_status_changed':
+            return `changed the status from ${text(details.from, '?')} to ${text(details.to, '?')}${typeof details.reason === 'string' && details.reason !== '' ? ` (${details.reason})` : ''}`;
         case 'ticket_assigned':
             return `assigned it to ${text(details.assignee, 'someone')}`;
         case 'lead_assigned':
