@@ -1,0 +1,130 @@
+<?php
+
+declare(strict_types=1);
+
+use App\AccessRule\AccessRuleEloquentModel;
+use App\Choice\Actions\FindChoice;
+use App\Choice\ChoiceListEnum;
+use App\CustomField\CustomFieldEloquentModel;
+use App\CustomField\CustomFieldTargetEnum;
+use App\CustomField\CustomFieldTypeEnum;
+use App\Lead\LeadEloquentModel;
+use App\User\UserEloquentModel;
+use Inertia\Testing\AssertableInertia as Assert;
+
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\get;
+
+it("lists the current team's leads, newest first", function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'first_name' => 'Old', 'created_at' => now()->subDay()]);
+    LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'first_name' => 'Ada', 'last_name' => 'Byrne']);
+    LeadEloquentModel::factory()->create(['first_name' => 'Another team']);
+
+    actingAs($user)
+        ->get(route('leads.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('leads/index')
+            ->where('leads.total', 2)
+            ->where('leads.data.0.name', 'Ada Byrne')
+            ->where('leads.data.1.first_name', 'Old')
+            ->where('filters.sort', 'created_at')
+            ->where('filters.direction', 'desc'),
+        );
+});
+
+it('searches leads by name, email or organisation', function (string $search, string $found): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'first_name' => 'Ada', 'last_name' => 'Byrne', 'email' => 'ada@one.test', 'organization' => 'Northwind']);
+    LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'first_name' => 'Kim', 'last_name' => 'Lowe', 'email' => 'kim@two.test', 'organization' => 'Contoso']);
+
+    actingAs($user)
+        ->get(route('leads.index', ['search' => $search]))
+        ->assertInertia(fn (Assert $page) => $page->where('leads.total', 1)->where('leads.data.0.first_name', $found));
+})->with([
+    'first name' => ['kim', 'Kim'],
+    'last name' => ['byrne', 'Ada'],
+    'email' => ['two.test', 'Kim'],
+    'organisation' => ['northwind', 'Ada'],
+]);
+
+it('filters leads by status, source, owner and a custom field', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = (string) $user->current_team_id;
+    $contacted = FindChoice::byNameForTeam($teamId, ChoiceListEnum::LeadStatus, 'Contacted')->getId()->toString();
+    $referral = FindChoice::byNameForTeam($teamId, ChoiceListEnum::LeadSource, 'Referral')->getId()->toString();
+    $hot = CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Lead)->ofType(CustomFieldTypeEnum::Checkbox)->create(['team_id' => $teamId]);
+    $match = ['team_id' => $teamId, 'status_id' => $contacted, 'source_id' => $referral, 'owner_id' => $user->id, 'custom_fields' => [$hot->id => true]];
+    LeadEloquentModel::factory()->create([...$match, 'first_name' => 'Match']);
+    LeadEloquentModel::factory()->create([...$match, 'first_name' => 'New', 'status_id' => FindChoice::byNameForTeam($teamId, ChoiceListEnum::LeadStatus, 'New')->getId()->toString()]);
+    LeadEloquentModel::factory()->create([...$match, 'first_name' => 'No source', 'source_id' => null]);
+    LeadEloquentModel::factory()->create([...$match, 'first_name' => 'Nobody', 'owner_id' => null]);
+    LeadEloquentModel::factory()->create([...$match, 'first_name' => 'Unticked', 'custom_fields' => []]);
+
+    actingAs($user)
+        ->get(route('leads.index', ['status' => $contacted, 'source' => $referral, 'owner' => $user->id, 'cf' => [$hot->id => '1']]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.status', $contacted)
+            ->where('filters.source', $referral)
+            ->where('filters.owner', $user->id)
+            ->where('filters.custom_fields', [$hot->id => '1'])
+            ->where('leads.total', 1)
+            ->where('leads.data.0.first_name', 'Match'),
+        );
+
+    actingAs($user)
+        ->get(route('leads.index', ['owner' => 'none', 'status' => 'not-a-uuid']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.owner', 'none')
+            ->where('filters.status', null)
+            ->where('leads.total', 1)
+            ->where('leads.data.0.first_name', 'Nobody'),
+        );
+});
+
+it("sorts leads by a column, a status's place in the list or a custom field, and newest first when the sort is unknown", function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = (string) $user->current_team_id;
+    $score = CustomFieldEloquentModel::factory()->on(CustomFieldTargetEnum::Lead)->ofType(CustomFieldTypeEnum::Number)->create(['team_id' => $teamId]);
+    LeadEloquentModel::factory()->inStatus('Nurture')->create(['team_id' => $teamId, 'first_name' => 'Ann', 'organization' => 'Zeta', 'annual_revenue_in_cents' => 100, 'custom_fields' => [$score->id => 40], 'created_at' => now()->subDay()]);
+    LeadEloquentModel::factory()->inStatus('Contacted')->create(['team_id' => $teamId, 'first_name' => 'Bob', 'organization' => 'Acme', 'annual_revenue_in_cents' => 900, 'custom_fields' => [$score->id => 5]]);
+
+    $names = fn (array $query): array => array_column(
+        actingAs($user)->get(route('leads.index', $query))->viewData('page')['props']['leads']['data'],
+        'first_name',
+    );
+
+    expect($names(['sort' => 'name', 'direction' => 'asc']))->toBe(['Ann', 'Bob'])
+        ->and($names(['sort' => 'name']))->toBe(['Bob', 'Ann'])
+        ->and($names(['sort' => 'organization', 'direction' => 'asc']))->toBe(['Bob', 'Ann'])
+        ->and($names(['sort' => 'annual_revenue']))->toBe(['Bob', 'Ann'])
+        ->and($names(['sort' => 'status', 'direction' => 'asc']))->toBe(['Bob', 'Ann'])
+        ->and($names(['sort' => "cf:{$score->id}", 'direction' => 'asc']))->toBe(['Bob', 'Ann'])
+        ->and($names(['sort' => 'team_id', 'direction' => 'asc']))->toBe(['Ann', 'Bob']);
+
+    actingAs($user)
+        ->get(route('leads.index', ['sort' => 'team_id', 'direction' => 'sideways']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.sort', 'created_at')
+            ->where('filters.direction', 'desc'),
+        );
+});
+
+it('says for each lead whether the viewer may change it', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $member = UserEloquentModel::factory()->inTeam($owner->current_team_id)->create();
+    LeadEloquentModel::factory()->create(['team_id' => $owner->current_team_id]);
+
+    actingAs($member)->get(route('leads.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('leads.data.0.can.update', true));
+
+    AccessRuleEloquentModel::factory()->deny()->create(['team_id' => $owner->current_team_id, 'resources' => ['lead'], 'actions' => ['update']]);
+
+    actingAs($member)->get(route('leads.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('leads.data.0.can.update', false));
+});
+
+it('requires authentication', function (): void {
+    get(route('leads.index'))->assertRedirect(route('login'));
+});

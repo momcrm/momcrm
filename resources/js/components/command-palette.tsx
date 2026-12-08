@@ -8,6 +8,7 @@ import {
     Moon,
     Plus,
     Receipt,
+    Target,
     Search,
     Sun,
     UserRound,
@@ -58,6 +59,7 @@ type SearchResponse = {
     projects?: SearchHit[];
     customers?: SearchHit[];
     contacts?: SearchHit[];
+    leads?: SearchHit[];
     records?: SearchHit[];
     articles?: SearchHit[];
     invoices?: SearchHit[];
@@ -279,6 +281,7 @@ function Palette({ onDone }: { onDone: () => void }) {
             ...hits('Projects', results.projects, FolderKanban),
             ...hits('Companies', results.customers, Building2),
             ...hits('Contacts', results.contacts, UserRound),
+            ...hits('Leads', results.leads, Target),
             ...hits('Records', results.records, Box),
             ...hits('Articles', results.articles, BookOpen),
             ...hits('Invoices', results.invoices, Receipt),

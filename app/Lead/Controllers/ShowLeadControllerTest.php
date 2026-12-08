@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+use App\AccessRule\AccessRuleEloquentModel;
+use App\Attachment\AttachmentEloquentModel;
+use App\Comment\CommentEloquentModel;
+use App\Lead\LeadEloquentModel;
+use App\User\UserEloquentModel;
+use Inertia\Testing\AssertableInertia as Assert;
+
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\get;
+
+it('shows a lead with its comments, files and what has happened to it', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = (string) $user->current_team_id;
+
+    actingAs($user)->post(route('leads.store'), ['first_name' => 'Ada', 'last_name' => 'Byrne', 'organization' => 'Northwind']);
+    $lead = LeadEloquentModel::query()->sole();
+    CommentEloquentModel::factory()->create(['team_id' => $teamId, 'ticket_id' => null, 'lead_id' => $lead->id, 'user_id' => $user->id, 'body' => 'Called, no answer']);
+    AttachmentEloquentModel::factory()->on($lead)->create(['name' => 'brief.pdf']);
+    CommentEloquentModel::factory()->create(['body' => "Another ticket's comment"]);
+
+    actingAs($user)
+        ->get(route('leads.show', $lead->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('leads/show')
+            ->where('lead.id', $lead->id)
+            ->where('lead.name', 'Ada Byrne')
+            ->where('lead.organization', 'Northwind')
+            ->has('comments', 1)
+            ->where('comments.0.body', 'Called, no answer')
+            ->has('attachments', 1)
+            ->where('attachments.0.name', 'brief.pdf')
+            ->has('activity', 1)
+            ->where('activity.0.type', 'lead_created')
+            ->where('can.update', true)
+            ->has('members', 1),
+        );
+});
+
+it('says whether the viewer may change the lead', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $member = UserEloquentModel::factory()->inTeam($owner->current_team_id)->create();
+    $lead = LeadEloquentModel::factory()->create(['team_id' => $owner->current_team_id]);
+    AccessRuleEloquentModel::factory()->deny()->create(['team_id' => $owner->current_team_id, 'resources' => ['lead'], 'actions' => ['update', 'delete']]);
+
+    actingAs($member)
+        ->get(route('leads.show', $lead->id))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('can.update', false)
+            ->where('can.delete', false),
+        );
+});
+
+it("returns not found for another team's lead", function (): void {
+    $other = LeadEloquentModel::factory()->create();
+
+    actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
+        ->get(route('leads.show', $other->id))
+        ->assertNotFound();
+});
+
+it('requires authentication', function (): void {
+    $lead = LeadEloquentModel::factory()->create();
+
+    get(route('leads.show', $lead->id))->assertRedirect(route('login'));
+});

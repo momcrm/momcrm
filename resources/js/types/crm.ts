@@ -153,6 +153,42 @@ export type ContactListItem = Contact & {
     can: Abilities;
 };
 
+/**
+ * Someone who might buy, as the lead pages show them. `name` is the person's
+ * name, else their organisation, else their email address.
+ */
+export type Lead = {
+    id: string;
+    name: string;
+    first_name: string | null;
+    last_name: string | null;
+    full_name: string;
+    email: string | null;
+    mobile_phone: string | null;
+    phone: string | null;
+    job_title: string | null;
+    organization: string | null;
+    website: string | null;
+    employees: string | null;
+    annual_revenue_in_cents: number | null;
+    industry: string | null;
+    status_id: string | null;
+    source_id: string | null;
+    owner_id: string | null;
+    lost_reason_id: string | null;
+    lost_notes: string | null;
+    position: number;
+    custom_fields: CustomFieldValues;
+    created_at: string | null;
+    updated_at: string | null;
+};
+
+export type LeadListItem = Lead & {
+    /** Names of the records the lead's record links point at, by id. */
+    custom_field_labels?: Record<string, string>;
+    can: Abilities;
+};
+
 export type Location = {
     id: string;
     customer_id: string;
@@ -317,7 +353,10 @@ export type ChoiceList =
     | 'contact_role'
     | 'customer_type'
     | 'label'
+    | 'lead_source'
+    | 'lead_status'
     | 'leave_type'
+    | 'lost_reason'
     | 'ticket_priority'
     | 'ticket_status'
     | 'ticket_type';
@@ -384,6 +423,7 @@ export type CustomFieldTarget =
     | 'invoice'
     | 'milestone'
     | 'article'
+    | 'lead'
     /** Records of a custom object; the field's `object_id` says which. */
     | 'record';
 
@@ -412,6 +452,7 @@ export type CustomFieldRelation =
     | 'invoice'
     | 'milestone'
     | 'article'
+    | 'lead'
     | 'record';
 
 /**
@@ -682,7 +723,7 @@ export type NotificationItem = {
     team_id: string;
     actor_id: string | null;
     actor_name: string | null;
-    subject_type: 'ticket' | 'project' | 'record';
+    subject_type: 'ticket' | 'project' | 'record' | 'lead';
     subject_id: string;
     number: number;
     title: string;

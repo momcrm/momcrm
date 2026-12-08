@@ -21,6 +21,11 @@ enum ActivityTypeEnum: string
     case EnvironmentVariableRevealed = 'environment_variable_revealed';
     case InvitationAccepted = 'invitation_accepted';
     case InvitationSent = 'invitation_sent';
+    case LeadAssigned = 'lead_assigned';
+    case LeadCommented = 'lead_commented';
+    case LeadCreated = 'lead_created';
+    case LeadStatusChanged = 'lead_status_changed';
+    case LeadUpdated = 'lead_updated';
     case OnboardingCompleted = 'onboarding_completed';
     case PasskeyDeleted = 'passkey_deleted';
     case PasskeyRegistered = 'passkey_registered';
@@ -79,6 +84,7 @@ enum ActivityTypeEnum: string
             self::TicketAssigned, self::TicketCommented, self::TicketArchived, self::TicketRestored,
             self::ProjectCreated, self::ProjectStatusChanged, self::ProjectArchived, self::ProjectRestored,
             self::RecordCreated, self::RecordUpdated, self::RecordCommented,
+            self::LeadCreated, self::LeadUpdated, self::LeadStatusChanged, self::LeadAssigned, self::LeadCommented,
             self::ServiceActivated, self::ServiceDeactivated, self::ServiceArchived, self::ServiceRestored, self::ServiceRateChanged,
             self::AttachmentAdded, self::CustomersImported,
         ];
@@ -101,6 +107,11 @@ enum ActivityTypeEnum: string
             self::EnvironmentVariableRevealed => 'Revealed an environment variable',
             self::InvitationAccepted => 'Joined the team',
             self::InvitationSent => 'Invited someone to the team',
+            self::LeadAssigned => 'Gave a lead an owner',
+            self::LeadCommented => 'Commented on a lead',
+            self::LeadCreated => 'Added a lead',
+            self::LeadStatusChanged => 'Changed a lead\'s status',
+            self::LeadUpdated => 'Changed a lead',
             self::OnboardingCompleted => 'Finished setting up MomCRM',
             self::PasskeyDeleted => 'Removed a passkey',
             self::PasskeyRegistered => 'Added a passkey',

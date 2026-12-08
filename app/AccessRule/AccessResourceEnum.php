@@ -26,6 +26,7 @@ enum AccessResourceEnum: string
     case Customer = 'customer';
     case Group = 'group';
     case Invoice = 'invoice';
+    case Lead = 'lead';
     case Location = 'location';
     case Milestone = 'milestone';
     case Payment = 'payment';
@@ -50,6 +51,7 @@ enum AccessResourceEnum: string
             self::Customer => 'Companies',
             self::Group => 'Groups',
             self::Invoice => 'Invoices',
+            self::Lead => 'Leads',
             self::Location => 'Locations',
             self::Milestone => 'Milestones',
             self::Payment => 'Payments',
@@ -102,7 +104,7 @@ enum AccessResourceEnum: string
                 AccessActionEnum::Restore,
                 AccessActionEnum::Delete,
             ],
-            self::Asset, self::Charge, self::Contact, self::Contract, self::Location, self::Milestone, self::Payment, self::Record => [
+            self::Asset, self::Charge, self::Contact, self::Contract, self::Lead, self::Location, self::Milestone, self::Payment, self::Record => [
                 AccessActionEnum::Create,
                 AccessActionEnum::Update,
                 AccessActionEnum::Delete,

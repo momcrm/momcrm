@@ -89,9 +89,9 @@ it('lists the other ends of the links that point at the object, each with its fi
             ->where('incomingLinks.2.custom_field.id', $keeper->id)
             ->where('incomingLinks.2.custom_field.is_archived', true)
             ->where('relationTypes', [['value' => 'belongs_to', 'label' => 'Belongs to'], ['value' => 'has_many', 'label' => 'Has many']])
-            ->has('catalog', 12)
+            ->has('catalog', 13)
             ->where('catalog.0', ['key' => 'ticket', 'label' => 'Tickets', 'icon' => 'ticket', 'hue' => null])
-            ->where('catalog.11', ['key' => $vehicles->id, 'label' => 'Vehicles', 'icon' => 'truck', 'hue' => 120]),
+            ->where('catalog.12', ['key' => $vehicles->id, 'label' => 'Vehicles', 'icon' => 'truck', 'hue' => 120]),
         );
 });
 

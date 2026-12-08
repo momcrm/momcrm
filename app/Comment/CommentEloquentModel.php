@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $sender_email
  * @property string|null $sender_name
  * @property string $team_id
+ * @property string|null $lead_id
  * @property string|null $record_id
  * @property string|null $ticket_id
  * @property CarbonImmutable|null $updated_at

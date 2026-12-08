@@ -47,7 +47,13 @@ it("shows the owner the team's lists with how many tickets use each choice", fun
             ->where('lists.4.choices.0.usage', 0)
             ->where('lists.4.choices.1.usage', 1)
             ->where('lists.5.value', 'contact_role')
-            ->where('lists.6.value', 'leave_type'),
+            ->where('lists.6.value', 'lead_status')
+            ->where('lists.6.categories', [['value' => 'open', 'label' => 'Open'], ['value' => 'won', 'label' => 'Qualified'], ['value' => 'lost', 'label' => 'Lost']])
+            ->where('lists.6.choices.0.name', 'New')
+            ->where('lists.7.value', 'lead_source')
+            ->where('lists.7.is_optional', true)
+            ->where('lists.8.value', 'lost_reason')
+            ->where('lists.9.value', 'leave_type'),
         );
 });
 

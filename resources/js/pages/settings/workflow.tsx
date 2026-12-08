@@ -250,6 +250,9 @@ function ListEditor({ list }: { list: WorkflowList }) {
                     contact_role: { one: 'contact', many: 'contacts' },
                     customer_type: { one: 'company', many: 'companies' },
                     leave_type: { one: 'request', many: 'requests' },
+                    lead_source: { one: 'lead', many: 'leads' },
+                    lead_status: { one: 'lead', many: 'leads' },
+                    lost_reason: { one: 'lead', many: 'leads' },
                 }[list.value as string] ?? { one: 'ticket', many: 'tickets' }
             }
         >
@@ -746,7 +749,10 @@ function AddChoice({
         contact_role: 'role',
         customer_type: 'type',
         label: 'label',
+        lead_source: 'source',
+        lead_status: 'status',
         leave_type: 'type',
+        lost_reason: 'reason',
         ticket_priority: 'priority',
         ticket_status: 'status',
         ticket_type: 'type',

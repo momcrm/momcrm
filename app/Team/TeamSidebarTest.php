@@ -45,7 +45,7 @@ it('puts back what was neither placed nor hidden where the default has it', func
     expect($sidebar['hidden'])->toBe(['inbox', 'groups'])
         ->and($sidebar['sections'])->toBe([
             ['type' => 'links', 'title' => null, 'items' => ['home', 'my-tickets']],
-            ['type' => 'links', 'title' => 'CRM', 'items' => ['customers', 'contacts', 'services']],
+            ['type' => 'links', 'title' => 'CRM', 'items' => ['customers', 'contacts', 'leads', 'services']],
             ['type' => 'block', 'key' => 'favorites'],
             ['type' => 'links', 'title' => 'Workspace', 'items' => ['overview', 'projects', 'tickets', 'calendar', 'timeline', 'knowledge-base', 'attendance', 'members']],
             ['type' => 'links', 'title' => 'Billing', 'items' => ['invoices', 'payments', 'bank-feeds']],

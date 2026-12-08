@@ -1,0 +1,226 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Lead\Actions;
+
+use App\Choice\ChoiceEloquentModel;
+use App\CustomField\Actions\FindCustomField;
+use App\CustomField\CustomFieldCollection;
+use App\CustomField\CustomFieldQuery;
+use App\CustomField\CustomFieldTargetEnum;
+use App\Lead\Lead;
+use App\Lead\LeadEloquentModel;
+use App\Lead\LeadListFilters;
+use App\Lead\Properties\CreatedAt;
+use App\Lead\Properties\Email;
+use App\Lead\Properties\FirstName;
+use App\Lead\Properties\Id;
+use App\Lead\Properties\LastName;
+use App\Lead\Properties\Organization;
+use App\Lead\Properties\OwnerId;
+use App\Lead\Properties\SourceId;
+use App\Lead\Properties\StatusId;
+use App\Lead\Properties\TeamId;
+use App\Shared\Calculations\CalculateColumns;
+use App\Shared\Calculations\CalculatedColumn;
+use App\Shared\Calculations\ColumnCalculationEnum;
+use App\Shared\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
+
+final class FindLead
+{
+    /**
+     * Columns the lead list can sort by, mapped to database columns. The
+     * name sorts by first name, then last name, then organisation; the
+     * status sorts by the status's place in the team's list.
+     *
+     * @var array<string, string>
+     */
+    public const array SORTS = [
+        'name' => 'first_name',
+        'email' => 'email',
+        'mobile_phone' => 'mobile_phone',
+        'phone' => 'phone',
+        'job_title' => 'job_title',
+        'organization' => 'organization',
+        'website' => 'website',
+        'employees' => 'employees',
+        'annual_revenue' => 'annual_revenue_in_cents',
+        'industry' => 'industry',
+        'created_at' => 'created_at',
+        'updated_at' => 'updated_at',
+    ];
+
+    /** The sorts that order leads by a choice's place in the team's list. */
+    public const array CHOICE_SORTS = [
+        'status' => 'status_id',
+        'source' => 'source_id',
+    ];
+
+    public static function byIdForTeam(?string $id, ?string $teamId): Lead
+    {
+        if ($id === null || $teamId === null) {
+            return Lead::new();
+        }
+
+        return Lead::fromEloquentModel(self::query($teamId)->where(Id::getDatabaseTableColumnName(), $id)->first());
+    }
+
+    /**
+     * Whether the sort is one the lead list knows: one of SORTS or
+     * CHOICE_SORTS, or a custom field as `cf:<id>`.
+     */
+    public static function isKnownSort(string $sort, CustomFieldCollection $fields): bool
+    {
+        return array_key_exists($sort, self::SORTS)
+            || array_key_exists($sort, self::CHOICE_SORTS)
+            || CustomFieldQuery::sortField($sort, $fields)->isNotNull();
+    }
+
+    /**
+     * A page of the team's leads matching the filters, newest first unless
+     * another sort is asked for.
+     *
+     * @param  'asc'|'desc'  $direction
+     * @return LengthAwarePaginator<int, Lead>
+     */
+    public static function paginateForTeam(
+        string $teamId,
+        LeadListFilters $filters,
+        string $sort = 'created_at',
+        string $direction = 'desc',
+        int $perPage = 50,
+    ): LengthAwarePaginator {
+        $fields = FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Lead);
+
+        return self::filtered($teamId, $filters, $fields)
+            ->tap(function (Builder $query) use ($fields, $sort, $direction): void {
+                $customField = CustomFieldQuery::sortField($sort, $fields);
+
+                if ($customField->isNotNull()) {
+                    CustomFieldQuery::sort($query, $customField, $direction);
+                } elseif (array_key_exists($sort, self::CHOICE_SORTS)) {
+                    $query->orderBy(
+                        ChoiceEloquentModel::query()
+                            ->withoutGlobalScopes()
+                            ->select('position')
+                            ->whereColumn(Table::Choices->value.'.id', Table::Leads->value.'.'.self::CHOICE_SORTS[$sort]),
+                        $direction,
+                    );
+                } elseif ($sort === 'name') {
+                    $query->orderBy(FirstName::getDatabaseTableColumnName(), $direction)
+                        ->orderBy(LastName::getDatabaseTableColumnName(), $direction)
+                        ->orderBy(Organization::getDatabaseTableColumnName(), $direction);
+                } elseif (array_key_exists($sort, self::SORTS)) {
+                    $query->orderBy(self::SORTS[$sort], $direction);
+                }
+            })
+            ->orderByDesc(CreatedAt::getDatabaseTableColumnName())
+            ->orderBy(Id::getDatabaseTableColumnName())
+            ->paginate($perPage)
+            ->withQueryString()
+            ->through(fn (LeadEloquentModel $model): Lead => Lead::fromEloquentModel($model));
+    }
+
+    /**
+     * Figures for the lead list's footer, worked out over every lead the
+     * list's search and filters match. A column the list can't work a figure
+     * out for, or a figure that makes no sense for it, is left out.
+     *
+     * @param  array<string, ColumnCalculationEnum>  $calculations  By column id.
+     * @return array<string, int|float|string|null>
+     */
+    public static function calculateForTeam(string $teamId, LeadListFilters $filters, array $calculations): array
+    {
+        $fields = FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Lead);
+        $query = self::filtered($teamId, $filters, $fields);
+        $columns = self::calculatedColumns($fields, $query->getModel()->getConnection()->getDriverName());
+        $asked = [];
+
+        foreach ($calculations as $columnId => $calculation) {
+            $column = $columns[$columnId] ?? null;
+
+            if ($column !== null && $calculation->appliesTo($column->kind)) {
+                $asked[$columnId] = [$column, $calculation];
+            }
+        }
+
+        return CalculateColumns::over($query, $asked);
+    }
+
+    /**
+     * The lead list's columns a figure can be worked out for, by the list's
+     * column id. The name counts every lead, since a lead may have no first
+     * name.
+     *
+     * @return array<string, CalculatedColumn>
+     */
+    private static function calculatedColumns(CustomFieldCollection $fields, string $driver): array
+    {
+        $columns = [
+            'name' => CalculatedColumn::text('id'),
+            'email' => CalculatedColumn::text('email'),
+            'mobile_phone' => CalculatedColumn::text('mobile_phone'),
+            'phone' => CalculatedColumn::text('phone'),
+            'job_title' => CalculatedColumn::text('job_title'),
+            'organization' => CalculatedColumn::text('organization'),
+            'website' => CalculatedColumn::text('website'),
+            'employees' => CalculatedColumn::text('employees'),
+            'annual_revenue' => CalculatedColumn::number('annual_revenue_in_cents / 100.0'),
+            'industry' => CalculatedColumn::text('industry'),
+            'status' => CalculatedColumn::text('status_id'),
+            'source' => CalculatedColumn::text('source_id'),
+            'owner' => CalculatedColumn::text('owner_id'),
+            'created_at' => CalculatedColumn::date('created_at'),
+            'updated_at' => CalculatedColumn::date('updated_at'),
+        ];
+
+        foreach ($fields as $field) {
+            $columns[CustomFieldQuery::SORT_PREFIX.$field->getId()->toString()] = CustomFieldQuery::calculatedColumn($field, $driver);
+        }
+
+        return $columns;
+    }
+
+    /**
+     * The team's leads matching the list's search and filters, in no
+     * particular order. The search looks at the person's name, email
+     * address and organisation.
+     *
+     * @return Builder<LeadEloquentModel>
+     */
+    private static function filtered(string $teamId, LeadListFilters $filters, CustomFieldCollection $fields): Builder
+    {
+        return self::query($teamId)
+            ->when($filters->search, fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
+                ->where(FirstName::getDatabaseTableColumnName(), 'like', "%{$search}%")
+                ->orWhere(LastName::getDatabaseTableColumnName(), 'like', "%{$search}%")
+                ->orWhere(Email::getDatabaseTableColumnName(), 'like', "%{$search}%")
+                ->orWhere(Organization::getDatabaseTableColumnName(), 'like', "%{$search}%")))
+            ->when($filters->statusId, fn (Builder $query, string $statusId) => $query->where(StatusId::getDatabaseTableColumnName(), $statusId))
+            ->when($filters->sourceId, fn (Builder $query, string $sourceId) => $query->where(SourceId::getDatabaseTableColumnName(), $sourceId))
+            ->when($filters->ownerId === LeadListFilters::NOBODY, fn (Builder $query) => $query->whereNull(OwnerId::getDatabaseTableColumnName()))
+            ->when($filters->ownerId !== null && $filters->ownerId !== LeadListFilters::NOBODY, fn (Builder $query) => $query->where(OwnerId::getDatabaseTableColumnName(), $filters->ownerId))
+            ->tap(function (Builder $query) use ($fields, $filters): void {
+                foreach ($fields as $field) {
+                    $value = $filters->customFields[$field->getId()->toString()] ?? null;
+
+                    if ($value !== null) {
+                        CustomFieldQuery::filter($query, $field, $value);
+                    }
+                }
+            });
+    }
+
+    /**
+     * @return Builder<LeadEloquentModel>
+     */
+    private static function query(string $teamId): Builder
+    {
+        return LeadEloquentModel::query()
+            ->withoutGlobalScopes()
+            ->where(TeamId::getDatabaseTableColumnName(), $teamId);
+    }
+}

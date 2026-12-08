@@ -34,6 +34,7 @@ use App\Group\GroupEloquentModel;
 use App\Holiday\HolidayEloquentModel;
 use App\Invoice\InvoiceEloquentModel;
 use App\InvoiceItem\InvoiceItemEloquentModel;
+use App\Lead\LeadEloquentModel;
 use App\LeaveRequest\LeaveRequestEloquentModel;
 use App\Location\LocationEloquentModel;
 use App\Mailbox\MailboxEloquentModel;
@@ -106,6 +107,7 @@ enum MorphMapKeyEnum: string
     case Holiday = 'holiday';
     case Invoice = 'invoice';
     case InvoiceItem = 'invoice_item';
+    case Lead = 'lead';
     case LeaveRequest = 'leave_request';
     case Location = 'location';
     case Mailbox = 'mailbox';
@@ -191,6 +193,7 @@ enum MorphMapKeyEnum: string
             self::Holiday => HolidayEloquentModel::class,
             self::Invoice => InvoiceEloquentModel::class,
             self::InvoiceItem => InvoiceItemEloquentModel::class,
+            self::Lead => LeadEloquentModel::class,
             self::LeaveRequest => LeaveRequestEloquentModel::class,
             self::Location => LocationEloquentModel::class,
             self::Mailbox => MailboxEloquentModel::class,

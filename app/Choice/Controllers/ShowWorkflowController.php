@@ -15,8 +15,8 @@ use Inertia\Response;
 
 /**
  * The team's customisable lists (ticket statuses, priorities and types, labels,
- * company types, contact roles and leave types), for owners and admins to
- * edit, with how many records use each choice. `?list=` opens one list's
+ * company types, contact roles, lead statuses, sources and lost reasons, and
+ * leave types), for owners and admins to edit, with how many records use each choice. `?list=` opens one list's
  * editor; without it the page shows an overview of every list.
  */
 final class ShowWorkflowController
@@ -29,7 +29,7 @@ final class ShowWorkflowController
         ChoiceAccess::authorize($request);
         $teamId = ChoiceAccess::team($request)->getId()->toString();
 
-        $lists = [ChoiceListEnum::TicketStatus, ChoiceListEnum::TicketPriority, ChoiceListEnum::TicketType, ChoiceListEnum::Label, ChoiceListEnum::CustomerType, ChoiceListEnum::ContactRole, ChoiceListEnum::LeaveType];
+        $lists = [ChoiceListEnum::TicketStatus, ChoiceListEnum::TicketPriority, ChoiceListEnum::TicketType, ChoiceListEnum::Label, ChoiceListEnum::CustomerType, ChoiceListEnum::ContactRole, ChoiceListEnum::LeadStatus, ChoiceListEnum::LeadSource, ChoiceListEnum::LostReason, ChoiceListEnum::LeaveType];
         $current = ChoiceListEnum::tryFrom($request->string('list')->toString());
 
         return Inertia::render('settings/workflow', [

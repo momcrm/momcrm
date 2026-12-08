@@ -14,6 +14,9 @@ use App\CustomObject\Actions\FindCustomObject;
 use App\CustomObject\CustomObject;
 use App\Invoice\Actions\FindInvoice;
 use App\Invoice\Invoice;
+use App\Lead\Actions\FindLead;
+use App\Lead\Lead;
+use App\Lead\LeadListFilters;
 use App\Project\Actions\FindProject;
 use App\Project\Project;
 use App\Record\Actions\FindRecord;
@@ -72,6 +75,15 @@ final class SearchWorkspaceController
                     'title' => $contact->getFullName(),
                     'subtitle' => $contact->getCustomer()->toNullableData()?->getName()->toString(),
                     'url' => route('contacts.edit', $contact->getId()->toString()),
+                ])
+                ->all(),
+            'leads' => FindLead::paginateForTeam($teamId, new LeadListFilters(search: $term), perPage: self::RESULTS_PER_GROUP)
+                ->getCollection()
+                ->map(fn (Lead $lead): array => [
+                    'id' => $lead->getId()->toString(),
+                    'title' => $lead->getDisplayName(),
+                    'subtitle' => $lead->getFullName() === '' ? $lead->getEmail()->toNullableString() : $lead->getOrganization()->toNullableString(),
+                    'url' => route('leads.show', $lead->getId()->toString()),
                 ])
                 ->all(),
             'records' => $this->records($teamId, $term),
