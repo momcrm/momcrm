@@ -21,19 +21,23 @@ import type { CustomerOption, Option } from '@/types';
 
 /**
  * The new-lead dialog: who they are, where they work, and where the lead
- * stands. It starts in the team's first open status, owned by whoever adds
- * it; saving opens the new lead.
+ * stands. It starts in the given status (a board column's) or else the
+ * team's first open status, owned by whoever adds it; saving opens the new
+ * lead.
  */
 export default function CreateLeadDialog({
     open,
     onOpenChange,
     members,
     employeeOptions,
+    statusId = null,
 }: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     members: CustomerOption[];
     employeeOptions: Option[];
+    /** The status to start in, such as the board column it was added from. */
+    statusId?: string | null;
 }) {
     const currentUserId = usePage().props.auth.user?.id as string | undefined;
     const statuses = useLeadStatuses().filter(
@@ -41,9 +45,11 @@ export default function CreateLeadDialog({
     );
     const sources = useLeadSources().filter((source) => !source.is_archived);
     const defaultStatus =
+        statuses.find((status) => status.id === statusId) ??
         statuses.find(
             (status) => status.is_default && status.category === 'open',
-        ) ?? statuses[0];
+        ) ??
+        statuses[0];
     const [openCount, setOpenCount] = useState(0);
 
     return (

@@ -1,6 +1,7 @@
 import {
     ArrowDown,
     ArrowUp,
+    ChevronDown,
     ChevronLeft,
     ChevronRight,
     Eye,
@@ -38,14 +39,28 @@ import type { RecordTablePrefs } from '@/hooks/use-record-table-prefs';
 import { cn } from '@/lib/utils';
 
 /**
+ * One way a page can show its records, such as its table or a board.
+ */
+export type RecordView = {
+    value: string;
+    label: string;
+    icon: LucideIcon;
+    /** A board has no sort or columns of its own: those belong to the table. */
+    kind: 'table' | 'board';
+};
+
+/**
  * The bar above a record table: what the view shows and how many records,
  * then search, Filter, Sort and Options, with the page's own actions last.
  * A second bar lists the sort and filters in use, each of which can be
  * changed or dropped there. The sort, the filters and the search live in the
- * URL; the columns are this browser's preference.
+ * URL; the columns are this browser's preference. A page with more than one
+ * view picks it from the title; a board keeps the search and filters but
+ * not the table's sort or columns.
  */
 export default function RecordViewBar({
     title,
+    views,
     count,
     search,
     filters,
@@ -58,6 +73,12 @@ export default function RecordViewBar({
     actions,
 }: {
     title: string;
+    /** The views to pick from, when the page has more than its table. */
+    views?: {
+        value: string;
+        options: RecordView[];
+        onChange: (value: string) => void;
+    };
     /** How many records match, across every page. */
     count: number;
     search: { value: string | null; placeholder: string; only: string[] };
@@ -82,20 +103,59 @@ export default function RecordViewBar({
     const activeFilters = filters.filter((filter) => filter.value !== null);
     const unusedFilters = filters.filter((filter) => filter.value === null);
     const sortField = fields.find((field) => field.id === sort.value.column);
+    const view = views?.options.find((option) => option.value === views.value);
+    const isBoard = view?.kind === 'board';
     const isSorted =
-        sort.value.column !== sort.initial.column ||
-        sort.value.direction !== sort.initial.direction;
+        !isBoard &&
+        (sort.value.column !== sort.initial.column ||
+            sort.value.direction !== sort.initial.direction);
+    const heading = (
+        <>
+            {view ? (
+                <view.icon className="size-3.5 text-subtle-foreground" />
+            ) : (
+                <Table2 className="size-3.5 text-subtle-foreground" />
+            )}
+            {view?.label ?? title}
+            <span className="font-normal text-subtle-foreground tabular-nums">
+                · {count}
+            </span>
+        </>
+    );
 
     return (
         <div>
             <div className="flex min-h-10 flex-wrap items-center gap-0.5 border-b px-2 py-1.5 md:px-3">
-                <span className="inline-flex h-6 items-center gap-1.5 px-1 text-[13px] font-medium text-soft-foreground">
-                    <Table2 className="size-3.5 text-subtle-foreground" />
-                    {title}
-                    <span className="font-normal text-subtle-foreground tabular-nums">
-                        · {count}
+                {views ? (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <BarButton className="gap-1.5 px-1 font-medium">
+                                {heading}
+                                <ChevronDown className="size-3 text-subtle-foreground" />
+                            </BarButton>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" className="w-48">
+                            <DropdownMenuRadioGroup
+                                value={views.value}
+                                onValueChange={views.onChange}
+                            >
+                                {views.options.map((option) => (
+                                    <DropdownMenuRadioItem
+                                        key={option.value}
+                                        value={option.value}
+                                    >
+                                        <option.icon />
+                                        {option.label}
+                                    </DropdownMenuRadioItem>
+                                ))}
+                            </DropdownMenuRadioGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                ) : (
+                    <span className="inline-flex h-6 items-center gap-1.5 px-1 text-[13px] font-medium text-soft-foreground">
+                        {heading}
                     </span>
-                </span>
+                )}
 
                 <span className="flex-1" />
 
@@ -125,74 +185,79 @@ export default function RecordViewBar({
                     </DropdownMenu>
                 )}
 
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <BarButton>Sort</BarButton>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                        align="end"
-                        className="max-h-[min(28rem,var(--radix-dropdown-menu-content-available-height))] w-52 overflow-y-auto"
-                    >
-                        <div className="grid grid-cols-2 gap-1 p-1">
-                            {(['asc', 'desc'] as const).map((direction) => (
-                                <button
-                                    key={direction}
-                                    type="button"
-                                    onClick={() =>
-                                        sort.onChange({
-                                            ...sort.value,
-                                            direction,
-                                        })
-                                    }
-                                    className={cn(
-                                        'inline-flex h-[26px] items-center justify-center gap-1 rounded-md border text-xs',
-                                        sort.value.direction === direction
-                                            ? 'bg-card text-foreground shadow-xs'
-                                            : 'border-transparent text-muted-foreground hover:text-foreground',
-                                    )}
-                                >
-                                    {direction === 'asc' ? (
-                                        <ArrowUp className="size-3" />
-                                    ) : (
-                                        <ArrowDown className="size-3" />
-                                    )}
-                                    {direction === 'asc'
-                                        ? 'Ascending'
-                                        : 'Descending'}
-                                </button>
-                            ))}
-                        </div>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuRadioGroup
-                            value={sort.value.column}
-                            onValueChange={(column) =>
-                                sort.onChange({ ...sort.value, column })
-                            }
+                {!isBoard && (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <BarButton>Sort</BarButton>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                            align="end"
+                            className="max-h-[min(28rem,var(--radix-dropdown-menu-content-available-height))] w-52 overflow-y-auto"
                         >
-                            {fields
-                                .filter((field) => field.isSortable)
-                                .map((field) => (
-                                    <DropdownMenuRadioItem
-                                        key={field.id}
-                                        value={field.id}
+                            <div className="grid grid-cols-2 gap-1 p-1">
+                                {(['asc', 'desc'] as const).map((direction) => (
+                                    <button
+                                        key={direction}
+                                        type="button"
+                                        onClick={() =>
+                                            sort.onChange({
+                                                ...sort.value,
+                                                direction,
+                                            })
+                                        }
+                                        className={cn(
+                                            'inline-flex h-[26px] items-center justify-center gap-1 rounded-md border text-xs',
+                                            sort.value.direction === direction
+                                                ? 'bg-card text-foreground shadow-xs'
+                                                : 'border-transparent text-muted-foreground hover:text-foreground',
+                                        )}
                                     >
-                                        <field.icon />
-                                        <span className="truncate">
-                                            {field.label}
-                                        </span>
-                                    </DropdownMenuRadioItem>
+                                        {direction === 'asc' ? (
+                                            <ArrowUp className="size-3" />
+                                        ) : (
+                                            <ArrowDown className="size-3" />
+                                        )}
+                                        {direction === 'asc'
+                                            ? 'Ascending'
+                                            : 'Descending'}
+                                    </button>
                                 ))}
-                        </DropdownMenuRadioGroup>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                            </div>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuRadioGroup
+                                value={sort.value.column}
+                                onValueChange={(column) =>
+                                    sort.onChange({ ...sort.value, column })
+                                }
+                            >
+                                {fields
+                                    .filter((field) => field.isSortable)
+                                    .map((field) => (
+                                        <DropdownMenuRadioItem
+                                            key={field.id}
+                                            value={field.id}
+                                        >
+                                            <field.icon />
+                                            <span className="truncate">
+                                                {field.label}
+                                            </span>
+                                        </DropdownMenuRadioItem>
+                                    ))}
+                            </DropdownMenuRadioGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                )}
 
-                <OptionsMenu
-                    fields={fields}
-                    identifierColumn={identifierColumn}
-                    prefs={prefs}
-                >
-                    {options}
-                </OptionsMenu>
+                {(!isBoard || options) && (
+                    <OptionsMenu
+                        fields={fields}
+                        identifierColumn={identifierColumn}
+                        prefs={prefs}
+                        showsFields={!isBoard}
+                    >
+                        {options}
+                    </OptionsMenu>
+                )}
 
                 {actions && (
                     <span className="ml-1.5 flex items-center gap-1.5">
@@ -363,11 +428,14 @@ function OptionsMenu({
     fields,
     identifierColumn,
     prefs,
+    showsFields,
     children,
 }: {
     fields: RecordField[];
     identifierColumn: string;
     prefs: RecordTablePrefs;
+    /** Whether the menu offers the table's columns. */
+    showsFields: boolean;
     children?: ReactNode;
 }) {
     const [page, setPage] = useState<OptionsPage>('root');
@@ -392,22 +460,24 @@ function OptionsMenu({
             <DropdownMenuContent align="end" className="w-60">
                 {page === 'root' && (
                     <>
-                        <DropdownMenuItem
-                            onSelect={(event) => {
-                                stay(event);
-                                setPage('fields');
-                            }}
-                        >
-                            <LayoutList />
-                            Fields
-                            <span className="ml-auto text-xs text-subtle-foreground">
-                                {shown.length + 1} shown
-                            </span>
-                            <ChevronRight className="size-3.5!" />
-                        </DropdownMenuItem>
+                        {showsFields && (
+                            <DropdownMenuItem
+                                onSelect={(event) => {
+                                    stay(event);
+                                    setPage('fields');
+                                }}
+                            >
+                                <LayoutList />
+                                Fields
+                                <span className="ml-auto text-xs text-subtle-foreground">
+                                    {shown.length + 1} shown
+                                </span>
+                                <ChevronRight className="size-3.5!" />
+                            </DropdownMenuItem>
+                        )}
                         {children && (
                             <>
-                                <DropdownMenuSeparator />
+                                {showsFields && <DropdownMenuSeparator />}
                                 {children}
                             </>
                         )}

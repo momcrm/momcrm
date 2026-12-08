@@ -14,6 +14,9 @@ use App\CustomField\CustomFieldTargetEnum;
  */
 final class LeadFieldNames
 {
+    /** The names of the fields saying why a lead was lost. */
+    public const array LOST = ['Lost reason', 'Lost notes'];
+
     /**
      * @var array<string, string>
      */

@@ -584,6 +584,8 @@ export function useLeadColumns(
 
 /** What the lead list is narrowed and ordered by, as the server sent it. */
 export type LeadListFilters = {
+    /** The record table, or a board with a column per status. */
+    view: 'table' | 'board';
     search: string | null;
     status: string | null;
     source: string | null;

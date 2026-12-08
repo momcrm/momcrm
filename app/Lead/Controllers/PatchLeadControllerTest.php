@@ -70,7 +70,7 @@ it('records a change of status, and clears the lost reason when the lead leaves 
         ->lost_reason_id->toBeNull()
         ->lost_notes->toBeNull()
         ->and(ActivityEloquentModel::query()->where('type', ActivityTypeEnum::LeadStatusChanged->value)->sole())
-        ->details->toEqual(['name' => 'Ada Byrne', 'from' => 'Unqualified', 'to' => 'Contacted']);
+        ->details->toEqual(['name' => 'Ada Byrne', 'from' => 'Unqualified', 'to' => 'Contacted', 'reason' => null]);
 });
 
 it('moves a lead to a lost status with a reason, or with notes for the reason Other', function (): void {
