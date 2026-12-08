@@ -50,6 +50,7 @@ enum Table: string
     case Messages = 'messages';
     case Milestones = 'milestones';
     case Notifications = 'notifications';
+    case Notes = 'notes';
     case Passkeys = 'passkeys';
     case PaymentAllocations = 'payment_allocations';
     case Payments = 'payments';

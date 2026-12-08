@@ -3,6 +3,7 @@ import { Ellipsis, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import Attachments from '@/components/attachments';
+import NotesSection from '@/components/notes/notes-section';
 import TasksSection from '@/components/tasks/tasks-section';
 import ConfirmDelete from '@/components/confirm-delete';
 import {
@@ -44,6 +45,7 @@ import { show as showCustomer } from '@/routes/customers';
 import { destroy, index, show } from '@/routes/deals';
 import { show as showLead } from '@/routes/leads';
 import { store as storeAttachment } from '@/routes/deals/attachments';
+import { store as storeNote } from '@/routes/deals/notes';
 import { store as storeTask } from '@/routes/deals/tasks';
 import { store as storeComment } from '@/routes/deals/comments';
 import type {
@@ -54,6 +56,7 @@ import type {
     Deal,
     LinkedRecordGroup,
     Option,
+    Note,
     Task,
     TicketComment,
 } from '@/types';
@@ -72,6 +75,7 @@ type Props = {
     contacts: CustomerOption[];
     currencies: Option[];
     tasks: Task[];
+    notes: Note[];
     taskStatuses: Option[];
     taskPriorities: Option[];
     attachmentCan: Abilities;
@@ -108,6 +112,7 @@ function DealPage({
     contacts,
     currencies,
     tasks,
+    notes,
     taskStatuses,
     taskPriorities,
     attachmentCan,
@@ -267,6 +272,13 @@ function DealPage({
                             members={members}
                             statuses={taskStatuses}
                             priorities={taskPriorities}
+                            canUpdate={canUpdate}
+                        />
+
+                        <NotesSection
+                            notes={notes}
+                            storeUrl={storeNote.url(deal.id)}
+                            members={members}
                             canUpdate={canUpdate}
                         />
 

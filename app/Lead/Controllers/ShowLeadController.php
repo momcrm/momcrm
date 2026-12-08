@@ -25,6 +25,7 @@ use App\Lead\Actions\FindLead;
 use App\Lead\Exceptions\CouldNotFindLead;
 use App\Lead\Lead;
 use App\Lead\LeadEmployeesEnum;
+use App\Note\Actions\FindNote;
 use App\Shared\CurrencyEnum;
 use App\Shared\MorphMapKeyEnum;
 use App\Task\Actions\FindTask;
@@ -87,6 +88,7 @@ final class ShowLeadController
             'customerCan' => AccessAbilities::for($user, AccessResourceEnum::Customer),
             'contactCan' => AccessAbilities::for($user, AccessResourceEnum::Contact),
             'tasks' => FindTask::forSubject(MorphMapKeyEnum::Lead, $leadId, $teamId)->toListItems(),
+            'notes' => FindNote::forSubject(MorphMapKeyEnum::Lead, $leadId, $teamId)->toListItems(),
             'taskStatuses' => TaskStatusEnum::options(),
             'taskPriorities' => TaskPriorityEnum::options(),
             'attachmentCan' => AccessAbilities::for($user, AccessResourceEnum::Attachment),

@@ -24,6 +24,7 @@ use App\Deal\Actions\FindDeal;
 use App\Deal\DealListPage;
 use App\Deal\Exceptions\CouldNotFindDeal;
 use App\Lead\Actions\FindLead;
+use App\Note\Actions\FindNote;
 use App\Shared\CurrencyEnum;
 use App\Shared\MorphMapKeyEnum;
 use App\Task\Actions\FindTask;
@@ -83,6 +84,7 @@ final class ShowDealController
             'contacts' => FindContact::optionsForTeam($teamId)->all(),
             'currencies' => CurrencyEnum::options(),
             'tasks' => FindTask::forSubject(MorphMapKeyEnum::Deal, $dealId, $teamId)->toListItems(),
+            'notes' => FindNote::forSubject(MorphMapKeyEnum::Deal, $dealId, $teamId)->toListItems(),
             'taskStatuses' => TaskStatusEnum::options(),
             'taskPriorities' => TaskPriorityEnum::options(),
             'attachmentCan' => AccessAbilities::for($user, AccessResourceEnum::Attachment),

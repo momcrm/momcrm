@@ -161,6 +161,10 @@ use App\Milestone\Controllers\DeleteMilestoneController;
 use App\Milestone\Controllers\StoreMilestoneController;
 use App\Milestone\Controllers\ToggleMilestoneController;
 use App\Milestone\Controllers\UpdateMilestoneController;
+use App\Note\Controllers\DeleteNoteController;
+use App\Note\Controllers\PatchNoteController;
+use App\Note\Controllers\StoreDealNoteController;
+use App\Note\Controllers\StoreLeadNoteController;
 use App\Onboarding\Controllers\RemoveSampleDataController;
 use App\Payment\Controllers\ApplyInvoiceCreditController;
 use App\Payment\Controllers\DeletePaymentController;
@@ -398,6 +402,7 @@ Route::middleware(StaffOrContact::STAFF_MIDDLEWARE)->group(function () {
     Route::post('leads/{lead}/comments', StoreLeadCommentController::class)->whereUuid('lead')->name('leads.comments.store');
     Route::post('leads/{lead}/attachments', StoreLeadAttachmentController::class)->whereUuid('lead')->name('leads.attachments.store');
     Route::post('leads/{lead}/tasks', StoreLeadTaskController::class)->whereUuid('lead')->name('leads.tasks.store');
+    Route::post('leads/{lead}/notes', StoreLeadNoteController::class)->whereUuid('lead')->name('leads.notes.store');
 
     Route::get('deals', ListDealsController::class)->name('deals.index');
     Route::get('deals/calculations', CalculateDealsController::class)->name('deals.calculations');
@@ -411,6 +416,9 @@ Route::middleware(StaffOrContact::STAFF_MIDDLEWARE)->group(function () {
     Route::post('deals/{deal}/tasks', StoreDealTaskController::class)->whereUuid('deal')->name('deals.tasks.store');
     Route::patch('tasks/{task}', PatchTaskController::class)->whereUuid('task')->name('tasks.patch');
     Route::delete('tasks/{task}', DeleteTaskController::class)->whereUuid('task')->name('tasks.destroy');
+    Route::post('deals/{deal}/notes', StoreDealNoteController::class)->whereUuid('deal')->name('deals.notes.store');
+    Route::patch('notes/{note}', PatchNoteController::class)->whereUuid('note')->name('notes.patch');
+    Route::delete('notes/{note}', DeleteNoteController::class)->whereUuid('note')->name('notes.destroy');
 
     Route::get('custom-fields/{customField}/records', ListCustomFieldRecordsController::class)->whereUuid('customField')->name('custom-fields.records');
     Route::get('custom-fields/{customField}/holders', ListCustomFieldHoldersController::class)->whereUuid('customField')->name('custom-fields.holders');
