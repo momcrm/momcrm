@@ -556,12 +556,14 @@ const YES_NO = [
 
 /**
  * The view bar's filters and sort for the deal list, kept in the URL. A
- * sort equal to `initialSort` is left out of it.
+ * sort equal to `initialSort` is left out of it. A company's Deals tab has
+ * no company filter: its deals are all that company's.
  */
 export function useDealListView(
     filters: DealListFilters,
     customFields: CustomField[],
     initialSort: DataTableSort,
+    { isForCustomer = false }: { isForCustomer?: boolean } = {},
 ): {
     recordFilters: RecordFilter[];
     sort: DataTableSort;
@@ -600,17 +602,21 @@ export function useDealListView(
             })),
             onChange: (status) => set({ status }),
         },
-        {
-            key: 'customer',
-            label: 'Company',
-            icon: Building2,
-            value: filters.customer,
-            choices: customers.map((customer) => ({
-                value: customer.id,
-                label: customer.name,
-            })),
-            onChange: (customer) => set({ customer }),
-        },
+        ...(isForCustomer
+            ? []
+            : [
+                  {
+                      key: 'customer',
+                      label: 'Company',
+                      icon: Building2,
+                      value: filters.customer,
+                      choices: customers.map((customer) => ({
+                          value: customer.id,
+                          label: customer.name,
+                      })),
+                      onChange: (customer: string | null) => set({ customer }),
+                  },
+              ]),
         {
             key: 'source',
             label: 'Source',
@@ -684,7 +690,7 @@ export function useDealListView(
             filters.search ||
             filters.status ||
             filters.source ||
-            filters.customer ||
+            (!isForCustomer && filters.customer) ||
             filters.owner ||
             Object.keys(filters.custom_fields).length > 0,
         ),

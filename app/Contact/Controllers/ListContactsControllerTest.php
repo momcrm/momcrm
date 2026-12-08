@@ -10,6 +10,7 @@ use App\Customer\CustomerEloquentModel;
 use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomField\CustomFieldTypeEnum;
+use App\Deal\DealEloquentModel;
 use App\User\UserEloquentModel;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -136,6 +137,25 @@ it('opens a contact in its sheet with their company and what may be done with th
             ->where('opened.contact.first_name', 'Sam')
             ->where('opened.customer', ['id' => $customer->id, 'name' => 'Acme IT'])
             ->where('opened.can.update', true),
+        );
+});
+
+it("lists the contact's deals in its sheet, newest first", function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'name' => 'Acme IT']);
+    $contact = ContactEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'customer_id' => $customer->id, 'first_name' => 'Sam']);
+    DealEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'contact_id' => $contact->id, 'name' => 'Website', 'created_at' => now()->subDay()]);
+    DealEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'contact_id' => $contact->id, 'customer_id' => $customer->id, 'name' => 'Support plan']);
+    DealEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'name' => 'Someone else']);
+    DealEloquentModel::factory()->create(['contact_id' => $contact->id, 'name' => 'Another team']);
+
+    actingAs($user)
+        ->get(route('contacts.index', ['contact' => $contact->id]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('opened.deals', 2)
+            ->where('opened.deals.0.name', 'Support plan')
+            ->where('opened.deals.0.customer_name', 'Acme IT')
+            ->where('opened.deals.1.name', 'Website'),
         );
 });
 

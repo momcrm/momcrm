@@ -49,6 +49,7 @@ export type CustomerWorkspace = {
         locations: number;
         assets: number;
         services: number;
+        deals: number;
         invoices: number;
         payments: number;
         files: number;

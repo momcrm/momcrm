@@ -9,6 +9,7 @@ import {
     FileStack,
     KeyRound,
     FolderKanban,
+    Handshake,
     LayoutDashboard,
     MapPin,
     Receipt,
@@ -34,6 +35,7 @@ import {
     billing,
     contacts,
     contracts,
+    deals,
     edit,
     files,
     index,
@@ -104,6 +106,12 @@ function links(workspace: CustomerWorkspace): WorkspaceLink[] {
             href: services(id),
             icon: Server,
             count: counts.services,
+        },
+        {
+            title: 'Deals',
+            href: deals(id),
+            icon: Handshake,
+            count: counts.deals,
         },
         {
             title: 'Contracts',
