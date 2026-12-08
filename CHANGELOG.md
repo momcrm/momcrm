@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-09
+
+Updating to 1.0.0 takes two steps of your own before you update:
+
+- Sign-up is now invite-only. To keep letting anyone sign up, set `MOMCRM_OPEN_SIGNUP=true`.
+- The Docker image no longer writes a `.env`. Set the app key in the environment as `APP_KEY`, with the value your install already uses, or the container stops and says so.
+
 ### Added
 
 - Docs: how to use MomCRM and how to run it on your own server, in `docs/`, with `docs/README.md` as their table of contents. They are also published at momcrm.app/docs.
@@ -166,7 +173,8 @@ The first release of MomCRM, an open-source CRM for service businesses built wit
 - **Installing and running.** `php artisan momcrm:install` sets up `.env`, the database and the first account, with or without questions. Deploy with the Railway template, on Coolify or with Docker Compose. Platform admins edit the `.env` from Settings. `TRUSTED_PROXIES` for running behind a proxy, uploads on any filesystem disk such as S3, structured JSON logs with a request id, and audit and activity retention pruned daily.
 - **Extending.** Packages can add pages to the Settings menu, suspend teams (a suspended team is read-only and scheduled work skips it) and link the suspended banner to what to do about it.
 
-[Unreleased]: https://github.com/momcrm/momcrm/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/momcrm/momcrm/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/momcrm/momcrm/compare/v0.7.0...v1.0.0
 [0.7.0]: https://github.com/momcrm/momcrm/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/momcrm/momcrm/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/momcrm/momcrm/compare/v0.4.0...v0.5.0
