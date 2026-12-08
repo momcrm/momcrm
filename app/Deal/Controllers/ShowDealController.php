@@ -26,6 +26,9 @@ use App\Deal\Exceptions\CouldNotFindDeal;
 use App\Lead\Actions\FindLead;
 use App\Shared\CurrencyEnum;
 use App\Shared\MorphMapKeyEnum;
+use App\Task\Actions\FindTask;
+use App\Task\TaskPriorityEnum;
+use App\Task\TaskStatusEnum;
 use App\TeamUser\Actions\FindTeamMembers;
 use App\User\UserEloquentModel;
 use Illuminate\Http\Request;
@@ -79,6 +82,9 @@ final class ShowDealController
             'customers' => FindCustomer::optionsForTeam($teamId)->values()->all(),
             'contacts' => FindContact::optionsForTeam($teamId)->all(),
             'currencies' => CurrencyEnum::options(),
+            'tasks' => FindTask::forSubject(MorphMapKeyEnum::Deal, $dealId, $teamId)->toListItems(),
+            'taskStatuses' => TaskStatusEnum::options(),
+            'taskPriorities' => TaskPriorityEnum::options(),
             'attachmentCan' => AccessAbilities::for($user, AccessResourceEnum::Attachment),
             'commentCan' => AccessAbilities::for($user, AccessResourceEnum::Comment),
             'can' => AccessAbilities::for($user, AccessResourceEnum::Deal, $found),

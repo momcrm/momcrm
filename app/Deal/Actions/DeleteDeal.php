@@ -9,10 +9,11 @@ use App\Attachment\Actions\DeleteAttachments;
 use App\Deal\Deal;
 use App\Deal\DealEloquentModel;
 use App\Shared\MorphMapKeyEnum;
+use App\Task\Actions\DeleteTasks;
 use App\Team\Scopes\CurrentTeamScope;
 
 /**
- * Deletes a deal with its comments and files.
+ * Deletes a deal with its comments, files and tasks.
  */
 final readonly class DeleteDeal
 {
@@ -23,6 +24,7 @@ final readonly class DeleteDeal
     public function __invoke(): void
     {
         DeleteAttachments::for(MorphMapKeyEnum::Deal, $this->deal->getId()->toString());
+        DeleteTasks::for(MorphMapKeyEnum::Deal, $this->deal->getId()->toString());
 
         DealEloquentModel::query()
             ->withoutGlobalScope(CurrentTeamScope::class)

@@ -6,6 +6,7 @@ use App\AccessRule\AccessRuleEloquentModel;
 use App\Attachment\AttachmentEloquentModel;
 use App\Comment\CommentEloquentModel;
 use App\Deal\DealEloquentModel;
+use App\Task\TaskEloquentModel;
 use App\User\UserEloquentModel;
 use Illuminate\Support\Facades\Storage;
 
@@ -14,13 +15,14 @@ use function Pest\Laravel\assertModelExists;
 use function Pest\Laravel\assertModelMissing;
 use function Pest\Laravel\delete;
 
-it('deletes a deal with its comments and files, and goes back to the list', function (): void {
+it('deletes a deal with its comments, files and tasks, and goes back to the list', function (): void {
     Storage::fake('local');
     $user = UserEloquentModel::factory()->withPersonalTeam()->create();
     $deal = DealEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
     $attachment = AttachmentEloquentModel::factory()->on($deal)->create();
     Storage::disk('local')->put($attachment->path, 'pdf');
     $comment = CommentEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'ticket_id' => null, 'deal_id' => $deal->id]);
+    $task = TaskEloquentModel::factory()->forDeal($deal)->create();
 
     actingAs($user)
         ->delete(route('deals.destroy', $deal->id))
@@ -29,6 +31,7 @@ it('deletes a deal with its comments and files, and goes back to the list', func
     assertModelMissing($deal);
     assertModelMissing($attachment);
     assertModelMissing($comment);
+    assertModelMissing($task);
     Storage::disk('local')->assertMissing($attachment->path);
 });
 

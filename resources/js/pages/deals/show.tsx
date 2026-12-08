@@ -3,6 +3,7 @@ import { Ellipsis, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import Attachments from '@/components/attachments';
+import TasksSection from '@/components/tasks/tasks-section';
 import ConfirmDelete from '@/components/confirm-delete';
 import {
     InlineCustomFieldInput,
@@ -43,6 +44,7 @@ import { show as showCustomer } from '@/routes/customers';
 import { destroy, index, show } from '@/routes/deals';
 import { show as showLead } from '@/routes/leads';
 import { store as storeAttachment } from '@/routes/deals/attachments';
+import { store as storeTask } from '@/routes/deals/tasks';
 import { store as storeComment } from '@/routes/deals/comments';
 import type {
     Abilities,
@@ -52,6 +54,7 @@ import type {
     Deal,
     LinkedRecordGroup,
     Option,
+    Task,
     TicketComment,
 } from '@/types';
 
@@ -68,6 +71,9 @@ type Props = {
     customers: CustomerOption[];
     contacts: CustomerOption[];
     currencies: Option[];
+    tasks: Task[];
+    taskStatuses: Option[];
+    taskPriorities: Option[];
     attachmentCan: Abilities;
     can: Abilities;
 };
@@ -101,6 +107,9 @@ function DealPage({
     customers,
     contacts,
     currencies,
+    tasks,
+    taskStatuses,
+    taskPriorities,
     attachmentCan,
     can,
 }: Props) {
@@ -250,6 +259,16 @@ function DealPage({
                         )}
 
                         <LinkedRecords groups={linkedRecords} />
+
+                        <TasksSection
+                            tasks={tasks}
+                            storeUrl={storeTask.url(deal.id)}
+                            subjectName={deal.name}
+                            members={members}
+                            statuses={taskStatuses}
+                            priorities={taskPriorities}
+                            canUpdate={canUpdate}
+                        />
 
                         <section className="space-y-2">
                             <h2 className="text-xs font-medium tracking-wide text-subtle-foreground uppercase">

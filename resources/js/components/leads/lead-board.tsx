@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { ListTodo, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { DragEvent } from 'react';
 import { toast } from 'sonner';
@@ -282,6 +282,15 @@ function LeadCard({
                 <span title={lead.updated_at ?? undefined}>
                     {timeAgo(lead.updated_at)}
                 </span>
+                {(lead.open_tasks_count ?? 0) > 0 && (
+                    <span
+                        className="flex items-center gap-1"
+                        title={`${lead.open_tasks_count} open ${lead.open_tasks_count === 1 ? 'task' : 'tasks'}`}
+                    >
+                        <ListTodo className="size-3.5" />
+                        {lead.open_tasks_count}
+                    </span>
+                )}
                 <AssigneeAvatar name={ownerName} className="ml-auto" />
             </span>
         </button>

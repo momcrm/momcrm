@@ -9,6 +9,7 @@ use App\Contact\ContactEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\Deal\DealEloquentModel;
 use App\Lead\LeadEloquentModel;
+use App\Task\TaskEloquentModel;
 use App\User\UserEloquentModel;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -92,6 +93,26 @@ it('links a converted lead to the deal it became', function (): void {
         ->assertInertia(fn (Assert $page) => $page
             ->where('conversion.deal', ['id' => $deal->id, 'name' => 'Website'])
             ->whereNot('lead.converted_at', null),
+        );
+});
+
+it('lists the lead\'s tasks, open ones first and soonest due first, with the task statuses and priorities', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $lead = LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    TaskEloquentModel::factory()->forLead($lead)->done()->create(['title' => 'Done']);
+    TaskEloquentModel::factory()->forLead($lead)->create(['title' => 'Someday']);
+    TaskEloquentModel::factory()->forLead($lead)->create(['title' => 'Later', 'due_on' => '2027-03-01']);
+    TaskEloquentModel::factory()->forLead($lead)->create(['title' => 'Soon', 'due_on' => '2027-01-01']);
+    TaskEloquentModel::factory()->forLead(LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id]))->create(['title' => 'Elsewhere']);
+
+    actingAs($user)
+        ->get(route('leads.show', $lead->id))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('tasks', fn ($tasks): bool => collect($tasks)->pluck('title')->all() === ['Soon', 'Later', 'Someday', 'Done'])
+            ->where('tasks.0.status', 'todo')
+            ->where('tasks.0.due_on', '2027-01-01')
+            ->where('taskStatuses', fn ($statuses): bool => collect($statuses)->pluck('value')->all() === ['backlog', 'todo', 'in_progress', 'done', 'canceled'])
+            ->where('taskPriorities', fn ($priorities): bool => collect($priorities)->pluck('value')->all() === ['low', 'medium', 'high']),
         );
 });
 

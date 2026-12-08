@@ -56,6 +56,7 @@ use App\Shift\ShiftEloquentModel;
 use App\ShiftBreak\ShiftBreakEloquentModel;
 use App\SlaPolicy\SlaPolicyEloquentModel;
 use App\SocialAccount\SocialAccountEloquentModel;
+use App\Task\TaskEloquentModel;
 use App\Team\TeamEloquentModel;
 use App\TeamInvitation\TeamInvitationEloquentModel;
 use App\TeamUser\TeamUserEloquentModel;
@@ -129,6 +130,7 @@ enum MorphMapKeyEnum: string
     case ShiftBreak = 'shift_break';
     case SlaPolicy = 'sla_policy';
     case SocialAccount = 'social_account';
+    case Task = 'task';
     case Team = 'team';
     case TeamInvitation = 'team_invitation';
     case TeamUser = 'team_user';
@@ -216,6 +218,7 @@ enum MorphMapKeyEnum: string
             self::ShiftBreak => ShiftBreakEloquentModel::class,
             self::SlaPolicy => SlaPolicyEloquentModel::class,
             self::SocialAccount => SocialAccountEloquentModel::class,
+            self::Task => TaskEloquentModel::class,
             self::Team => TeamEloquentModel::class,
             self::TeamInvitation => TeamInvitationEloquentModel::class,
             self::TeamUser => TeamUserEloquentModel::class,
