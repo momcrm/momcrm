@@ -64,6 +64,7 @@ enum Table: string
     case ShiftBreaks = 'shift_breaks';
     case Shifts = 'shifts';
     case SocialAccounts = 'social_accounts';
+    case Tasks = 'tasks';
     case TeamInvitations = 'team_invitations';
     case TeamUser = 'team_user';
     case Teams = 'teams';

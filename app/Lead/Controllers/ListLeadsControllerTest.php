@@ -9,6 +9,7 @@ use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomField\CustomFieldTypeEnum;
 use App\Lead\LeadEloquentModel;
+use App\Task\TaskEloquentModel;
 use App\User\UserEloquentModel;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -151,6 +152,18 @@ it('leaves converted leads out unless asked for them', function (?string $conver
     'converted too' => ['all', ['Converted', 'Open']],
     'nonsense' => ['sometimes', ['Open']],
 ]);
+
+it('counts each lead\'s open tasks', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $busy = LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'created_at' => now()->subDay()]);
+    $idle = LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    TaskEloquentModel::factory()->forLead($busy)->count(2)->create();
+    TaskEloquentModel::factory()->forLead($busy)->done()->create();
+
+    actingAs($user)
+        ->get(route('leads.index', ['view' => 'board']))
+        ->assertInertia(fn (Assert $page) => $page->where('leads.data', fn ($rows): bool => collect($rows)->pluck('open_tasks_count', 'id')->sortKeys()->all() === collect([$busy->id => 2, $idle->id => 0])->sortKeys()->all()));
+});
 
 it('says for each lead whether the viewer may change it', function (): void {
     $owner = UserEloquentModel::factory()->withPersonalTeam()->create();

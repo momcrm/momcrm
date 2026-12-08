@@ -229,6 +229,10 @@ use App\Shift\Controllers\EndBreakController;
 use App\Shift\Controllers\StartBreakController;
 use App\Shift\Controllers\StoreShiftController;
 use App\Shift\Controllers\UpdateShiftController;
+use App\Task\Controllers\DeleteTaskController;
+use App\Task\Controllers\PatchTaskController;
+use App\Task\Controllers\StoreDealTaskController;
+use App\Task\Controllers\StoreLeadTaskController;
 use App\TeamUser\Controllers\ListMembersController;
 use App\TeamUser\Controllers\RemoveMemberController;
 use App\TeamUser\Controllers\ShowMemberController;
@@ -393,6 +397,7 @@ Route::middleware(StaffOrContact::STAFF_MIDDLEWARE)->group(function () {
     Route::post('leads/{lead}/convert', ConvertLeadController::class)->whereUuid('lead')->name('leads.convert');
     Route::post('leads/{lead}/comments', StoreLeadCommentController::class)->whereUuid('lead')->name('leads.comments.store');
     Route::post('leads/{lead}/attachments', StoreLeadAttachmentController::class)->whereUuid('lead')->name('leads.attachments.store');
+    Route::post('leads/{lead}/tasks', StoreLeadTaskController::class)->whereUuid('lead')->name('leads.tasks.store');
 
     Route::get('deals', ListDealsController::class)->name('deals.index');
     Route::get('deals/calculations', CalculateDealsController::class)->name('deals.calculations');
@@ -403,6 +408,9 @@ Route::middleware(StaffOrContact::STAFF_MIDDLEWARE)->group(function () {
     Route::put('deals/{deal}/move', MoveDealController::class)->whereUuid('deal')->name('deals.move');
     Route::post('deals/{deal}/comments', StoreDealCommentController::class)->whereUuid('deal')->name('deals.comments.store');
     Route::post('deals/{deal}/attachments', StoreDealAttachmentController::class)->whereUuid('deal')->name('deals.attachments.store');
+    Route::post('deals/{deal}/tasks', StoreDealTaskController::class)->whereUuid('deal')->name('deals.tasks.store');
+    Route::patch('tasks/{task}', PatchTaskController::class)->whereUuid('task')->name('tasks.patch');
+    Route::delete('tasks/{task}', DeleteTaskController::class)->whereUuid('task')->name('tasks.destroy');
 
     Route::get('custom-fields/{customField}/records', ListCustomFieldRecordsController::class)->whereUuid('customField')->name('custom-fields.records');
     Route::get('custom-fields/{customField}/holders', ListCustomFieldHoldersController::class)->whereUuid('customField')->name('custom-fields.holders');

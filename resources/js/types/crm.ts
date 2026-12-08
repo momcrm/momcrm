@@ -196,9 +196,28 @@ export type LeadConversion = {
     contact: { id: string; name: string } | null;
 };
 
+/**
+ * Something to be done about a lead or a deal. Backlog, todo and
+ * in_progress are open; done and canceled are closed.
+ */
+export type Task = {
+    id: string;
+    title: string;
+    description: string | null;
+    status: 'backlog' | 'todo' | 'in_progress' | 'done' | 'canceled';
+    priority: 'low' | 'medium' | 'high';
+    /** The day it is due, as YYYY-MM-DD. */
+    due_on: string | null;
+    assignee_id: string | null;
+    completed_at: string | null;
+    created_at: string | null;
+};
+
 export type LeadListItem = Lead & {
     /** Names of the records the lead's record links point at, by id. */
     custom_field_labels?: Record<string, string>;
+    /** How many of its tasks are still open. */
+    open_tasks_count?: number;
     can: Abilities;
 };
 
@@ -236,6 +255,8 @@ export type Deal = {
 export type DealListItem = Deal & {
     /** Names of the records the deal's record links point at, by id. */
     custom_field_labels?: Record<string, string>;
+    /** How many of its tasks are still open. */
+    open_tasks_count?: number;
     can: Abilities;
 };
 

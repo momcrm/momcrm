@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { ListTodo, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { DragEvent } from 'react';
 import { toast } from 'sonner';
@@ -297,6 +297,15 @@ function DealCard({
                 ) : (
                     <span title={deal.updated_at ?? undefined}>
                         {timeAgo(deal.updated_at)}
+                    </span>
+                )}
+                {(deal.open_tasks_count ?? 0) > 0 && (
+                    <span
+                        className="flex items-center gap-1"
+                        title={`${deal.open_tasks_count} open ${deal.open_tasks_count === 1 ? 'task' : 'tasks'}`}
+                    >
+                        <ListTodo className="size-3.5" />
+                        {deal.open_tasks_count}
                     </span>
                 )}
                 <AssigneeAvatar name={ownerName} className="ml-auto" />

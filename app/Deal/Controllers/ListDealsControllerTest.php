@@ -11,6 +11,7 @@ use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomField\CustomFieldTypeEnum;
 use App\Deal\DealEloquentModel;
+use App\Task\TaskEloquentModel;
 use App\User\UserEloquentModel;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -149,6 +150,18 @@ it('lists deals in board order for the board, keeping the filters and the table 
     actingAs($user)
         ->get(route('deals.index', ['view' => 'gallery']))
         ->assertInertia(fn (Assert $page) => $page->where('filters.view', 'table'));
+});
+
+it('counts each deal\'s open tasks', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $busy = DealEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'created_at' => now()->subDay()]);
+    $idle = DealEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    TaskEloquentModel::factory()->forDeal($busy)->count(2)->create();
+    TaskEloquentModel::factory()->forDeal($busy)->done()->create();
+
+    actingAs($user)
+        ->get(route('deals.index', ['view' => 'board']))
+        ->assertInertia(fn (Assert $page) => $page->where('deals.data', fn ($rows): bool => collect($rows)->pluck('open_tasks_count', 'id')->sortKeys()->all() === collect([$busy->id => 2, $idle->id => 0])->sortKeys()->all()));
 });
 
 it('says for each deal whether the viewer may change it', function (): void {

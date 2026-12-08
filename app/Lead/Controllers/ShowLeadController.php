@@ -27,6 +27,9 @@ use App\Lead\Lead;
 use App\Lead\LeadEmployeesEnum;
 use App\Shared\CurrencyEnum;
 use App\Shared\MorphMapKeyEnum;
+use App\Task\Actions\FindTask;
+use App\Task\TaskPriorityEnum;
+use App\Task\TaskStatusEnum;
 use App\TeamUser\Actions\FindTeamMembers;
 use App\User\UserEloquentModel;
 use Illuminate\Http\Request;
@@ -83,6 +86,9 @@ final class ShowLeadController
             'dealCan' => AccessAbilities::for($user, AccessResourceEnum::Deal),
             'customerCan' => AccessAbilities::for($user, AccessResourceEnum::Customer),
             'contactCan' => AccessAbilities::for($user, AccessResourceEnum::Contact),
+            'tasks' => FindTask::forSubject(MorphMapKeyEnum::Lead, $leadId, $teamId)->toListItems(),
+            'taskStatuses' => TaskStatusEnum::options(),
+            'taskPriorities' => TaskPriorityEnum::options(),
             'attachmentCan' => AccessAbilities::for($user, AccessResourceEnum::Attachment),
             'commentCan' => AccessAbilities::for($user, AccessResourceEnum::Comment),
             'can' => AccessAbilities::for($user, AccessResourceEnum::Lead, $found),

@@ -10,6 +10,8 @@ use App\CustomField\Actions\FindCustomField;
 use App\CustomField\CustomFieldRelationLabels;
 use App\CustomField\CustomFieldTargetEnum;
 use App\Deal\Actions\FindDeal;
+use App\Shared\MorphMapKeyEnum;
+use App\Task\Actions\FindTask;
 use Illuminate\Http\Request;
 
 /**
@@ -53,10 +55,13 @@ final class DealListPage
         );
         $names = FindDeal::partyNamesForTeam($teamId, $deals->items());
 
+        $openTasks = FindTask::openCountsFor(MorphMapKeyEnum::Deal, array_map(fn (Deal $deal): string => $deal->getId()->toString(), $deals->items()));
+
         return [
             'deals' => $deals->through(fn (Deal $deal): array => [
                 ...self::listItem($deal, $names),
                 'custom_field_labels' => CustomFieldRelationLabels::only($labels, $deal->getCustomFields()->toValues()),
+                'open_tasks_count' => $openTasks[$deal->getId()->toString()] ?? 0,
                 'can' => AccessAbilities::for($request->user(), AccessResourceEnum::Deal, $deal),
             ]),
             'filters' => [

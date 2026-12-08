@@ -8,6 +8,7 @@ use App\Comment\CommentEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\Deal\DealEloquentModel;
 use App\Lead\LeadEloquentModel;
+use App\Task\TaskEloquentModel;
 use App\User\UserEloquentModel;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -71,6 +72,26 @@ it('links a deal to the lead it was converted from', function (): void {
 
     actingAs($user)->get(route('deals.show', $added->id))
         ->assertInertia(fn (Assert $page) => $page->where('lead', null));
+});
+
+it('lists the deal\'s tasks, open ones first and soonest due first, with the task statuses and priorities', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $deal = DealEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    TaskEloquentModel::factory()->forDeal($deal)->done()->create(['title' => 'Done']);
+    TaskEloquentModel::factory()->forDeal($deal)->create(['title' => 'Someday']);
+    TaskEloquentModel::factory()->forDeal($deal)->create(['title' => 'Later', 'due_on' => '2027-03-01']);
+    TaskEloquentModel::factory()->forDeal($deal)->create(['title' => 'Soon', 'due_on' => '2027-01-01']);
+    TaskEloquentModel::factory()->forDeal(DealEloquentModel::factory()->create(['team_id' => $user->current_team_id]))->create(['title' => 'Elsewhere']);
+
+    actingAs($user)
+        ->get(route('deals.show', $deal->id))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('tasks', fn ($tasks): bool => collect($tasks)->pluck('title')->all() === ['Soon', 'Later', 'Someday', 'Done'])
+            ->where('tasks.0.status', 'todo')
+            ->where('tasks.0.due_on', '2027-01-01')
+            ->where('taskStatuses', fn ($statuses): bool => collect($statuses)->pluck('value')->all() === ['backlog', 'todo', 'in_progress', 'done', 'canceled'])
+            ->where('taskPriorities', fn ($priorities): bool => collect($priorities)->pluck('value')->all() === ['low', 'medium', 'high']),
+        );
 });
 
 it("returns not found for another team's deal", function (): void {

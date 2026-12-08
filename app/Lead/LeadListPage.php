@@ -10,6 +10,8 @@ use App\CustomField\Actions\FindCustomField;
 use App\CustomField\CustomFieldRelationLabels;
 use App\CustomField\CustomFieldTargetEnum;
 use App\Lead\Actions\FindLead;
+use App\Shared\MorphMapKeyEnum;
+use App\Task\Actions\FindTask;
 use Illuminate\Http\Request;
 
 /**
@@ -48,10 +50,13 @@ final class LeadListPage
             ...array_map(fn (Lead $lead): array => $lead->getCustomFields()->toValues(), $leads->items()),
         );
 
+        $openTasks = FindTask::openCountsFor(MorphMapKeyEnum::Lead, array_map(fn (Lead $lead): string => $lead->getId()->toString(), $leads->items()));
+
         return [
             'leads' => $leads->through(fn (Lead $lead): array => [
                 ...$lead->toSummary(),
                 'custom_field_labels' => CustomFieldRelationLabels::only($labels, $lead->getCustomFields()->toValues()),
+                'open_tasks_count' => $openTasks[$lead->getId()->toString()] ?? 0,
                 'can' => AccessAbilities::for($request->user(), AccessResourceEnum::Lead, $lead),
             ]),
             'filters' => [

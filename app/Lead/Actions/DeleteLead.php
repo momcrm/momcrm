@@ -9,10 +9,11 @@ use App\Attachment\Actions\DeleteAttachments;
 use App\Lead\Lead;
 use App\Lead\LeadEloquentModel;
 use App\Shared\MorphMapKeyEnum;
+use App\Task\Actions\DeleteTasks;
 use App\Team\Scopes\CurrentTeamScope;
 
 /**
- * Deletes a lead with its comments and files.
+ * Deletes a lead with its comments, files and tasks.
  */
 final readonly class DeleteLead
 {
@@ -23,6 +24,7 @@ final readonly class DeleteLead
     public function __invoke(): void
     {
         DeleteAttachments::for(MorphMapKeyEnum::Lead, $this->lead->getId()->toString());
+        DeleteTasks::for(MorphMapKeyEnum::Lead, $this->lead->getId()->toString());
 
         LeadEloquentModel::query()
             ->withoutGlobalScope(CurrentTeamScope::class)
