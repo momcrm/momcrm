@@ -23,6 +23,7 @@ use App\CustomField\CustomFieldTargetEnum;
 use App\Deal\Actions\FindDeal;
 use App\Deal\DealListPage;
 use App\Deal\Exceptions\CouldNotFindDeal;
+use App\Lead\Actions\FindLead;
 use App\Shared\CurrencyEnum;
 use App\Shared\MorphMapKeyEnum;
 use App\TeamUser\Actions\FindTeamMembers;
@@ -52,9 +53,11 @@ final class ShowDealController
         }
 
         $dealId = $found->getId()->toString();
+        $lead = FindLead::byIdForTeam($found->getLeadId()->toNullableString(), $teamId);
 
         return Inertia::render('deals/show', [
             'deal' => DealListPage::listItem($found, FindDeal::partyNamesForTeam($teamId, [$found])),
+            'lead' => $lead->isNull() ? null : ['id' => $lead->getId()->toString(), 'name' => $lead->getDisplayName()],
             'customFieldLabels' => CustomFieldRelationLabels::for($teamId, CustomFieldTargetEnum::Deal, $found->getCustomFields()->toValues()),
             'linkedRecords' => FindLinkedRecords::to($teamId, $user->id, CustomFieldRelationEnum::Deal, $dealId),
             'comments' => FindComments::itemsForDeal($dealId, $user),

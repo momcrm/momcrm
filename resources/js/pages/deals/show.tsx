@@ -41,6 +41,7 @@ import { timeAgo } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { show as showCustomer } from '@/routes/customers';
 import { destroy, index, show } from '@/routes/deals';
+import { show as showLead } from '@/routes/leads';
 import { store as storeAttachment } from '@/routes/deals/attachments';
 import { store as storeComment } from '@/routes/deals/comments';
 import type {
@@ -56,6 +57,8 @@ import type {
 
 type Props = {
     deal: Deal;
+    /** The lead the deal was converted from, if it was and still exists. */
+    lead: { id: string; name: string } | null;
     linkedRecords: LinkedRecordGroup[];
     comments: TicketComment[];
     attachments: AttachmentItem[];
@@ -89,6 +92,7 @@ export default function DealShow(props: Props) {
 
 function DealPage({
     deal,
+    lead,
     linkedRecords,
     comments,
     attachments,
@@ -464,6 +468,18 @@ function DealPage({
                         />
 
                         <PanelSection title="History">
+                            {lead && (
+                                <Row label="From lead">
+                                    <Plain>
+                                        <Link
+                                            href={showLead(lead.id)}
+                                            className="truncate underline-offset-2 hover:underline"
+                                        >
+                                            {lead.name}
+                                        </Link>
+                                    </Plain>
+                                </Row>
+                            )}
                             <Row label="Added">
                                 <Plain>{timeAgo(deal.created_at)}</Plain>
                             </Row>

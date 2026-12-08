@@ -14,13 +14,18 @@ use App\Activity\Properties\SubjectType;
 use App\Attachment\Actions\FindAttachment;
 use App\Attachment\Attachment;
 use App\Comment\Actions\FindComments;
+use App\Contact\Actions\FindContact;
+use App\Customer\Actions\FindCustomer;
 use App\CustomField\Actions\FindLinkedRecords;
 use App\CustomField\CustomFieldRelationEnum;
 use App\CustomField\CustomFieldRelationLabels;
 use App\CustomField\CustomFieldTargetEnum;
+use App\Deal\Actions\FindDeal;
 use App\Lead\Actions\FindLead;
 use App\Lead\Exceptions\CouldNotFindLead;
+use App\Lead\Lead;
 use App\Lead\LeadEmployeesEnum;
+use App\Shared\CurrencyEnum;
 use App\Shared\MorphMapKeyEnum;
 use App\TeamUser\Actions\FindTeamMembers;
 use App\User\UserEloquentModel;
@@ -71,9 +76,36 @@ final class ShowLeadController
                 ->all(),
             'members' => FindTeamMembers::optionsForTeam($teamId),
             'employeeOptions' => LeadEmployeesEnum::options(),
+            'conversion' => self::conversion($found, $teamId),
+            'customers' => FindCustomer::optionsForTeam($teamId)->values()->all(),
+            'contacts' => FindContact::optionsForTeam($teamId)->all(),
+            'currencies' => CurrencyEnum::options(),
+            'dealCan' => AccessAbilities::for($user, AccessResourceEnum::Deal),
+            'customerCan' => AccessAbilities::for($user, AccessResourceEnum::Customer),
+            'contactCan' => AccessAbilities::for($user, AccessResourceEnum::Contact),
             'attachmentCan' => AccessAbilities::for($user, AccessResourceEnum::Attachment),
             'commentCan' => AccessAbilities::for($user, AccessResourceEnum::Comment),
             'can' => AccessAbilities::for($user, AccessResourceEnum::Lead, $found),
         ]);
+    }
+
+    /**
+     * The deal a converted lead became, or else what converting it would
+     * suggest: the company named like the lead's organisation, and the
+     * contact with the lead's email address.
+     *
+     * @return array{deal: ?array{id: string, name: string}, customer: ?array{id: string, name: string}, contact: ?array{id: string, name: string}}
+     */
+    private static function conversion(Lead $lead, string $teamId): array
+    {
+        $deal = FindDeal::forLead($lead->getId()->toString(), $teamId);
+        $customer = FindCustomer::byNameForTeam($lead->getOrganization()->toNullableString(), $teamId);
+        $contact = FindContact::byEmailForTeam($lead->getEmail()->toNullableString(), $teamId);
+
+        return [
+            'deal' => $deal->isNull() ? null : ['id' => $deal->getId()->toString(), 'name' => $deal->getDisplayName()],
+            'customer' => $customer->isNull() ? null : ['id' => $customer->getId()->toString(), 'name' => $customer->getName()->toString()],
+            'contact' => $contact->isNull() ? null : ['id' => $contact->getId()->toString(), 'name' => $contact->getFullName()],
+        ];
     }
 }

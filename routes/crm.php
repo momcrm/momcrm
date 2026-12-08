@@ -139,6 +139,7 @@ use App\Invoice\Controllers\UpdateInvoiceController;
 use App\Invoice\Controllers\VoidInvoiceController;
 use App\Invoice\CustomerBillingPageEnum;
 use App\Lead\Controllers\CalculateLeadsController;
+use App\Lead\Controllers\ConvertLeadController;
 use App\Lead\Controllers\DeleteLeadController;
 use App\Lead\Controllers\ListLeadsController;
 use App\Lead\Controllers\MoveLeadController;
@@ -389,6 +390,7 @@ Route::middleware(StaffOrContact::STAFF_MIDDLEWARE)->group(function () {
     Route::patch('leads/{lead}', PatchLeadController::class)->whereUuid('lead')->name('leads.patch');
     Route::delete('leads/{lead}', DeleteLeadController::class)->whereUuid('lead')->name('leads.destroy');
     Route::put('leads/{lead}/move', MoveLeadController::class)->whereUuid('lead')->name('leads.move');
+    Route::post('leads/{lead}/convert', ConvertLeadController::class)->whereUuid('lead')->name('leads.convert');
     Route::post('leads/{lead}/comments', StoreLeadCommentController::class)->whereUuid('lead')->name('leads.comments.store');
     Route::post('leads/{lead}/attachments', StoreLeadAttachmentController::class)->whereUuid('lead')->name('leads.attachments.store');
 

@@ -11,6 +11,7 @@ use App\Customer\CustomerEloquentModel;
 use App\Customer\CustomerRelationship;
 use App\Customer\CustomerStatusEnum;
 use App\Customer\Properties\BillingType;
+use App\Customer\Properties\CreatedAt;
 use App\Customer\Properties\Currency;
 use App\Customer\Properties\DaysToPay;
 use App\Customer\Properties\Email;
@@ -61,6 +62,27 @@ final class FindCustomer
         }
 
         return Customer::fromEloquentModel(self::query($teamId)->where(Id::getDatabaseTableColumnName(), $id)->first());
+    }
+
+    /**
+     * The team's customer with exactly this name, whatever its letter case;
+     * the oldest when several share it. Empty when there is none.
+     */
+    public static function byNameForTeam(?string $name, string $teamId): Customer
+    {
+        $name = mb_strtolower(mb_trim((string) $name));
+
+        if ($name === '') {
+            return Customer::new();
+        }
+
+        return Customer::fromEloquentModel(
+            self::query($teamId)
+                ->whereRaw('LOWER(name) = ?', [$name])
+                ->oldest(CreatedAt::getDatabaseTableColumnName())
+                ->orderBy(Id::getDatabaseTableColumnName())
+                ->first(),
+        );
     }
 
     /**

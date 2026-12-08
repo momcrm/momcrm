@@ -273,6 +273,8 @@ export function describe(item: ActivityItem): string {
         case 'lead_created':
         case 'deal_created':
             return 'added it';
+        case 'lead_converted':
+            return `converted it into the deal ${text(details.deal, '?')}`;
         case 'record_commented':
         case 'lead_commented':
         case 'deal_commented':

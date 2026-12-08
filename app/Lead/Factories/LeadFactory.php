@@ -8,6 +8,7 @@ use App\Choice\Actions\FindChoice;
 use App\Choice\ChoiceListEnum;
 use App\Lead\LeadEloquentModel;
 use App\Lead\LeadStatusCategoryEnum;
+use App\Lead\Properties\ConvertedAt;
 use App\Lead\Properties\Email;
 use App\Lead\Properties\FirstName;
 use App\Lead\Properties\JobTitle;
@@ -50,6 +51,14 @@ final class LeadFactory extends Factory
             StatusId::getDatabaseTableColumnName() => fn (array $attributes): ?string => FindChoice::defaultForTeam(Types::string($attributes[TeamId::getDatabaseTableColumnName()]), ChoiceListEnum::LeadStatus, LeadStatusCategoryEnum::Open->value)->getId()->toNullableString(),
             Position::getDatabaseTableColumnName() => 0,
         ];
+    }
+
+    /**
+     * Converted into a deal a day ago.
+     */
+    public function converted(): self
+    {
+        return $this->state([ConvertedAt::getDatabaseTableColumnName() => now()->subDay()]);
     }
 
     /**

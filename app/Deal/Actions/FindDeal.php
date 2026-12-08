@@ -19,6 +19,7 @@ use App\Deal\Properties\ContactId;
 use App\Deal\Properties\CreatedAt;
 use App\Deal\Properties\CustomerId;
 use App\Deal\Properties\Id;
+use App\Deal\Properties\LeadId;
 use App\Deal\Properties\Name;
 use App\Deal\Properties\OwnerId;
 use App\Deal\Properties\Position;
@@ -77,6 +78,21 @@ final class FindDeal
     public static function countForCustomer(string $customerId, string $teamId): int
     {
         return self::query($teamId)->where(CustomerId::getDatabaseTableColumnName(), $customerId)->count();
+    }
+
+    /**
+     * The deal a lead was converted into; the first when there are several,
+     * and empty when there is none.
+     */
+    public static function forLead(string $leadId, string $teamId): Deal
+    {
+        return Deal::fromEloquentModel(
+            self::query($teamId)
+                ->where(LeadId::getDatabaseTableColumnName(), $leadId)
+                ->oldest(CreatedAt::getDatabaseTableColumnName())
+                ->orderBy(Id::getDatabaseTableColumnName())
+                ->first(),
+        );
     }
 
     /**

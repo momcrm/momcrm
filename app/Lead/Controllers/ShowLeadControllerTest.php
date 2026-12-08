@@ -5,6 +5,9 @@ declare(strict_types=1);
 use App\AccessRule\AccessRuleEloquentModel;
 use App\Attachment\AttachmentEloquentModel;
 use App\Comment\CommentEloquentModel;
+use App\Contact\ContactEloquentModel;
+use App\Customer\CustomerEloquentModel;
+use App\Deal\DealEloquentModel;
 use App\Lead\LeadEloquentModel;
 use App\User\UserEloquentModel;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -52,6 +55,43 @@ it('says whether the viewer may change the lead', function (): void {
         ->assertInertia(fn (Assert $page) => $page
             ->where('can.update', false)
             ->where('can.delete', false),
+        );
+});
+
+it('suggests the company with the lead\'s organisation name and the contact with its email address to convert it with', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $user->current_team_id;
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $teamId, 'name' => 'Northwind']);
+    $contact = ContactEloquentModel::factory()->create(['team_id' => $teamId, 'customer_id' => $customer->id, 'first_name' => 'Ada', 'last_name' => 'Byrne', 'email' => 'ada@northwind.test']);
+    CustomerEloquentModel::factory()->create(['name' => 'Northwind']);
+    $lead = LeadEloquentModel::factory()->create(['team_id' => $teamId, 'organization' => 'NORTHWIND ', 'email' => 'Ada@Northwind.test']);
+    $unmatched = LeadEloquentModel::factory()->create(['team_id' => $teamId, 'organization' => 'Northwind Traders', 'email' => 'someone@else.test']);
+
+    actingAs($user)
+        ->get(route('leads.show', $lead->id))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('conversion', ['deal' => null, 'customer' => ['id' => $customer->id, 'name' => 'Northwind'], 'contact' => ['id' => $contact->id, 'name' => 'Ada Byrne']])
+            ->where('lead.converted_at', null)
+            ->where('dealCan.create', true)
+            ->where('customerCan.create', true)
+            ->where('contactCan.create', true),
+        );
+
+    actingAs($user)
+        ->get(route('leads.show', $unmatched->id))
+        ->assertInertia(fn (Assert $page) => $page->where('conversion', ['deal' => null, 'customer' => null, 'contact' => null]));
+});
+
+it('links a converted lead to the deal it became', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $lead = LeadEloquentModel::factory()->converted()->create(['team_id' => $user->current_team_id]);
+    $deal = DealEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'lead_id' => $lead->id, 'name' => 'Website']);
+
+    actingAs($user)
+        ->get(route('leads.show', $lead->id))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('conversion.deal', ['id' => $deal->id, 'name' => 'Website'])
+            ->whereNot('lead.converted_at', null),
         );
 });
 

@@ -9,6 +9,7 @@ use App\Customer\CustomerEloquentModel;
 use App\CustomObject\CustomObjectEloquentModel;
 use App\Deal\DealEloquentModel;
 use App\Invoice\InvoiceEloquentModel;
+use App\Lead\LeadEloquentModel;
 use App\Project\ProjectEloquentModel;
 use App\Record\RecordEloquentModel;
 use App\TeamUser\TeamRoleEnum;
@@ -66,6 +67,16 @@ it("finds deals by their name or their company's, with the company beneath", fun
         ->assertJsonPath('deals.0.title', 'New surgery fit-out')
         ->assertJsonPath('deals.0.subtitle', 'Harbour Dental')
         ->assertJsonPath('deals.0.url', route('deals.show', $deal->id));
+});
+
+it('finds leads, converted ones too', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'organization' => 'Northwind', 'created_at' => now()->subDay()]);
+    LeadEloquentModel::factory()->converted()->create(['team_id' => $user->current_team_id, 'organization' => 'Northwind Traders']);
+
+    actingAs($user)
+        ->getJson(route('search', ['q' => 'northwind']))
+        ->assertJsonCount(2, 'leads');
 });
 
 it('finds an invoice by its number', function (): void {

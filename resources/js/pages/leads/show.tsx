@@ -1,5 +1,5 @@
-import { Head, setLayoutProps } from '@inertiajs/react';
-import { Ellipsis, Trash2 } from 'lucide-react';
+import { Head, Link, setLayoutProps } from '@inertiajs/react';
+import { Ellipsis, Handshake, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import Attachments from '@/components/attachments';
@@ -10,6 +10,7 @@ import {
 } from '@/components/custom-fields/custom-field-input';
 import { CustomFieldValueView } from '@/components/custom-fields/custom-fields-form';
 import LinkedRecords from '@/components/custom-fields/linked-records';
+import ConvertLeadDialog from '@/components/leads/convert-lead-dialog';
 import {
     LeadChoice,
     leadName,
@@ -39,6 +40,7 @@ import {
 import { timeAgo } from '@/lib/format';
 import { formatCents } from '@/lib/money';
 import { cn } from '@/lib/utils';
+import { show as showDeal } from '@/routes/deals';
 import { destroy, index, show } from '@/routes/leads';
 import { store as storeAttachment } from '@/routes/leads/attachments';
 import { store as storeComment } from '@/routes/leads/comments';
@@ -48,6 +50,7 @@ import type {
     AttachmentItem,
     CustomerOption,
     Lead,
+    LeadConversion,
     LinkedRecordGroup,
     Option,
     TicketComment,
@@ -62,7 +65,15 @@ type Props = {
     /** The team's members: owners, and who can be @mentioned. */
     members: CustomerOption[];
     employeeOptions: Option[];
+    /** The deal it became, or what converting it would pick to start with. */
+    conversion: LeadConversion;
+    customers: CustomerOption[];
+    contacts: CustomerOption[];
+    currencies: Option[];
     attachmentCan: Abilities;
+    dealCan: Abilities;
+    customerCan: Abilities;
+    contactCan: Abilities;
     can: Abilities;
 };
 
@@ -87,7 +98,14 @@ function LeadPage({
     activity,
     members,
     employeeOptions,
+    conversion,
+    customers,
+    contacts,
+    currencies,
     attachmentCan,
+    dealCan,
+    customerCan,
+    contactCan,
     can,
 }: Props) {
     setLayoutProps({
@@ -98,12 +116,16 @@ function LeadPage({
     });
 
     const [isDeleting, setIsDeleting] = useState(false);
+    const [isConverting, setIsConverting] = useState(false);
     const statuses = useLeadStatuses(lead.status_id);
     const changeStatus = useChangeLeadStatus();
     const status = statuses.find((choice) => choice.id === lead.status_id);
     const lostReasons = useLostReasons(lead.lost_reason_id);
     const canUpdate = can.update === true;
     const owner = members.find((member) => member.id === lead.owner_id);
+    const isLost = status?.category === 'lost';
+    const canConvert =
+        canUpdate && dealCan.create === true && lead.converted_at === null;
 
     return (
         <>
@@ -149,6 +171,20 @@ function LeadPage({
                             ) : (
                                 status && <ChoiceTag choice={status} />
                             )}
+                            {canConvert && (
+                                <Button
+                                    onClick={() => setIsConverting(true)}
+                                    disabled={isLost}
+                                    title={
+                                        isLost
+                                            ? 'A lost lead cannot be converted'
+                                            : undefined
+                                    }
+                                >
+                                    <Handshake />
+                                    Convert to deal
+                                </Button>
+                            )}
                             {can.delete && (
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
@@ -173,7 +209,33 @@ function LeadPage({
                             )}
                         </header>
 
-                        {status?.category === 'lost' && (
+                        {lead.converted_at !== null && (
+                            <section className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
+                                <p>
+                                    <span className="font-medium">
+                                        Converted
+                                    </span>{' '}
+                                    {conversion.deal ? (
+                                        <>
+                                            into the deal{' '}
+                                            <Link
+                                                href={showDeal(
+                                                    conversion.deal.id,
+                                                )}
+                                                className="font-medium underline underline-offset-2"
+                                            >
+                                                {conversion.deal.name}
+                                            </Link>
+                                        </>
+                                    ) : (
+                                        'into a deal that has since been deleted'
+                                    )}{' '}
+                                    {timeAgo(lead.converted_at)}.
+                                </p>
+                            </section>
+                        )}
+
+                        {isLost && (
                             <section className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm">
                                 <p className="font-medium">
                                     Lost
@@ -379,6 +441,20 @@ function LeadPage({
                     </div>
                 </aside>
             </div>
+
+            {canConvert && (
+                <ConvertLeadDialog
+                    open={isConverting}
+                    onOpenChange={setIsConverting}
+                    lead={lead}
+                    conversion={conversion}
+                    customers={customers}
+                    contacts={contacts}
+                    currencies={currencies}
+                    canCreateCustomer={customerCan.create === true}
+                    canCreateContact={contactCan.create === true}
+                />
+            )}
 
             {can.delete && (
                 <ConfirmDelete

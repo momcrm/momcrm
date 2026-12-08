@@ -7,6 +7,7 @@ namespace App\Lead;
 use App\CustomField\Properties\CustomFieldValues;
 use App\Lead\Factories\LeadFactory;
 use App\Lead\Properties\AnnualRevenueInCents;
+use App\Lead\Properties\ConvertedAt;
 use App\Lead\Properties\CreatedAt;
 use App\Lead\Properties\Email;
 use App\Lead\Properties\Employees;
@@ -41,6 +42,7 @@ final class Lead extends AbstractData
 {
     public function __construct(
         public AnnualRevenueInCents $annualRevenueInCents,
+        public ConvertedAt $convertedAt,
         public CreatedAt $createdAt,
         public CustomFieldValues $customFields,
         public Email $email,
@@ -112,7 +114,7 @@ final class Lead extends AbstractData
     /**
      * The fields the lead pages show.
      *
-     * @return array{id: string, name: string, first_name: ?string, last_name: ?string, full_name: string, email: ?string, mobile_phone: ?string, phone: ?string, job_title: ?string, organization: ?string, website: ?string, employees: ?string, annual_revenue_in_cents: ?int, industry: ?string, status_id: ?string, source_id: ?string, owner_id: ?string, lost_reason_id: ?string, lost_notes: ?string, position: int, custom_fields: array<string, mixed>, created_at: ?string, updated_at: ?string}
+     * @return array{id: string, name: string, first_name: ?string, last_name: ?string, full_name: string, email: ?string, mobile_phone: ?string, phone: ?string, job_title: ?string, organization: ?string, website: ?string, employees: ?string, annual_revenue_in_cents: ?int, industry: ?string, status_id: ?string, source_id: ?string, owner_id: ?string, lost_reason_id: ?string, lost_notes: ?string, position: int, converted_at: ?string, custom_fields: array<string, mixed>, created_at: ?string, updated_at: ?string}
      */
     public function toSummary(): array
     {
@@ -137,6 +139,7 @@ final class Lead extends AbstractData
             'lost_reason_id' => $this->getLostReasonId()->toNullableString(),
             'lost_notes' => $this->getLostNotes()->toNullableString(),
             'position' => $this->getPosition()->toInteger(),
+            'converted_at' => $this->getConvertedAt()->toNullableCarbon()?->toIso8601String(),
             'custom_fields' => $this->getCustomFields()->toValues(),
             'created_at' => $this->getCreatedAt()->toNullableCarbon()?->toIso8601String(),
             'updated_at' => $this->getUpdatedAt()->toNullableCarbon()?->toIso8601String(),
@@ -153,6 +156,26 @@ final class Lead extends AbstractData
         $this->annualRevenueInCents = new AnnualRevenueInCents($annualRevenueInCents instanceof AbstractValue ? $annualRevenueInCents->toValue() : $annualRevenueInCents);
 
         return $this;
+    }
+
+    public function getConvertedAt(): ConvertedAt
+    {
+        return $this->convertedAt;
+    }
+
+    public function setConvertedAt(mixed $convertedAt): self
+    {
+        $this->convertedAt = new ConvertedAt($convertedAt instanceof AbstractValue ? $convertedAt->toValue() : $convertedAt);
+
+        return $this;
+    }
+
+    /**
+     * Whether the lead has been converted into a deal.
+     */
+    public function isConverted(): bool
+    {
+        return $this->getConvertedAt()->isNotNull();
     }
 
     public function getCreatedAt(): CreatedAt
