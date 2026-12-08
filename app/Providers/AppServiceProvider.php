@@ -39,6 +39,8 @@ use App\Group\GroupPolicy;
 use App\Inbox\Listeners\AnnounceInboxNotification;
 use App\Invoice\Invoice;
 use App\Invoice\InvoicePolicy;
+use App\Lead\Lead;
+use App\Lead\LeadPolicy;
 use App\Location\Location;
 use App\Location\LocationPolicy;
 use App\Milestone\Milestone;
@@ -234,6 +236,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(EnvironmentVariables::class, EnvironmentPolicy::class);
         Gate::policy(Group::class, GroupPolicy::class);
         Gate::policy(Invoice::class, InvoicePolicy::class);
+        Gate::policy(Lead::class, LeadPolicy::class);
         Gate::policy(Location::class, LocationPolicy::class);
         Gate::policy(Milestone::class, MilestonePolicy::class);
         Gate::policy(Payment::class, PaymentPolicy::class);

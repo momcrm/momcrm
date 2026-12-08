@@ -6,6 +6,8 @@ namespace App\Choice;
 
 use App\Contact\ContactEloquentModel;
 use App\Customer\CustomerEloquentModel;
+use App\Lead\LeadEloquentModel;
+use App\Lead\LeadStatusCategoryEnum;
 use App\LeaveRequest\LeaveRequestEloquentModel;
 use App\Shared\HuePalette;
 use App\Shared\Table;
@@ -28,7 +30,10 @@ enum ChoiceListEnum: string
     case ContactRole = 'contact_role';
     case CustomerType = 'customer_type';
     case Label = 'label';
+    case LeadSource = 'lead_source';
+    case LeadStatus = 'lead_status';
     case LeaveType = 'leave_type';
+    case LostReason = 'lost_reason';
     case TicketPriority = 'ticket_priority';
     case TicketStatus = 'ticket_status';
     case TicketType = 'ticket_type';
@@ -39,7 +44,10 @@ enum ChoiceListEnum: string
             self::ContactRole => 'Contact roles',
             self::CustomerType => 'Company types',
             self::Label => 'Labels',
+            self::LeadSource => 'Lead sources',
+            self::LeadStatus => 'Lead statuses',
             self::LeaveType => 'Leave types',
+            self::LostReason => 'Lost reasons',
             self::TicketPriority => 'Ticket priorities',
             self::TicketStatus => 'Ticket statuses',
             self::TicketType => 'Ticket types',
@@ -55,7 +63,10 @@ enum ChoiceListEnum: string
             self::ContactRole => "What a company's contact looks after, so portal access rules can give each role its own access.",
             self::CustomerType => 'What kind of company each one is, for sorting and filtering the company list.',
             self::Label => 'Tags for sorting and finding tickets, projects, assets and articles. Each can have several.',
+            self::LeadSource => 'Where a lead came from, such as your website or a referral.',
+            self::LeadStatus => 'Where a lead is in your sales process, grouped by whether it is still being worked, qualified or lost.',
             self::LeaveType => 'The kinds of time off people can ask for, such as annual or sick leave.',
+            self::LostReason => 'Why a lead was given up, picked when it moves to a lost status.',
             self::TicketPriority => 'How urgent a ticket is, most urgent first.',
             self::TicketStatus => 'Where a ticket is in its life, grouped by whether it is still open.',
             self::TicketType => 'What kind of request a ticket is.',
@@ -71,7 +82,8 @@ enum ChoiceListEnum: string
     public function categoryEnum(): ?string
     {
         return match ($this) {
-            self::ContactRole, self::CustomerType, self::Label, self::LeaveType, self::TicketPriority, self::TicketType => null,
+            self::ContactRole, self::CustomerType, self::Label, self::LeadSource, self::LeaveType, self::LostReason, self::TicketPriority, self::TicketType => null,
+            self::LeadStatus => LeadStatusCategoryEnum::class,
             self::TicketStatus => TicketStatusCategoryEnum::class,
         };
     }
@@ -84,7 +96,8 @@ enum ChoiceListEnum: string
     public function categoryOptions(): array
     {
         return match ($this) {
-            self::ContactRole, self::CustomerType, self::Label, self::LeaveType, self::TicketPriority, self::TicketType => [],
+            self::ContactRole, self::CustomerType, self::Label, self::LeadSource, self::LeaveType, self::LostReason, self::TicketPriority, self::TicketType => [],
+            self::LeadStatus => LeadStatusCategoryEnum::options(),
             self::TicketStatus => TicketStatusCategoryEnum::options(),
         };
     }
@@ -98,7 +111,7 @@ enum ChoiceListEnum: string
     {
         return match ($this) {
             self::TicketPriority => ['chevrons-up', 'chevron-up', 'equal', 'chevron-down', 'minus'],
-            self::ContactRole, self::CustomerType, self::Label, self::LeaveType, self::TicketStatus, self::TicketType => [],
+            self::ContactRole, self::CustomerType, self::Label, self::LeadSource, self::LeadStatus, self::LeaveType, self::LostReason, self::TicketStatus, self::TicketType => [],
         };
     }
 
@@ -118,6 +131,9 @@ enum ChoiceListEnum: string
                 fn (LabelTargetEnum $target): array => ['table' => $target->table(), 'column' => 'label_id', 'isPivot' => true, 'model' => $target->modelClass()],
                 LabelTargetEnum::cases(),
             )),
+            self::LeadSource => [['table' => Table::Leads, 'column' => 'source_id', 'isPivot' => false, 'model' => LeadEloquentModel::class]],
+            self::LeadStatus => [['table' => Table::Leads, 'column' => 'status_id', 'isPivot' => false, 'model' => LeadEloquentModel::class]],
+            self::LostReason => [['table' => Table::Leads, 'column' => 'lost_reason_id', 'isPivot' => false, 'model' => LeadEloquentModel::class]],
             self::LeaveType => [['table' => Table::LeaveRequests, 'column' => 'leave_type_id', 'isPivot' => false, 'model' => LeaveRequestEloquentModel::class]],
             self::TicketPriority => [['table' => Table::Tickets, 'column' => 'priority_id', 'isPivot' => false, 'model' => TicketEloquentModel::class]],
             self::TicketStatus => [['table' => Table::Tickets, 'column' => 'status_id', 'isPivot' => false, 'model' => TicketEloquentModel::class]],
@@ -134,8 +150,8 @@ enum ChoiceListEnum: string
     public function isOptional(): bool
     {
         return match ($this) {
-            self::ContactRole, self::CustomerType, self::Label, self::TicketType => true,
-            self::LeaveType, self::TicketPriority, self::TicketStatus => false,
+            self::ContactRole, self::CustomerType, self::Label, self::LeadSource, self::LostReason, self::TicketType => true,
+            self::LeadStatus, self::LeaveType, self::TicketPriority, self::TicketStatus => false,
         };
     }
 
@@ -177,6 +193,34 @@ enum ChoiceListEnum: string
                 ['name' => 'Security', 'hue' => HuePalette::RED, 'icon' => null, 'category' => null, 'is_default' => false],
                 ['name' => 'Billing', 'hue' => HuePalette::VIOLET, 'icon' => null, 'category' => null, 'is_default' => false],
                 ['name' => 'Onboarding', 'hue' => HuePalette::GREEN, 'icon' => null, 'category' => null, 'is_default' => false],
+            ],
+            self::LeadSource => [
+                ['name' => 'Website', 'hue' => HuePalette::BLUE, 'icon' => null, 'category' => null, 'is_default' => false],
+                ['name' => 'Web form', 'hue' => HuePalette::CYAN, 'icon' => null, 'category' => null, 'is_default' => false],
+                ['name' => 'Referral', 'hue' => HuePalette::GREEN, 'icon' => null, 'category' => null, 'is_default' => false],
+                ['name' => 'Existing customer', 'hue' => HuePalette::INDIGO, 'icon' => null, 'category' => null, 'is_default' => false],
+                ['name' => 'Cold call', 'hue' => HuePalette::AMBER, 'icon' => null, 'category' => null, 'is_default' => false],
+                ['name' => 'Email', 'hue' => HuePalette::TEAL, 'icon' => null, 'category' => null, 'is_default' => false],
+                ['name' => 'Advertisement', 'hue' => HuePalette::PINK, 'icon' => null, 'category' => null, 'is_default' => false],
+                ['name' => 'Event', 'hue' => HuePalette::VIOLET, 'icon' => null, 'category' => null, 'is_default' => false],
+            ],
+            self::LeadStatus => [
+                ['name' => 'New', 'hue' => null, 'icon' => null, 'category' => LeadStatusCategoryEnum::Open->value, 'is_default' => true],
+                ['name' => 'Contacted', 'hue' => HuePalette::ORANGE, 'icon' => null, 'category' => LeadStatusCategoryEnum::Open->value, 'is_default' => false],
+                ['name' => 'Nurture', 'hue' => HuePalette::BLUE, 'icon' => null, 'category' => LeadStatusCategoryEnum::Open->value, 'is_default' => false],
+                ['name' => 'Qualified', 'hue' => HuePalette::GREEN, 'icon' => null, 'category' => LeadStatusCategoryEnum::Won->value, 'is_default' => true],
+                ['name' => 'Unqualified', 'hue' => HuePalette::RED, 'icon' => null, 'category' => LeadStatusCategoryEnum::Lost->value, 'is_default' => true],
+                ['name' => 'Junk', 'hue' => HuePalette::VIOLET, 'icon' => null, 'category' => LeadStatusCategoryEnum::Lost->value, 'is_default' => false],
+            ],
+            self::LostReason => [
+                ['name' => 'Pricing', 'hue' => null, 'icon' => null, 'category' => null, 'is_default' => false],
+                ['name' => 'Competition', 'hue' => null, 'icon' => null, 'category' => null, 'is_default' => false],
+                ['name' => 'Budget', 'hue' => null, 'icon' => null, 'category' => null, 'is_default' => false],
+                ['name' => 'Missing features', 'hue' => null, 'icon' => null, 'category' => null, 'is_default' => false],
+                ['name' => 'No decision maker', 'hue' => null, 'icon' => null, 'category' => null, 'is_default' => false],
+                ['name' => 'Unresponsive', 'hue' => null, 'icon' => null, 'category' => null, 'is_default' => false],
+                ['name' => 'Poor fit', 'hue' => null, 'icon' => null, 'category' => null, 'is_default' => false],
+                ['name' => 'Other', 'hue' => null, 'icon' => null, 'category' => null, 'is_default' => false],
             ],
             self::LeaveType => [
                 ['name' => 'Annual leave', 'hue' => HuePalette::GREEN, 'icon' => null, 'category' => null, 'is_default' => true],

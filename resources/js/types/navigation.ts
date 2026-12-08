@@ -21,6 +21,7 @@ export type SidebarLinkKey =
     | 'members'
     | 'customers'
     | 'contacts'
+    | 'leads'
     | 'services'
     | 'invoices'
     | 'payments'

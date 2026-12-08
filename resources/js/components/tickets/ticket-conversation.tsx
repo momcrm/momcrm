@@ -254,16 +254,22 @@ export function describe(item: ActivityItem): string {
     switch (item.type) {
         case 'ticket_status_changed':
         case 'project_status_changed':
+        case 'lead_status_changed':
             return `changed the status from ${text(details.from, '?')} to ${text(details.to, '?')}`;
         case 'ticket_assigned':
             return `assigned it to ${text(details.assignee, 'someone')}`;
+        case 'lead_assigned':
+            return `gave it to ${text(details.assignee, 'someone')}`;
         case 'record_updated':
+        case 'lead_updated':
             return Array.isArray(details.fields) && details.fields.length > 0
                 ? `changed ${details.fields.join(', ')}`
                 : 'changed it';
         case 'record_created':
+        case 'lead_created':
             return 'added it';
         case 'record_commented':
+        case 'lead_commented':
             return 'commented';
         case 'attachment_added':
             return `attached ${text(details.file, 'a file')}`;

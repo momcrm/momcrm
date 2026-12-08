@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Lead;
+
+use App\CustomField\CustomFieldCollection;
+use App\CustomField\CustomFieldQuery;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+/**
+ * What the lead list is narrowed by, read from the query string: a search,
+ * a status, a source, an owner (or `none` for leads nobody owns) and custom
+ * field values. Values that make no sense are ignored.
+ */
+final readonly class LeadListFilters
+{
+    /** The owner filter for leads nobody owns. */
+    public const string NOBODY = 'none';
+
+    /**
+     * @param  array<string, string>  $customFields  By field id.
+     */
+    public function __construct(
+        public ?string $search = null,
+        public ?string $statusId = null,
+        public ?string $sourceId = null,
+        public ?string $ownerId = null,
+        public array $customFields = [],
+    ) {}
+
+    public static function fromRequest(Request $request, CustomFieldCollection $fields): self
+    {
+        $owner = $request->string('owner')->toString();
+
+        return new self(
+            search: $request->string('search')->trim()->toString() ?: null,
+            statusId: self::uuid($request->string('status')->toString()),
+            sourceId: self::uuid($request->string('source')->toString()),
+            ownerId: $owner === self::NOBODY ? self::NOBODY : self::uuid($owner),
+            customFields: CustomFieldQuery::filtersFromRequest($request, $fields),
+        );
+    }
+
+    /**
+     * @return array{search: ?string, status: ?string, source: ?string, owner: ?string, custom_fields: array<string, string>}
+     */
+    public function toArray(): array
+    {
+        return [
+            'search' => $this->search,
+            'status' => $this->statusId,
+            'source' => $this->sourceId,
+            'owner' => $this->ownerId,
+            'custom_fields' => $this->customFields,
+        ];
+    }
+
+    private static function uuid(string $value): ?string
+    {
+        return Str::isUuid($value) ? $value : null;
+    }
+}

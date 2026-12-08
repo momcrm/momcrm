@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Inbox;
 
+use App\Lead\Lead;
+use App\Lead\LeadEloquentModel;
 use App\LeaveRequest\LeaveRequestEloquentModel;
 use App\Project\ProjectEloquentModel;
 use App\Record\RecordEloquentModel;
@@ -82,6 +84,28 @@ final class InboxPayload
             'project_name' => $project->name,
             'message' => $message,
             'excerpt' => null,
+        ];
+    }
+
+    /**
+     * A notification about a lead, which links to the lead's page.
+     *
+     * @return array{kind: string, team_id: string, actor_id: ?string, actor_name: ?string, subject_type: string, subject_id: string, number: int, title: string, project_name: ?string, message: string, excerpt: ?string}
+     */
+    public static function forLead(InboxKindEnum $kind, LeadEloquentModel $lead, ?UserEloquentModel $actor, string $message, ?string $excerpt = null): array
+    {
+        return [
+            'kind' => $kind->value,
+            'team_id' => $lead->team_id,
+            'actor_id' => $actor?->id,
+            'actor_name' => $actor?->name,
+            'subject_type' => 'lead',
+            'subject_id' => $lead->id,
+            'number' => 0,
+            'title' => Lead::fromEloquentModel($lead)->getDisplayName(),
+            'project_name' => __('Leads'),
+            'message' => $message,
+            'excerpt' => $excerpt,
         ];
     }
 

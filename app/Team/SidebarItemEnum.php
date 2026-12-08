@@ -30,6 +30,7 @@ enum SidebarItemEnum: string
     case Members = 'members';
     case Customers = 'customers';
     case Contacts = 'contacts';
+    case Leads = 'leads';
     case Services = 'services';
     case Invoices = 'invoices';
     case Payments = 'payments';

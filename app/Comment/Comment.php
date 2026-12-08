@@ -9,6 +9,7 @@ use App\Comment\Properties\Body;
 use App\Comment\Properties\ContactId;
 use App\Comment\Properties\CreatedAt;
 use App\Comment\Properties\Id;
+use App\Comment\Properties\LeadId;
 use App\Comment\Properties\Mentions;
 use App\Comment\Properties\RecordId;
 use App\Comment\Properties\SenderEmail;
@@ -34,6 +35,7 @@ final class Comment extends AbstractData
         public Id $id,
         public Mentions $mentions,
         public RecordId $recordId,
+        public LeadId $leadId,
         public SenderEmail $senderEmail,
         public SenderName $senderName,
         public TeamId $teamId,
@@ -126,6 +128,18 @@ final class Comment extends AbstractData
     public function setTeamId(mixed $teamId): self
     {
         $this->teamId = new TeamId($teamId instanceof AbstractValue ? $teamId->toValue() : $teamId);
+
+        return $this;
+    }
+
+    public function getLeadId(): LeadId
+    {
+        return $this->leadId;
+    }
+
+    public function setLeadId(mixed $leadId): self
+    {
+        $this->leadId = new LeadId($leadId instanceof AbstractValue ? $leadId->toValue() : $leadId);
 
         return $this;
     }

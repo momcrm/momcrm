@@ -8,6 +8,7 @@ import {
     GanttChart,
     Inbox,
     Landmark,
+    Target,
     LayoutDashboard,
     UsersRound,
     Building2,
@@ -37,6 +38,7 @@ import {
 import { index as articlesIndex } from '@/routes/articles';
 import { index as bankFeedsIndex } from '@/routes/bank-feeds';
 import { index as contactsIndex } from '@/routes/contacts';
+import { index as leadsIndex } from '@/routes/leads';
 import { index as customersIndex } from '@/routes/customers';
 import { index as favoritesIndex } from '@/routes/favorites';
 import { index as invoicesIndex } from '@/routes/invoices';
@@ -176,6 +178,12 @@ export function workspaceNavigation(
                     href: contactsIndex(),
                     icon: Users,
                     shortcut: 'o',
+                },
+                {
+                    key: 'leads',
+                    title: 'Leads',
+                    href: leadsIndex(),
+                    icon: Target,
                 },
                 {
                     key: 'services',
