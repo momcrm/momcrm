@@ -8,6 +8,7 @@ import {
     GanttChart,
     Inbox,
     Landmark,
+    Handshake,
     Target,
     LayoutDashboard,
     UsersRound,
@@ -38,6 +39,7 @@ import {
 import { index as articlesIndex } from '@/routes/articles';
 import { index as bankFeedsIndex } from '@/routes/bank-feeds';
 import { index as contactsIndex } from '@/routes/contacts';
+import { index as dealsIndex } from '@/routes/deals';
 import { index as leadsIndex } from '@/routes/leads';
 import { index as customersIndex } from '@/routes/customers';
 import { index as favoritesIndex } from '@/routes/favorites';
@@ -184,6 +186,12 @@ export function workspaceNavigation(
                     title: 'Leads',
                     href: leadsIndex(),
                     icon: Target,
+                },
+                {
+                    key: 'deals',
+                    title: 'Deals',
+                    href: dealsIndex(),
+                    icon: Handshake,
                 },
                 {
                     key: 'services',

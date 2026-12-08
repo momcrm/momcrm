@@ -50,10 +50,16 @@ it("shows the owner the team's lists with how many tickets use each choice", fun
             ->where('lists.6.value', 'lead_status')
             ->where('lists.6.categories', [['value' => 'open', 'label' => 'Open'], ['value' => 'won', 'label' => 'Qualified'], ['value' => 'lost', 'label' => 'Lost']])
             ->where('lists.6.choices.0.name', 'New')
-            ->where('lists.7.value', 'lead_source')
-            ->where('lists.7.is_optional', true)
-            ->where('lists.8.value', 'lost_reason')
-            ->where('lists.9.value', 'leave_type'),
+            ->where('lists.6.has_probability', false)
+            ->where('lists.7.value', 'deal_status')
+            ->where('lists.7.has_probability', true)
+            ->where('lists.7.categories', [['value' => 'open', 'label' => 'Open'], ['value' => 'won', 'label' => 'Won'], ['value' => 'lost', 'label' => 'Lost']])
+            ->where('lists.7.choices.0.name', 'Qualification')
+            ->where('lists.7.choices.0.probability', 10)
+            ->where('lists.8.value', 'lead_source')
+            ->where('lists.8.is_optional', true)
+            ->where('lists.9.value', 'lost_reason')
+            ->where('lists.10.value', 'leave_type'),
         );
 });
 

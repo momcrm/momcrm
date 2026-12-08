@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+use App\AccessRule\AccessRuleEloquentModel;
+use App\Attachment\AttachmentEloquentModel;
+use App\Comment\CommentEloquentModel;
+use App\Customer\CustomerEloquentModel;
+use App\Deal\DealEloquentModel;
+use App\User\UserEloquentModel;
+use Inertia\Testing\AssertableInertia as Assert;
+
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\get;
+
+it('shows a deal with its comments, files and what has happened to it', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = (string) $user->current_team_id;
+
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $teamId, 'name' => 'Northwind']);
+    actingAs($user)->post(route('deals.store'), ['name' => 'Northwind website', 'customer_id' => $customer->id, 'amount_in_cents' => 400_000]);
+    $deal = DealEloquentModel::query()->sole();
+    CommentEloquentModel::factory()->create(['team_id' => $teamId, 'ticket_id' => null, 'deal_id' => $deal->id, 'user_id' => $user->id, 'body' => 'Called, no answer']);
+    AttachmentEloquentModel::factory()->on($deal)->create(['name' => 'brief.pdf']);
+    CommentEloquentModel::factory()->create(['body' => "Another ticket's comment"]);
+
+    actingAs($user)
+        ->get(route('deals.show', $deal->id))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('deals/show')
+            ->where('deal.id', $deal->id)
+            ->where('deal.name', 'Northwind website')
+            ->where('deal.customer_name', 'Northwind')
+            ->where('deal.weighted_amount_in_cents', 40_000)
+            ->has('comments', 1)
+            ->where('comments.0.body', 'Called, no answer')
+            ->has('attachments', 1)
+            ->where('attachments.0.name', 'brief.pdf')
+            ->has('activity', 1)
+            ->where('activity.0.type', 'deal_created')
+            ->where('can.update', true)
+            ->has('members', 1)
+            ->where('customers.0.id', $customer->id),
+        );
+});
+
+it('says whether the viewer may change the deal', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $member = UserEloquentModel::factory()->inTeam($owner->current_team_id)->create();
+    $deal = DealEloquentModel::factory()->create(['team_id' => $owner->current_team_id]);
+    AccessRuleEloquentModel::factory()->deny()->create(['team_id' => $owner->current_team_id, 'resources' => ['deal'], 'actions' => ['update', 'delete']]);
+
+    actingAs($member)
+        ->get(route('deals.show', $deal->id))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('can.update', false)
+            ->where('can.delete', false),
+        );
+});
+
+it("returns not found for another team's deal", function (): void {
+    $other = DealEloquentModel::factory()->create();
+
+    actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
+        ->get(route('deals.show', $other->id))
+        ->assertNotFound();
+});
+
+it('requires authentication', function (): void {
+    $deal = DealEloquentModel::factory()->create();
+
+    get(route('deals.show', $deal->id))->assertRedirect(route('login'));
+});

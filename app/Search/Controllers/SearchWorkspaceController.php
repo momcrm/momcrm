@@ -12,6 +12,9 @@ use App\Customer\Actions\FindCustomer;
 use App\Customer\Customer;
 use App\CustomObject\Actions\FindCustomObject;
 use App\CustomObject\CustomObject;
+use App\Deal\Actions\FindDeal;
+use App\Deal\Deal;
+use App\Deal\DealListFilters;
 use App\Invoice\Actions\FindInvoice;
 use App\Invoice\Invoice;
 use App\Lead\Actions\FindLead;
@@ -86,6 +89,7 @@ final class SearchWorkspaceController
                     'url' => route('leads.show', $lead->getId()->toString()),
                 ])
                 ->all(),
+            'deals' => $this->deals($teamId, $term),
             'records' => $this->records($teamId, $term),
             'articles' => FindArticle::searchVisible($teamId, $user->id, $term, self::RESULTS_PER_GROUP)
                 ->map(fn (Article $article): array => [
@@ -108,6 +112,27 @@ final class SearchWorkspaceController
                     ->all()
                 : [],
         ]);
+    }
+
+    /**
+     * Deals matching the term, each with its company, or else its contact,
+     * beneath.
+     *
+     * @return list<array{id: string, title: string, subtitle: ?string, url: string}>
+     */
+    private function deals(string $teamId, string $term): array
+    {
+        $deals = FindDeal::paginateForTeam($teamId, new DealListFilters(search: $term), perPage: self::RESULTS_PER_GROUP)->items();
+        $names = FindDeal::partyNamesForTeam($teamId, $deals);
+
+        return array_map(fn (Deal $deal): array => [
+            'id' => $deal->getId()->toString(),
+            'title' => $deal->getDisplayName(),
+            'subtitle' => $names['customers'][$deal->getCustomerId()->toNullableString() ?? '']
+                ?? $names['contacts'][$deal->getContactId()->toNullableString() ?? '']
+                ?? null,
+            'url' => route('deals.show', $deal->getId()->toString()),
+        ], array_values($deals));
     }
 
     /**

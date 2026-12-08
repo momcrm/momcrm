@@ -29,6 +29,7 @@ enum Table: string
     case CustomFields = 'custom_fields';
     case CustomObjects = 'custom_objects';
     case Customers = 'customers';
+    case Deals = 'deals';
     case EmailCodes = 'email_codes';
     case Favorites = 'favorites';
     case Folders = 'folders';

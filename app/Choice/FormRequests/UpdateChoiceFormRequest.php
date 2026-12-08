@@ -14,6 +14,7 @@ use App\Choice\Properties\Hue;
 use App\Choice\Properties\Icon;
 use App\Choice\Properties\IsDefault;
 use App\Choice\Properties\Name;
+use App\Choice\Properties\Probability;
 use App\Shared\Table;
 use App\Team\Exceptions\CouldNotViewTeam;
 use Illuminate\Auth\Access\Response;
@@ -69,6 +70,9 @@ final class UpdateChoiceFormRequest extends FormRequest
             ],
             Hue::getNameForValidation() => ['sometimes', ...Hue::getValidationRulesForCreate($this)],
             Icon::getNameForValidation() => ['sometimes', 'nullable', Rule::in($this->choice->getListName()->toEnum()->icons())],
+            Probability::getNameForValidation() => $this->choice->getListName()->toEnum()->hasProbability()
+                ? ['sometimes', ...Probability::getValidationRulesForCreate($this)]
+                : ['prohibited'],
             IsDefault::getNameForValidation() => ['sometimes', 'accepted', ...($this->choice->isArchived() || $this->choice->getListName()->toEnum()->isOptional() ? ['prohibited'] : [])],
         ];
     }
@@ -101,6 +105,10 @@ final class UpdateChoiceFormRequest extends FormRequest
 
         if (array_key_exists(Icon::getNameForValidation(), $validated)) {
             $this->choice->setIcon($validated[Icon::getNameForValidation()]);
+        }
+
+        if (array_key_exists(Probability::getNameForValidation(), $validated)) {
+            $this->choice->setProbability($validated[Probability::getNameForValidation()]);
         }
 
         $choice = UpdateChoice::fromChoice($this->choice);

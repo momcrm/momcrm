@@ -27,6 +27,7 @@ use App\ConversationParticipant\ConversationParticipantEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\CustomField\CustomFieldEloquentModel;
 use App\CustomObject\CustomObjectEloquentModel;
+use App\Deal\DealEloquentModel;
 use App\EmailCode\EmailCodeEloquentModel;
 use App\Favorite\FavoriteEloquentModel;
 use App\Folder\FolderEloquentModel;
@@ -100,6 +101,7 @@ enum MorphMapKeyEnum: string
     case Customer = 'customer';
     case CustomField = 'custom_field';
     case CustomObject = 'custom_object';
+    case Deal = 'deal';
     case EmailCode = 'email_code';
     case Favorite = 'favorite';
     case Folder = 'folder';
@@ -186,6 +188,7 @@ enum MorphMapKeyEnum: string
             self::Customer => CustomerEloquentModel::class,
             self::CustomField => CustomFieldEloquentModel::class,
             self::CustomObject => CustomObjectEloquentModel::class,
+            self::Deal => DealEloquentModel::class,
             self::EmailCode => EmailCodeEloquentModel::class,
             self::Favorite => FavoriteEloquentModel::class,
             self::Folder => FolderEloquentModel::class,

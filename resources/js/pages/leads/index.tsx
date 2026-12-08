@@ -6,7 +6,7 @@ import type { DataTableSort } from '@/components/data-table';
 import EmptyState from '@/components/empty-state';
 import CreateLeadDialog from '@/components/leads/create-lead-dialog';
 import LeadBoard from '@/components/leads/lead-board';
-import { LostReasonProvider } from '@/components/leads/lead-meta';
+import { LostReasonProvider } from '@/components/lost-reason-dialog';
 import LeadRecordTable, {
     DEFAULT_LEAD_CALCULATIONS,
     DEFAULT_LEAD_COLUMNS,

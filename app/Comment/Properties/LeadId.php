@@ -7,8 +7,8 @@ namespace App\Comment\Properties;
 use App\Shared\Abstracts\AbstractUuid;
 
 /**
- * The lead the comment is on; null for a comment on a ticket or a custom
- * object's record. A comment is on one of them.
+ * The lead the comment is on; null for a comment on a ticket, a custom
+ * object's record or a deal. A comment is on one of them.
  */
 final class LeadId extends AbstractUuid
 {

@@ -58,3 +58,25 @@ it('does not make an archived choice the default', function (): void {
         ->patch(route('choices.update', $inProgress), ['is_default' => true])
         ->assertSessionHasErrors(['is_default' => 'Restore In progress before making it the default.']);
 });
+
+it("changes a deal status's probability, or takes it away, but gives none to a ticket status", function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = $owner->current_team_id;
+    $proposal = FindChoice::byNameForTeam($teamId, ChoiceListEnum::DealStatus, 'Proposal')->getId()->toString();
+
+    actingAs($owner)
+        ->patch(route('choices.update', $proposal), ['probability' => 40])
+        ->assertSessionHasNoErrors();
+
+    expect(ChoiceEloquentModel::query()->withoutGlobalScopes()->find($proposal)->probability)->toBe(40);
+
+    actingAs($owner)
+        ->patch(route('choices.update', $proposal), ['probability' => null])
+        ->assertSessionHasNoErrors();
+
+    expect(ChoiceEloquentModel::query()->withoutGlobalScopes()->find($proposal)->probability)->toBeNull();
+
+    actingAs($owner)
+        ->patch(route('choices.update', ticketStatusId($teamId, 'New')), ['probability' => 40])
+        ->assertSessionHasErrors('probability');
+});

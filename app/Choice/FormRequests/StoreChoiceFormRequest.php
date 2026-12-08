@@ -14,6 +14,7 @@ use App\Choice\Properties\Hue;
 use App\Choice\Properties\Icon;
 use App\Choice\Properties\ListName;
 use App\Choice\Properties\Name;
+use App\Choice\Properties\Probability;
 use App\Shared\HuePalette;
 use App\Shared\Table;
 use App\Team\Exceptions\CouldNotViewTeam;
@@ -57,6 +58,9 @@ final class StoreChoiceFormRequest extends FormRequest
             Category::getNameForValidation() => $list?->categories() === []
                 ? ['prohibited']
                 : ['required', Rule::in($list?->categories() ?? [])],
+            Probability::getNameForValidation() => $list?->hasProbability() === true
+                ? Probability::getValidationRulesForCreate($this)
+                : ['prohibited'],
         ];
     }
 
@@ -88,6 +92,7 @@ final class StoreChoiceFormRequest extends FormRequest
                 ->setHue($this->has(Hue::getNameForValidation()) ? $this->input(Hue::getNameForValidation()) : HuePalette::forName($list->value, $name))
                 ->setIcon($this->input(Icon::getNameForValidation()))
                 ->setCategory($this->input(Category::getNameForValidation()))
+                ->setProbability($this->input(Probability::getNameForValidation()))
                 ->setPosition(is_int($lastPosition) ? $lastPosition + 1 : 0)
                 ->setIsDefault(false),
         );

@@ -6,6 +6,8 @@ namespace App\Choice;
 
 use App\Contact\ContactEloquentModel;
 use App\Customer\CustomerEloquentModel;
+use App\Deal\DealEloquentModel;
+use App\Deal\DealStatusCategoryEnum;
 use App\Lead\LeadEloquentModel;
 use App\Lead\LeadStatusCategoryEnum;
 use App\LeaveRequest\LeaveRequestEloquentModel;
@@ -29,6 +31,7 @@ enum ChoiceListEnum: string
 
     case ContactRole = 'contact_role';
     case CustomerType = 'customer_type';
+    case DealStatus = 'deal_status';
     case Label = 'label';
     case LeadSource = 'lead_source';
     case LeadStatus = 'lead_status';
@@ -43,6 +46,7 @@ enum ChoiceListEnum: string
         return match ($this) {
             self::ContactRole => 'Contact roles',
             self::CustomerType => 'Company types',
+            self::DealStatus => 'Deal statuses',
             self::Label => 'Labels',
             self::LeadSource => 'Lead sources',
             self::LeadStatus => 'Lead statuses',
@@ -62,11 +66,12 @@ enum ChoiceListEnum: string
         return match ($this) {
             self::ContactRole => "What a company's contact looks after, so portal access rules can give each role its own access.",
             self::CustomerType => 'What kind of company each one is, for sorting and filtering the company list.',
+            self::DealStatus => 'Where a deal is in your sales process, with how likely a deal there is to be won.',
             self::Label => 'Tags for sorting and finding tickets, projects, assets and articles. Each can have several.',
-            self::LeadSource => 'Where a lead came from, such as your website or a referral.',
+            self::LeadSource => 'Where a lead or deal came from, such as your website or a referral.',
             self::LeadStatus => 'Where a lead is in your sales process, grouped by whether it is still being worked, qualified or lost.',
             self::LeaveType => 'The kinds of time off people can ask for, such as annual or sick leave.',
-            self::LostReason => 'Why a lead was given up, picked when it moves to a lost status.',
+            self::LostReason => 'Why a lead or deal was given up, picked when it moves to a lost status.',
             self::TicketPriority => 'How urgent a ticket is, most urgent first.',
             self::TicketStatus => 'Where a ticket is in its life, grouped by whether it is still open.',
             self::TicketType => 'What kind of request a ticket is.',
@@ -83,6 +88,7 @@ enum ChoiceListEnum: string
     {
         return match ($this) {
             self::ContactRole, self::CustomerType, self::Label, self::LeadSource, self::LeaveType, self::LostReason, self::TicketPriority, self::TicketType => null,
+            self::DealStatus => DealStatusCategoryEnum::class,
             self::LeadStatus => LeadStatusCategoryEnum::class,
             self::TicketStatus => TicketStatusCategoryEnum::class,
         };
@@ -97,6 +103,7 @@ enum ChoiceListEnum: string
     {
         return match ($this) {
             self::ContactRole, self::CustomerType, self::Label, self::LeadSource, self::LeaveType, self::LostReason, self::TicketPriority, self::TicketType => [],
+            self::DealStatus => DealStatusCategoryEnum::options(),
             self::LeadStatus => LeadStatusCategoryEnum::options(),
             self::TicketStatus => TicketStatusCategoryEnum::options(),
         };
@@ -111,7 +118,7 @@ enum ChoiceListEnum: string
     {
         return match ($this) {
             self::TicketPriority => ['chevrons-up', 'chevron-up', 'equal', 'chevron-down', 'minus'],
-            self::ContactRole, self::CustomerType, self::Label, self::LeadSource, self::LeadStatus, self::LeaveType, self::LostReason, self::TicketStatus, self::TicketType => [],
+            self::ContactRole, self::CustomerType, self::DealStatus, self::Label, self::LeadSource, self::LeadStatus, self::LeaveType, self::LostReason, self::TicketStatus, self::TicketType => [],
         };
     }
 
@@ -127,13 +134,20 @@ enum ChoiceListEnum: string
         return match ($this) {
             self::ContactRole => [['table' => Table::Contacts, 'column' => 'contact_role_id', 'isPivot' => false, 'model' => ContactEloquentModel::class]],
             self::CustomerType => [['table' => Table::Customers, 'column' => 'type_id', 'isPivot' => false, 'model' => CustomerEloquentModel::class]],
+            self::DealStatus => [['table' => Table::Deals, 'column' => 'status_id', 'isPivot' => false, 'model' => DealEloquentModel::class]],
             self::Label => array_values(array_map(
                 fn (LabelTargetEnum $target): array => ['table' => $target->table(), 'column' => 'label_id', 'isPivot' => true, 'model' => $target->modelClass()],
                 LabelTargetEnum::cases(),
             )),
-            self::LeadSource => [['table' => Table::Leads, 'column' => 'source_id', 'isPivot' => false, 'model' => LeadEloquentModel::class]],
+            self::LeadSource => [
+                ['table' => Table::Leads, 'column' => 'source_id', 'isPivot' => false, 'model' => LeadEloquentModel::class],
+                ['table' => Table::Deals, 'column' => 'source_id', 'isPivot' => false, 'model' => DealEloquentModel::class],
+            ],
             self::LeadStatus => [['table' => Table::Leads, 'column' => 'status_id', 'isPivot' => false, 'model' => LeadEloquentModel::class]],
-            self::LostReason => [['table' => Table::Leads, 'column' => 'lost_reason_id', 'isPivot' => false, 'model' => LeadEloquentModel::class]],
+            self::LostReason => [
+                ['table' => Table::Leads, 'column' => 'lost_reason_id', 'isPivot' => false, 'model' => LeadEloquentModel::class],
+                ['table' => Table::Deals, 'column' => 'lost_reason_id', 'isPivot' => false, 'model' => DealEloquentModel::class],
+            ],
             self::LeaveType => [['table' => Table::LeaveRequests, 'column' => 'leave_type_id', 'isPivot' => false, 'model' => LeaveRequestEloquentModel::class]],
             self::TicketPriority => [['table' => Table::Tickets, 'column' => 'priority_id', 'isPivot' => false, 'model' => TicketEloquentModel::class]],
             self::TicketStatus => [['table' => Table::Tickets, 'column' => 'status_id', 'isPivot' => false, 'model' => TicketEloquentModel::class]],
@@ -151,7 +165,7 @@ enum ChoiceListEnum: string
     {
         return match ($this) {
             self::ContactRole, self::CustomerType, self::Label, self::LeadSource, self::LostReason, self::TicketType => true,
-            self::LeadStatus, self::LeaveType, self::TicketPriority, self::TicketStatus => false,
+            self::DealStatus, self::LeadStatus, self::LeaveType, self::TicketPriority, self::TicketStatus => false,
         };
     }
 
@@ -185,6 +199,15 @@ enum ChoiceListEnum: string
             self::CustomerType => [
                 ['name' => 'Business', 'hue' => HuePalette::BLUE, 'icon' => null, 'category' => null, 'is_default' => false],
                 ['name' => 'Residential', 'hue' => HuePalette::GREEN, 'icon' => null, 'category' => null, 'is_default' => false],
+            ],
+            self::DealStatus => [
+                ['name' => 'Qualification', 'hue' => null, 'icon' => null, 'category' => DealStatusCategoryEnum::Open->value, 'is_default' => true],
+                ['name' => 'Demo', 'hue' => HuePalette::BLUE, 'icon' => null, 'category' => DealStatusCategoryEnum::Open->value, 'is_default' => false],
+                ['name' => 'Proposal', 'hue' => HuePalette::INDIGO, 'icon' => null, 'category' => DealStatusCategoryEnum::Open->value, 'is_default' => false],
+                ['name' => 'Negotiation', 'hue' => HuePalette::AMBER, 'icon' => null, 'category' => DealStatusCategoryEnum::Open->value, 'is_default' => false],
+                ['name' => 'Ready to close', 'hue' => HuePalette::ORANGE, 'icon' => null, 'category' => DealStatusCategoryEnum::Open->value, 'is_default' => false],
+                ['name' => 'Won', 'hue' => HuePalette::GREEN, 'icon' => null, 'category' => DealStatusCategoryEnum::Won->value, 'is_default' => true],
+                ['name' => 'Lost', 'hue' => HuePalette::RED, 'icon' => null, 'category' => DealStatusCategoryEnum::Lost->value, 'is_default' => true],
             ],
             self::Label => [
                 ['name' => 'Hardware', 'hue' => HuePalette::AMBER, 'icon' => null, 'category' => null, 'is_default' => false],
@@ -247,6 +270,37 @@ enum ChoiceListEnum: string
                 ['name' => 'Question', 'hue' => HuePalette::AMBER, 'icon' => null, 'category' => null, 'is_default' => false],
                 ['name' => 'Task', 'hue' => null, 'icon' => null, 'category' => null, 'is_default' => false],
             ],
+        };
+    }
+
+    /**
+     * Whether its choices say how likely a record in them is to be won, as
+     * deal statuses do. Moving a deal to a status sets its probability.
+     */
+    public function hasProbability(): bool
+    {
+        return $this === self::DealStatus;
+    }
+
+    /**
+     * The probability, in percent, of each default choice that has one, by
+     * name.
+     *
+     * @return array<string, int>
+     */
+    public function probabilities(): array
+    {
+        return match ($this) {
+            self::DealStatus => [
+                'Qualification' => 10,
+                'Demo' => 25,
+                'Proposal' => 50,
+                'Negotiation' => 70,
+                'Ready to close' => 90,
+                'Won' => 100,
+                'Lost' => 0,
+            ],
+            default => [],
         };
     }
 }

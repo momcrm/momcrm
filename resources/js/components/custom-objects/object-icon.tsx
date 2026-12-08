@@ -13,6 +13,7 @@ import {
     Package,
     Receipt,
     Shield,
+    Handshake,
     Target,
     Ticket,
     Truck,
@@ -44,6 +45,7 @@ export const objectIcons: Record<string, LucideIcon> = {
     pin: MapPin,
     receipt: Receipt,
     flag: Flag,
+    handshake: Handshake,
     target: Target,
 };
 

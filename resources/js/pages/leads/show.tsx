@@ -13,14 +13,16 @@ import LinkedRecords from '@/components/custom-fields/linked-records';
 import {
     LeadChoice,
     leadName,
-    LostReasonProvider,
     saveLead,
     useChangeLeadStatus,
     useLeadSources,
     useLeadStatuses,
-    useLostReasons,
 } from '@/components/leads/lead-meta';
 import type { LeadChanges } from '@/components/leads/lead-meta';
+import {
+    LostReasonProvider,
+    useLostReasons,
+} from '@/components/lost-reason-dialog';
 import {
     OptionalChoicePicker,
     Picker,

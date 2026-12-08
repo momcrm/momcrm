@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $list
  * @property string $name
  * @property int $position
+ * @property int|null $probability
  * @property string $team_id
  * @property CarbonImmutable|null $updated_at
  */

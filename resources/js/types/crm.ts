@@ -189,6 +189,43 @@ export type LeadListItem = Lead & {
     can: Abilities;
 };
 
+/**
+ * A sale being worked towards, as the deal pages show it. `name` is the
+ * deal's name, else "Unnamed deal". Amounts are in cents; the weighted
+ * amount is the amount times its probability.
+ */
+export type Deal = {
+    id: string;
+    name: string;
+    customer_id: string | null;
+    contact_id: string | null;
+    lead_id: string | null;
+    status_id: string | null;
+    source_id: string | null;
+    owner_id: string | null;
+    lost_reason_id: string | null;
+    lost_notes: string | null;
+    amount_in_cents: number | null;
+    currency: string | null;
+    probability: number | null;
+    weighted_amount_in_cents: number | null;
+    expected_close_on: string | null;
+    closed_on: string | null;
+    position: number;
+    custom_fields: CustomFieldValues;
+    created_at: string | null;
+    updated_at: string | null;
+    /** The names of its company and contact, if it has them. */
+    customer_name: string | null;
+    contact_name: string | null;
+};
+
+export type DealListItem = Deal & {
+    /** Names of the records the deal's record links point at, by id. */
+    custom_field_labels?: Record<string, string>;
+    can: Abilities;
+};
+
 export type Location = {
     id: string;
     customer_id: string;
@@ -352,6 +389,7 @@ export type ServiceFormOptions = {
 export type ChoiceList =
     | 'contact_role'
     | 'customer_type'
+    | 'deal_status'
     | 'label'
     | 'lead_source'
     | 'lead_status'
@@ -372,6 +410,8 @@ export type Choice = {
     category: string | null;
     position: number;
     is_default: boolean;
+    /** The chance a deal in this status is won, 0–100; deal statuses only. */
+    probability?: number | null;
     /** No longer offered, but kept by the records that still use it. */
     is_archived: boolean;
 };
@@ -424,6 +464,7 @@ export type CustomFieldTarget =
     | 'milestone'
     | 'article'
     | 'lead'
+    | 'deal'
     /** Records of a custom object; the field's `object_id` says which. */
     | 'record';
 
@@ -453,6 +494,7 @@ export type CustomFieldRelation =
     | 'milestone'
     | 'article'
     | 'lead'
+    | 'deal'
     | 'record';
 
 /**
@@ -723,7 +765,7 @@ export type NotificationItem = {
     team_id: string;
     actor_id: string | null;
     actor_name: string | null;
-    subject_type: 'ticket' | 'project' | 'record' | 'lead';
+    subject_type: 'ticket' | 'project' | 'record' | 'lead' | 'deal';
     subject_id: string;
     number: number;
     title: string;

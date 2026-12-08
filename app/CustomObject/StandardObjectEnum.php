@@ -15,6 +15,8 @@ use App\Contract\Contract;
 use App\Contract\ContractEloquentModel;
 use App\Customer\Customer;
 use App\Customer\CustomerEloquentModel;
+use App\Deal\Deal;
+use App\Deal\DealEloquentModel;
 use App\Invoice\Invoice;
 use App\Invoice\InvoiceEloquentModel;
 use App\Lead\Lead;
@@ -60,6 +62,7 @@ enum StandardObjectEnum: string
     case Milestone = 'milestone';
     case Article = 'article';
     case Lead = 'lead';
+    case Deal = 'deal';
 
     /**
      * What several of its records are called.
@@ -79,6 +82,7 @@ enum StandardObjectEnum: string
             self::Milestone => 'Milestones',
             self::Article => 'Articles',
             self::Lead => 'Leads',
+            self::Deal => 'Deals',
         };
     }
 
@@ -100,6 +104,7 @@ enum StandardObjectEnum: string
             self::Milestone => 'milestone',
             self::Article => 'article',
             self::Lead => 'lead',
+            self::Deal => 'deal',
         };
     }
 
@@ -121,6 +126,7 @@ enum StandardObjectEnum: string
             self::Milestone => 'flag',
             self::Article => 'book',
             self::Lead => 'target',
+            self::Deal => 'handshake',
         };
     }
 
@@ -183,6 +189,11 @@ enum StandardObjectEnum: string
                 'Job title' => 'Text', 'Organisation' => 'Text', 'Website' => 'Text', 'Employees' => 'Choice', 'Annual revenue' => 'Money',
                 'Industry' => 'Text', 'Status' => 'Choice', 'Source' => 'Choice', 'Owner' => 'Team member', 'Lost reason' => 'Choice', 'Lost notes' => 'Long text',
             ],
+            self::Deal => [
+                'Name' => 'Text', 'Company' => 'Company', 'Contact' => 'Contact', 'Amount' => 'Money', 'Currency' => 'Choice', 'Probability' => 'Number',
+                'Expected close' => 'Date', 'Closed' => 'Date', 'Status' => 'Choice', 'Source' => 'Choice', 'Owner' => 'Team member',
+                'Lost reason' => 'Choice', 'Lost notes' => 'Long text',
+            ],
         };
 
         $list = [];
@@ -210,6 +221,7 @@ enum StandardObjectEnum: string
             self::Invoice => route('invoices.index'),
             self::Article => route('articles.index'),
             self::Lead => route('leads.index'),
+            self::Deal => route('deals.index'),
             self::Asset, self::Location, self::Contract, self::Milestone => null,
         };
     }
@@ -257,6 +269,7 @@ enum StandardObjectEnum: string
             self::Milestone => MilestoneEloquentModel::query(),
             self::Article => ArticleVisibility::apply(ArticleEloquentModel::query(), $teamId, $userId),
             self::Lead => LeadEloquentModel::query(),
+            self::Deal => DealEloquentModel::query(),
         };
 
         $query->withoutGlobalScopes()->where('team_id', $teamId);
@@ -292,6 +305,7 @@ enum StandardObjectEnum: string
             $record instanceof MilestoneEloquentModel => Milestone::fromEloquentModel($record),
             $record instanceof ArticleEloquentModel => Article::fromEloquentModel($record),
             $record instanceof LeadEloquentModel => Lead::fromEloquentModel($record),
+            $record instanceof DealEloquentModel => Deal::fromEloquentModel($record),
             default => throw new InvalidArgumentException("Not a record of a built-in object: {$this->value}."),
         };
     }
@@ -306,7 +320,7 @@ enum StandardObjectEnum: string
     {
         $columns = match ($this) {
             self::Ticket => ['title'],
-            self::Customer, self::Project, self::Asset, self::Location, self::Service, self::Milestone => ['name'],
+            self::Customer, self::Project, self::Asset, self::Location, self::Service, self::Milestone, self::Deal => ['name'],
             self::Contact => ['first_name', 'last_name'],
             self::Contract, self::Article => ['title'],
             self::Lead => ['first_name', 'last_name', 'organization', 'email'],
@@ -372,6 +386,7 @@ enum StandardObjectEnum: string
             $record instanceof ArticleEloquentModel => $record->title,
             $record instanceof InvoiceEloquentModel => Invoice::fromEloquentModel($record)->getReference(),
             $record instanceof LeadEloquentModel => Lead::fromEloquentModel($record)->getDisplayName(),
+            $record instanceof DealEloquentModel => Deal::fromEloquentModel($record)->getDisplayName(),
             default => $this->label(),
         };
     }
@@ -398,6 +413,7 @@ enum StandardObjectEnum: string
             self::Milestone => route('projects.show', $record->getAttribute('project_id')),
             self::Article => route('articles.show', $id),
             self::Lead => route('leads.show', $id),
+            self::Deal => route('deals.show', $id),
         };
     }
 }

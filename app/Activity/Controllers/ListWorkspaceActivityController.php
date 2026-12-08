@@ -40,8 +40,8 @@ final class ListWorkspaceActivityController
      * @var array<string, array<int, ActivityTypeEnum>>
      */
     private const array FILTERS = [
-        'status' => [ActivityTypeEnum::TicketClosed, ActivityTypeEnum::TicketReopened, ActivityTypeEnum::TicketStatusChanged, ActivityTypeEnum::LeadStatusChanged],
-        'comments' => [ActivityTypeEnum::TicketCommented, ActivityTypeEnum::RecordCommented, ActivityTypeEnum::LeadCommented],
+        'status' => [ActivityTypeEnum::TicketClosed, ActivityTypeEnum::TicketReopened, ActivityTypeEnum::TicketStatusChanged, ActivityTypeEnum::LeadStatusChanged, ActivityTypeEnum::DealStatusChanged],
+        'comments' => [ActivityTypeEnum::TicketCommented, ActivityTypeEnum::RecordCommented, ActivityTypeEnum::LeadCommented, ActivityTypeEnum::DealCommented],
         'projects' => [ActivityTypeEnum::ProjectCreated, ActivityTypeEnum::ProjectStatusChanged, ActivityTypeEnum::ProjectArchived, ActivityTypeEnum::ProjectRestored],
         'files' => [ActivityTypeEnum::AttachmentAdded],
     ];
@@ -84,6 +84,7 @@ final class ListWorkspaceActivityController
                         MorphMapKeyEnum::Project->value => route('projects.show', Types::string($model->getAttribute(SubjectId::getDatabaseTableColumnName()))),
                         MorphMapKeyEnum::Service->value => route('services.show', Types::string($model->getAttribute(SubjectId::getDatabaseTableColumnName()))),
                         MorphMapKeyEnum::Lead->value => route('leads.show', Types::string($model->getAttribute(SubjectId::getDatabaseTableColumnName()))),
+                        MorphMapKeyEnum::Deal->value => route('deals.show', Types::string($model->getAttribute(SubjectId::getDatabaseTableColumnName()))),
                         MorphMapKeyEnum::Customer->value => route('customers.files', Types::string($model->getAttribute(SubjectId::getDatabaseTableColumnName()))),
                         MorphMapKeyEnum::Record->value => $objectIds->has(Types::string($model->getAttribute(SubjectId::getDatabaseTableColumnName())))
                             ? route('records.show', [Types::string($objectIds->get(Types::string($model->getAttribute(SubjectId::getDatabaseTableColumnName())))), Types::string($model->getAttribute(SubjectId::getDatabaseTableColumnName()))])

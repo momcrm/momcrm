@@ -9,6 +9,7 @@ use App\Contact\ContactEloquentModel;
 use App\Contract\ContractEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\CustomObject\StandardObjectEnum;
+use App\Deal\DealEloquentModel;
 use App\Invoice\InvoiceEloquentModel;
 use App\Lead\LeadEloquentModel;
 use App\Location\LocationEloquentModel;
@@ -44,6 +45,7 @@ function standardRecord(StandardObjectEnum $object, string $teamId): array
         StandardObjectEnum::Service => [$record = ServiceEloquentModel::factory()->create([...$team, 'customer_id' => $customer()->id, 'name' => 'Managed IT']), 'Managed IT', route('services.show', $record->id)],
         StandardObjectEnum::Article => [$record = ArticleEloquentModel::factory()->create([...$team, 'title' => 'Reset a router']), 'Reset a router', route('articles.show', $record->id)],
         StandardObjectEnum::Lead => [$record = LeadEloquentModel::factory()->create([...$team, 'first_name' => 'Ada', 'last_name' => 'Byrne']), 'Ada Byrne', route('leads.show', $record->id)],
+        StandardObjectEnum::Deal => [$record = DealEloquentModel::factory()->create([...$team, 'name' => 'Northwind website']), 'Northwind website', route('deals.show', $record->id)],
     };
 }
 
