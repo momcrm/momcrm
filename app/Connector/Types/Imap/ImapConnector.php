@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connector\Types\Imap;
 
+use App\Connector\PublicAddress;
 use Mom\Connectors\ConnectedAccount;
 use Mom\Connectors\Connection;
 use Mom\Connectors\ConnectorType;
@@ -13,7 +14,6 @@ use Mom\Connectors\CouldNotReachConnector;
 use Mom\Connectors\Field;
 use Mom\Connectors\Mail\MailClient;
 use Mom\Connectors\Mail\ProvidesMail;
-use Mom\Connectors\PublicHost;
 
 /**
  * A mailbox on any mail server, connected by typing in where its IMAP and
@@ -105,7 +105,7 @@ final class ImapConnector extends ConnectorType implements ConnectsByForm, Provi
         ]);
 
         foreach (['imap_host' => $settings->imapHost, 'smtp_host' => $settings->smtpHost] as $field => $host) {
-            if (! PublicHost::allows($host)) {
+            if (PublicAddress::of($host) === null) {
                 throw CouldNotConnect::because($field, (string) __("MomCRM can't connect to :host. Check the name, and that the server can be reached from the internet.", ['host' => $host]));
             }
         }

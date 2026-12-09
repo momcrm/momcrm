@@ -8,6 +8,8 @@ use App\Connector\Actions\GetConnectorAccessToken;
 use App\Connector\ConnectorEloquentModel;
 use App\Contact\ContactEloquentModel;
 use App\Customer\CustomerEloquentModel;
+use App\EmailCode\EmailCodeRequester;
+use App\EmailCode\Factories\EmailCodeFactory;
 use App\Environment\EnvironmentFile;
 use App\Mailbox\Actions\ResolveMailClient;
 use App\Mailbox\Mailbox;
@@ -83,6 +85,27 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * The session of the browser the email code factory's codes were asked for
+ * by. A code only works where it was asked for, so a test that types a
+ * factory-made code starts with this session.
+ *
+ * @return array<string, string>
+ */
+function emailCodeBrowser(): array
+{
+    return [EmailCodeRequester::SESSION_KEY => EmailCodeFactory::BROWSER];
+}
+
+/**
+ * How the email code factory's browser is named on a code, for a test that
+ * asks for or checks one without a request.
+ */
+function emailCodeBrowserName(): string
+{
+    return EmailCodeRequester::named(EmailCodeFactory::BROWSER);
 }
 
 /**

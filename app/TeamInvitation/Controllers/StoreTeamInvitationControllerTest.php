@@ -119,3 +119,19 @@ it("rejects another team's group", function (): void {
 
     expect(TeamInvitationEloquentModel::query()->withoutGlobalScopes()->count())->toBe(0);
 });
+
+it('only lets someone send invitations ten times an hour', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+
+    foreach (range(1, 10) as $attempt) {
+        actingAs($owner)
+            ->post(route('team.invitations.store'), ['emails' => "person{$attempt}@acme.test", 'role' => 'member'])
+            ->assertRedirect();
+    }
+
+    actingAs($owner)
+        ->post(route('team.invitations.store'), ['emails' => 'onemore@acme.test', 'role' => 'member'])
+        ->assertTooManyRequests();
+
+    expect(TeamInvitationEloquentModel::query()->withoutGlobalScopes()->count())->toBe(10);
+});

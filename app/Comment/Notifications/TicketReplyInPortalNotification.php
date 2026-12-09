@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Comment\Notifications;
 
+use App\Inbox\InboxMail;
 use App\Shared\BrandedMailMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -41,10 +42,10 @@ final class TicketReplyInPortalNotification extends Notification implements Shou
         return new BrandedMailMessage()
             ->sentBy($this->teamName)
             ->subject(__('Re: [#:number] :title', ['number' => $this->number, 'title' => $this->title]))
-            ->greeting(__(':name replied to your ticket', ['name' => $this->authorName]))
-            ->line($this->body)
+            ->greeting(__(':name replied to your ticket', ['name' => InboxMail::plain($this->authorName)]))
+            ->line(InboxMail::plain($this->body))
             ->action(__('View the ticket'), route('tickets.show', $this->ticketId))
             ->line(__('Reply in the company portal to keep the conversation going.'))
-            ->salutation(__('Thanks, :team', ['team' => $this->teamName]));
+            ->salutation(__('Thanks, :team', ['team' => InboxMail::plain($this->teamName)]));
     }
 }

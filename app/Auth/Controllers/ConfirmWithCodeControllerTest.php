@@ -17,6 +17,7 @@ it('confirms it is you with a code and opens the protected page', function (): v
     actingAs($user)->get(route('security.edit'))->assertRedirect(route('password.confirm'));
 
     actingAs($user)
+        ->withSession(emailCodeBrowser())
         ->post(route('password.confirm.code'), ['code' => '123456'])
         ->assertRedirect(route('security.edit'))
         ->assertSessionHas(AuthSession::PASSWORD_CONFIRMED_AT);
@@ -29,6 +30,7 @@ it('does not accept a sign-in code for confirming', function (): void {
     EmailCodeEloquentModel::factory()->create(['email' => 'sam@acme.test', 'purpose' => EmailCodePurposeEnum::SignIn->value, 'code_hash' => VerifyEmailCode::hash('123456')]);
 
     actingAs($user)
+        ->withSession(emailCodeBrowser())
         ->post(route('password.confirm.code'), ['code' => '123456'])
         ->assertSessionHasErrors(['code' => 'That code has expired. Send a new one.'])
         ->assertSessionMissing(AuthSession::PASSWORD_CONFIRMED_AT);

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Portal\PortalSession;
+use App\TeamUser\TeamRoleEnum;
 use App\User\UserEloquentModel;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -48,8 +49,8 @@ it("keeps the portal's own middleware for contacts", function (): void {
 });
 
 it('serves a staff member viewing as a contact the portal, read-only', function (): void {
-    $staff = UserEloquentModel::factory()->withPersonalTeam()->create();
     $contact = portalContact();
+    $staff = UserEloquentModel::factory()->inTeam($contact->team_id, TeamRoleEnum::Admin)->create();
 
     actingAs($staff)
         ->actingAs($contact, 'portal')

@@ -27,3 +27,20 @@ it('exports the payments a filter matches as CSV', function (): void {
         ->and($rows[0])->toBe(['Number', 'Paid on', 'Company', 'Amount', 'Currency', 'Applied to invoices', 'Not applied', 'Method', 'Reference', 'Notes', 'Recorded at'])
         ->and(array_slice($rows[1], 0, 10))->toBe(['PAY-0001', '2026-11-05', 'Acme IT', '123.45', 'AUD', '0.00', '123.45', 'Cash', 'Till 2', '']);
 });
+
+it('keeps text someone typed from being read as a formula by a spreadsheet', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'name' => '=cmd|calc']);
+    PaymentEloquentModel::factory()->create([
+        'team_id' => $user->current_team_id,
+        'customer_id' => $customer->id,
+        'reference' => '+61 400 000 000',
+        'notes' => '=HYPERLINK("https://evil.example","Payment error")',
+    ]);
+
+    $csv = actingAs($user)->get(route('payments.export'))->assertOk()->streamedContent();
+
+    $row = str_getcsv(explode("\n", trim($csv))[1]);
+
+    expect([$row[2], $row[8], $row[9]])->toBe(["'=cmd|calc", "'+61 400 000 000", '\'=HYPERLINK("https://evil.example","Payment error")']);
+});

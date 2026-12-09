@@ -7,6 +7,7 @@ namespace App\User\FormRequests;
 use App\EmailCode\Actions\VerifyEmailCode;
 use App\EmailCode\EmailCodeCheckEnum;
 use App\EmailCode\EmailCodePurposeEnum;
+use App\EmailCode\EmailCodeRequester;
 use App\User\Actions\DeleteUser;
 use App\User\Properties\CurrentPassword;
 use App\User\User;
@@ -58,7 +59,7 @@ final class DeleteProfileFormRequest extends FormRequest
                     return;
                 }
 
-                $result = VerifyEmailCode::check((string) $this->user()->email, EmailCodePurposeEnum::Confirm, $this->string('code')->toString());
+                $result = VerifyEmailCode::check((string) $this->user()->email, EmailCodePurposeEnum::Confirm, $this->string('code')->toString(), EmailCodeRequester::for($this));
 
                 if ($result !== EmailCodeCheckEnum::Valid) {
                     $validator->errors()->add('code', $result->message());

@@ -10,6 +10,7 @@ use App\Contact\Contact;
 use App\Contact\ContactEloquentModel;
 use App\Portal\PortalAuth;
 use App\Portal\PortalSession;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -50,6 +51,7 @@ final class LogInContact
         Auth::guard(PortalAuth::GUARD)->login($model, remember: true);
         $request->session()->regenerate();
         $request->session()->forget(PortalSession::VIEWING_AS);
+        $request->session()->put(PortalSession::SIGNED_IN_AT, CarbonImmutable::now()->getTimestamp());
 
         RecordActivity::for(
             type: ActivityTypeEnum::PortalSignedIn,

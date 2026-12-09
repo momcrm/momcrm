@@ -6,6 +6,7 @@ namespace App\User\FormRequests;
 
 use App\Activity\Actions\RecordActivity;
 use App\Activity\ActivityTypeEnum;
+use App\Auth\RecentConfirmation;
 use App\User\Actions\UpdateUserPassword;
 use App\User\Properties\CurrentPassword;
 use App\User\Properties\Password;
@@ -30,8 +31,17 @@ final class UpdatePasswordFormRequest extends FormRequest
         ];
     }
 
+    /**
+     * A first password takes no current one, so they confirm it's them with
+     * an emailed code first: otherwise a browser left signed in could be
+     * given a password by whoever is at it.
+     */
     public function process(): RedirectResponse
     {
+        if ($this->user()?->hasPassword() === false && ! RecentConfirmation::has($this)) {
+            return RecentConfirmation::ask();
+        }
+
         $user = UpdateUserPassword::fromUser(
             User::fromEloquentModel($this->user())
                 ->setPassword($this->string(Password::getNameForValidation())->toString()),

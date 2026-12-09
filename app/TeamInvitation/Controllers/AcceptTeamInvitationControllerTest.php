@@ -52,6 +52,17 @@ it('forbids accepting an invitation sent to another address', function (): void 
     expect(FindTeamUser::byTeamAndUser(teamId: $invitation->team_id, userId: $user->id)->isNull())->toBeTrue();
 });
 
+it('forbids accepting an invitation with an address that was never proven', function (): void {
+    $invitation = TeamInvitationEloquentModel::factory()->create(['email' => 'sam@acme.test', 'token_hash' => hash('sha256', 'secret-token')]);
+    $user = UserEloquentModel::factory()->withPersonalTeam()->unverified()->create(['email' => 'sam@acme.test']);
+
+    actingAs($user)
+        ->post(route('team-invitations.accept', 'secret-token'))
+        ->assertForbidden();
+
+    expect(FindTeamUser::byTeamAndUser(teamId: $invitation->team_id, userId: $user->id)->isNull())->toBeTrue();
+});
+
 it('returns not found for an expired invitation', function (): void {
     TeamInvitationEloquentModel::factory()->create([
         'email' => 'sam@acme.test',

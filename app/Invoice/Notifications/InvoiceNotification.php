@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Invoice\Notifications;
 
+use App\Inbox\InboxMail;
 use App\Invoice\InvoiceDocument;
 use App\Shared\BrandedMailMessage;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -48,14 +49,14 @@ final class InvoiceNotification extends Notification
                     ? __('Due :date · :reference', ['date' => $dueOn, 'reference' => $invoice->getReference()])
                     : $invoice->getReference(),
             )
-            ->greeting(__('Hello :customer', ['customer' => $this->document->customer->getName()->toString()]))
+            ->greeting(__('Hello :customer', ['customer' => InboxMail::plain($this->document->customer->getName()->toString())]))
             ->line($owing > 0
                 ? __('Invoice :reference for :amount is due on :date.', [
-                    'reference' => $invoice->getReference(),
+                    'reference' => InboxMail::plain($invoice->getReference()),
                     'amount' => $this->document->money($owing),
                     'date' => $dueOn,
                 ])
-                : __('Invoice :reference is paid. Thank you.', ['reference' => $invoice->getReference()]));
+                : __('Invoice :reference is paid. Thank you.', ['reference' => InboxMail::plain($invoice->getReference())]));
 
         $bpay = $this->document->bpay();
 
@@ -64,7 +65,7 @@ final class InvoiceNotification extends Notification
         }
 
         if ($owing > 0 && $team->getPaymentDetails()->isNotNull()) {
-            $message->line($team->getPaymentDetails()->toString());
+            $message->line(InboxMail::plain($team->getPaymentDetails()->toString()));
         }
 
         if ($team->getBillingEmail()->isNotNull()) {
@@ -73,7 +74,7 @@ final class InvoiceNotification extends Notification
 
         return $message
             ->line(__('The invoice is attached.'))
-            ->salutation(__('Thanks, :team', ['team' => $team->getNameOnInvoices()]))
+            ->salutation(__('Thanks, :team', ['team' => InboxMail::plain($team->getNameOnInvoices())]))
             ->attachData(
                 Pdf::loadView('invoices.pdf', ['document' => $this->document])->setPaper('a4')->output(),
                 $this->document->fileName(),

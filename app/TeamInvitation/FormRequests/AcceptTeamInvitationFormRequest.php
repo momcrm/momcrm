@@ -37,7 +37,8 @@ final class AcceptTeamInvitationFormRequest extends FormRequest
             throw CouldNotFindTeamInvitation::notFound();
         }
 
-        if (! $this->invitation->isForEmail((string) $this->user()?->email)) {
+        // An address someone has not proven is theirs accepts nothing sent to it.
+        if ($this->user()?->hasVerifiedEmail() !== true || ! $this->invitation->isForEmail((string) $this->user()->email)) {
             return Response::deny(__('This invitation was sent to another email address.'));
         }
 

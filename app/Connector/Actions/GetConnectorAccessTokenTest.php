@@ -6,6 +6,7 @@ use App\Connector\Actions\GetConnectorAccessToken;
 use App\Connector\Connector;
 use App\Connector\ConnectorEloquentModel;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Mom\Connectors\CouldNotReachConnector;
 
@@ -131,4 +132,14 @@ it('has no token for a connector that is not signed in to', function (): void {
         ->toThrow(CouldNotReachConnector::class, 'The mail server no longer accepts the sign-in for this connector. Connect it again.');
 
     Http::assertNothingSent();
+});
+
+it('never keeps an access token in the cache as it is, only encrypted', function (): void {
+    config()->set('cache.default', 'database');
+    $connector = Connector::fromEloquentModel(ConnectorEloquentModel::factory()->create(['credentials' => ['refresh_token' => 'refresh-token']]));
+
+    GetConnectorAccessToken::remember($connector, 'plain-access-token', 3600);
+
+    expect(DB::table('cache')->sole()->value)->not->toContain('plain-access-token')
+        ->and(GetConnectorAccessToken::forConnector($connector))->toBe('plain-access-token');
 });

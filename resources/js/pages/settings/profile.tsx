@@ -2,6 +2,7 @@ import { Check } from 'lucide-react';
 import { Form, Head, usePage } from '@inertiajs/react';
 import { Link } from '@inertiajs/react';
 import UpdateProfileController from '@/actions/App/User/Controllers/UpdateProfileController';
+import ConfirmEmailChange from '@/components/confirm-email-change';
 import { SubmitButton } from '@/components/submit-button';
 import DeleteUser from '@/components/delete-user';
 import Heading from '@/components/heading';
@@ -24,10 +25,13 @@ const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 export default function Profile({
     mustVerifyEmail,
     hasPassword,
+    requestedEmail,
     status,
 }: {
     mustVerifyEmail: boolean;
     hasPassword: boolean;
+    /** The address they typed before being sent to confirm it's them. */
+    requestedEmail?: string | null;
     status?: string;
 }) {
     const { auth } = usePage<PageProps>().props;
@@ -107,12 +111,20 @@ export default function Profile({
                                     id="email"
                                     type="email"
                                     className="mt-1 block w-full"
-                                    defaultValue={auth.user.email}
+                                    defaultValue={
+                                        requestedEmail ?? auth.user.email
+                                    }
                                     name="email"
                                     required
                                     autoComplete="username"
                                     placeholder="Email address"
                                 />
+
+                                <p className="text-sm text-muted-foreground">
+                                    {requestedEmail
+                                        ? 'Save to send a code to this address.'
+                                        : "To change it, we'll ask you to confirm it's you, then email a code to the new address."}
+                                </p>
 
                                 <InputError
                                     className="mt-2"
@@ -202,6 +214,12 @@ export default function Profile({
                         </>
                     )}
                 </Form>
+
+                {typeof auth.user.pending_email === 'string' && (
+                    <ConfirmEmailChange
+                        pendingEmail={auth.user.pending_email}
+                    />
+                )}
             </div>
 
             <DeleteUser hasPassword={hasPassword} />

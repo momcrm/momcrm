@@ -6,6 +6,10 @@ namespace App\User\FormRequests;
 
 use App\Activity\Actions\RecordActivity;
 use App\Activity\ActivityTypeEnum;
+use App\Auth\RecentConfirmation;
+use App\EmailCode\EmailCodeRequester;
+use App\Shared\Types;
+use App\User\Actions\RequestEmailChange;
 use App\User\Actions\UpdateUser;
 use App\User\Properties\Email;
 use App\User\Properties\FirstName;
@@ -16,11 +20,18 @@ use App\User\Properties\Timezone;
 use App\User\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 final class UpdateProfileFormRequest extends FormRequest
 {
+    /**
+     * The address someone typed before they were sent to confirm it's them,
+     * so the form has it when they come back.
+     */
+    public const string REQUESTED_EMAIL = 'profile.requested_email';
+
     /**
      * @return array<string, array<array-key, mixed>>
      */
@@ -35,28 +46,30 @@ final class UpdateProfileFormRequest extends FormRequest
         ];
     }
 
+    /**
+     * Saves the profile. A new email address is not saved with it: it is kept
+     * aside and emailed a code, and becomes their email once they enter it.
+     * They confirm it's them first, so a browser left signed in can't be used
+     * to move the account to another address.
+     */
     public function process(): RedirectResponse
     {
         $user = User::fromEloquentModel($this->user());
-        $previousEmail = $user->getEmail()->toString();
+        $requestedEmail = $this->string(Email::getNameForValidation())->toString();
+        $wantsNewEmail = $requestedEmail !== $user->getEmail()->toString();
         $previousName = $user->getName()->toString();
         $previousJobTitle = $user->getJobTitle()->toNullableString();
         $previousTimezone = $user->getTimezone()->toNullableString();
 
-        $user->setPropertyIfExists($this->validated())->setFirstAndLastName(
+        $user->setPropertyIfExists(Types::stringKeyed(Arr::except($this->validated(), [Email::getNameForValidation()])))->setFirstAndLastName(
             $this->string(FirstName::getNameForValidation())->toString(),
             $this->string(LastName::getNameForValidation())->toString(),
         );
-
-        if ($user->getEmail()->toString() !== $previousEmail) {
-            $user->setEmailVerifiedAt(null);
-        }
 
         UpdateUser::fromUser($user);
 
         $changedFields = array_keys(array_filter([
             Name::getName() => $user->getName()->toString() !== $previousName,
-            Email::getName() => $user->getEmail()->toString() !== $previousEmail,
             JobTitle::getName() => $user->getJobTitle()->toNullableString() !== $previousJobTitle,
             Timezone::getName() => $user->getTimezone()->toNullableString() !== $previousTimezone,
         ]));
@@ -69,7 +82,23 @@ final class UpdateProfileFormRequest extends FormRequest
             );
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile saved.')]);
+        if (! $wantsNewEmail) {
+            Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile saved.')]);
+
+            return to_route('profile.edit');
+        }
+
+        if (! RecentConfirmation::has($this)) {
+            $this->session()->put(self::REQUESTED_EMAIL, $requestedEmail);
+
+            Inertia::flash('toast', ['type' => 'info', 'message' => __("Confirm it's you, then save your new email address.")]);
+
+            return RecentConfirmation::ask();
+        }
+
+        RequestEmailChange::for($user, $requestedEmail, EmailCodeRequester::for($this));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('We emailed a code to :email. Enter it to make that your email address.', ['email' => $requestedEmail])]);
 
         return to_route('profile.edit');
     }

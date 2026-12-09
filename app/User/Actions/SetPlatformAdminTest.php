@@ -25,3 +25,11 @@ it('fails for an unknown email address', function (): void {
         ->expectsOutputToContain('Nobody has the email address nobody@acme.test.')
         ->assertFailed();
 });
+
+it('does not make a platform admin of an account whose address was never proven', function (): void {
+    $user = UserEloquentModel::factory()->unverified()->create(['email' => 'ops@acme.test']);
+
+    artisan('users:platform-admin', ['email' => 'ops@acme.test'])->assertFailed();
+
+    expect($user->fresh()?->is_platform_admin)->toBeFalse();
+});

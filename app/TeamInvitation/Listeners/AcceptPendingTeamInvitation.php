@@ -40,7 +40,7 @@ final class AcceptPendingTeamInvitation
 
         $invitation = FindTeamInvitation::byToken($token);
 
-        if ($invitation->isPending() && $invitation->isForEmail($event->user->email)) {
+        if ($invitation->isPending() && $event->user->hasVerifiedEmail() && $invitation->isForEmail($event->user->email)) {
             AcceptTeamInvitation::forUser($invitation, User::fromEloquentModel($event->user));
         }
     }

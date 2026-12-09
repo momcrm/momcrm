@@ -11,12 +11,13 @@ use App\EmailCode\Properties\Attempts;
 use App\EmailCode\Properties\ConsumedAt;
 use App\EmailCode\Properties\Email;
 use App\EmailCode\Properties\Purpose;
+use App\EmailCode\Properties\Requester;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Config;
 
 /**
- * Checks a typed code against the latest one emailed to the address. A right
- * code works once; five wrong tries use the code up.
+ * Checks a typed code against the latest one the same browser had emailed to
+ * the address. A right code works once; five wrong tries use the code up.
  */
 final readonly class VerifyEmailCode
 {
@@ -26,6 +27,7 @@ final readonly class VerifyEmailCode
         private string $email,
         private EmailCodePurposeEnum $purpose,
         private string $code,
+        private string $requester,
     ) {}
 
     public function __invoke(): EmailCodeCheckEnum
@@ -33,6 +35,7 @@ final readonly class VerifyEmailCode
         $emailCode = EmailCodeEloquentModel::query()
             ->where(Email::getDatabaseTableColumnName(), $this->email)
             ->where(Purpose::getDatabaseTableColumnName(), $this->purpose->value)
+            ->where(Requester::getDatabaseTableColumnName(), $this->requester)
             ->whereNull(ConsumedAt::getDatabaseTableColumnName())
             ->latest()
             ->first();
@@ -41,24 +44,35 @@ final readonly class VerifyEmailCode
             return EmailCodeCheckEnum::Expired;
         }
 
-        if ($emailCode->attempts >= self::MAX_ATTEMPTS) {
+        // Counts the try in the database before looking at the code, so tries
+        // sent at the same moment can't all slip in under the limit.
+        $counted = EmailCodeEloquentModel::query()
+            ->whereKey($emailCode->id)
+            ->where(Attempts::getDatabaseTableColumnName(), '<', self::MAX_ATTEMPTS)
+            ->increment(Attempts::getDatabaseTableColumnName());
+
+        if ($counted === 0) {
             return EmailCodeCheckEnum::TooManyAttempts;
         }
 
         if (! hash_equals($emailCode->code_hash, self::hash($this->code))) {
-            $emailCode->increment(Attempts::getDatabaseTableColumnName());
-
-            return $emailCode->attempts >= self::MAX_ATTEMPTS ? EmailCodeCheckEnum::TooManyAttempts : EmailCodeCheckEnum::Invalid;
+            return $emailCode->attempts + 1 >= self::MAX_ATTEMPTS ? EmailCodeCheckEnum::TooManyAttempts : EmailCodeCheckEnum::Invalid;
         }
 
-        $emailCode->update([ConsumedAt::getDatabaseTableColumnName() => CarbonImmutable::now()]);
+        $consumed = EmailCodeEloquentModel::query()
+            ->whereKey($emailCode->id)
+            ->whereNull(ConsumedAt::getDatabaseTableColumnName())
+            ->update([ConsumedAt::getDatabaseTableColumnName() => CarbonImmutable::now()]);
 
-        return EmailCodeCheckEnum::Valid;
+        return $consumed === 1 ? EmailCodeCheckEnum::Valid : EmailCodeCheckEnum::Expired;
     }
 
-    public static function check(string $email, EmailCodePurposeEnum $purpose, string $code): EmailCodeCheckEnum
+    /**
+     * @param  string  $requester  the browser typing the code, from EmailCodeRequester
+     */
+    public static function check(string $email, EmailCodePurposeEnum $purpose, string $code, string $requester): EmailCodeCheckEnum
     {
-        return new self(mb_strtolower($email), $purpose, trim($code))->handle();
+        return new self(mb_strtolower($email), $purpose, trim($code), $requester)->handle();
     }
 
     public function handle(): EmailCodeCheckEnum

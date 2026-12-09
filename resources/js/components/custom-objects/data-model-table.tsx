@@ -29,11 +29,7 @@ export type SortDirection = 'asc' | 'desc';
 
 /** Lower case and without accents, so "Cafe" finds "Café". */
 export function normalise(text: string): string {
-    return text
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '')
-        .toLowerCase()
-        .trim();
+    return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
 export function SectionHeading({

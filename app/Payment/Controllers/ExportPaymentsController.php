@@ -7,6 +7,7 @@ namespace App\Payment\Controllers;
 use App\Payment\Actions\FindPayment;
 use App\Payment\Payment;
 use App\Payment\PaymentFilters;
+use App\Shared\CsvCell;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -35,14 +36,14 @@ final class ExportPaymentsController
                 fputcsv($file, [
                     $summary['reference_number'],
                     $summary['paid_on'],
-                    $summary['customer_name'],
+                    CsvCell::text($summary['customer_name']),
                     $dollars($summary['amount_in_cents']),
                     $summary['currency'],
                     $dollars($summary['allocated_in_cents']),
                     $dollars($summary['unallocated_in_cents']),
                     $summary['method_label'],
-                    $summary['reference'],
-                    $summary['notes'],
+                    CsvCell::text($summary['reference']),
+                    CsvCell::text($summary['notes']),
                     $summary['created_at'],
                 ], escape: '');
             });

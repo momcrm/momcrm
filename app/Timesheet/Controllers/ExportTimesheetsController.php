@@ -6,6 +6,7 @@ namespace App\Timesheet\Controllers;
 
 use App\Attendance\AttendanceCalendar;
 use App\Attendance\AttendanceTimezone;
+use App\Shared\CsvCell;
 use App\Team\Exceptions\CouldNotViewTeam;
 use App\Timesheet\Actions\FindTimesheet;
 use App\Timesheet\TimesheetAccess;
@@ -61,12 +62,12 @@ final class ExportTimesheetsController
                     }
 
                     fputcsv($file, [
-                        self::cell($member['name']),
-                        self::cell(is_string($emails[$member['id']] ?? null) ? $emails[$member['id']] : ''),
+                        CsvCell::text($member['name']),
+                        CsvCell::text(is_string($emails[$member['id']] ?? null) ? $emails[$member['id']] : ''),
                         is_string($day['date'] ?? null) ? $day['date'] : '',
                         is_string($day['status'] ?? null) ? $day['status'] : '',
                         is_array($day['flags'] ?? null) ? implode(' ', array_filter($day['flags'], is_string(...))) : '',
-                        self::cell(is_string($day['leave'] ?? null) ? $day['leave'] : (is_string($day['holiday'] ?? null) ? $day['holiday'] : '')),
+                        CsvCell::text(is_string($day['leave'] ?? null) ? $day['leave'] : (is_string($day['holiday'] ?? null) ? $day['holiday'] : '')),
                         $hours($day['expected_seconds'] ?? 0),
                         $hours($day['worked_seconds'] ?? 0),
                         $hours($day['break_seconds'] ?? 0),
@@ -78,13 +79,5 @@ final class ExportTimesheetsController
 
             fclose($file);
         }, "timesheets-{$period['starts_on']}.csv", ['Content-Type' => 'text/csv']);
-    }
-
-    /**
-     * Text a person typed, kept from being read as a formula by spreadsheets.
-     */
-    private static function cell(string $text): string
-    {
-        return in_array(mb_substr($text, 0, 1), ['=', '+', '-', '@', "\t", "\r"], true) ? "'".$text : $text;
     }
 }

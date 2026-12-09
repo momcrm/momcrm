@@ -28,7 +28,7 @@ it('refuses a badly formed, existing or locked key', function (string $key): voi
         ->assertSessionHasErrors('key');
 
     expect(file_get_contents($file->path))->toBe("APP_KEY=base64:secret\nMAIL_HOST=smtp.example.com\n");
-})->with(['lower-case', 'MAIL_HOST', 'APP_KEY']);
+})->with(['lower-case', 'MAIL_HOST', 'APP_KEY', 'APP_PREVIOUS_KEYS']);
 
 it('forbids anyone who is not a platform admin', function (): void {
     $file = temporaryEnvironmentFile("MAIL_HOST=smtp.example.com\n");

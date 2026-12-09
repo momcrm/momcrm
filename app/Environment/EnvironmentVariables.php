@@ -18,11 +18,13 @@ final class EnvironmentVariables
 {
     /**
      * Changing the app key invalidates every encrypted value and session, and
-     * reading it would let someone forge them, so it is neither shown nor edited.
+     * reading it would let someone forge them, so it is neither shown nor
+     * edited. Earlier keys are accepted too, so one added there would do the
+     * same.
      *
      * @var list<string>
      */
-    public const array LOCKED_KEYS = ['APP_KEY'];
+    public const array LOCKED_KEYS = ['APP_KEY', 'APP_PREVIOUS_KEYS'];
 
     /**
      * Values whose key mentions one of these are never listed, only revealed

@@ -38,6 +38,33 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, ResetPassword::class);
     }
 
+    public function test_an_unknown_address_gets_the_same_answer_as_a_known_one()
+    {
+        Notification::fake();
+        $user = UserEloquentModel::factory()->create();
+
+        $known = $this->from(route('password.request'))->post(route('password.email'), ['email' => $user->email]);
+        $unknown = $this->from(route('password.request'))->post(route('password.email'), ['email' => 'nobody@example.com']);
+
+        $unknown->assertRedirect(route('password.request'))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'We have emailed your password reset link.');
+        $this->assertSame($known->getSession()->get('status'), $unknown->getSession()->get('status'));
+        Notification::assertSentToTimes($user, ResetPassword::class, 1);
+        Notification::assertCount(1);
+    }
+
+    public function test_reset_links_can_only_be_requested_five_times_a_minute()
+    {
+        Notification::fake();
+
+        foreach (range(1, 5) as $attempt) {
+            $this->post(route('password.email'), ['email' => "nobody{$attempt}@example.com"])->assertRedirect();
+        }
+
+        $this->post(route('password.email'), ['email' => 'nobody6@example.com'])->assertTooManyRequests();
+    }
+
     public function test_reset_password_screen_can_be_rendered()
     {
         Notification::fake();

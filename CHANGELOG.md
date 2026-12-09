@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Changing your email address takes two steps: confirm it's you (password, emailed code or passkey), then enter the code sent to the new address. Until then the old address stays, and it is told once the address has changed. Setting a first password asks you to confirm it's you as well.
+- A sign-in code works only in the browser that asked for it, and an address is sent at most 10 codes an hour.
+- A team can send 10 invitations and 30 resends an hour, the forgot-password page takes 5 requests a minute, and connecting a mail server 20 a minute.
+- A contact is signed out of the company portal when their email address changes or their portal access is turned off, and has to sign in again.
+- Notification emails are held back only when your address is a mailbox of one of your own teams.
+
+### Security
+
+- An account whose email address was never confirmed can no longer be used to take over the address: signing in with a code or with Google or Microsoft hands it to whoever proves the address, and removes its password, passkeys, linked sign-ins, two-step verification and open sessions. Accepting an invitation and becoming a platform admin need a confirmed address.
+- Guessing a sign-in code is counted correctly when many guesses arrive at once, and asking for a new code no longer cancels the code someone else is waiting for.
+- A mail server (IMAP/SMTP) is connected to at the address that was checked, so a name can't lead inside the server's own network after the check, and shared (100.64.0.0/10), benchmarking and translated IPv6 ranges are refused. The certificate is still checked against the name you typed.
+- Names and other text people type can no longer add links or formatting to the emails MomCRM sends (invitations, portal replies, invoices, receipts and statements).
+- Payment and timesheet exports no longer let a cell that starts with `=`, `+`, `-` or `@` run as a formula in a spreadsheet.
+- A staff member viewing the portal as a contact is stopped as soon as they are no longer an owner or admin of the team.
+- Links in image maps of received emails open in a new tab like other links, connector access tokens are encrypted in the cache, sign-in tokens and codes are left out of logged addresses, `APP_PREVIOUS_KEYS` can't be changed from the environment page, and the forgot-password page answers the same whether or not the address has an account.
+- Dependencies are updated past 41 published advisories (Laravel, Symfony, WebAuthn and others) and one in the build tooling.
+
 ## [2.0.0] - 2026-12-09
 
 This is a new major version. MomCRM now runs on PostgreSQL only, so an install whose data is in MySQL has to be moved by hand: follow [Moving from MySQL to PostgreSQL](docs/moving-to-postgresql.md) when you update. Started with its MySQL settings, the new release stops and says so, and changes nothing.

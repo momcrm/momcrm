@@ -38,6 +38,7 @@ final class EmailCodeNotification extends Notification
         return new BrandedMailMessage()
             ->subject(__('Your MomCRM code is :code', ['code' => $this->code]))
             ->greeting(match ($this->purpose) {
+                EmailCodePurposeEnum::ChangeEmail => __('Confirm your new email address'),
                 EmailCodePurposeEnum::Confirm => __('Confirm it\'s you'),
                 EmailCodePurposeEnum::SignIn => __('Your sign-in code'),
             })
@@ -48,6 +49,7 @@ final class EmailCodeNotification extends Notification
                 isCode: true,
             )
             ->line(match ($this->purpose) {
+                EmailCodePurposeEnum::ChangeEmail => __('Enter it in MomCRM to make this your email address there.'),
                 EmailCodePurposeEnum::Confirm => __('Enter it in MomCRM to confirm it\'s you.'),
                 EmailCodePurposeEnum::SignIn => __('Enter it in MomCRM to continue.'),
             })

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\User\Actions;
 
 use App\User\Properties\Email;
+use App\User\Properties\EmailVerifiedAt;
 use App\User\Properties\IsPlatformAdmin;
 use App\User\User;
 use App\User\UserEloquentModel;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Makes someone a platform admin, or stops them being one. Run from the
@@ -21,12 +23,15 @@ final readonly class SetPlatformAdmin
     ) {}
 
     /**
-     * The person, or an empty User when nobody has that email address.
+     * The person, or an empty User when nobody has that email address. An
+     * address that was never proven makes nobody a platform admin: whoever
+     * typed it into their profile may not be the person it belongs to.
      */
     public function __invoke(): User
     {
         $user = UserEloquentModel::query()
             ->where(Email::getDatabaseTableColumnName(), $this->email)
+            ->when($this->isPlatformAdmin, fn (Builder $query) => $query->whereNotNull(EmailVerifiedAt::getDatabaseTableColumnName()))
             ->first();
 
         if ($user === null) {

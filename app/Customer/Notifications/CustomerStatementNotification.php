@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Customer\Notifications;
 
 use App\Customer\CustomerStatement;
+use App\Inbox\InboxMail;
 use App\Shared\BrandedMailMessage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Bus\Queueable;
@@ -53,7 +54,7 @@ final class CustomerStatementNotification extends Notification
                 __(':from to :to', ['from' => $this->statement->from->format('j M Y'), 'to' => $this->statement->to->format('j M Y')]),
             )
             ->line(__('Here is the statement of :customer\'s account from :from to :to.', [
-                'customer' => $this->statement->customer->getName()->toString(),
+                'customer' => InboxMail::plain($this->statement->customer->getName()->toString()),
                 'from' => $this->statement->from->format('j M Y'),
                 'to' => $this->statement->to->format('j M Y'),
             ]))
@@ -64,7 +65,7 @@ final class CustomerStatementNotification extends Notification
             });
 
         if ($team->getPaymentDetails()->isNotNull() && $closing > 0) {
-            $message->line(__('How to pay: :details', ['details' => $team->getPaymentDetails()->toString()]));
+            $message->line(__('How to pay: :details', ['details' => InboxMail::plain($team->getPaymentDetails()->toString())]));
         }
 
         if ($team->getBillingEmail()->isNotNull()) {
@@ -73,7 +74,7 @@ final class CustomerStatementNotification extends Notification
 
         return $message
             ->line(__('The statement is attached.'))
-            ->salutation(__('Thanks, :team', ['team' => $team->getNameOnInvoices()]))
+            ->salutation(__('Thanks, :team', ['team' => InboxMail::plain($team->getNameOnInvoices())]))
             ->attachData(
                 Pdf::loadView('customers.statement', ['statement' => $this->statement])->setPaper('a4')->output(),
                 $this->statement->fileName(),
