@@ -1,7 +1,21 @@
 import { Head, Link, setLayoutProps } from '@inertiajs/react';
-import { Ellipsis, Handshake, Trash2 } from 'lucide-react';
+import {
+    ArrowRight,
+    Building2,
+    CircleCheck,
+    CircleX,
+    Ellipsis,
+    Globe,
+    Handshake,
+    Mail,
+    Phone,
+    SlidersHorizontal,
+    Smartphone,
+    Trash2,
+    UserRound,
+} from 'lucide-react';
 import { useState } from 'react';
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import type { InputHTMLAttributes } from 'react';
 import Attachments from '@/components/attachments';
 import NotesSection from '@/components/notes/notes-section';
 import TasksSection from '@/components/tasks/tasks-section';
@@ -30,7 +44,19 @@ import {
     OptionalChoicePicker,
     Picker,
 } from '@/components/tickets/property-editors';
-import { AssigneeAvatar, ChoiceTag } from '@/components/tickets/ticket-meta';
+import {
+    PanelRow,
+    PanelSection,
+    Plain,
+    RecordAvatar,
+    RecordCard,
+    RecordFact,
+    RecordFacts,
+    RecordNotice,
+    recordChipClass,
+} from '@/components/record-page';
+import StatusPath from '@/components/status-path';
+import { AssigneeAvatar } from '@/components/tickets/ticket-meta';
 import TicketConversation from '@/components/tickets/ticket-conversation';
 import { Button } from '@/components/ui/button';
 import {
@@ -147,265 +173,279 @@ function LeadPage({
 
             <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
                 <div className="min-w-0 flex-1 overflow-y-auto">
-                    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6">
-                        <header className="flex items-start gap-3">
-                            <div className="min-w-0 flex-1">
-                                <p className="text-xs text-muted-foreground">
-                                    Lead
-                                    {lead.full_name !== '' &&
-                                        lead.organization &&
-                                        ` · ${lead.organization}`}
-                                </p>
-                                <h1 className="truncate text-xl font-semibold tracking-tight">
-                                    {lead.name}
-                                </h1>
-                            </div>
-                            {canUpdate ? (
-                                <div className="w-44 shrink-0 rounded-md border">
-                                    <Picker
-                                        value={lead.status_id ?? ''}
-                                        choices={statuses.map((choice) => ({
-                                            value: choice.id,
-                                            label: choice.name,
-                                            hue: choice.hue,
-                                        }))}
-                                        onChange={(statusId) =>
-                                            changeStatus(lead, statusId)
-                                        }
-                                    >
-                                        {status ? (
-                                            <ChoiceTag choice={status} />
-                                        ) : (
-                                            <span className="text-muted-foreground">
-                                                No status
-                                            </span>
-                                        )}
-                                    </Picker>
+                    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 md:p-6">
+                        <header className="overflow-hidden rounded-xl bg-card shadow-card">
+                            <div className="flex items-start gap-4 p-5">
+                                <RecordAvatar name={lead.name} />
+                                <div className="min-w-0 flex-1 pt-0.5">
+                                    <h1 className="truncate text-[22px] leading-tight font-semibold tracking-[-0.02em]">
+                                        {lead.name}
+                                    </h1>
+                                    <LeadRole lead={lead} />
+                                    <ContactLinks lead={lead} />
                                 </div>
-                            ) : (
-                                status && <ChoiceTag choice={status} />
-                            )}
-                            {canConvert && (
-                                <Button
-                                    onClick={() => setIsConverting(true)}
-                                    disabled={isLost}
-                                    title={
-                                        isLost
-                                            ? 'A lost lead cannot be converted'
-                                            : undefined
-                                    }
-                                >
-                                    <Handshake />
-                                    Convert to deal
-                                </Button>
-                            )}
-                            {can.delete && (
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
+                                <div className="flex shrink-0 items-center gap-1">
+                                    {canConvert && (
                                         <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            aria-label="More"
+                                            onClick={() =>
+                                                setIsConverting(true)
+                                            }
+                                            disabled={isLost}
+                                            title={
+                                                isLost
+                                                    ? 'A lost lead cannot be converted'
+                                                    : undefined
+                                            }
                                         >
-                                            <Ellipsis />
+                                            <Handshake />
+                                            Convert to deal
                                         </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end">
-                                        <DropdownMenuItem
-                                            variant="destructive"
-                                            onSelect={() => setIsDeleting(true)}
+                                    )}
+                                    {can.delete && (
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    aria-label="More"
+                                                >
+                                                    <Ellipsis />
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end">
+                                                <DropdownMenuItem
+                                                    variant="destructive"
+                                                    onSelect={() =>
+                                                        setIsDeleting(true)
+                                                    }
+                                                >
+                                                    <Trash2 />
+                                                    Delete lead
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="border-t px-5 py-3.5">
+                                <StatusPath
+                                    statuses={statuses}
+                                    value={lead.status_id}
+                                    disabled={!canUpdate}
+                                    onChange={(statusId) =>
+                                        changeStatus(lead, statusId)
+                                    }
+                                />
+                            </div>
+
+                            <RecordFacts>
+                                <RecordFact label="Owner">
+                                    {canUpdate ? (
+                                        <Picker
+                                            value={lead.owner_id ?? ''}
+                                            choices={[
+                                                { value: '', label: 'Nobody' },
+                                                ...members.map((member) => ({
+                                                    value: member.id,
+                                                    label: member.name,
+                                                })),
+                                            ]}
+                                            onChange={(ownerId) =>
+                                                saveLead(lead, {
+                                                    owner_id: ownerId || null,
+                                                })
+                                            }
                                         >
-                                            <Trash2 />
-                                            Delete lead
-                                        </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            )}
+                                            <Owner name={owner?.name ?? null} />
+                                        </Picker>
+                                    ) : (
+                                        <Plain>
+                                            <Owner name={owner?.name ?? null} />
+                                        </Plain>
+                                    )}
+                                </RecordFact>
+                                <RecordFact label="Source">
+                                    <SourceField
+                                        lead={lead}
+                                        canUpdate={canUpdate}
+                                    />
+                                </RecordFact>
+                                <RecordFact label="Added">
+                                    <Plain>{timeAgo(lead.created_at)}</Plain>
+                                </RecordFact>
+                                <RecordFact label="Updated">
+                                    <Plain>{timeAgo(lead.updated_at)}</Plain>
+                                </RecordFact>
+                            </RecordFacts>
                         </header>
 
                         {lead.converted_at !== null && (
-                            <section className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
+                            <RecordNotice icon={CircleCheck} tone="success">
                                 <p>
-                                    <span className="font-medium">
+                                    <span className="font-medium text-foreground">
                                         Converted
                                     </span>{' '}
-                                    {conversion.deal ? (
-                                        <>
-                                            into the deal{' '}
-                                            <Link
-                                                href={showDeal(
-                                                    conversion.deal.id,
-                                                )}
-                                                className="font-medium underline underline-offset-2"
-                                            >
-                                                {conversion.deal.name}
-                                            </Link>
-                                        </>
-                                    ) : (
-                                        'into a deal that has since been deleted'
-                                    )}{' '}
+                                    {conversion.deal
+                                        ? 'into a deal'
+                                        : 'into a deal that has since been deleted'}{' '}
                                     {timeAgo(lead.converted_at)}.
                                 </p>
-                            </section>
+                                {conversion.deal && (
+                                    <Button
+                                        asChild
+                                        variant="outline"
+                                        size="sm"
+                                        className="ml-auto shrink-0"
+                                    >
+                                        <Link
+                                            href={showDeal(conversion.deal.id)}
+                                        >
+                                            {conversion.deal.name}
+                                            <ArrowRight />
+                                        </Link>
+                                    </Button>
+                                )}
+                            </RecordNotice>
                         )}
 
                         {isLost && (
-                            <section className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm">
-                                <p className="font-medium">
-                                    Lost
-                                    {lead.lost_reason_id && (
-                                        <>
-                                            {': '}
-                                            <LeadChoice
-                                                choices={lostReasons}
-                                                choiceId={lead.lost_reason_id}
-                                            />
-                                        </>
-                                    )}
-                                </p>
-                                {lead.lost_notes && (
-                                    <p className="mt-1 whitespace-pre-line text-muted-foreground">
-                                        {lead.lost_notes}
+                            <RecordNotice icon={CircleX} tone="destructive">
+                                <div className="min-w-0">
+                                    <p className="flex flex-wrap items-center gap-x-1.5">
+                                        <span className="font-medium text-foreground">
+                                            Lost
+                                        </span>
+                                        {lead.lost_reason_id && (
+                                            <>
+                                                <span aria-hidden>·</span>
+                                                <LeadChoice
+                                                    choices={lostReasons}
+                                                    choiceId={
+                                                        lead.lost_reason_id
+                                                    }
+                                                />
+                                            </>
+                                        )}
                                     </p>
-                                )}
-                            </section>
+                                    {lead.lost_notes && (
+                                        <p className="mt-1 whitespace-pre-line">
+                                            {lead.lost_notes}
+                                        </p>
+                                    )}
+                                </div>
+                            </RecordNotice>
                         )}
 
                         <LinkedRecords groups={linkedRecords} />
 
-                        <TasksSection
-                            tasks={tasks}
-                            storeUrl={storeTask.url(lead.id)}
-                            subjectName={lead.name}
-                            members={members}
-                            statuses={taskStatuses}
-                            priorities={taskPriorities}
-                            canUpdate={canUpdate}
-                        />
-
-                        <NotesSection
-                            notes={notes}
-                            storeUrl={storeNote.url(lead.id)}
-                            members={members}
-                            canUpdate={canUpdate}
-                        />
-
-                        <section className="space-y-2">
-                            <h2 className="text-xs font-medium tracking-wide text-subtle-foreground uppercase">
-                                Files
-                            </h2>
-                            <Attachments
-                                attachments={attachments}
-                                uploadUrl={storeAttachment.url(lead.id)}
-                                reload={['attachments', 'activity']}
-                                can={attachmentCan}
+                        <RecordCard>
+                            <TasksSection
+                                tasks={tasks}
+                                storeUrl={storeTask.url(lead.id)}
+                                subjectName={lead.name}
+                                members={members}
+                                statuses={taskStatuses}
+                                priorities={taskPriorities}
+                                canUpdate={canUpdate}
                             />
-                        </section>
+                        </RecordCard>
 
-                        <TicketConversation
-                            storeUrl={storeComment.url(lead.id)}
-                            comments={comments}
-                            activity={activity}
-                            members={members}
-                            reload={['comments', 'activity']}
-                            senderBadge="Web form"
-                        />
+                        <RecordCard>
+                            <NotesSection
+                                notes={notes}
+                                storeUrl={storeNote.url(lead.id)}
+                                members={members}
+                                canUpdate={canUpdate}
+                            />
+                        </RecordCard>
+
+                        <RecordCard>
+                            <section className="space-y-2">
+                                <h2 className="flex h-8 items-center text-xs font-medium tracking-wide text-subtle-foreground uppercase">
+                                    Files
+                                </h2>
+                                <Attachments
+                                    attachments={attachments}
+                                    uploadUrl={storeAttachment.url(lead.id)}
+                                    reload={['attachments', 'activity']}
+                                    can={attachmentCan}
+                                />
+                            </section>
+                        </RecordCard>
+
+                        <RecordCard>
+                            <TicketConversation
+                                storeUrl={storeComment.url(lead.id)}
+                                comments={comments}
+                                activity={activity}
+                                members={members}
+                                reload={['comments', 'activity']}
+                                senderBadge="Web form"
+                            />
+                        </RecordCard>
                     </div>
                 </div>
 
-                <aside className="shrink-0 border-t bg-card lg:w-80 lg:overflow-y-auto lg:border-t-0 lg:border-l">
+                <aside className="shrink-0 border-t bg-card lg:w-[22rem] lg:overflow-y-auto lg:border-t-0 lg:border-l">
                     <div className="space-y-6 p-4">
-                        <PanelSection title="Owner">
-                            <Row label="Owner">
-                                {canUpdate ? (
-                                    <Picker
-                                        value={lead.owner_id ?? ''}
-                                        choices={[
-                                            { value: '', label: 'Nobody' },
-                                            ...members.map((member) => ({
-                                                value: member.id,
-                                                label: member.name,
-                                            })),
-                                        ]}
-                                        onChange={(ownerId) =>
-                                            saveLead(lead, {
-                                                owner_id: ownerId || null,
-                                            })
-                                        }
-                                    >
-                                        <Owner name={owner?.name ?? null} />
-                                    </Picker>
-                                ) : (
-                                    <Plain>
-                                        <Owner name={owner?.name ?? null} />
-                                    </Plain>
-                                )}
-                            </Row>
-                            <Row label="Source">
-                                <SourceField
-                                    lead={lead}
-                                    canUpdate={canUpdate}
-                                />
-                            </Row>
-                        </PanelSection>
-
-                        <PanelSection title="Person">
-                            <Row label="First name">
+                        <PanelSection title="Person" icon={UserRound}>
+                            <PanelRow label="First name">
                                 <TextField
                                     lead={lead}
                                     field="first_name"
                                     canUpdate={canUpdate}
                                 />
-                            </Row>
-                            <Row label="Last name">
+                            </PanelRow>
+                            <PanelRow label="Last name">
                                 <TextField
                                     lead={lead}
                                     field="last_name"
                                     canUpdate={canUpdate}
                                 />
-                            </Row>
-                            <Row label="Email">
+                            </PanelRow>
+                            <PanelRow label="Email">
                                 <TextField
                                     lead={lead}
                                     field="email"
                                     type="email"
                                     canUpdate={canUpdate}
                                 />
-                            </Row>
-                            <Row label="Mobile">
+                            </PanelRow>
+                            <PanelRow label="Mobile">
                                 <TextField
                                     lead={lead}
                                     field="mobile_phone"
                                     type="tel"
                                     canUpdate={canUpdate}
                                 />
-                            </Row>
-                            <Row label="Phone">
+                            </PanelRow>
+                            <PanelRow label="Phone">
                                 <TextField
                                     lead={lead}
                                     field="phone"
                                     type="tel"
                                     canUpdate={canUpdate}
                                 />
-                            </Row>
-                            <Row label="Job title">
+                            </PanelRow>
+                            <PanelRow label="Job title">
                                 <TextField
                                     lead={lead}
                                     field="job_title"
                                     canUpdate={canUpdate}
                                 />
-                            </Row>
+                            </PanelRow>
                         </PanelSection>
 
-                        <PanelSection title="Organisation">
-                            <Row label="Name">
+                        <PanelSection title="Organisation" icon={Building2}>
+                            <PanelRow label="Name">
                                 <TextField
                                     lead={lead}
                                     field="organization"
                                     canUpdate={canUpdate}
                                 />
-                            </Row>
-                            <Row label="Website">
+                            </PanelRow>
+                            <PanelRow label="Website">
                                 <TextField
                                     lead={lead}
                                     field="website"
@@ -413,15 +453,15 @@ function LeadPage({
                                     placeholder="https://"
                                     canUpdate={canUpdate}
                                 />
-                            </Row>
-                            <Row label="Industry">
+                            </PanelRow>
+                            <PanelRow label="Industry">
                                 <TextField
                                     lead={lead}
                                     field="industry"
                                     canUpdate={canUpdate}
                                 />
-                            </Row>
-                            <Row label="Employees">
+                            </PanelRow>
+                            <PanelRow label="Employees">
                                 {canUpdate ? (
                                     <Picker
                                         value={lead.employees ?? ''}
@@ -448,28 +488,19 @@ function LeadPage({
                                         />
                                     </Plain>
                                 )}
-                            </Row>
-                            <Row label="Annual revenue">
+                            </PanelRow>
+                            <PanelRow label="Annual revenue">
                                 <RevenueField
                                     lead={lead}
                                     canUpdate={canUpdate}
                                 />
-                            </Row>
+                            </PanelRow>
                         </PanelSection>
 
                         <CustomFieldsSection
                             lead={lead}
                             canUpdate={canUpdate}
                         />
-
-                        <PanelSection title="History">
-                            <Row label="Added">
-                                <Plain>{timeAgo(lead.created_at)}</Plain>
-                            </Row>
-                            <Row label="Updated">
-                                <Plain>{timeAgo(lead.updated_at)}</Plain>
-                            </Row>
-                        </PanelSection>
                     </div>
                 </aside>
             </div>
@@ -502,39 +533,82 @@ function LeadPage({
     );
 }
 
-function PanelSection({
-    title,
-    children,
-}: {
-    title: string;
-    children: ReactNode;
-}) {
+/**
+ * What the person does and where, such as "Buyer at Acme"; the organisation
+ * alone when the lead is named after it.
+ */
+function LeadRole({ lead }: { lead: Lead }) {
+    const organization =
+        lead.full_name !== '' && lead.organization ? lead.organization : null;
+
+    if (!lead.job_title && !organization) {
+        return <p className="mt-0.5 text-sm text-muted-foreground">Lead</p>;
+    }
+
     return (
-        <section className="space-y-1">
-            <h2 className="px-2 text-xs font-medium tracking-wide text-subtle-foreground uppercase">
-                {title}
-            </h2>
-            <dl className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-2 text-sm">
-                {children}
-            </dl>
-        </section>
+        <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-soft-foreground">
+            {lead.job_title && (
+                <span className="truncate">{lead.job_title}</span>
+            )}
+            {lead.job_title && organization && (
+                <span className="text-subtle-foreground">at</span>
+            )}
+            {organization && (
+                <span className="flex min-w-0 items-center gap-1 font-medium text-foreground">
+                    <Building2 className="size-3.5 shrink-0 text-subtle-foreground" />
+                    <span className="truncate">{organization}</span>
+                </span>
+            )}
+        </p>
     );
 }
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
-    return (
-        <>
-            <dt className="truncate px-2 text-muted-foreground">{label}</dt>
-            <dd className="min-w-0">{children}</dd>
-        </>
-    );
-}
+/** Ways to reach the lead, each a link that starts an email, call or visit. */
+function ContactLinks({ lead }: { lead: Lead }) {
+    const links = [
+        lead.email && {
+            icon: Mail,
+            label: lead.email,
+            href: `mailto:${lead.email}`,
+        },
+        lead.mobile_phone && {
+            icon: Smartphone,
+            label: lead.mobile_phone,
+            href: `tel:${lead.mobile_phone}`,
+        },
+        lead.phone && {
+            icon: Phone,
+            label: lead.phone,
+            href: `tel:${lead.phone}`,
+        },
+        lead.website && {
+            icon: Globe,
+            label: lead.website.replace(/^https?:\/\//, '').replace(/\/$/, ''),
+            href: /^https?:\/\//.test(lead.website)
+                ? lead.website
+                : `https://${lead.website}`,
+        },
+    ].filter((link) => !!link);
 
-function Plain({ children }: { children: ReactNode }) {
+    if (links.length === 0) {
+        return null;
+    }
+
     return (
-        <span className="flex h-8 min-w-0 items-center gap-2 truncate px-2">
-            {children}
-        </span>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+            {links.map(({ icon: Icon, label, href }) => (
+                <a
+                    key={href}
+                    href={href}
+                    target={href.startsWith('http') ? '_blank' : undefined}
+                    rel={href.startsWith('http') ? 'noreferrer' : undefined}
+                    className={recordChipClass}
+                >
+                    <Icon />
+                    <span className="truncate">{label}</span>
+                </a>
+            ))}
+        </div>
     );
 }
 
@@ -723,9 +797,9 @@ function CustomFieldsSection({
     }
 
     return (
-        <PanelSection title="More">
+        <PanelSection title="More" icon={SlidersHorizontal}>
             {fields.map((field) => (
-                <Row key={field.id} label={field.name}>
+                <PanelRow key={field.id} label={field.name}>
                     {canUpdate ? (
                         <InlineCustomFieldInput
                             field={field}
@@ -744,7 +818,7 @@ function CustomFieldsSection({
                             />
                         </Plain>
                     )}
-                </Row>
+                </PanelRow>
             ))}
         </PanelSection>
     );
