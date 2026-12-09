@@ -35,7 +35,7 @@ final class FindPortalArticles
     public static function forContact(?string $search = null): ArticleCollection
     {
         return Article::collect(self::query()
-            ->when($search, fn (Builder $query, string $search) => $query->where(Title::getDatabaseTableColumnName(), 'like', '%'.addcslashes($search, '%_\\').'%'))
+            ->when($search, fn (Builder $query, string $search) => $query->where(Title::getDatabaseTableColumnName(), 'ilike', '%'.addcslashes($search, '%_\\').'%'))
             ->orderBy(Title::getDatabaseTableColumnName())
             ->get()
             ->all(), 'fromEloquentModel');

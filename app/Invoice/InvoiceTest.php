@@ -11,6 +11,7 @@ it('reads the invoice number from a search, whatever the prefix', function (stri
     'with the default prefix' => ['INV-0042', 42],
     'with digits in the prefix' => ['INV2026-0042', 42],
     'no digits' => ['INV-', null],
+    'more digits than a number has' => ['99999999999999999999', null],
 ]);
 
 it('prints the number with the prefix it was drafted with', function (?string $prefix, string $reference): void {

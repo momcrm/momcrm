@@ -33,8 +33,39 @@ wait_until() {
     done
 }
 
+# MomCRM 2 and later run on PostgreSQL only. An install from before that is
+# still set up for MySQL, and would otherwise wait for a database that never
+# answers.
+require_postgresql() {
+    case "${DB_URL:-}" in
+        '' | postgres://* | postgresql://* | pgsql://*) ;;
+        *) refuse_other_database ;;
+    esac
+
+    if [ -z "${DB_URL:-}" ] && [ "${DB_CONNECTION:-pgsql}" != 'pgsql' ]; then
+        refuse_other_database
+    fi
+}
+
+refuse_other_database() {
+    echo 'MomCRM runs on PostgreSQL, and this install is set up for another database.' >&2
+    echo 'To bring it over from MySQL, see https://github.com/momcrm/momcrm/blob/main/docs/moving-to-postgresql.md' >&2
+    exit 1
+}
+
 wait_for_database() {
+    require_postgresql
     wait_until 300 'the database' php artisan db:show --json
+}
+
+# Moving an install from before 2.0: with MOMCRM_COPY_FROM_MYSQL set to its
+# MySQL database (mysql://username:password@host:3306/database), everything
+# in it is copied into PostgreSQL before MomCRM starts. Once PostgreSQL holds
+# the install, this does nothing, so the setting is safe to leave for a while.
+copy_from_mysql() {
+    if [ -n "${MOMCRM_COPY_FROM_MYSQL:-}" ]; then
+        php artisan momcrm:copy-from-mysql "$MOMCRM_COPY_FROM_MYSQL" --no-interaction --if-empty
+    fi
 }
 
 # Fails while the migrations table is missing or a migration is pending.
@@ -45,6 +76,7 @@ wait_for_migrations() {
 case "${1:-web}" in
     web)
         wait_for_database
+        copy_from_mysql
         # Safe on every start: it updates the database, and creates the first
         # account only while there is no platform admin. It writes no .env:
         # one made here would be lost with the container, and the worker and
@@ -58,17 +90,20 @@ case "${1:-web}" in
         exec frankenphp php-server --listen :8080 --root /app/public
         ;;
     worker)
+        require_postgresql
         php artisan optimize
         wait_for_migrations
         exec php artisan queue:work
         ;;
     scheduler)
+        require_postgresql
         php artisan optimize
         wait_for_migrations
         exec php artisan schedule:work
         ;;
     migrate)
         wait_for_database
+        copy_from_mysql
         exec php artisan migrate --force
         ;;
     *)

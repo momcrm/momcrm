@@ -12,18 +12,13 @@ use function Pest\Laravel\artisan;
 
 /**
  * Answers the questions about the database server with the settings the tests
- * already run on, so the installer keeps using that database. SQLite has no
- * server, so the installer asks nothing about it.
+ * already run on, so the installer keeps using that database.
  *
  * @param  array<string, string>  $answers
  */
 function answerDatabaseQuestions(PendingCommand $command, array $answers = []): PendingCommand
 {
     $connection = config('database.connections.'.config('database.default'));
-
-    if ($connection['driver'] === 'sqlite') {
-        return $command;
-    }
 
     return $command
         ->expectsQuestion('Database host', $answers['host'] ?? $connection['host'])
@@ -186,7 +181,20 @@ it('asks for the database again when it cannot be reached', function (): void {
         ->expectsQuestion('How should MomCRM send email?', 'log')
         ->assertSuccessful()
         ->run();
-})->skip(fn (): bool => config('database.default') === 'sqlite', 'SQLite has no database server to ask about.');
+});
+
+it('stops when the database is not a PostgreSQL one', function (): void {
+    temporaryEnvironmentFile('');
+    config(['database.connections.pgsql.driver' => 'mysql']);
+
+    artisan('momcrm:install', ['--skip-assets' => true])
+        ->expectsQuestion('Address people will open MomCRM at', 'https://crm.acme.test')
+        ->expectsConfirmation('Is this a live install that other people will use?', 'no')
+        ->expectsOutputToContain('MomCRM runs on PostgreSQL.')
+        ->assertFailed();
+
+    expect(UserEloquentModel::query()->count())->toBe(0);
+});
 
 it('creates no account once there is a platform admin', function (): void {
     UserEloquentModel::factory()->platformAdmin()->create();

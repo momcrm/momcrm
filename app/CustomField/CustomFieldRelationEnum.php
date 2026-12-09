@@ -112,7 +112,7 @@ enum CustomFieldRelationEnum: string
             $column = $this->nameColumn();
 
             if ($search !== '') {
-                $query->where($column, 'like', "%{$search}%");
+                $query->where($column, 'ilike', "%{$search}%");
             }
 
             $names = $this->named($query->orderBy($column));

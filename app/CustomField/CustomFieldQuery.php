@@ -35,6 +35,12 @@ final class CustomFieldQuery
     private const string COLUMN = 'custom_fields';
 
     /**
+     * A record's value for a field as text, or null when it has none. Binds
+     * the field's id.
+     */
+    private const string VALUE = 'json_extract_path_text(custom_fields, ?)';
+
+    /**
      * The filters in the query string that name one of these fields and make
      * sense for its type, by field id. Anything else is ignored.
      *
@@ -107,23 +113,28 @@ final class CustomFieldQuery
     public static function sort(Builder $query, CustomField $field, string $direction): void
     {
         $isDescending = $direction === 'desc';
-        $path = '$."'.$field->getId()->toString().'"';
+        $key = [$field->getId()->toString()];
 
         match ($field->getType()->toEnum()) {
             CustomFieldTypeEnum::Number => $query->orderByRaw(
                 $isDescending
-                    ? 'cast(json_extract(custom_fields, ?) as decimal(24, 6)) desc'
-                    : 'cast(json_extract(custom_fields, ?) as decimal(24, 6)) asc',
-                [$path],
+                    ? 'cast('.self::VALUE.' as decimal(24, 6)) desc nulls last'
+                    : 'cast('.self::VALUE.' as decimal(24, 6)) asc nulls first',
+                $key,
             ),
             CustomFieldTypeEnum::Checkbox => $query->orderByRaw(
                 $isDescending
-                    ? '(json_extract(custom_fields, ?) is not null) desc'
-                    : '(json_extract(custom_fields, ?) is not null) asc',
-                [$path],
+                    ? '('.self::VALUE.' is not null) desc'
+                    : '('.self::VALUE.' is not null) asc',
+                $key,
             ),
-            CustomFieldTypeEnum::Select => self::sortByOption($query, $field, $path, $isDescending),
-            default => $query->orderBy(self::column($field), $isDescending ? 'desc' : 'asc'),
+            CustomFieldTypeEnum::Select => self::sortByOption($query, $field, $isDescending),
+            default => $query->orderByRaw(
+                $isDescending
+                    ? self::VALUE.' desc nulls last'
+                    : self::VALUE.' asc nulls first',
+                $key,
+            ),
         };
     }
 
@@ -133,7 +144,7 @@ final class CustomFieldQuery
      *
      * @param  Builder<covariant Model>  $query
      */
-    private static function sortByOption(Builder $query, CustomField $field, string $path, bool $isDescending): void
+    private static function sortByOption(Builder $query, CustomField $field, bool $isDescending): void
     {
         $ids = array_column($field->getOptions()->toOptions(), 'id');
 
@@ -141,7 +152,7 @@ final class CustomFieldQuery
             return;
         }
 
-        $bindings = [$path];
+        $bindings = [$field->getId()->toString()];
 
         foreach ($ids as $position => $id) {
             array_push($bindings, $id, $position);
@@ -149,15 +160,10 @@ final class CustomFieldQuery
 
         $cases = str_repeat('when ? then ? ', count($ids));
 
-        // SQLite's json_extract already returns bare text; MySQL's returns it JSON-quoted.
-        $value = $query->getModel()->getConnection()->getDriverName() === 'sqlite'
-            ? 'json_extract(custom_fields, ?)'
-            : 'json_unquote(json_extract(custom_fields, ?))';
-
         $query->orderByRaw(
             $isDescending
-                ? 'case '.$value.' '.$cases.'else -1 end desc'
-                : 'case '.$value.' '.$cases.'else -1 end asc',
+                ? 'case '.self::VALUE.' '.$cases.'else -1 end desc'
+                : 'case '.self::VALUE.' '.$cases.'else -1 end asc',
             $bindings,
         );
     }
@@ -167,18 +173,15 @@ final class CustomFieldQuery
      * figures: numbers as numbers, checkboxes as yes or no, dates and
      * everything else as text.
      */
-    public static function calculatedColumn(CustomField $field, string $driver): CalculatedColumn
+    public static function calculatedColumn(CustomField $field): CalculatedColumn
     {
-        $path = '$."'.$field->getId()->toString().'"';
-
-        // SQLite's json_extract already returns bare text; MySQL's returns it JSON-quoted.
-        $value = $driver === 'sqlite' ? 'json_extract(custom_fields, ?)' : 'json_unquote(json_extract(custom_fields, ?))';
+        $key = [$field->getId()->toString()];
 
         return match ($field->getType()->toEnum()) {
-            CustomFieldTypeEnum::Number => new CalculatedColumn('cast(json_extract(custom_fields, ?) as decimal(24, 6))', ColumnKindEnum::Number, [$path]),
-            CustomFieldTypeEnum::Date => new CalculatedColumn($value, ColumnKindEnum::Date, [$path]),
-            CustomFieldTypeEnum::Checkbox => new CalculatedColumn($value, ColumnKindEnum::Boolean, [$path]),
-            default => new CalculatedColumn($value, ColumnKindEnum::Text, [$path]),
+            CustomFieldTypeEnum::Number => new CalculatedColumn('cast('.self::VALUE.' as decimal(24, 6))', ColumnKindEnum::Number, $key),
+            CustomFieldTypeEnum::Date => new CalculatedColumn(self::VALUE, ColumnKindEnum::Date, $key),
+            CustomFieldTypeEnum::Checkbox => new CalculatedColumn(self::VALUE, ColumnKindEnum::Boolean, $key),
+            default => new CalculatedColumn(self::VALUE, ColumnKindEnum::Text, $key),
         };
     }
 

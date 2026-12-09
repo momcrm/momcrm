@@ -9,9 +9,9 @@ In [Coolify](https://coolify.io), create a resource from MomCRM's repository, `h
 - **momcrm**, the site, on port 8080.
 - **worker**, the queue worker.
 - **scheduler**, which runs MomCRM's scheduled tasks.
-- **mysql**, MySQL 8.4.
+- **postgres**, PostgreSQL 18.
 
-Uploaded files are kept in the `momcrm-files` volume the three MomCRM services share, and the database in `momcrm-mysql`.
+Uploaded files are kept in the `momcrm-files` volume the three MomCRM services share, and the database in `momcrm-postgres`.
 
 Give the `momcrm` service a domain, then deploy. Coolify puts its proxy in front of the site, and the compose file sets `TRUSTED_PROXIES=*` so MomCRM knows requests arrive over HTTPS. The site waits for the database and sets it up on its first start; the worker and the scheduler start once the site is healthy.
 
@@ -19,13 +19,13 @@ Give the `momcrm` service a domain, then deploy. Coolify puts its proxy in front
 
 Coolify fills in most values itself:
 
-| Variable                                                                     | What Coolify does                                                      |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `SERVICE_URL_MOMCRM`                                                         | The `momcrm` service's domain. It becomes `APP_URL`.                   |
-| `SERVICE_REALBASE64_APPKEY`                                                  | Generated. It becomes `APP_KEY`, without which the site doesn't start. |
-| `SERVICE_PASSWORD_ADMIN`                                                     | Generated. The first account's password is this followed by `-Aa1`.    |
-| `SERVICE_USER_MYSQL`, `SERVICE_PASSWORD_MYSQL`, `SERVICE_PASSWORD_MYSQLROOT` | Generated, for MySQL.                                                  |
-| `ADMIN_EMAIL`                                                                | Asked for: the email address of the first account.                     |
+| Variable                                             | What Coolify does                                                      |
+| ---------------------------------------------------- | ---------------------------------------------------------------------- |
+| `SERVICE_URL_MOMCRM`                                 | The `momcrm` service's domain. It becomes `APP_URL`.                   |
+| `SERVICE_REALBASE64_APPKEY`                          | Generated. It becomes `APP_KEY`, without which the site doesn't start. |
+| `SERVICE_PASSWORD_ADMIN`                             | Generated. The first account's password is this followed by `-Aa1`.    |
+| `SERVICE_USER_POSTGRES`, `SERVICE_PASSWORD_POSTGRES` | Generated, for PostgreSQL.                                             |
+| `ADMIN_EMAIL`                                        | Asked for: the email address of the first account.                     |
 
 You can also set:
 
@@ -33,7 +33,7 @@ You can also set:
 | ------------------------------------------------------------------------------------------------ | --------------- | --------------------------------------------------------------------------------------- |
 | `APP_NAME`                                                                                       | `MomCRM`        | The app's name, used in emails.                                                         |
 | `ADMIN_FIRST_NAME`, `ADMIN_LAST_NAME`                                                            | `Admin`, `User` | The first account's name.                                                               |
-| `MYSQL_DATABASE`                                                                                 | `momcrm`        | The database's name.                                                                    |
+| `POSTGRES_DB`                                                                                    | `momcrm`        | The database's name.                                                                    |
 | `MAIL_MAILER`                                                                                    | `log`           | Set to `smtp` to send email.                                                            |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`                  | Port `587`      | The SMTP server and the address to send from.                                           |
 | `FILESYSTEM_DISK`                                                                                | `local`         | Set to `s3` to keep uploads in a bucket.                                                |

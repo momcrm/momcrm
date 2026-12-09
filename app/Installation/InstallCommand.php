@@ -54,13 +54,6 @@ use function Laravel\Prompts\warning;
 final class InstallCommand extends Command
 {
     /**
-     * Drivers that are reached over the network, so have a host and a sign-in.
-     *
-     * @var list<string>
-     */
-    private const array SERVER_DRIVERS = ['mysql', 'mariadb', 'pgsql', 'sqlsrv'];
-
-    /**
      * A throwaway connection for trying database settings, so a wrong answer
      * never touches the connection the app is using.
      */
@@ -131,7 +124,7 @@ final class InstallCommand extends Command
 
     private static function isMissingDatabase(Throwable $exception): bool
     {
-        return Str::contains($exception->getMessage(), ['Unknown database', 'does not exist']);
+        return Str::contains($exception->getMessage(), 'does not exist');
     }
 
     /**
@@ -241,20 +234,21 @@ final class InstallCommand extends Command
 
     /**
      * Asks for the database server until it can be reached, then points both
-     * the `.env` and this run at it. SQLite and a `DB_URL` have nothing to ask.
+     * the `.env` and this run at it. A `DB_URL` has nothing to ask.
      */
     private function configureDatabase(): bool
     {
         $connection = $this->current('DB_CONNECTION', Config::string('database.default'));
         $configured = Config::get("database.connections.{$connection}");
+        $url = $this->current('DB_URL');
 
-        if (! is_array($configured)) {
-            error(__('DB_CONNECTION is ":connection", which config/database.php does not have.', ['connection' => $connection]));
+        if (! is_array($configured) || ($configured['driver'] ?? null) !== 'pgsql' || ($url !== '' && preg_match('#^(postgres|postgresql|pgsql)://#', $url) !== 1)) {
+            error(__('MomCRM runs on PostgreSQL. Set DB_CONNECTION to pgsql and point it at a PostgreSQL database. To bring an install over from MySQL, see docs/moving-to-postgresql.md.'));
 
             return false;
         }
 
-        if (! in_array($configured['driver'] ?? null, self::SERVER_DRIVERS, true) || $this->current('DB_URL') !== '') {
+        if ($url !== '') {
             $this->useDatabase($connection, []);
             info(__('Using the :connection database from the environment file.', ['connection' => $connection]));
 
@@ -334,7 +328,7 @@ final class InstallCommand extends Command
 
         try {
             // PostgreSQL only takes a connection to a database that exists.
-            $server = [...$probe, 'database' => $probe['driver'] === 'pgsql' ? 'postgres' : null];
+            $server = [...$probe, 'database' => 'postgres'];
             $this->probe($server, fn (Connection $database): bool => $database->getSchemaBuilder()->createDatabase($name));
 
             return null;

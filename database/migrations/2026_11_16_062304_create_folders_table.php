@@ -19,11 +19,16 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('team_id')->constrained('teams')->cascadeOnDelete();
             $table->foreignUuid('customer_id')->constrained('customers')->cascadeOnDelete();
-            $table->foreignUuid('parent_id')->nullable()->constrained('folders')->cascadeOnDelete();
+            $table->uuid('parent_id')->nullable();
             $table->string('name');
             $table->timestamps();
 
             $table->index(['customer_id', 'parent_id']);
+        });
+
+        // Added once the table exists: PostgreSQL needs the primary key in place before a table can point at itself.
+        Schema::table('folders', function (Blueprint $table) {
+            $table->foreign('parent_id')->references('id')->on('folders')->cascadeOnDelete();
         });
 
         Schema::table('attachments', function (Blueprint $table) {

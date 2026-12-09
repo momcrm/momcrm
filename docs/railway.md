@@ -11,7 +11,7 @@ The template sets up:
 - **MomCRM**, the site.
 - **Worker**, the queue worker.
 - **Scheduler**, which runs MomCRM's scheduled tasks.
-- **MySQL**, the database.
+- **Postgres**, the database.
 - **A bucket** for uploaded files.
 
 MomCRM, Worker and Scheduler run a release's [Docker image](docker.md), such as `ghcr.io/momcrm/momcrm:0.7.0`, not the latest code. Railway starts them all at once; the site waits for the database, and the worker and the scheduler wait until it is up to date, so a new install doesn't fail when MomCRM is up before MySQL.

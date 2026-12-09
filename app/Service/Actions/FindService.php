@@ -125,7 +125,7 @@ final class FindService
     {
         $fields = FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Service);
         $query = self::filtered($teamId, $filters, $fields);
-        $columns = self::calculatedColumns($fields, $query->getModel()->getConnection()->getDriverName());
+        $columns = self::calculatedColumns($fields);
         $asked = [];
 
         foreach ($calculations as $columnId => $calculation) {
@@ -191,11 +191,11 @@ final class FindService
 
         return self::query($teamId)
             ->when($filters->search, fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
-                ->where(Name::getDatabaseTableColumnNameWithTable($services), 'like', "%{$search}%")
-                ->orWhere(ShortName::getDatabaseTableColumnNameWithTable($services), 'like', "%{$search}%")
+                ->where(Name::getDatabaseTableColumnNameWithTable($services), 'ilike', "%{$search}%")
+                ->orWhere(ShortName::getDatabaseTableColumnNameWithTable($services), 'ilike', "%{$search}%")
                 ->orWhereIn(CustomerId::getDatabaseTableColumnNameWithTable($services), DB::table(Table::Customers->value)
                     ->select('id')
-                    ->where(CustomerName::getDatabaseTableColumnName(), 'like', "%{$search}%"))))
+                    ->where(CustomerName::getDatabaseTableColumnName(), 'ilike', "%{$search}%"))))
             ->tap(fn (Builder $query) => match ($filters->lifecycle) {
                 null => $query->whereNull(ArchivedAt::getDatabaseTableColumnNameWithTable($services)),
                 ServiceLifecycleEnum::Archived => $query->whereNotNull(ArchivedAt::getDatabaseTableColumnNameWithTable($services)),
@@ -223,7 +223,7 @@ final class FindService
      *
      * @return array<string, CalculatedColumn>
      */
-    private static function calculatedColumns(CustomFieldCollection $fields, string $driver): array
+    private static function calculatedColumns(CustomFieldCollection $fields): array
     {
         $columns = [
             'name' => CalculatedColumn::text('name'),
@@ -241,7 +241,7 @@ final class FindService
         ];
 
         foreach ($fields as $field) {
-            $columns[CustomFieldQuery::SORT_PREFIX.$field->getId()->toString()] = CustomFieldQuery::calculatedColumn($field, $driver);
+            $columns[CustomFieldQuery::SORT_PREFIX.$field->getId()->toString()] = CustomFieldQuery::calculatedColumn($field);
         }
 
         return $columns;

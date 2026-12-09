@@ -57,10 +57,10 @@ final class FindBankTransaction
                 $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], (string) $filters->search).'%';
 
                 $query->where(fn (Builder $inner) => $inner
-                    ->where(Description::getDatabaseTableColumnName(), 'like', $like)
-                    ->orWhere(PayerName::getDatabaseTableColumnName(), 'like', $like)
-                    ->orWhere(Crn::getDatabaseTableColumnName(), 'like', $like)
-                    ->orWhereHas(BankTransactionRelationship::Customer->value, fn (Builder $customer) => $customer->withoutGlobalScopes()->where(CustomerName::getDatabaseTableColumnName(), 'like', $like))
+                    ->where(Description::getDatabaseTableColumnName(), 'ilike', $like)
+                    ->orWhere(PayerName::getDatabaseTableColumnName(), 'ilike', $like)
+                    ->orWhere(Crn::getDatabaseTableColumnName(), 'ilike', $like)
+                    ->orWhereHas(BankTransactionRelationship::Customer->value, fn (Builder $customer) => $customer->withoutGlobalScopes()->where(CustomerName::getDatabaseTableColumnName(), 'ilike', $like))
                     ->when(self::cents($filters->search) !== null, fn (Builder $amount) => $amount->orWhere(AmountInCents::getDatabaseTableColumnName(), self::cents($filters->search))));
             })
             ->orderBy(self::SORTS[$filters->sort], $direction)

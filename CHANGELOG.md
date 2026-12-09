@@ -6,8 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+This is a new major version. MomCRM now runs on PostgreSQL only, so an install whose data is in MySQL has to be moved by hand: follow [Moving from MySQL to PostgreSQL](docs/moving-to-postgresql.md) when you update. Started with its MySQL settings, the new release stops and says so, and changes nothing.
+
+### Added
+
+- `php artisan momcrm:copy-from-mysql` copies an install's MySQL database into PostgreSQL: the tables, every row, then the migrations the new release adds. MySQL is only read. The Docker image runs it by itself when `MOMCRM_COPY_FROM_MYSQL` names the MySQL database and PostgreSQL holds no install yet.
+
 ### Changed
 
+- **MomCRM runs on PostgreSQL 16 or newer, and no longer on MySQL.** `.env.example`, the installer, the Docker image, `docker-compose.yaml` and the docs are set up for PostgreSQL; the compose file's variables are now `SERVICE_USER_POSTGRES`, `SERVICE_PASSWORD_POSTGRES` and `POSTGRES_DB`. The installer stops when the database is not a PostgreSQL one.
+- Lists are sorted by PostgreSQL, so names sort the way the database's collation says, and a column's empty values come last when it is sorted from A to Z and first from Z to A. Sorting by a custom field still puts records without a value first.
+- A search for a ticket by number matches only a whole number, with or without `#`: "12abc" no longer finds ticket 12.
 - Lead and deal pages are redesigned. The name sits in a header card with a coloured mark and links to email, call or visit (a lead) or to the company, contact and lead it came from (a deal). Statuses show as a row of steps, from the first open one to won, with the lost ones folded into the last step; clicking a step moves the record there. The key figures run along the bottom of the card: owner, source, added and updated for a lead; amount, probability, weighted amount and close date for a deal. Won, converted and lost records get a banner saying so, and each section sits on its own card.
 
 ## [1.0.0] - 2026-12-09

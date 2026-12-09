@@ -144,7 +144,7 @@ final class FindLead
     {
         $fields = FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Lead);
         $query = self::filtered($teamId, $filters, $fields);
-        $columns = self::calculatedColumns($fields, $query->getModel()->getConnection()->getDriverName());
+        $columns = self::calculatedColumns($fields);
         $asked = [];
 
         foreach ($calculations as $columnId => $calculation) {
@@ -165,7 +165,7 @@ final class FindLead
      *
      * @return array<string, CalculatedColumn>
      */
-    private static function calculatedColumns(CustomFieldCollection $fields, string $driver): array
+    private static function calculatedColumns(CustomFieldCollection $fields): array
     {
         $columns = [
             'name' => CalculatedColumn::text('id'),
@@ -186,7 +186,7 @@ final class FindLead
         ];
 
         foreach ($fields as $field) {
-            $columns[CustomFieldQuery::SORT_PREFIX.$field->getId()->toString()] = CustomFieldQuery::calculatedColumn($field, $driver);
+            $columns[CustomFieldQuery::SORT_PREFIX.$field->getId()->toString()] = CustomFieldQuery::calculatedColumn($field);
         }
 
         return $columns;
@@ -203,10 +203,10 @@ final class FindLead
     {
         return self::query($teamId)
             ->when($filters->search, fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
-                ->where(FirstName::getDatabaseTableColumnName(), 'like', "%{$search}%")
-                ->orWhere(LastName::getDatabaseTableColumnName(), 'like', "%{$search}%")
-                ->orWhere(Email::getDatabaseTableColumnName(), 'like', "%{$search}%")
-                ->orWhere(Organization::getDatabaseTableColumnName(), 'like', "%{$search}%")))
+                ->where(FirstName::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
+                ->orWhere(LastName::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
+                ->orWhere(Email::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
+                ->orWhere(Organization::getDatabaseTableColumnName(), 'ilike', "%{$search}%")))
             ->when($filters->statusId, fn (Builder $query, string $statusId) => $query->where(StatusId::getDatabaseTableColumnName(), $statusId))
             ->when($filters->sourceId, fn (Builder $query, string $sourceId) => $query->where(SourceId::getDatabaseTableColumnName(), $sourceId))
             ->when($filters->ownerId === LeadListFilters::NOBODY, fn (Builder $query) => $query->whereNull(OwnerId::getDatabaseTableColumnName()))

@@ -37,8 +37,8 @@ final class FindSecret
             ->where(CustomerId::getDatabaseTableColumnName(), $customerId)
             ->when($assetId, fn (Builder $query, string $assetId) => $query->where(AssetId::getDatabaseTableColumnName(), $assetId))
             ->when($search, fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
-                ->where(Title::getDatabaseTableColumnName(), 'like', "%{$search}%")
-                ->orWhere(Description::getDatabaseTableColumnName(), 'like', "%{$search}%")))
+                ->where(Title::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
+                ->orWhere(Description::getDatabaseTableColumnName(), 'ilike', "%{$search}%")))
             ->orderBy(Title::getDatabaseTableColumnName())
             ->get()
             ->all(), 'fromEloquentModel');

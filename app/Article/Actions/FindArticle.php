@@ -139,9 +139,9 @@ final class FindArticle
     private static function matching(Builder $query, string $search): Builder
     {
         return $query->where(fn (Builder $query) => $query
-            ->where(Title::getDatabaseTableColumnName(), 'like', "%{$search}%")
-            ->orWhere(Summary::getDatabaseTableColumnName(), 'like', "%{$search}%")
-            ->orWhere(BodyText::getDatabaseTableColumnName(), 'like', "%{$search}%"));
+            ->where(Title::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
+            ->orWhere(Summary::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
+            ->orWhere(BodyText::getDatabaseTableColumnName(), 'ilike', "%{$search}%"));
     }
 
     /**

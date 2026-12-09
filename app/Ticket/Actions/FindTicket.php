@@ -68,8 +68,8 @@ final class FindTicket
             ->when($customerId, fn (Builder $query, string $customerId) => $query->where(CustomerId::getDatabaseTableColumnName(), $customerId))
             ->when($assigneeId, fn (Builder $query, string $assigneeId) => $query->where(AssigneeId::getDatabaseTableColumnName(), $assigneeId))
             ->when($search, fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
-                ->where(Title::getDatabaseTableColumnName(), 'like', "%{$search}%")
-                ->orWhere(Number::getDatabaseTableColumnName(), ltrim($search, '#'))))
+                ->where(Title::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
+                ->when(Ticket::numberIn($search), fn (Builder $query, int $number) => $query->orWhere(Number::getDatabaseTableColumnName(), $number))))
             ->orderByDesc(Number::getDatabaseTableColumnName())
             ->paginate($perPage)
             ->withQueryString()

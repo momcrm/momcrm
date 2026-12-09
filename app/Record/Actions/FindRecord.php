@@ -54,7 +54,7 @@ final class FindRecord
 
         return self::query($teamId)
             ->where(ObjectId::getDatabaseTableColumnName(), $objectId)
-            ->when($search, fn (Builder $query, string $search) => $query->where(Name::getDatabaseTableColumnName(), 'like', "%{$search}%"))
+            ->when($search, fn (Builder $query, string $search) => $query->where(Name::getDatabaseTableColumnName(), 'ilike', "%{$search}%"))
             ->tap(function (Builder $query) use ($fields, $customFields, $sortField, $sort, $direction): void {
                 foreach ($fields as $field) {
                     $value = $customFields[$field->getId()->toString()] ?? null;
@@ -99,7 +99,7 @@ final class FindRecord
     {
         return array_values(self::query($teamId)
             ->whereIn(ObjectId::getDatabaseTableColumnName(), $objectIds)
-            ->where(Name::getDatabaseTableColumnName(), 'like', "%{$search}%")
+            ->where(Name::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
             ->orderByDesc(UpdatedAt::getDatabaseTableColumnName())
             ->limit($limit)
             ->get()

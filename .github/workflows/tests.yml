@@ -15,15 +15,16 @@ jobs:
     runs-on: ubuntu-latest
 
     services:
-      mysql:
-        image: mysql:8.4
+      postgres:
+        image: postgres:18
         env:
-          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
-          MYSQL_DATABASE: momcrm
+          # No password, like the database .env.example describes.
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: momcrm
         ports:
-          - 3306:3306
+          - 5432:5432
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-cmd="pg_isready -U postgres"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=5
@@ -52,12 +53,12 @@ jobs:
       - name: Run CI Checks
         run: composer ci:check
         env:
-          # Run the test suite on the MySQL service, not the in-memory SQLite
-          # database from phpunit.xml (PHPUnit's <env> does not override these).
-          DB_CONNECTION: mysql
+          # The PostgreSQL service above. phpunit.xml names the test database,
+          # which these override (PHPUnit's <env> does not replace real ones).
+          DB_CONNECTION: pgsql
           DB_HOST: 127.0.0.1
-          DB_PORT: 3306
+          DB_PORT: 5432
           DB_DATABASE: momcrm
-          DB_USERNAME: root
+          DB_USERNAME: postgres
           DB_PASSWORD: ''
           DB_URL: ''

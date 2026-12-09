@@ -26,16 +26,16 @@ MomCRM knows which release it is from the same file: the newest version with its
 
 MomCRM has no backup feature of its own. Back up these before you update, with your host's tools or your own:
 
-- **The database.** For example, with MySQL:
+- **The database.** For example:
 
     ```bash
-    mysqldump -u root -p momcrm > momcrm.sql
+    pg_dump -U postgres momcrm > momcrm.sql
     ```
 
     With the repository's `docker-compose.yaml`:
 
     ```bash
-    docker compose exec mysql sh -c 'mysqldump -u root -p"$MYSQL_ROOT_PASSWORD" momcrm' > momcrm.sql
+    docker compose exec postgres sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > momcrm.sql
     ```
 
 - **Uploaded files**: `storage/app` (`storage/app/private` holds the files), the `momcrm-files` volume with Docker Compose, or your bucket.

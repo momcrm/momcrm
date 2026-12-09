@@ -43,8 +43,8 @@ Settings come from the environment only; no `.env` is written in the container. 
 | ---------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `APP_KEY`                                                                                      | Yes                                         | `base64:` followed by 32 random bytes in base64, such as the output of `openssl rand -base64 32`. Every container must have the same one. Keep it: it encrypts stored secrets and tokens. |
 | `APP_URL`                                                                                      | Yes                                         | The address people open MomCRM at, such as `https://crm.example.com`.                                                                                                                     |
-| `DB_CONNECTION`                                                                                | Yes                                         | `mysql`.                                                                                                                                                                                  |
-| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`                              | Yes                                         | The MySQL database.                                                                                                                                                                       |
+| `DB_CONNECTION`                                                                                | Yes                                         | `pgsql`.                                                                                                                                                                                  |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`                              | Yes                                         | The PostgreSQL database.                                                                                                                                                                  |
 | `ADMIN_EMAIL`                                                                                  | On the `web` container, for the first start | Email address of the first account.                                                                                                                                                       |
 | `ADMIN_PASSWORD`                                                                               | On the `web` container, for the first start | Its password: at least 12 characters, with upper and lower case letters, a number and a symbol, and not found in known data leaks.                                                        |
 | `ADMIN_FIRST_NAME`, `ADMIN_LAST_NAME`                                                          | No                                          | Its name. `Admin` and `User` if not set.                                                                                                                                                  |
@@ -63,11 +63,11 @@ The [Configuration](configuration.md) page lists every setting.
 ## Volumes
 
 - **`/app/storage/app`** holds uploaded files when `FILESYSTEM_DISK=local`. Mount a volume there and share it between the `web`, `worker` and `scheduler` containers. With a bucket you don't need it.
-- **The database's data**, for the MySQL container, such as `/var/lib/mysql`.
+- **The database's data**, for the PostgreSQL container: `/var/lib/postgresql` with the `postgres:18` image.
 
 ## With Docker Compose
 
-`docker-compose.yaml` in the repository runs the site, a queue worker, the scheduler and MySQL 8.4. It builds the image from `docker/Dockerfile` rather than pulling it, and is the same file [Coolify](coolify.md) uses. Uploaded files are kept in the `momcrm-files` volume the three MomCRM containers share, and the database in `momcrm-mysql`.
+`docker-compose.yaml` in the repository runs the site, a queue worker, the scheduler and PostgreSQL 18. It builds the image from `docker/Dockerfile` rather than pulling it, and is the same file [Coolify](coolify.md) uses. Uploaded files are kept in the `momcrm-files` volume the three MomCRM containers share, and the database in `momcrm-postgres`.
 
 It reads the values Coolify would fill in. Without Coolify, put them in a file kept out of Git, for example `docker.env`:
 
@@ -77,9 +77,8 @@ SERVICE_URL_MOMCRM=https://crm.example.com
 SERVICE_REALBASE64_APPKEY=
 # The first account's password is this followed by -Aa1.
 SERVICE_PASSWORD_ADMIN=
-SERVICE_USER_MYSQL=momcrm
-SERVICE_PASSWORD_MYSQL=
-SERVICE_PASSWORD_MYSQLROOT=
+SERVICE_USER_POSTGRES=momcrm
+SERVICE_PASSWORD_POSTGRES=
 ADMIN_EMAIL=you@example.com
 ```
 
@@ -91,7 +90,7 @@ docker compose --env-file docker.env up -d --build
 
 The site listens on port 8080 inside the `momcrm` container; put your proxy in front of it. The file sets `TRUSTED_PROXIES=*` for it. Sign in with `ADMIN_EMAIL` and `SERVICE_PASSWORD_ADMIN` followed by `-Aa1`, then change the password in the app.
 
-The same file also reads `APP_NAME`, `ADMIN_FIRST_NAME`, `ADMIN_LAST_NAME`, `MYSQL_DATABASE` (`momcrm` if not set), the `MAIL_*` settings, `FILESYSTEM_DISK` and the `AWS_*` settings, so you can add those to `docker.env` too.
+The same file also reads `APP_NAME`, `ADMIN_FIRST_NAME`, `ADMIN_LAST_NAME`, `POSTGRES_DB` (`momcrm` if not set), the `MAIL_*` settings, `FILESYSTEM_DISK` and the `AWS_*` settings, so you can add those to `docker.env` too.
 
 ### With the published image
 
@@ -108,16 +107,16 @@ services:
             TRUSTED_PROXIES: '*'
             ADMIN_EMAIL: you@example.com
             ADMIN_PASSWORD: your-strong-password
-            DB_CONNECTION: mysql
-            DB_HOST: mysql
-            DB_PORT: 3306
+            DB_CONNECTION: pgsql
+            DB_HOST: postgres
+            DB_PORT: 5432
             DB_DATABASE: momcrm
             DB_USERNAME: momcrm
             DB_PASSWORD: your-database-password
         volumes:
             - momcrm-files:/app/storage/app
         depends_on:
-            mysql:
+            postgres:
                 condition: service_healthy
 
     worker:
@@ -134,20 +133,19 @@ services:
         volumes:
             - momcrm-files:/app/storage/app
 
-    mysql:
-        image: mysql:8.4.13
+    postgres:
+        image: postgres:18.7
         environment:
-            MYSQL_DATABASE: momcrm
-            MYSQL_USER: momcrm
-            MYSQL_PASSWORD: your-database-password
-            MYSQL_ROOT_PASSWORD: your-root-password
+            POSTGRES_DB: momcrm
+            POSTGRES_USER: momcrm
+            POSTGRES_PASSWORD: your-database-password
         volumes:
-            - momcrm-mysql:/var/lib/mysql
+            - momcrm-postgres:/var/lib/postgresql
         healthcheck:
             test:
                 [
                     'CMD-SHELL',
-                    'mysqladmin ping -h 127.0.0.1 -u root -p"$$MYSQL_ROOT_PASSWORD"',
+                    'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"',
                 ]
             interval: 5s
             timeout: 20s
@@ -155,7 +153,7 @@ services:
 
 volumes:
     momcrm-files:
-    momcrm-mysql:
+    momcrm-postgres:
 ```
 
 Use the same tag on all three MomCRM services.

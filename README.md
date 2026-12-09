@@ -158,12 +158,12 @@ Connect a Microsoft 365 or Google mailbox, any IMAP/SMTP server or Cloudflare Em
 - [Laravel 13](https://laravel.com) (PHP 8.4+)
 - [Inertia.js](https://inertiajs.com) + React 19 + TypeScript
 - Tailwind CSS + [shadcn/ui](https://ui.shadcn.com)
-- MySQL
+- PostgreSQL
 - Pest for tests
 
 ## Getting started
 
-Requirements: PHP 8.4+, Composer, Node.js 22+, MySQL 8+.
+Requirements: PHP 8.4+, Composer, Node.js 22+, PostgreSQL 16+.
 
 ```bash
 git clone <repo-url> momcrm
@@ -188,7 +188,7 @@ The app runs at http://localhost:8000.
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/momcrm?utm_medium=integration&utm_source=button&utm_campaign=momcrm)
 
-The template sets up the app, a queue worker, the scheduler, MySQL and a bucket for uploaded files. It asks for one thing: the email address of the first account.
+The template sets up the app, a queue worker, the scheduler, PostgreSQL and a bucket for uploaded files. It asks for one thing: the email address of the first account.
 
 The app, the worker and the scheduler run a release's Docker image, such as `ghcr.io/momcrm/momcrm:0.1.0`, not the latest code.
 
@@ -200,7 +200,7 @@ The app, the worker and the scheduler run a release's Docker image, such as `ghc
 
 ## Deploy on Coolify or with Docker Compose
 
-`docker-compose.yaml` runs MomCRM, a queue worker, the scheduler and MySQL from one image built by `docker/Dockerfile`. Uploaded files are kept in a volume the three share.
+`docker-compose.yaml` runs MomCRM, a queue worker, the scheduler and PostgreSQL from one image built by `docker/Dockerfile`. Uploaded files are kept in a volume the three share.
 
 On [Coolify](https://coolify.io), create a resource from this repository and choose the Docker Compose build pack. Coolify generates the app key and passwords and asks for `ADMIN_EMAIL`, the email address of the first account. Give the `momcrm` service a domain.
 
@@ -216,9 +216,8 @@ SERVICE_URL_MOMCRM=https://crm.example.com
 SERVICE_REALBASE64_APPKEY=
 # The first account's password is this followed by -Aa1.
 SERVICE_PASSWORD_ADMIN=
-SERVICE_USER_MYSQL=momcrm
-SERVICE_PASSWORD_MYSQL=
-SERVICE_PASSWORD_MYSQLROOT=
+SERVICE_USER_POSTGRES=momcrm
+SERVICE_PASSWORD_POSTGRES=
 ADMIN_EMAIL=you@example.com
 ```
 

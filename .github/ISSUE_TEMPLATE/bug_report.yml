@@ -46,7 +46,7 @@ body:
     id: database
     attributes:
       label: Database and version
-      placeholder: e.g. MySQL 8.4
+      placeholder: e.g. PostgreSQL 18.7
   - type: input
     id: browser
     attributes:

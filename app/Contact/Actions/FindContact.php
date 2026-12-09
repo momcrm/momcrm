@@ -162,7 +162,7 @@ final class FindContact
     ): array {
         $fields = FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Contact);
         $query = self::filtered($teamId, $search, $roleId, $isPrimary, $hasPortalAccess, $customFields, $fields, $customerId);
-        $columns = self::calculatedColumns($fields, $query->getModel()->getConnection()->getDriverName());
+        $columns = self::calculatedColumns($fields);
         $asked = [];
 
         foreach ($calculations as $columnId => $calculation) {
@@ -183,7 +183,7 @@ final class FindContact
      *
      * @return array<string, CalculatedColumn>
      */
-    private static function calculatedColumns(CustomFieldCollection $fields, string $driver): array
+    private static function calculatedColumns(CustomFieldCollection $fields): array
     {
         $columns = [
             'name' => CalculatedColumn::text('first_name'),
@@ -202,7 +202,7 @@ final class FindContact
         ];
 
         foreach ($fields as $field) {
-            $columns[CustomFieldQuery::SORT_PREFIX.$field->getId()->toString()] = CustomFieldQuery::calculatedColumn($field, $driver);
+            $columns[CustomFieldQuery::SORT_PREFIX.$field->getId()->toString()] = CustomFieldQuery::calculatedColumn($field);
         }
 
         return $columns;
@@ -229,12 +229,12 @@ final class FindContact
         return self::query($teamId)
             ->when($customerId, fn (Builder $query, string $customerId) => $query->where(CustomerId::getDatabaseTableColumnName(), $customerId))
             ->when($search, fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
-                ->where(FirstName::getDatabaseTableColumnName(), 'like', "%{$search}%")
-                ->orWhere(LastName::getDatabaseTableColumnName(), 'like', "%{$search}%")
-                ->orWhere(Email::getDatabaseTableColumnName(), 'like', "%{$search}%")
+                ->where(FirstName::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
+                ->orWhere(LastName::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
+                ->orWhere(Email::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
                 ->orWhereHas(ContactRelationship::Customer->value, fn (Builder $query) => $query
                     ->withoutGlobalScope(CurrentTeamScope::class)
-                    ->where('name', 'like', "%{$search}%"))))
+                    ->where('name', 'ilike', "%{$search}%"))))
             ->when($roleId, fn (Builder $query, string $roleId) => $query->where(ContactRoleId::getDatabaseTableColumnName(), $roleId))
             ->when($isPrimary !== null, fn (Builder $query) => $query->where(IsPrimary::getDatabaseTableColumnName(), $isPrimary))
             ->when($hasPortalAccess !== null, fn (Builder $query) => $query->where(PortalAccess::getDatabaseTableColumnName(), $hasPortalAccess))

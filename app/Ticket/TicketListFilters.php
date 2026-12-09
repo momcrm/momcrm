@@ -256,8 +256,8 @@ final readonly class TicketListFilters
             ->when($this->customer, fn (Builder $query, string $customer) => $query->where(CustomerId::getDatabaseTableColumnName(), $customer))
             ->when($this->sla, fn (Builder $query, string $sla) => self::narrowToSla($query, $sla))
             ->when($this->search, fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
-                ->where(Title::getDatabaseTableColumnName(), 'like', "%{$search}%")
-                ->orWhere(Number::getDatabaseTableColumnName(), ltrim($search, '#'))));
+                ->where(Title::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
+                ->when(Ticket::numberIn($search), fn (Builder $query, int $number) => $query->orWhere(Number::getDatabaseTableColumnName(), $number))));
 
         foreach ($this->fields ?? [] as $field) {
             $value = $this->customFields[$field->getId()->toString()] ?? null;

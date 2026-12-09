@@ -10,7 +10,9 @@
 
 FROM dunglas/frankenphp:1.14.0-php8.4-bookworm AS base
 
-RUN install-php-extensions gd intl opcache pcntl pdo_mysql zip
+# pdo_mysql is only for `php artisan momcrm:copy-from-mysql`, which moves an
+# install from before 2.0 to PostgreSQL.
+RUN install-php-extensions gd intl opcache pcntl pdo_mysql pdo_pgsql zip
 
 WORKDIR /app
 

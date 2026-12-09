@@ -234,7 +234,7 @@ final class FindDeal
     {
         $fields = FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Deal);
         $query = self::filtered($teamId, $filters, $fields);
-        $columns = self::calculatedColumns($fields, $query->getModel()->getConnection()->getDriverName());
+        $columns = self::calculatedColumns($fields);
         $asked = [];
 
         foreach ($calculations as $columnId => $calculation) {
@@ -254,7 +254,7 @@ final class FindDeal
      *
      * @return array<string, CalculatedColumn>
      */
-    private static function calculatedColumns(CustomFieldCollection $fields, string $driver): array
+    private static function calculatedColumns(CustomFieldCollection $fields): array
     {
         $columns = [
             'name' => CalculatedColumn::text('name'),
@@ -274,7 +274,7 @@ final class FindDeal
         ];
 
         foreach ($fields as $field) {
-            $columns[CustomFieldQuery::SORT_PREFIX.$field->getId()->toString()] = CustomFieldQuery::calculatedColumn($field, $driver);
+            $columns[CustomFieldQuery::SORT_PREFIX.$field->getId()->toString()] = CustomFieldQuery::calculatedColumn($field);
         }
 
         return $columns;
@@ -291,20 +291,20 @@ final class FindDeal
     {
         return self::query($teamId)
             ->when($filters->search, fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
-                ->where(Table::Deals->value.'.'.Name::getDatabaseTableColumnName(), 'like', "%{$search}%")
+                ->where(Table::Deals->value.'.'.Name::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
                 ->orWhereIn(CustomerId::getDatabaseTableColumnName(), CustomerEloquentModel::query()
                     ->withoutGlobalScopes()
                     ->select('id')
                     ->where('team_id', $teamId)
-                    ->where('name', 'like', "%{$search}%"))
+                    ->where('name', 'ilike', "%{$search}%"))
                 ->orWhereIn(ContactId::getDatabaseTableColumnName(), ContactEloquentModel::query()
                     ->withoutGlobalScopes()
                     ->select('id')
                     ->where('team_id', $teamId)
                     ->where(fn (Builder $query) => $query
-                        ->where('first_name', 'like', "%{$search}%")
-                        ->orWhere('last_name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%")))))
+                        ->where('first_name', 'ilike', "%{$search}%")
+                        ->orWhere('last_name', 'ilike', "%{$search}%")
+                        ->orWhere('email', 'ilike', "%{$search}%")))))
             ->when($filters->statusId, fn (Builder $query, string $statusId) => $query->where(StatusId::getDatabaseTableColumnName(), $statusId))
             ->when($filters->sourceId, fn (Builder $query, string $sourceId) => $query->where(SourceId::getDatabaseTableColumnName(), $sourceId))
             ->when($filters->customerId, fn (Builder $query, string $customerId) => $query->where(CustomerId::getDatabaseTableColumnName(), $customerId))

@@ -29,3 +29,4 @@ How to use MomCRM, and how to run it on your own server. The same app runs at [m
 - [Docker](docker.md)
 - [Configuration](configuration.md)
 - [Updating](updating.md)
+- [Moving from MySQL to PostgreSQL](moving-to-postgresql.md)
