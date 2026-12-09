@@ -1,5 +1,17 @@
 import { Head, Link, setLayoutProps } from '@inertiajs/react';
-import { Ellipsis, Trash2 } from 'lucide-react';
+import {
+    Building2,
+    CircleX,
+    Ellipsis,
+    Handshake,
+    Clock,
+    SlidersHorizontal,
+    Target,
+    Trash2,
+    Trophy,
+    UserRound,
+    UsersRound,
+} from 'lucide-react';
 import { useState } from 'react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import Attachments from '@/components/attachments';
@@ -25,11 +37,23 @@ import {
     useLostReasons,
 } from '@/components/lost-reason-dialog';
 import {
+    PanelRow,
+    PanelSection,
+    Plain,
+    RecordAvatar,
+    RecordCard,
+    RecordFact,
+    RecordFacts,
+    RecordNotice,
+    recordChipClass,
+} from '@/components/record-page';
+import StatusPath from '@/components/status-path';
+import {
     DateField,
     OptionalChoicePicker,
     Picker,
 } from '@/components/tickets/property-editors';
-import { AssigneeAvatar, ChoiceTag } from '@/components/tickets/ticket-meta';
+import { AssigneeAvatar } from '@/components/tickets/ticket-meta';
 import TicketConversation from '@/components/tickets/ticket-conversation';
 import { Button } from '@/components/ui/button';
 import {
@@ -139,175 +163,212 @@ function DealPage({
 
             <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
                 <div className="min-w-0 flex-1 overflow-y-auto">
-                    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 md:p-6">
-                        <header className="flex items-start gap-3">
-                            <div className="min-w-0 flex-1">
-                                <p className="truncate text-xs text-muted-foreground">
-                                    Deal
-                                    {deal.customer_id && deal.customer_name && (
-                                        <>
-                                            {' · '}
-                                            <Link
-                                                href={showCustomer(
-                                                    deal.customer_id,
-                                                )}
-                                                className="hover:text-foreground hover:underline"
-                                            >
-                                                {deal.customer_name}
-                                            </Link>
-                                        </>
-                                    )}
-                                    {deal.contact_name &&
-                                        ` · ${deal.contact_name}`}
-                                </p>
-                                <h1 className="truncate text-xl font-semibold tracking-tight">
-                                    {deal.name}
-                                </h1>
-                            </div>
-                            {canUpdate ? (
-                                <div className="w-44 shrink-0 rounded-md border">
-                                    <Picker
-                                        value={deal.status_id ?? ''}
-                                        choices={statuses.map((choice) => ({
-                                            value: choice.id,
-                                            label: choice.name,
-                                            hue: choice.hue,
-                                        }))}
-                                        onChange={(statusId) =>
-                                            changeStatus(deal, statusId)
-                                        }
-                                    >
-                                        {status ? (
-                                            <ChoiceTag choice={status} />
-                                        ) : (
-                                            <span className="text-muted-foreground">
-                                                No status
+                    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 md:p-6">
+                        <header className="overflow-hidden rounded-xl bg-card shadow-card">
+                            <div className="flex items-start gap-4 p-5">
+                                <RecordAvatar
+                                    name={deal.name}
+                                    icon={Handshake}
+                                />
+                                <div className="min-w-0 flex-1 pt-0.5">
+                                    <h1 className="truncate text-[22px] leading-tight font-semibold tracking-[-0.02em]">
+                                        {deal.name}
+                                    </h1>
+                                    <p className="mt-0.5 truncate text-sm text-soft-foreground">
+                                        Deal
+                                        {owner && (
+                                            <span className="text-subtle-foreground">
+                                                {' · owned by '}
+                                                {owner.name}
                                             </span>
                                         )}
-                                    </Picker>
+                                    </p>
+                                    <DealLinks deal={deal} lead={lead} />
                                 </div>
-                            ) : (
-                                status && <ChoiceTag choice={status} />
-                            )}
-                            {can.delete && (
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            aria-label="More"
-                                        >
-                                            <Ellipsis />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end">
-                                        <DropdownMenuItem
-                                            variant="destructive"
-                                            onSelect={() => setIsDeleting(true)}
-                                        >
-                                            <Trash2 />
-                                            Delete deal
-                                        </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            )}
+                                {can.delete && (
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                aria-label="More"
+                                                className="shrink-0"
+                                            >
+                                                <Ellipsis />
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuItem
+                                                variant="destructive"
+                                                onSelect={() =>
+                                                    setIsDeleting(true)
+                                                }
+                                            >
+                                                <Trash2 />
+                                                Delete deal
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                )}
+                            </div>
+
+                            <div className="border-t px-5 py-3.5">
+                                <StatusPath
+                                    statuses={statuses}
+                                    value={deal.status_id}
+                                    disabled={!canUpdate}
+                                    onChange={(statusId) =>
+                                        changeStatus(deal, statusId)
+                                    }
+                                />
+                            </div>
+
+                            <RecordFacts>
+                                <RecordFact label="Amount">
+                                    <Figure>
+                                        {dealAmount(deal, deal.amount_in_cents)}
+                                    </Figure>
+                                </RecordFact>
+                                <RecordFact label="Probability">
+                                    <Figure>
+                                        {deal.probability !== null &&
+                                            `${deal.probability}%`}
+                                    </Figure>
+                                    {deal.probability !== null && (
+                                        <span className="mx-2 mt-1 block h-1 overflow-hidden rounded-full bg-muted">
+                                            <span
+                                                className="block h-full rounded-full bg-primary"
+                                                style={{
+                                                    width: `${deal.probability}%`,
+                                                }}
+                                            />
+                                        </span>
+                                    )}
+                                </RecordFact>
+                                <RecordFact label="Weighted">
+                                    <Figure>
+                                        {dealAmount(
+                                            deal,
+                                            deal.weighted_amount_in_cents,
+                                        )}
+                                    </Figure>
+                                </RecordFact>
+                                <RecordFact
+                                    label={
+                                        deal.closed_on
+                                            ? 'Closed'
+                                            : 'Expected close'
+                                    }
+                                >
+                                    <Figure>
+                                        {deal.closed_on
+                                            ? formatDay(deal.closed_on)
+                                            : deal.expected_close_on &&
+                                              formatDay(deal.expected_close_on)}
+                                    </Figure>
+                                </RecordFact>
+                            </RecordFacts>
                         </header>
 
-                        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                            <Figure label="Amount">
-                                {dealAmount(deal, deal.amount_in_cents) || '—'}
-                            </Figure>
-                            <Figure label="Probability">
-                                {deal.probability === null
-                                    ? '—'
-                                    : `${deal.probability}%`}
-                            </Figure>
-                            <Figure label="Weighted">
-                                {dealAmount(
-                                    deal,
-                                    deal.weighted_amount_in_cents,
-                                ) || '—'}
-                            </Figure>
-                            <Figure
-                                label={
-                                    deal.closed_on ? 'Closed' : 'Expected close'
-                                }
-                            >
-                                {deal.closed_on
-                                    ? formatDay(deal.closed_on)
-                                    : deal.expected_close_on
-                                      ? formatDay(deal.expected_close_on)
-                                      : '—'}
-                            </Figure>
-                        </dl>
+                        {status?.category === 'won' && (
+                            <RecordNotice icon={Trophy} tone="success">
+                                <p>
+                                    <span className="font-medium text-foreground">
+                                        Won
+                                    </span>
+                                    {deal.closed_on &&
+                                        ` on ${formatDay(deal.closed_on)}`}
+                                    .
+                                </p>
+                            </RecordNotice>
+                        )}
 
                         {status?.category === 'lost' && (
-                            <section className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm">
-                                <p className="font-medium">
-                                    Lost
-                                    {deal.lost_reason_id && (
-                                        <>
-                                            {': '}
-                                            <DealChoice
-                                                choices={lostReasons}
-                                                choiceId={deal.lost_reason_id}
-                                            />
-                                        </>
-                                    )}
-                                </p>
-                                {deal.lost_notes && (
-                                    <p className="mt-1 whitespace-pre-line text-muted-foreground">
-                                        {deal.lost_notes}
+                            <RecordNotice icon={CircleX} tone="destructive">
+                                <div className="min-w-0">
+                                    <p className="flex flex-wrap items-center gap-x-1.5">
+                                        <span className="font-medium text-foreground">
+                                            Lost
+                                        </span>
+                                        {deal.closed_on && (
+                                            <span>
+                                                on {formatDay(deal.closed_on)}
+                                            </span>
+                                        )}
+                                        {deal.lost_reason_id && (
+                                            <>
+                                                <span aria-hidden>·</span>
+                                                <DealChoice
+                                                    choices={lostReasons}
+                                                    choiceId={
+                                                        deal.lost_reason_id
+                                                    }
+                                                />
+                                            </>
+                                        )}
                                     </p>
-                                )}
-                            </section>
+                                    {deal.lost_notes && (
+                                        <p className="mt-1 whitespace-pre-line">
+                                            {deal.lost_notes}
+                                        </p>
+                                    )}
+                                </div>
+                            </RecordNotice>
                         )}
 
                         <LinkedRecords groups={linkedRecords} />
 
-                        <TasksSection
-                            tasks={tasks}
-                            storeUrl={storeTask.url(deal.id)}
-                            subjectName={deal.name}
-                            members={members}
-                            statuses={taskStatuses}
-                            priorities={taskPriorities}
-                            canUpdate={canUpdate}
-                        />
-
-                        <NotesSection
-                            notes={notes}
-                            storeUrl={storeNote.url(deal.id)}
-                            members={members}
-                            canUpdate={canUpdate}
-                        />
-
-                        <section className="space-y-2">
-                            <h2 className="text-xs font-medium tracking-wide text-subtle-foreground uppercase">
-                                Files
-                            </h2>
-                            <Attachments
-                                attachments={attachments}
-                                uploadUrl={storeAttachment.url(deal.id)}
-                                reload={['attachments', 'activity']}
-                                can={attachmentCan}
+                        <RecordCard>
+                            <TasksSection
+                                tasks={tasks}
+                                storeUrl={storeTask.url(deal.id)}
+                                subjectName={deal.name}
+                                members={members}
+                                statuses={taskStatuses}
+                                priorities={taskPriorities}
+                                canUpdate={canUpdate}
                             />
-                        </section>
+                        </RecordCard>
 
-                        <TicketConversation
-                            storeUrl={storeComment.url(deal.id)}
-                            comments={comments}
-                            activity={activity}
-                            members={members}
-                            reload={['comments', 'activity']}
-                        />
+                        <RecordCard>
+                            <NotesSection
+                                notes={notes}
+                                storeUrl={storeNote.url(deal.id)}
+                                members={members}
+                                canUpdate={canUpdate}
+                            />
+                        </RecordCard>
+
+                        <RecordCard>
+                            <section className="space-y-2">
+                                <h2 className="flex h-8 items-center text-xs font-medium tracking-wide text-subtle-foreground uppercase">
+                                    Files
+                                </h2>
+                                <Attachments
+                                    attachments={attachments}
+                                    uploadUrl={storeAttachment.url(deal.id)}
+                                    reload={['attachments', 'activity']}
+                                    can={attachmentCan}
+                                />
+                            </section>
+                        </RecordCard>
+
+                        <RecordCard>
+                            <TicketConversation
+                                storeUrl={storeComment.url(deal.id)}
+                                comments={comments}
+                                activity={activity}
+                                members={members}
+                                reload={['comments', 'activity']}
+                            />
+                        </RecordCard>
                     </div>
                 </div>
 
-                <aside className="shrink-0 border-t bg-card lg:w-80 lg:overflow-y-auto lg:border-t-0 lg:border-l">
+                <aside className="shrink-0 border-t bg-card lg:w-[22rem] lg:overflow-y-auto lg:border-t-0 lg:border-l">
                     <div className="space-y-6 p-4">
-                        <PanelSection title="Deal">
-                            <Row label="Name">
+                        <PanelSection title="Deal" icon={Handshake}>
+                            <PanelRow label="Name">
                                 {canUpdate ? (
                                     <InlineInput
                                         value={deal.name}
@@ -321,14 +382,14 @@ function DealPage({
                                 ) : (
                                     <Plain>{deal.name}</Plain>
                                 )}
-                            </Row>
-                            <Row label="Amount">
+                            </PanelRow>
+                            <PanelRow label="Amount">
                                 <AmountField
                                     deal={deal}
                                     canUpdate={canUpdate}
                                 />
-                            </Row>
-                            <Row label="Currency">
+                            </PanelRow>
+                            <PanelRow label="Currency">
                                 {canUpdate ? (
                                     <Picker
                                         value={deal.currency ?? ''}
@@ -342,14 +403,14 @@ function DealPage({
                                 ) : (
                                     <Plain>{deal.currency}</Plain>
                                 )}
-                            </Row>
-                            <Row label="Probability">
+                            </PanelRow>
+                            <PanelRow label="Probability">
                                 <ProbabilityField
                                     deal={deal}
                                     canUpdate={canUpdate}
                                 />
-                            </Row>
-                            <Row label="Expected close">
+                            </PanelRow>
+                            <PanelRow label="Expected close">
                                 {canUpdate ? (
                                     <DateField
                                         key={deal.expected_close_on ?? ''}
@@ -367,16 +428,16 @@ function DealPage({
                                             formatDay(deal.expected_close_on)}
                                     </Plain>
                                 )}
-                            </Row>
+                            </PanelRow>
                             {deal.closed_on && (
-                                <Row label="Closed">
+                                <PanelRow label="Closed">
                                     <Plain>{formatDay(deal.closed_on)}</Plain>
-                                </Row>
+                                </PanelRow>
                             )}
                         </PanelSection>
 
-                        <PanelSection title="With">
-                            <Row label="Company">
+                        <PanelSection title="With" icon={UsersRound}>
+                            <PanelRow label="Company">
                                 {canUpdate ? (
                                     <Picker
                                         value={deal.customer_id ?? ''}
@@ -416,8 +477,8 @@ function DealPage({
                                         />
                                     </Plain>
                                 )}
-                            </Row>
-                            <Row label="Contact">
+                            </PanelRow>
+                            <PanelRow label="Contact">
                                 {canUpdate ? (
                                     <Picker
                                         value={deal.contact_id ?? ''}
@@ -459,8 +520,8 @@ function DealPage({
                                         />
                                     </Plain>
                                 )}
-                            </Row>
-                            <Row label="Owner">
+                            </PanelRow>
+                            <PanelRow label="Owner">
                                 {canUpdate ? (
                                     <Picker
                                         value={deal.owner_id ?? ''}
@@ -484,13 +545,13 @@ function DealPage({
                                         <Owner name={owner?.name ?? null} />
                                     </Plain>
                                 )}
-                            </Row>
-                            <Row label="Source">
+                            </PanelRow>
+                            <PanelRow label="Source">
                                 <SourceField
                                     deal={deal}
                                     canUpdate={canUpdate}
                                 />
-                            </Row>
+                            </PanelRow>
                         </PanelSection>
 
                         <CustomFieldsSection
@@ -498,9 +559,9 @@ function DealPage({
                             canUpdate={canUpdate}
                         />
 
-                        <PanelSection title="History">
+                        <PanelSection title="History" icon={Clock}>
                             {lead && (
-                                <Row label="From lead">
+                                <PanelRow label="From lead">
                                     <Plain>
                                         <Link
                                             href={showLead(lead.id)}
@@ -509,14 +570,14 @@ function DealPage({
                                             {lead.name}
                                         </Link>
                                     </Plain>
-                                </Row>
+                                </PanelRow>
                             )}
-                            <Row label="Added">
+                            <PanelRow label="Added">
                                 <Plain>{timeAgo(deal.created_at)}</Plain>
-                            </Row>
-                            <Row label="Updated">
+                            </PanelRow>
+                            <PanelRow label="Updated">
                                 <Plain>{timeAgo(deal.updated_at)}</Plain>
-                            </Row>
+                            </PanelRow>
                         </PanelSection>
                     </div>
                 </aside>
@@ -536,50 +597,56 @@ function DealPage({
     );
 }
 
-function Figure({ label, children }: { label: string; children: ReactNode }) {
+/** A figure in the header, or a dash when there is none. */
+function Figure({ children }: { children: ReactNode }) {
     return (
-        <div className="rounded-lg border px-3 py-2.5">
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="mt-0.5 truncate text-base font-semibold tabular-nums">
-                {children}
-            </dd>
-        </div>
-    );
-}
-
-function PanelSection({
-    title,
-    children,
-}: {
-    title: string;
-    children: ReactNode;
-}) {
-    return (
-        <section className="space-y-1">
-            <h2 className="px-2 text-xs font-medium tracking-wide text-subtle-foreground uppercase">
-                {title}
-            </h2>
-            <dl className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-2 text-sm">
-                {children}
-            </dl>
-        </section>
-    );
-}
-
-function Row({ label, children }: { label: string; children: ReactNode }) {
-    return (
-        <>
-            <dt className="truncate px-2 text-muted-foreground">{label}</dt>
-            <dd className="min-w-0">{children}</dd>
-        </>
-    );
-}
-
-function Plain({ children }: { children: ReactNode }) {
-    return (
-        <span className="flex h-8 min-w-0 items-center gap-2 truncate px-2">
-            {children}
+        <span className="flex h-8 min-w-0 items-center truncate px-2 text-base font-semibold tabular-nums">
+            {children || <span className="text-subtle-foreground">—</span>}
         </span>
+    );
+}
+
+/** Where the deal leads: its company, its contact and the lead it came from. */
+function DealLinks({
+    deal,
+    lead,
+}: {
+    deal: Deal;
+    lead: { id: string; name: string } | null;
+}) {
+    if (!deal.customer_name && !deal.contact_name && !lead) {
+        return null;
+    }
+
+    return (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+            {deal.customer_id && deal.customer_name && (
+                <Link
+                    href={showCustomer(deal.customer_id)}
+                    className={recordChipClass}
+                >
+                    <Building2 />
+                    <span className="truncate">{deal.customer_name}</span>
+                </Link>
+            )}
+            {deal.contact_name && (
+                <span
+                    className={cn(
+                        recordChipClass,
+                        'hover:border-border hover:text-soft-foreground',
+                    )}
+                >
+                    <UserRound />
+                    <span className="truncate">{deal.contact_name}</span>
+                </span>
+            )}
+            {lead && (
+                <Link href={showLead(lead.id)} className={recordChipClass}>
+                    <Target />
+                    <span className="truncate">From lead {lead.name}</span>
+                </Link>
+            )}
+        </div>
     );
 }
 
@@ -740,9 +807,9 @@ function CustomFieldsSection({
     }
 
     return (
-        <PanelSection title="More">
+        <PanelSection title="More" icon={SlidersHorizontal}>
             {fields.map((field) => (
-                <Row key={field.id} label={field.name}>
+                <PanelRow key={field.id} label={field.name}>
                     {canUpdate ? (
                         <InlineCustomFieldInput
                             field={field}
@@ -761,7 +828,7 @@ function CustomFieldsSection({
                             />
                         </Plain>
                     )}
-                </Row>
+                </PanelRow>
             ))}
         </PanelSection>
     );

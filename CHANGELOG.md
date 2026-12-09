@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Lead and deal pages are redesigned. The name sits in a header card with a coloured mark and links to email, call or visit (a lead) or to the company, contact and lead it came from (a deal). Statuses show as a row of steps, from the first open one to won, with the lost ones folded into the last step; clicking a step moves the record there. The key figures run along the bottom of the card: owner, source, added and updated for a lead; amount, probability, weighted amount and close date for a deal. Won, converted and lost records get a banner saying so, and each section sits on its own card.
+
 ## [1.0.0] - 2026-12-09
 
 Updating to 1.0.0 takes two steps of your own before you update:
