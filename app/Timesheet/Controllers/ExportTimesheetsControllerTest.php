@@ -13,7 +13,8 @@ use function Pest\Laravel\travelTo;
 
 it('exports a row per member per day of the period, in hours', function (): void {
     travelTo('2026-11-25 12:00:00');
-    $owner = UserEloquentModel::factory()->withPersonalTeam()->create(['name' => 'Ada', 'email' => 'ada@example.test', 'timezone' => 'UTC']);
+    // Named to come after the other member whether the database's collation counts punctuation or skips it.
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create(['name' => 'Zed', 'email' => 'zed@example.test', 'timezone' => 'UTC']);
     $member = UserEloquentModel::factory()->inTeam($owner->current_team_id)->create(['name' => '=HYPERLINK("x")', 'timezone' => 'UTC']);
     WorkScheduleEloquentModel::factory()->forTeam($owner->current_team_id)->teamDefault()->weekdays('09:00', '17:00', 30)->create();
     ShiftEloquentModel::factory()->forUser($owner)->between(CarbonImmutable::parse('2026-11-16 09:00'), 9)->create();
@@ -27,7 +28,7 @@ it('exports a row per member per day of the period, in hours', function (): void
         ->and($rows[0])->toBe(['Member', 'Email', 'Date', 'Status', 'Flags', 'Leave', 'Expected hours', 'Worked hours', 'Break hours', 'Overtime hours', 'Timesheet'])
         ->and($rows[1][0])->toBe('\'=HYPERLINK("x")')
         ->and($rows[1][3])->toBe('absent')
-        ->and($rows[8])->toBe(['Ada', 'ada@example.test', '2026-11-16', 'present', 'overtime', '', '7.50', '9.00', '0.00', '1.50', 'open']);
+        ->and($rows[8])->toBe(['Zed', 'zed@example.test', '2026-11-16', 'present', 'overtime', '', '7.50', '9.00', '0.00', '1.50', 'open']);
 });
 
 it('refuses members', function (): void {
