@@ -44,3 +44,10 @@ it('adds the user and their current team to the context', function (): void {
         ->assertJsonPath('user_id', $user->id)
         ->assertJsonPath('team_id', $user->current_team_id);
 });
+
+it('leaves tokens and sign-in codes out of the address every log line carries', function (): void {
+    Route::middleware('web')->get('/_context-probe/{token}', fn () => Context::only(['url']));
+
+    get('/_context-probe/s3cret-token?code=oauth-code&state=oauth-state&page=2')
+        ->assertJsonPath('url', url('/_context-probe/[hidden]').'?code=%5Bhidden%5D&state=%5Bhidden%5D&page=2');
+});

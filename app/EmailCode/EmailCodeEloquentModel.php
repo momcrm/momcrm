@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property CarbonImmutable|null $expires_at
  * @property string $id
  * @property string $purpose
+ * @property string|null $requester
  * @property CarbonImmutable|null $updated_at
  */
 #[Hidden(['code_hash'])]

@@ -75,7 +75,7 @@ it('deletes a passwordless account once an emailed code confirms it', function (
     $user = UserEloquentModel::factory()->withPersonalTeam()->create(['email' => 'sam@acme.test', 'password' => null]);
     EmailCodeEloquentModel::factory()->create(['email' => 'sam@acme.test', 'purpose' => EmailCodePurposeEnum::Confirm->value, 'code_hash' => VerifyEmailCode::hash('123456')]);
 
-    actingAs($user)->delete(route('profile.destroy'), ['code' => '123456'])->assertRedirect('/');
+    actingAs($user)->withSession(emailCodeBrowser())->delete(route('profile.destroy'), ['code' => '123456'])->assertRedirect('/');
 
     expect(UserEloquentModel::query()->whereKey($user->id)->exists())->toBeFalse();
 });
@@ -85,6 +85,7 @@ it('keeps a passwordless account when the code is wrong', function (): void {
     EmailCodeEloquentModel::factory()->create(['email' => 'sam@acme.test', 'purpose' => EmailCodePurposeEnum::Confirm->value, 'code_hash' => VerifyEmailCode::hash('123456')]);
 
     actingAs($user)
+        ->withSession(emailCodeBrowser())
         ->delete(route('profile.destroy'), ['code' => '000000'])
         ->assertSessionHasErrors(['code' => "That code isn't right. Check the email and try again."]);
 

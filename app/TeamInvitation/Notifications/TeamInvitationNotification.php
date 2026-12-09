@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\TeamInvitation\Notifications;
 
+use App\Inbox\InboxMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -33,7 +34,7 @@ final class TeamInvitationNotification extends Notification
     {
         return new MailMessage()
             ->subject(__(':inviter invited you to :team on MomCRM', ['inviter' => $this->inviterName, 'team' => $this->teamName]))
-            ->line(__(':inviter wants you to work on companies and tickets together in :team.', ['inviter' => $this->inviterName, 'team' => $this->teamName]))
+            ->line(__(':inviter wants you to work on companies and tickets together in :team.', ['inviter' => InboxMail::plain($this->inviterName), 'team' => InboxMail::plain($this->teamName)]))
             ->action(__('Join :team', ['team' => $this->teamName]), $this->acceptUrl)
             ->line(__('This invitation expires in 7 days. Not expecting it? You can ignore this email.'));
     }

@@ -47,3 +47,15 @@ it('ignores the invitation when someone else logs in', function (): void {
 
     expect(FindTeamUser::byTeamAndUser(teamId: $invitation->team_id, userId: $user->id)->isNull())->toBeTrue();
 });
+
+it('ignores the invitation when the address it was sent to was never proven by whoever logs in', function (): void {
+    $invitation = TeamInvitationEloquentModel::factory()->create(['email' => 'sam@acme.test', 'token_hash' => hash('sha256', 'secret-token')]);
+    $user = UserEloquentModel::factory()->withPersonalTeam()->unverified()->create(['email' => 'sam@acme.test']);
+
+    withSession([AcceptPendingTeamInvitation::SESSION_KEY => 'secret-token'])->post(route('login.store'), [
+        'email' => 'sam@acme.test',
+        'password' => 'password',
+    ]);
+
+    expect(FindTeamUser::byTeamAndUser(teamId: $invitation->team_id, userId: $user->id)->isNull())->toBeTrue();
+});

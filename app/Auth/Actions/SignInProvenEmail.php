@@ -9,6 +9,7 @@ use App\Auth\SignUp;
 use App\Portal\Actions\FindPortalContacts;
 use App\Portal\Actions\LogInContact;
 use App\SocialAccount\Actions\LinkSocialAccount;
+use App\User\Actions\ClaimUnprovenAccount;
 use App\User\Properties\Email;
 use App\User\UserEloquentModel;
 use Illuminate\Auth\Events\Verified;
@@ -45,8 +46,10 @@ final class SignInProvenEmail
             return LogInContact::forProvenEmail($request, $email);
         }
 
+        // The address was put on this account before it was proven, so the
+        // account becomes theirs alone: nobody else keeps a way in.
         if ($user->email_verified_at === null) {
-            $user->markEmailAsVerified();
+            ClaimUnprovenAccount::for($user);
             event(new Verified($user));
         }
 

@@ -15,6 +15,7 @@ use App\Portal\Controllers\LogOutOfPortalController;
 use App\Portal\StaffOrContact;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
+use Laravel\Fortify\Http\Controllers\PasswordResetLinkController;
 
 // Notion-style sign-in: an email, then a code. Log-in (/login) is Fortify's route rendering the same page.
 Route::middleware('guest')->group(function () {
@@ -36,6 +37,11 @@ Route::middleware('guest')->group(function () {
 Route::get('auth/{provider}/callback', HandleProviderCallbackController::class)->name('auth.social.callback');
 
 Route::post('choose/workspace', ChooseWorkspaceController::class)->name('choose.workspace');
+
+// Replaces Fortify's route with the same one, limited: each request may send an email.
+Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])
+    ->middleware(['guest:web', 'throttle:5,1'])
+    ->name('password.email');
 
 // Replaces Fortify's log-out, so a customer's contact can sign out of the
 // portal at the same address.

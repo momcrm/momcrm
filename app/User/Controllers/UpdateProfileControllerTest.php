@@ -4,20 +4,27 @@ declare(strict_types=1);
 
 use App\Activity\ActivityEloquentModel;
 use App\Activity\ActivityTypeEnum;
+use App\Auth\AuthSession;
+use App\EmailCode\EmailCodePurposeEnum;
+use App\EmailCode\Notifications\EmailCodeNotification;
+use App\User\Actions\RequestEmailChange;
+use App\User\FormRequests\UpdateProfileFormRequest;
 use App\User\UserEloquentModel;
+use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\Notification;
 
 use function Pest\Laravel\actingAs;
-use function Pest\Laravel\assertAuthenticatedAs;
-use function Pest\Laravel\post;
 
-it('updates the name and email and clears email verification', function (): void {
-    $user = UserEloquentModel::factory()->create();
+it('saves the name, and keeps a new email address aside until its code is entered', function (): void {
+    Notification::fake();
+    $user = UserEloquentModel::factory()->create(['email' => 'sam@acme.test']);
 
     actingAs($user)
+        ->withSession([AuthSession::PASSWORD_CONFIRMED_AT => time()])
         ->patch(route('profile.update'), [
             'first_name' => ' Test ',
             'last_name' => 'User',
-            'email' => 'test@example.com',
+            'email' => 'Test@Example.com',
         ])
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('profile.edit'));
@@ -25,31 +32,58 @@ it('updates the name and email and clears email verification', function (): void
     $user->refresh();
 
     expect($user->only(['first_name', 'last_name', 'name']))->toBe(['first_name' => 'Test', 'last_name' => 'User', 'name' => 'Test User'])
-        ->and($user->email)->toBe('test@example.com')
-        ->and($user->email_verified_at)->toBeNull();
+        ->and($user->email)->toBe('sam@acme.test')
+        ->and($user->pending_email)->toBe('test@example.com')
+        ->and($user->email_verified_at)->not->toBeNull();
+
+    Notification::assertSentOnDemand(
+        EmailCodeNotification::class,
+        fn (EmailCodeNotification $notification, array $channels, AnonymousNotifiable $notifiable): bool => $notifiable->routes['mail'] === 'test@example.com'
+            && $notification->purpose === EmailCodePurposeEnum::ChangeEmail,
+    );
 });
 
-it('stores the email in lowercase so the user can still log in', function (): void {
-    $user = UserEloquentModel::factory()->create();
+it("asks someone to confirm it's them before a new email address is kept", function (): void {
+    Notification::fake();
+    $user = UserEloquentModel::factory()->create(['email' => 'sam@acme.test']);
 
     actingAs($user)
+        ->from(route('profile.edit'))
         ->patch(route('profile.update'), [
             'first_name' => 'Test',
             'last_name' => 'User',
-            'email' => 'Test@Example.com',
+            'email' => 'thief@example.com',
         ])
-        ->assertSessionHasNoErrors();
+        ->assertRedirect(route('password.confirm'))
+        ->assertSessionHas(UpdateProfileFormRequest::REQUESTED_EMAIL, 'thief@example.com');
 
-    expect($user->refresh()->email)->toBe('test@example.com');
+    $user->refresh();
 
-    post(route('logout'));
+    expect($user->email)->toBe('sam@acme.test')
+        ->and($user->pending_email)->toBeNull()
+        ->and($user->name)->toBe('Test User');
 
-    post(route('login.store'), [
-        'email' => 'Test@Example.com',
-        'password' => 'password',
-    ]);
+    Notification::assertNothingSent();
+});
 
-    assertAuthenticatedAs($user);
+it('stops an account asking for new email addresses over and over', function (): void {
+    Notification::fake();
+    $user = UserEloquentModel::factory()->create();
+    $profile = ['first_name' => 'Test', 'last_name' => 'User'];
+
+    foreach (range(1, RequestEmailChange::MAX_PER_HOUR) as $attempt) {
+        actingAs($user)
+            ->withSession([AuthSession::PASSWORD_CONFIRMED_AT => time()])
+            ->patch(route('profile.update'), [...$profile, 'email' => "stranger{$attempt}@example.com"])
+            ->assertRedirect(route('profile.edit'));
+    }
+
+    actingAs($user)
+        ->withSession([AuthSession::PASSWORD_CONFIRMED_AT => time()])
+        ->patch(route('profile.update'), [...$profile, 'email' => 'onemore@example.com'])
+        ->assertTooManyRequests();
+
+    Notification::assertSentOnDemandTimes(EmailCodeNotification::class, RequestEmailChange::MAX_PER_HOUR);
 });
 
 it('requires a first and a last name', function (): void {

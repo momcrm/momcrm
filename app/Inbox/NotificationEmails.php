@@ -13,8 +13,11 @@ use App\User\UserEloquentModel;
  * choose, it is the ones that ask something of them: new tickets, mentions,
  * assignments and direct messages.
  *
- * Someone whose address is one of the mailboxes we read is never emailed:
- * the email would come back in as a ticket, which would notify them again.
+ * Someone whose address is a mailbox of one of their own teams is never
+ * emailed: the email would come back in as a ticket, which would notify them
+ * again. A mailbox of a team they are not in changes nothing, so no other
+ * team can silence them by connecting their address as its mailbox; mail the
+ * app sends is ignored when a mailbox reads it, whichever team's it is.
  */
 final class NotificationEmails
 {
@@ -46,6 +49,14 @@ final class NotificationEmails
     public static function isWantedBy(UserEloquentModel $user, InboxKindEnum $kind): bool
     {
         return in_array($kind, self::kindsFor(User::fromEloquentModel($user)), true)
-            && FindMailbox::byAddress($user->email)->isNull();
+            && ! self::isMailboxOfTheirTeam($user);
+    }
+
+    private static function isMailboxOfTheirTeam(UserEloquentModel $user): bool
+    {
+        $mailbox = FindMailbox::byAddress($user->email);
+
+        return $mailbox->isNotNull()
+            && $user->teams()->whereKey($mailbox->getTeamId()->toString())->exists();
     }
 }

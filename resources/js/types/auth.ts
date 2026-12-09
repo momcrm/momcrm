@@ -4,6 +4,7 @@ export type User = {
     first_name?: string | null;
     last_name?: string | null;
     email: string;
+    pending_email?: string | null;
     job_title?: string | null;
     timezone?: string | null;
     avatar?: string;

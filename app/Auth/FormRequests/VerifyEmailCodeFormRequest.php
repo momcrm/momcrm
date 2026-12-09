@@ -10,6 +10,7 @@ use App\Auth\AuthSession;
 use App\EmailCode\Actions\VerifyEmailCode;
 use App\EmailCode\EmailCodeCheckEnum;
 use App\EmailCode\EmailCodePurposeEnum;
+use App\EmailCode\EmailCodeRequester;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
@@ -53,7 +54,7 @@ final class VerifyEmailCodeFormRequest extends FormRequest
             return to_route('signup');
         }
 
-        $result = VerifyEmailCode::check($email, EmailCodePurposeEnum::SignIn, $this->string('code')->toString());
+        $result = VerifyEmailCode::check($email, EmailCodePurposeEnum::SignIn, $this->string('code')->toString(), EmailCodeRequester::for($this));
 
         if ($result !== EmailCodeCheckEnum::Valid) {
             RecordFailedSignIn::withEmailCode($email, $result);

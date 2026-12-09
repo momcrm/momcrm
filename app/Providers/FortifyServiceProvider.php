@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Auth\Controllers\ShowContinueController;
+use App\Auth\SameAnswerForUnknownAddress;
 use App\User\Actions\ResetUserPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -11,6 +12,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -20,7 +22,7 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(FailedPasswordResetLinkRequestResponse::class, SameAnswerForUnknownAddress::class);
     }
 
     /**
@@ -86,12 +88,16 @@ class FortifyServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($throttleKey);
         });
 
+        // Someone signed in is sent codes at their own address, whatever the
+        // request says. Each address is limited per sender, so a stranger
+        // asking for codes doesn't use up the tries of the person they are
+        // for; CreateEmailCode caps what an address is sent in an hour.
         RateLimiter::for('email-code-send', function (Request $request) {
-            $email = $request->input('email') ?? $request->user()->email ?? $request->session()->get('auth.pending_email');
+            $email = $request->user()->email ?? $request->input('email') ?? $request->session()->get('auth.pending_email');
             $email = Str::transliterate(Str::lower(is_string($email) ? $email : ''));
 
             return [
-                Limit::perMinute(3)->by('email|'.$email),
+                Limit::perMinute(3)->by('email|'.$email.'|'.$request->ip()),
                 Limit::perMinute(10)->by('ip|'.$request->ip()),
             ];
         });

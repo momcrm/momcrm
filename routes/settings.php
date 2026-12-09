@@ -94,9 +94,12 @@ use App\TeamInvitation\Controllers\DeleteTeamInvitationController;
 use App\TeamInvitation\Controllers\ResendTeamInvitationController;
 use App\TeamInvitation\Controllers\StoreTeamInvitationController;
 use App\Timesheet\Controllers\UpdateTimesheetSettingsController;
+use App\User\Controllers\CancelEmailChangeController;
+use App\User\Controllers\ConfirmEmailChangeController;
 use App\User\Controllers\DeleteProfileController;
 use App\User\Controllers\EditProfileController;
 use App\User\Controllers\EditSecurityController;
+use App\User\Controllers\ResendEmailChangeCodeController;
 use App\User\Controllers\UpdatePasswordController;
 use App\User\Controllers\UpdateProfileController;
 use App\WorkSchedule\Controllers\AssignWorkScheduleController;
@@ -114,6 +117,13 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('settings/profile', EditProfileController::class)->name('profile.edit');
     Route::patch('settings/profile', UpdateProfileController::class)->name('profile.update');
+    Route::post('settings/profile/email', ConfirmEmailChangeController::class)
+        ->middleware('throttle:email-code-verify')
+        ->name('profile.email.confirm');
+    Route::post('settings/profile/email/code', ResendEmailChangeCodeController::class)
+        ->middleware('throttle:email-code-send')
+        ->name('profile.email.resend');
+    Route::delete('settings/profile/email', CancelEmailChangeController::class)->name('profile.email.cancel');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -132,9 +142,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('settings/team', EditTeamController::class)->name('team.edit');
     Route::patch('settings/team', UpdateTeamController::class)->name('team.update');
-    Route::post('settings/team/invitations', StoreTeamInvitationController::class)->name('team.invitations.store');
+    // Invitations email whoever the team names, so each person only sends so many an hour.
+    Route::post('settings/team/invitations', StoreTeamInvitationController::class)
+        ->middleware('throttle:10,60')
+        ->name('team.invitations.store');
     Route::delete('settings/team/invitations/{invitation}', DeleteTeamInvitationController::class)->name('team.invitations.destroy');
-    Route::post('settings/team/invitations/{invitation}/resend', ResendTeamInvitationController::class)->name('team.invitations.resend');
+    Route::post('settings/team/invitations/{invitation}/resend', ResendTeamInvitationController::class)
+        ->middleware('throttle:30,60')
+        ->name('team.invitations.resend');
     Route::get('settings/team/activity', ListTeamActivityController::class)->name('team-activity.index');
 
     Route::get('settings/sidebar', EditSidebarController::class)->name('sidebar-settings.edit');
@@ -220,7 +235,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('settings/lead-form/token', RegenerateLeadFormTokenController::class)->name('lead-form-settings.token');
 
     Route::get('settings/connectors', ShowConnectorsController::class)->name('connectors.index');
-    Route::post('settings/connectors/{type}', StoreConnectorController::class)->name('connectors.store');
+    // Connecting a mail server makes this server connect to whatever host was typed, so it is limited.
+    Route::post('settings/connectors/{type}', StoreConnectorController::class)
+        ->middleware('throttle:20,1')
+        ->name('connectors.store');
     Route::get('settings/connectors/{type}/connect', ConnectConnectorController::class)->name('connectors.connect');
     Route::get('settings/connectors/{type}/callback', HandleConnectorCallbackController::class)->name('connectors.callback');
     Route::delete('settings/connectors/{connector}', DeleteConnectorController::class)->whereUuid('connector')->name('connectors.destroy');

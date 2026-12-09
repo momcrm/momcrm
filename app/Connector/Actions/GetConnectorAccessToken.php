@@ -9,8 +9,10 @@ use App\Connector\ConnectorEloquentModel;
 use App\Connector\ConnectorStatusEnum;
 use App\Shared\Types;
 use App\Team\Scopes\CurrentTeamScope;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Mom\Connectors\ConnectsBySignIn;
 use Mom\Connectors\CouldNotReachConnector;
@@ -36,9 +38,9 @@ final readonly class GetConnectorAccessToken
      */
     public function __invoke(): string
     {
-        $cached = Cache::get(self::cacheKey($this->connector));
+        $cached = self::remembered($this->connector);
 
-        if (is_string($cached) && $cached !== '') {
+        if ($cached !== null) {
             return $cached;
         }
 
@@ -113,14 +115,35 @@ final readonly class GetConnectorAccessToken
     }
 
     /**
-     * Keeps a token the service just issued, so the next request need not ask again.
+     * Keeps a token the service just issued, so the next request need not ask
+     * again. It is encrypted, like the connector's other secrets: the cache
+     * may be a database table, and a copy of that must not hold a token that
+     * opens someone's mailbox.
      */
     public static function remember(Connector $connector, string $accessToken, int $expiresInSeconds): void
     {
         $seconds = $expiresInSeconds - self::EXPIRY_MARGIN_IN_SECONDS;
 
         if ($seconds > 0) {
-            Cache::put(self::cacheKey($connector), $accessToken, $seconds);
+            Cache::put(self::cacheKey($connector), Crypt::encryptString($accessToken), $seconds);
+        }
+    }
+
+    /**
+     * The token kept for the connector, or null when there is none it can read.
+     */
+    private static function remembered(Connector $connector): ?string
+    {
+        $cached = Cache::get(self::cacheKey($connector));
+
+        if (! is_string($cached) || $cached === '') {
+            return null;
+        }
+
+        try {
+            return Crypt::decryptString($cached);
+        } catch (DecryptException) {
+            return null;
         }
     }
 

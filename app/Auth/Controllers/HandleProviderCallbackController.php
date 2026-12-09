@@ -9,6 +9,7 @@ use App\Auth\Actions\SignInProvenEmail;
 use App\Auth\AuthSession;
 use App\EmailCode\Actions\CreateEmailCode;
 use App\EmailCode\EmailCodePurposeEnum;
+use App\EmailCode\EmailCodeRequester;
 use App\SocialAccount\Actions\FindSocialAccount;
 use App\SocialAccount\SocialProviderEnum;
 use App\User\UserEloquentModel;
@@ -77,7 +78,7 @@ final class HandleProviderCallbackController
             return SignInProvenEmail::andRedirect($request, $email);
         }
 
-        CreateEmailCode::send($email, EmailCodePurposeEnum::SignIn);
+        CreateEmailCode::send($email, EmailCodePurposeEnum::SignIn, EmailCodeRequester::for($request));
         $request->session()->put(AuthSession::PENDING_EMAIL, $email);
 
         Inertia::flash('toast', ['type' => 'info', 'message' => __('To finish with :provider, enter the code we emailed to :email.', [

@@ -45,6 +45,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $timezone
  * @property bool $is_platform_admin
  * @property string $email
+ * @property string|null $pending_email
  * @property array<int, string>|null $emailed_notifications
  * @property CarbonImmutable|null $email_verified_at
  * @property string|null $current_team_id

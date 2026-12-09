@@ -14,4 +14,11 @@ final class PortalSession
      * portal is read-only.
      */
     public const string VIEWING_AS = 'portal.viewing_as';
+
+    /**
+     * When the contact signed in to the portal in this browser, as a Unix
+     * time. A sign-in from before the contact's sign-ins were last ended
+     * (ContactEloquentModel) no longer counts.
+     */
+    public const string SIGNED_IN_AT = 'portal.signed_in_at';
 }

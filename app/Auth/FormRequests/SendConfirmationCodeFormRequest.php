@@ -6,6 +6,7 @@ namespace App\Auth\FormRequests;
 
 use App\EmailCode\Actions\CreateEmailCode;
 use App\EmailCode\EmailCodePurposeEnum;
+use App\EmailCode\EmailCodeRequester;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -25,7 +26,7 @@ final class SendConfirmationCodeFormRequest extends FormRequest
 
     public function process(): RedirectResponse
     {
-        CreateEmailCode::send((string) $this->user()?->email, EmailCodePurposeEnum::Confirm);
+        CreateEmailCode::send((string) $this->user()?->email, EmailCodePurposeEnum::Confirm, EmailCodeRequester::for($this));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('We emailed you a code.')]);
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Activity\ActivityEloquentModel;
 use App\Activity\ActivityTypeEnum;
+use App\Auth\AuthSession;
 use App\User\UserEloquentModel;
 use Illuminate\Support\Facades\Hash;
 
@@ -54,6 +55,7 @@ it('lets someone who signs in with codes set a first password without a current 
     $user = UserEloquentModel::factory()->withPersonalTeam()->create(['password' => null]);
 
     actingAs($user)
+        ->withSession([AuthSession::PASSWORD_CONFIRMED_AT => time()])
         ->from(route('security.edit'))
         ->put(route('user-password.update'), [
             'password' => 'a-long-passphrase',
@@ -62,6 +64,20 @@ it('lets someone who signs in with codes set a first password without a current 
         ->assertSessionHasNoErrors();
 
     expect(Hash::check('a-long-passphrase', (string) $user->fresh()->password))->toBeTrue();
+});
+
+it("sends someone without a password to confirm it's them before they set a first one", function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create(['password' => null]);
+
+    actingAs($user)
+        ->from(route('security.edit'))
+        ->put(route('user-password.update'), [
+            'password' => 'a-long-passphrase',
+            'password_confirmation' => 'a-long-passphrase',
+        ])
+        ->assertRedirect(route('password.confirm'));
+
+    expect($user->fresh()->password)->toBeNull();
 });
 
 it('still needs the current password to change an existing one', function (): void {

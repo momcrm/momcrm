@@ -56,3 +56,19 @@ it('limits how often codes are sent to one address', function (): void {
 
     post(route('auth.code.send'), ['email' => 'sam@acme.test'])->assertTooManyRequests();
 });
+
+it("does not count a stranger's requests against the person the address belongs to", function (): void {
+    foreach (range(1, 3) as $attempt) {
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+            ->post(route('auth.code.send'), ['email' => 'sam@acme.test'])
+            ->assertRedirectToRoute('auth.code');
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])
+        ->post(route('auth.code.send'), ['email' => 'sam@acme.test'])
+        ->assertTooManyRequests();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.7'])
+        ->post(route('auth.code.send'), ['email' => 'sam@acme.test'])
+        ->assertRedirectToRoute('auth.code');
+});

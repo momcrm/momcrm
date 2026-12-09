@@ -80,10 +80,10 @@ final readonly class SyncMailbox
         }
 
         // A full read may have left mail behind, so the next one starts at its last message.
-        $last = $listed === [] ? null : $listed[array_key_last($listed)]['received_at'];
+        $mayHaveLeftMailBehind = count($listed) >= self::MAX_MESSAGES;
 
         $this->save([
-            SyncedThrough::getDatabaseTableColumnName() => count($listed) >= self::MAX_MESSAGES && $last !== null ? $last : $startedAt,
+            SyncedThrough::getDatabaseTableColumnName() => $mayHaveLeftMailBehind ? $listed[array_key_last($listed)]['received_at'] : $startedAt,
             LastSyncedAt::getDatabaseTableColumnName() => $startedAt,
             LastError::getDatabaseTableColumnName() => null,
         ]);

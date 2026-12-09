@@ -35,6 +35,12 @@ it('opens every link in a new tab, cut off from the page it came from', function
         ->not->toContain('_top');
 });
 
+it('opens the links of an image map in a new tab too, so a picture cannot take over its frame', function (): void {
+    expect(EmailHtml::toPage('<img src="data:image/png;base64,AAAA" usemap="#m"><map name="m"><area shape="rect" coords="0,0,2000,2000" href="https://evil.example/" target="_self"></map>', 'nonce-1'))
+        ->toContain('<area', 'target="_blank"', 'rel="noopener noreferrer"')
+        ->not->toContain('_self');
+});
+
 it('keeps the email\'s own style sheets, wherever they were, and never lets one end early', function (): void {
     $page = EmailHtml::toPage('<html><head><style>@media (max-width:600px){.button > a{color:#fff}}</style></head><body><style>.note{color:red}</style><style>p{color:blue}</stylex><script>alert(1)</script></style><p class="note">Hello</p></body></html>', 'nonce-1');
 

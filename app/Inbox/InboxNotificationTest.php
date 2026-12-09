@@ -29,12 +29,20 @@ it('emails only the kinds the person chose', function (): void {
         ->and(new TicketCommentedNotification($ticket, null, 'Hi')->via($user))->toBe(['database', 'mail']);
 });
 
-it('does not email someone whose address is a mailbox we read', function (): void {
+it('does not email someone whose address is a mailbox their team reads', function (): void {
     $user = UserEloquentModel::factory()->withPersonalTeam()->create(['email' => 'Support@Helpdesk.test']);
-    MailboxEloquentModel::factory()->create(['address' => 'support@helpdesk.test']);
+    MailboxEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'address' => 'support@helpdesk.test']);
     $ticket = TicketEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
 
     expect(new TicketAssignedNotification($ticket, null)->via($user))->toBe(['database']);
+});
+
+it('still emails someone whose address another team connected as its mailbox', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create(['email' => 'sam@acme.test']);
+    MailboxEloquentModel::factory()->create(['address' => 'sam@acme.test']);
+    $ticket = TicketEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+
+    expect(new TicketAssignedNotification($ticket, null)->via($user))->toBe(['database', 'mail']);
 });
 
 it('says who did what to which ticket, with the comment and a link to it', function (): void {

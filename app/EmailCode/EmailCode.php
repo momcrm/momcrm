@@ -13,6 +13,7 @@ use App\EmailCode\Properties\Email;
 use App\EmailCode\Properties\ExpiresAt;
 use App\EmailCode\Properties\Id;
 use App\EmailCode\Properties\Purpose;
+use App\EmailCode\Properties\Requester;
 use App\EmailCode\Properties\UpdatedAt;
 use Illuminate\Support\Collection;
 use Mom\Data\AbstractData;
@@ -32,6 +33,7 @@ final class EmailCode extends AbstractData
         public ExpiresAt $expiresAt,
         public Id $id,
         public Purpose $purpose,
+        public Requester $requester,
         public UpdatedAt $updatedAt,
     ) {}
 
@@ -142,6 +144,18 @@ final class EmailCode extends AbstractData
     public function setPurpose(mixed $purpose): self
     {
         $this->purpose = new Purpose($purpose instanceof AbstractValue ? $purpose->toValue() : $purpose);
+
+        return $this;
+    }
+
+    public function getRequester(): Requester
+    {
+        return $this->requester;
+    }
+
+    public function setRequester(mixed $requester): self
+    {
+        $this->requester = new Requester($requester instanceof AbstractValue ? $requester->toValue() : $requester);
 
         return $this;
     }

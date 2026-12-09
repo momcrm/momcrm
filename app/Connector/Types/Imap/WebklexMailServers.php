@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Connector\Types\Imap;
 
+use App\Connector\PublicAddress;
 use Mom\Connectors\CouldNotReachConnector;
-use Mom\Connectors\PublicHost;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 use Symfony\Component\Mailer\Transport\Smtp\Stream\SocketStream;
@@ -21,8 +21,8 @@ use Webklex\PHPIMAP\IMAP;
 
 /**
  * Real IMAP and SMTP servers: IMAP through webklex/php-imap, SMTP through
- * Symfony Mailer. Every connection checks the host first, because the host is
- * whatever someone typed in.
+ * Symfony Mailer. The host is whatever someone typed in, so every connection
+ * is made to an address of it that was checked first (PublicAddress).
  */
 final class WebklexMailServers implements MailServers
 {
@@ -30,11 +30,13 @@ final class WebklexMailServers implements MailServers
 
     public function inbox(MailServerSettings $settings): ImapInbox
     {
-        self::guard($settings->imapHost);
+        $address = self::addressOf($settings->imapHost);
 
         try {
             $client = new ClientManager(['options' => ['fetch' => IMAP::FT_PEEK]])->make([
-                'host' => $settings->imapHost,
+                'host' => PublicAddress::forUrl($address),
+                // The certificate must still be the one for the name that was typed.
+                'ssl_options' => ['peer_name' => $settings->imapHost],
                 'port' => $settings->imapPort,
                 'protocol' => 'imap',
                 'encryption' => $settings->imapEncryption === MailServerSettings::ENCRYPTION_NONE ? false : $settings->imapEncryption,
@@ -88,9 +90,9 @@ final class WebklexMailServers implements MailServers
      */
     private static function transport(MailServerSettings $settings): EsmtpTransport
     {
-        self::guard($settings->smtpHost);
+        $address = self::addressOf($settings->smtpHost);
 
-        $transport = new EsmtpTransport($settings->smtpHost, $settings->smtpPort, $settings->smtpEncryption === MailServerSettings::ENCRYPTION_SSL);
+        $transport = new EsmtpTransport(PublicAddress::forUrl($address), $settings->smtpPort, $settings->smtpEncryption === MailServerSettings::ENCRYPTION_SSL);
 
         match ($settings->smtpEncryption) {
             MailServerSettings::ENCRYPTION_STARTTLS => $transport->setRequireTls(true),
@@ -102,19 +104,24 @@ final class WebklexMailServers implements MailServers
 
         if ($stream instanceof SocketStream) {
             $stream->setTimeout(self::TIMEOUT_IN_SECONDS);
+            // The certificate must still be the one for the name that was typed.
+            $stream->setStreamOptions(['ssl' => ['peer_name' => $settings->smtpHost]]);
         }
 
         return $transport->setUsername($settings->smtpUsername)->setPassword($settings->smtpPassword);
     }
 
     /**
+     * The address to connect to for the host: one the name leads to that has
+     * been checked, so the connection can't be sent somewhere else between
+     * the check and the connection.
+     *
      * @throws CouldNotReachConnector
      */
-    private static function guard(string $host): void
+    private static function addressOf(string $host): string
     {
-        if (! PublicHost::allows($host)) {
-            throw CouldNotReachConnector::refused((string) __(':host is not a mail server MomCRM may connect to.', ['host' => $host]));
-        }
+        return PublicAddress::of($host)
+            ?? throw CouldNotReachConnector::refused((string) __(':host is not a mail server MomCRM may connect to.', ['host' => $host]));
     }
 
     private static function smtpFailure(TransportExceptionInterface $exception): CouldNotReachConnector

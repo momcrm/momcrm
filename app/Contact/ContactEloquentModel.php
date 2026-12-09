@@ -8,6 +8,7 @@ use App\AuditLog\AuditObserver;
 use App\AuditLog\Contracts\Auditable;
 use App\Contact\Factories\ContactFactory;
 use App\Contact\Properties\CustomerId;
+use App\Contact\Properties\Email;
 use App\Contact\Properties\Id;
 use App\Contact\Properties\IsPrimary;
 use App\Contact\Properties\PortalAccess;
@@ -25,6 +26,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 /**
  * @property string|null $contact_role_id
@@ -38,6 +40,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property bool $portal_access
  * @property CarbonImmutable|null $portal_invited_at
  * @property CarbonImmutable|null $portal_last_seen_at
+ * @property CarbonImmutable|null $portal_sessions_ended_at
  * @property string|null $remember_token
  * @property string|null $last_name
  * @property string|null $mobile_phone
@@ -113,7 +116,27 @@ final class ContactEloquentModel extends Model implements Auditable, Authenticat
             PortalAccess::getDatabaseTableColumnName() => 'boolean',
             'portal_last_seen_at' => 'immutable_datetime',
             'portal_invited_at' => 'immutable_datetime',
+            'portal_sessions_ended_at' => 'immutable_datetime',
         ];
+    }
+
+    /**
+     * Ends the contact's portal sign-ins when their email address changes or
+     * their access is turned off: the address may now be someone else's, and
+     * access turned back on later should not let an old browser back in.
+     * The remember-me cookies handed out so far stop working with them.
+     */
+    protected static function booted(): void
+    {
+        self::updating(function (self $contact): void {
+            $emailChanged = $contact->isDirty(Email::getDatabaseTableColumnName());
+            $accessTurnedOff = $contact->isDirty(PortalAccess::getDatabaseTableColumnName()) && ! $contact->portal_access;
+
+            if ($emailChanged || $accessTurnedOff) {
+                $contact->portal_sessions_ended_at = CarbonImmutable::now();
+                $contact->setRememberToken(Str::random(60));
+            }
+        });
     }
 
     protected static function newFactory(): ContactFactory

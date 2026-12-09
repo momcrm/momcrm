@@ -23,6 +23,7 @@ use App\User\Properties\OnboardingRole;
 use App\User\Properties\OnboardingTeamSize;
 use App\User\Properties\OnboardingUseCase;
 use App\User\Properties\Password;
+use App\User\Properties\PendingEmail;
 use App\User\Properties\Timezone;
 use App\User\Properties\UpdatedAt;
 use DateTimeInterface;
@@ -56,6 +57,7 @@ final class User extends AbstractData
         public OnboardingTeamSize $onboardingTeamSize,
         public OnboardingUseCase $onboardingUseCase,
         public Password $password,
+        public PendingEmail $pendingEmail,
         public Timezone $timezone,
         public UpdatedAt $updatedAt,
     ) {}
@@ -442,6 +444,20 @@ final class User extends AbstractData
         }
 
         $this->password = Password::fromNullableString($password->toNullableString());
+
+        return $this;
+    }
+
+    public function getPendingEmail(): PendingEmail
+    {
+        return $this->pendingEmail;
+    }
+
+    public function setPendingEmail(PendingEmail|AbstractString|string|null $pendingEmail): self
+    {
+        $this->pendingEmail = $pendingEmail instanceof PendingEmail
+            ? $pendingEmail
+            : PendingEmail::fromNullableString($pendingEmail instanceof AbstractString ? $pendingEmail->toNullableString() : $pendingEmail);
 
         return $this;
     }

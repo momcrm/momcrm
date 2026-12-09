@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Payment\Notifications;
 
+use App\Inbox\InboxMail;
 use App\Payment\PaymentDocument;
 use App\Shared\BrandedMailMessage;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -47,14 +48,14 @@ final class PaymentReceiptNotification extends Notification
             )
             ->line(__('We received :amount from :customer on :date.', [
                 'amount' => $this->document->money($payment->getAmountInCents()->toInteger()),
-                'customer' => $this->document->customer->getName()->toString(),
+                'customer' => InboxMail::plain($this->document->customer->getName()->toString()),
                 'date' => $payment->getPaidOn()->toCarbon()->format('j M Y'),
             ]));
 
         foreach ($this->document->allocations as $allocation) {
             $message->line(__(':amount paid invoice :reference.', [
                 'amount' => $this->document->money($allocation->getAmountInCents()->toInteger()),
-                'reference' => $allocation->getInvoice()->toNullableData()?->getReference(),
+                'reference' => InboxMail::plain((string) $allocation->getInvoice()->toNullableData()?->getReference()),
             ]));
         }
 
@@ -68,7 +69,7 @@ final class PaymentReceiptNotification extends Notification
 
         return $message
             ->line(__('Your receipt is attached.'))
-            ->salutation(__('Thanks, :team', ['team' => $team->getNameOnInvoices()]))
+            ->salutation(__('Thanks, :team', ['team' => InboxMail::plain($team->getNameOnInvoices())]))
             ->attachData(
                 Pdf::loadView('payments.receipt', ['document' => $this->document])->setPaper('a4')->output(),
                 $this->document->fileName(),

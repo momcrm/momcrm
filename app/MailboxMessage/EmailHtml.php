@@ -116,6 +116,9 @@ final class EmailHtml
             ->allowRelativeMedias(false)
             ->forceAttribute('a', 'target', '_blank')
             ->forceAttribute('a', 'rel', 'noopener noreferrer')
+            // The clickable areas of an image map are links too.
+            ->forceAttribute('area', 'target', '_blank')
+            ->forceAttribute('area', 'rel', 'noopener noreferrer')
             ->withMaxInputLength(-1));
     }
 }
