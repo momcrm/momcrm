@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-09
+
+A security release: update when you can. Nothing needs doing by hand; the migrations run by themselves.
+
 ### Changed
 
 - Changing your email address takes two steps: confirm it's you (password, emailed code or passkey), then enter the code sent to the new address. Until then the old address stays, and it is told once the address has changed. Setting a first password asks you to confirm it's you as well.
@@ -207,7 +211,8 @@ The first release of MomCRM, an open-source CRM for service businesses built wit
 - **Installing and running.** `php artisan momcrm:install` sets up `.env`, the database and the first account, with or without questions. Deploy with the Railway template, on Coolify or with Docker Compose. Platform admins edit the `.env` from Settings. `TRUSTED_PROXIES` for running behind a proxy, uploads on any filesystem disk such as S3, structured JSON logs with a request id, and audit and activity retention pruned daily.
 - **Extending.** Packages can add pages to the Settings menu, suspend teams (a suspended team is read-only and scheduled work skips it) and link the suspended banner to what to do about it.
 
-[Unreleased]: https://github.com/momcrm/momcrm/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/momcrm/momcrm/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/momcrm/momcrm/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/momcrm/momcrm/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/momcrm/momcrm/compare/v0.7.0...v1.0.0
 [0.7.0]: https://github.com/momcrm/momcrm/compare/v0.6.0...v0.7.0
