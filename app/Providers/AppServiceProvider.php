@@ -60,6 +60,7 @@ use App\Secret\Secret;
 use App\Secret\SecretPolicy;
 use App\Service\Service;
 use App\Service\ServicePolicy;
+use App\Shared\Database\PostgresConnection;
 use App\Shared\MorphMapKeyEnum;
 use App\Shared\SettingsNavigation;
 use App\Shared\Types;
@@ -73,11 +74,13 @@ use App\Ticket\TicketPolicy;
 use App\User\Listeners\SendWelcomeNotification;
 use App\User\UserEloquentModel;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Hashing\Hasher;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Events\NotificationSent;
@@ -98,6 +101,7 @@ use Laravel\Socialite\Socialite;
 use Mom\Connectors\Capability;
 use Mom\Connectors\ConnectorRegistry;
 use Mom\Microsoft\MicrosoftConnector;
+use PDO;
 use SocialiteProviders\Manager\SocialiteWasCalled;
 use SocialiteProviders\Microsoft\Provider as MicrosoftProvider;
 
@@ -108,6 +112,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        Connection::resolverFor('pgsql', fn (PDO|Closure $pdo, string $database, string $prefix, array $config): PostgresConnection => new PostgresConnection($pdo, $database, $prefix, $config));
         $this->app->bind(PasskeyVerificationRequest::class, PasskeyVerificationFormRequest::class);
         $this->app->bind(MailServers::class, WebklexMailServers::class);
         $this->callAfterResolving(ConnectorRegistry::class, function (ConnectorRegistry $registry): void {

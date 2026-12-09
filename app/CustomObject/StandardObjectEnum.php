@@ -343,11 +343,11 @@ enum StandardObjectEnum: string
         if ($search !== '') {
             $query->where(function (Builder $query) use ($columns, $search): void {
                 foreach ($columns as $column) {
-                    $query->orWhere($column, 'like', "%{$search}%");
+                    $query->orWhere($column, 'ilike', "%{$search}%");
                 }
 
-                if ($this === self::Ticket && ctype_digit(ltrim($search, '#'))) {
-                    $query->orWhere('number', (int) ltrim($search, '#'));
+                if ($this === self::Ticket && Ticket::numberIn($search) !== null) {
+                    $query->orWhere('number', Ticket::numberIn($search));
                 }
             });
         }

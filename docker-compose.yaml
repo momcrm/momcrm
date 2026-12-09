@@ -21,12 +21,13 @@ services:
             - ADMIN_FIRST_NAME=${ADMIN_FIRST_NAME:-Admin}
             - ADMIN_LAST_NAME=${ADMIN_LAST_NAME:-User}
             - ADMIN_PASSWORD=${SERVICE_PASSWORD_ADMIN}-Aa1
-            - DB_CONNECTION=mysql
-            - DB_HOST=mysql
-            - DB_PORT=3306
-            - DB_DATABASE=${MYSQL_DATABASE:-momcrm}
-            - DB_USERNAME=${SERVICE_USER_MYSQL}
-            - DB_PASSWORD=${SERVICE_PASSWORD_MYSQL}
+            - DB_CONNECTION=pgsql
+            - DB_HOST=postgres
+            - DB_PORT=5432
+            - DB_DATABASE=${POSTGRES_DB:-momcrm}
+            - DB_USERNAME=${SERVICE_USER_POSTGRES}
+            - DB_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+            - MOMCRM_COPY_FROM_MYSQL=${MOMCRM_COPY_FROM_MYSQL:-}
             - FILESYSTEM_DISK=${FILESYSTEM_DISK:-local}
             - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
             - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
@@ -42,8 +43,11 @@ services:
         volumes:
             - momcrm-files:/app/storage/app
         depends_on:
+            postgres:
+                condition: service_healthy
             mysql:
                 condition: service_healthy
+                required: false
         healthcheck:
             test:
                 [
@@ -66,12 +70,12 @@ services:
             - APP_NAME=${APP_NAME:-MomCRM}
             - APP_URL=${SERVICE_URL_MOMCRM}
             - APP_KEY=base64:${SERVICE_REALBASE64_APPKEY}
-            - DB_CONNECTION=mysql
-            - DB_HOST=mysql
-            - DB_PORT=3306
-            - DB_DATABASE=${MYSQL_DATABASE:-momcrm}
-            - DB_USERNAME=${SERVICE_USER_MYSQL}
-            - DB_PASSWORD=${SERVICE_PASSWORD_MYSQL}
+            - DB_CONNECTION=pgsql
+            - DB_HOST=postgres
+            - DB_PORT=5432
+            - DB_DATABASE=${POSTGRES_DB:-momcrm}
+            - DB_USERNAME=${SERVICE_USER_POSTGRES}
+            - DB_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
             - FILESYSTEM_DISK=${FILESYSTEM_DISK:-local}
             - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
             - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
@@ -102,12 +106,12 @@ services:
             - APP_NAME=${APP_NAME:-MomCRM}
             - APP_URL=${SERVICE_URL_MOMCRM}
             - APP_KEY=base64:${SERVICE_REALBASE64_APPKEY}
-            - DB_CONNECTION=mysql
-            - DB_HOST=mysql
-            - DB_PORT=3306
-            - DB_DATABASE=${MYSQL_DATABASE:-momcrm}
-            - DB_USERNAME=${SERVICE_USER_MYSQL}
-            - DB_PASSWORD=${SERVICE_PASSWORD_MYSQL}
+            - DB_CONNECTION=pgsql
+            - DB_HOST=postgres
+            - DB_PORT=5432
+            - DB_DATABASE=${POSTGRES_DB:-momcrm}
+            - DB_USERNAME=${SERVICE_USER_POSTGRES}
+            - DB_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
             - FILESYSTEM_DISK=${FILESYSTEM_DISK:-local}
             - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
             - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
@@ -129,13 +133,35 @@ services:
             test: ['CMD', 'php', '-v']
             interval: 30s
 
+    postgres:
+        image: postgres:18.7
+        environment:
+            - POSTGRES_DB=${POSTGRES_DB:-momcrm}
+            - POSTGRES_USER=${SERVICE_USER_POSTGRES}
+            - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+        volumes:
+            - momcrm-postgres:/var/lib/postgresql
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"',
+                ]
+            interval: 5s
+            timeout: 20s
+            retries: 20
+
+    # Only for moving an install from before 2.0, whose data is in MySQL: it
+    # runs when COMPOSE_PROFILES=mysql, so MOMCRM_COPY_FROM_MYSQL can copy from
+    # it. See docs/moving-to-postgresql.md.
     mysql:
+        profiles: ['mysql']
         image: mysql:8.4.13
         environment:
             - MYSQL_DATABASE=${MYSQL_DATABASE:-momcrm}
-            - MYSQL_USER=${SERVICE_USER_MYSQL}
-            - MYSQL_PASSWORD=${SERVICE_PASSWORD_MYSQL}
-            - MYSQL_ROOT_PASSWORD=${SERVICE_PASSWORD_MYSQLROOT}
+            - MYSQL_USER=${SERVICE_USER_MYSQL:-momcrm}
+            - MYSQL_PASSWORD=${SERVICE_PASSWORD_MYSQL:-}
+            - MYSQL_ROOT_PASSWORD=${SERVICE_PASSWORD_MYSQLROOT:-}
         volumes:
             - momcrm-mysql:/var/lib/mysql
         healthcheck:
@@ -150,4 +176,5 @@ services:
 
 volumes:
     momcrm-files:
+    momcrm-postgres:
     momcrm-mysql:

@@ -3,6 +3,7 @@
 use App\Http\Middleware\AddRequestContext;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Installation\CopyFromMysqlCommand;
 use App\Installation\InstallCommand;
 use App\Portal\PortalAuth;
 use App\Release\UpdateCommand;
@@ -21,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         channels: __DIR__.'/../routes/channels.php',
         health: '/up',
     )
-    ->withCommands([InstallCommand::class, UpdateCommand::class])
+    ->withCommands([InstallCommand::class, CopyFromMysqlCommand::class, UpdateCommand::class])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 

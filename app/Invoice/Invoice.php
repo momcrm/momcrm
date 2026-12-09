@@ -93,11 +93,11 @@ final class Invoice extends AbstractData
     /**
      * The invoice number someone searched for: the last run of digits, so a
      * prefix with digits in it (INV2026-0042) still finds number 42. Null
-     * when there are no digits.
+     * when there are no digits, or more of them than a number can have.
      */
     public static function numberIn(string $search): ?int
     {
-        return preg_match('/(\d+)\D*$/', $search, $matches) === 1 ? (int) $matches[1] : null;
+        return preg_match('/(\d+)\D*$/', $search, $matches) === 1 && strlen($matches[1]) <= 9 ? (int) $matches[1] : null;
     }
 
     public function isDraft(): bool

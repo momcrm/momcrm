@@ -113,6 +113,16 @@ final class Ticket extends AbstractData
         return TicketCollection::make(parent::collect($items, $method)->all());
     }
 
+    /**
+     * The ticket number someone searched for: digits, with or without the #
+     * in front. Null when the search is anything else, or more digits than a
+     * number can have.
+     */
+    public static function numberIn(string $search): ?int
+    {
+        return preg_match('/^#?(\d{1,9})$/', trim($search), $matches) === 1 ? (int) $matches[1] : null;
+    }
+
     public function isArchived(): bool
     {
         return $this->getArchivedAt()->isNotNull();

@@ -32,19 +32,20 @@ Without it, MomCRM is invite-only: an account can only be made for an address wi
 
 ## Database
 
-MomCRM uses MySQL 8 or newer.
+MomCRM runs on PostgreSQL 16 or newer, and on no other database. To bring an install over from MySQL, see [Moving from MySQL to PostgreSQL](moving-to-postgresql.md).
 
-| Variable            | Default     | What it is                                                                                                                               |
-| ------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `DB_CONNECTION`     | `sqlite`    | Set to `mysql`. `.env.example` already does.                                                                                             |
-| `DB_HOST`           | `127.0.0.1` | The database server.                                                                                                                     |
-| `DB_PORT`           | `3306`      | Its port.                                                                                                                                |
-| `DB_DATABASE`       | `laravel`   | The database's name.                                                                                                                     |
-| `DB_USERNAME`       | `root`      | Who to connect as.                                                                                                                       |
-| `DB_PASSWORD`       |             | Their password.                                                                                                                          |
-| `DB_URL`            |             | All of the above in one URL, such as `mysql://user:password@host:3306/momcrm`. When it is set, the installer asks no database questions. |
-| `DB_SOCKET`         |             | A Unix socket to connect through, instead of a host and port.                                                                            |
-| `MYSQL_ATTR_SSL_CA` |             | The path to a CA certificate, to connect over TLS.                                                                                       |
+| Variable        | Default     | What it is                                                                                                                                    |
+| --------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DB_CONNECTION` | `pgsql`     | Leave it as `pgsql`.                                                                                                                          |
+| `DB_HOST`       | `127.0.0.1` | The database server.                                                                                                                          |
+| `DB_PORT`       | `5432`      | Its port.                                                                                                                                     |
+| `DB_DATABASE`   | `laravel`   | The database's name.                                                                                                                          |
+| `DB_USERNAME`   | `root`      | Who to connect as.                                                                                                                            |
+| `DB_PASSWORD`   |             | Their password.                                                                                                                               |
+| `DB_URL`        |             | All of the above in one URL, such as `postgresql://user:password@host:5432/momcrm`. When it is set, the installer asks no database questions. |
+| `DB_SSLMODE`    | `prefer`    | Whether to connect over TLS: `require` to insist on it, `disable` for none.                                                                   |
+
+Lists are put in order by the database, so names sort the way its collation says. A database made with a language's collation, such as `en_US.UTF-8`, sorts names the way people expect; one made with the `C` collation sorts capital letters before small ones.
 
 ## Mail
 
@@ -83,7 +84,7 @@ Files are served through MomCRM, which checks who may see them, so the bucket ca
 
 ## Queue, cache and sessions
 
-All three are kept in the database by default, so MomCRM needs nothing besides MySQL.
+All three are kept in the database by default, so MomCRM needs nothing besides PostgreSQL.
 
 | Variable                | Default    | What it is                                                                         |
 | ----------------------- | ---------- | ---------------------------------------------------------------------------------- |

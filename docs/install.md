@@ -13,10 +13,10 @@ If you'd rather not run a server, the same app runs at [momcrm.app](https://momc
 
 ## Requirements
 
-- PHP 8.4 or newer, with the `intl` extension and the extension for your database (`pdo_mysql` for MySQL). The Docker image installs `gd`, `intl`, `opcache`, `pcntl`, `pdo_mysql` and `zip`; giving your PHP the same is the safe choice.
+- PHP 8.4 or newer, with the `intl` and `pdo_pgsql` extensions. The Docker image installs `gd`, `intl`, `opcache`, `pcntl`, `pdo_pgsql` and `zip` (and `pdo_mysql`, only for [moving an install over from MySQL](moving-to-postgresql.md)); giving your PHP the same is the safe choice.
 - Composer.
 - Node.js 22 or newer, to build the front end.
-- MySQL 8 or newer.
+- PostgreSQL 16 or newer. MomCRM runs on no other database.
 - A web server that sends requests to the `public` folder.
 - A mail server you can send through over SMTP, for a live install.
 
@@ -43,7 +43,7 @@ composer install --no-dev --optimize-autoloader
 
 1. **The address people will open MomCRM at**, such as `https://crm.example.com`. It becomes `APP_URL`.
 2. **Whether this is a live install that other people will use.** Yes sets `APP_ENV=production` and `APP_DEBUG=false`: error details are hidden and passwords must be strong. No sets `APP_ENV=local` and `APP_DEBUG=true`.
-3. **The database**: host, port, name, username and password. It tries them before going on, and asks again until it can connect. If the database doesn't exist yet, it offers to create it. When `DB_URL` is set, or the connection isn't a database server (SQLite), it asks nothing and uses what the environment file says.
+3. **The database**: host, port, name, username and password. It tries them before going on, and asks again until it can connect. If the database doesn't exist yet, it offers to create it. When `DB_URL` is set, it asks nothing and uses what the environment file says. It stops if the database isn't a PostgreSQL one.
 4. **How to send email**: through an SMTP server, or not at all, writing emails to the log. For SMTP it asks for the host, port, username, password and the address to send from. If the environment file already names another mailer, you can keep it.
 5. **Your account**: email address, first name, last name and a password, typed twice.
 6. **Whether to build the front-end assets now.** This runs `npm install` and `npm run build`. Without them every page is blank, so a failed build fails the install.

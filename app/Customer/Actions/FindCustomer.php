@@ -145,7 +145,7 @@ final class FindCustomer
     ): array {
         $fields = FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Customer);
         $query = self::filtered($teamId, $search, $typeId, $billingType, $status, $customFields, $fields);
-        $columns = self::calculatedColumns($fields, $query->getModel()->getConnection()->getDriverName());
+        $columns = self::calculatedColumns($fields);
         $asked = [];
 
         foreach ($calculations as $columnId => $calculation) {
@@ -166,7 +166,7 @@ final class FindCustomer
      *
      * @return array<string, CalculatedColumn>
      */
-    private static function calculatedColumns(CustomFieldCollection $fields, string $driver): array
+    private static function calculatedColumns(CustomFieldCollection $fields): array
     {
         $columns = [
             'name' => CalculatedColumn::text('name'),
@@ -186,7 +186,7 @@ final class FindCustomer
         ];
 
         foreach ($fields as $field) {
-            $columns[CustomFieldQuery::SORT_PREFIX.$field->getId()->toString()] = CustomFieldQuery::calculatedColumn($field, $driver);
+            $columns[CustomFieldQuery::SORT_PREFIX.$field->getId()->toString()] = CustomFieldQuery::calculatedColumn($field);
         }
 
         return $columns;
@@ -210,9 +210,9 @@ final class FindCustomer
     ): Builder {
         return self::query($teamId)
             ->when($search, fn ($query, string $search) => $query->where(fn ($query) => $query
-                ->where(Name::getDatabaseTableColumnName(), 'like', "%{$search}%")
-                ->orWhere(Prefix::getDatabaseTableColumnName(), 'like', "%{$search}%")
-                ->orWhere(Email::getDatabaseTableColumnName(), 'like', "%{$search}%")))
+                ->where(Name::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
+                ->orWhere(Prefix::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
+                ->orWhere(Email::getDatabaseTableColumnName(), 'ilike', "%{$search}%")))
             ->when($typeId, fn ($query, string $typeId) => $query->where(TypeId::getDatabaseTableColumnName(), $typeId))
             ->when($billingType, fn ($query, CustomerBillingTypeEnum $billingType) => $query->where(BillingType::getDatabaseTableColumnName(), $billingType->value))
             ->when($status, fn ($query, CustomerStatusEnum $status) => $query->where(Status::getDatabaseTableColumnName(), $status->value))

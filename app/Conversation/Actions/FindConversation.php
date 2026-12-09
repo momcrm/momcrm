@@ -89,11 +89,12 @@ final class FindConversation
         $unread = self::unreadCounts($teamId, $userId, $ids);
 
         // Message ids are UUIDv7, so the largest in a conversation is its latest.
+        // PostgreSQL has no max() over a uuid, and as text they sort the same way.
         $latest = MessageEloquentModel::query()
             ->withoutGlobalScopes()
             ->whereIn(MessageId::getDatabaseTableColumnName(), MessageEloquentModel::query()
                 ->withoutGlobalScopes()
-                ->selectRaw('max(id)')
+                ->selectRaw('cast(max(cast(id as text)) as uuid)')
                 ->whereIn(MessageConversationId::getDatabaseTableColumnName(), $ids)
                 ->groupBy(MessageConversationId::getDatabaseTableColumnName()))
             ->get()

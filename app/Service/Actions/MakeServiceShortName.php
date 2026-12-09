@@ -29,7 +29,7 @@ final readonly class MakeServiceShortName
         $taken = ServiceEloquentModel::query()
             ->withoutGlobalScope(CurrentTeamScope::class)
             ->where(CustomerId::getDatabaseTableColumnName(), $this->customerId)
-            ->where(ShortName::getDatabaseTableColumnName(), 'like', $base.'%')
+            ->where(ShortName::getDatabaseTableColumnName(), 'ilike', $base.'%')
             ->when($this->ignoreServiceId, fn ($query, string $id) => $query->whereKeyNot($id))
             ->pluck(ShortName::getDatabaseTableColumnName())
             ->all();

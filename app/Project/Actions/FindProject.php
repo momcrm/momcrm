@@ -78,7 +78,7 @@ final class FindProject
     {
         $query = self::withListDetails(self::visibleQuery($teamId, $userId))
             ->whereNull(ArchivedAt::getDatabaseTableColumnName())
-            ->when($search, fn (Builder $query, string $search) => $query->where(Name::getDatabaseTableColumnName(), 'like', "%{$search}%"))
+            ->when($search, fn (Builder $query, string $search) => $query->where(Name::getDatabaseTableColumnName(), 'ilike', "%{$search}%"))
             ->when($status, fn (Builder $query, string $status) => $query->where(Status::getDatabaseTableColumnName(), $status))
             ->when($labelId, fn (Builder $query, string $labelId) => $query->whereHas(ProjectRelationship::Labels->value, fn (Builder $query) => $query->whereKey($labelId)));
 

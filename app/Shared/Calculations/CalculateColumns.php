@@ -53,7 +53,8 @@ final class CalculateColumns
      */
     private static function aggregate(CalculatedColumn $column, ColumnCalculationEnum $calculation): array
     {
-        $expression = $column->expression;
+        // Text is read as text whatever its column holds, so an id column can be compared with '' too.
+        $expression = $column->kind === ColumnKindEnum::Text ? "cast({$column->expression} as text)" : $column->expression;
         $isEmpty = $column->kind === ColumnKindEnum::Text
             ? "({$expression} is null or {$expression} = '')"
             : "({$expression} is null)";

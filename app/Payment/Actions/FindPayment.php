@@ -211,11 +211,11 @@ final class FindPayment
             ->when($search, fn (Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
                 $digits = preg_replace('/\D/', '', $search);
 
-                $query->where(Reference::getDatabaseTableColumnName(), 'like', "%{$search}%")
-                    ->orWhere(Notes::getDatabaseTableColumnName(), 'like', "%{$search}%")
+                $query->where(Reference::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
+                    ->orWhere(Notes::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
                     ->orWhereHas(PaymentRelationship::Customer->value, fn (Builder $customer) => $customer
                         ->withoutGlobalScope(CurrentTeamScope::class)
-                        ->where(CustomerName::getDatabaseTableColumnName(), 'like', "%{$search}%"));
+                        ->where(CustomerName::getDatabaseTableColumnName(), 'ilike', "%{$search}%"));
 
                 if ($digits !== '' && $digits !== null) {
                     $query->orWhere(Number::getDatabaseTableColumnName(), (int) $digits);
