@@ -13,7 +13,7 @@ If you'd rather not run a server, the same app runs at [momcrm.app](https://momc
 
 ## Requirements
 
-- PHP 8.4 or newer, with the `intl` and `pdo_pgsql` extensions. The Docker image installs `gd`, `intl`, `opcache`, `pcntl`, `pdo_pgsql` and `zip` (and `pdo_mysql`, only for [moving an install over from MySQL](moving-to-postgresql.md)); giving your PHP the same is the safe choice.
+- PHP 8.4 or newer, with the `intl`, `pcntl`, `posix` and `pdo_pgsql` extensions, and `redis` to keep the queue on Redis. The Docker image installs `gd`, `intl`, `opcache`, `pcntl`, `pdo_pgsql`, `redis` and `zip` (and `pdo_mysql`, only for [moving an install over from MySQL](moving-to-postgresql.md)), and PHP has `posix` already; giving your PHP the same is the safe choice. `pcntl` doesn't exist for PHP on Windows, so on Windows run MomCRM in Docker or WSL.
 - Composer.
 - Node.js 22 or newer, to build the front end.
 - PostgreSQL 16 or newer. MomCRM runs on no other database.
@@ -115,6 +115,22 @@ php artisan queue:restart
 ```
 
 The queue is kept in the database by default (`QUEUE_CONNECTION=database`), so it needs nothing else.
+
+#### On Redis, with Horizon
+
+With Redis, set `QUEUE_CONNECTION=redis` and the `REDIS_*` settings, and keep [Horizon](https://laravel.com/docs/horizon) running in place of `queue:work`:
+
+```bash
+php artisan horizon
+```
+
+Horizon starts one worker and adds more while jobs wait, up to `HORIZON_MAX_PROCESSES` (3 by default). Platform admins see the queue, its throughput and its failed jobs at `/horizon`; no one else can open it. After you change the code or `.env`, have Horizon finish its jobs and stop, for systemd or Supervisor to start it again:
+
+```bash
+php artisan horizon:terminate
+```
+
+Jobs still waiting in the database when you switch run only once something works the database queue, such as `php artisan queue:work database --stop-when-empty`. The Docker image does that by itself.
 
 ### The scheduler
 

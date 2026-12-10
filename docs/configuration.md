@@ -84,16 +84,18 @@ Files are served through MomCRM, which checks who may see them, so the bucket ca
 
 ## Queue, cache and sessions
 
-All three are kept in the database by default, so MomCRM needs nothing besides PostgreSQL.
+All three are kept in the database by default, so MomCRM needs nothing besides PostgreSQL. `docker-compose.yaml` keeps the queue on Redis instead, and Horizon runs its workers: see [Installing](install.md#on-redis-with-horizon).
 
-| Variable                | Default    | What it is                                                                         |
-| ----------------------- | ---------- | ---------------------------------------------------------------------------------- |
-| `QUEUE_CONNECTION`      | `database` | Where queued jobs wait for the worker.                                             |
-| `CACHE_STORE`           | `database` | Where cached values are kept, including the result of the daily update check.      |
-| `SESSION_DRIVER`        | `database` | Where sessions are kept.                                                           |
-| `SESSION_LIFETIME`      | `120`      | Minutes of inactivity before a session ends.                                       |
-| `SESSION_DOMAIN`        |            | The domain the session cookie is for. Leave it empty for the address MomCRM is on. |
-| `SESSION_SECURE_COOKIE` |            | `true` to send the session cookie over HTTPS only.                                 |
+| Variable                | Default     | What it is                                                                                    |
+| ----------------------- | ----------- | --------------------------------------------------------------------------------------------- |
+| `QUEUE_CONNECTION`      | `database`  | Where queued jobs wait for the worker. `redis` runs them with Horizon.                        |
+| `REDIS_HOST`            | `127.0.0.1` | The Redis server, for `QUEUE_CONNECTION=redis`. `REDIS_PORT` and `REDIS_PASSWORD` go with it. |
+| `HORIZON_MAX_PROCESSES` | `3`         | The most queue workers Horizon runs at once.                                                  |
+| `CACHE_STORE`           | `database`  | Where cached values are kept, including the result of the daily update check.                 |
+| `SESSION_DRIVER`        | `database`  | Where sessions are kept.                                                                      |
+| `SESSION_LIFETIME`      | `120`       | Minutes of inactivity before a session ends.                                                  |
+| `SESSION_DOMAIN`        |             | The domain the session cookie is for. Leave it empty for the address MomCRM is on.            |
+| `SESSION_SECURE_COOKIE` |             | `true` to send the session cookie over HTTPS only.                                            |
 
 ## Broadcasting
 

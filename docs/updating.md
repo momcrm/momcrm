@@ -130,7 +130,7 @@ php artisan momcrm:install --no-interaction --skip-assets
 php artisan queue:restart
 ```
 
-`momcrm:install` keeps your settings and updates the database, and `queue:restart` has the queue workers pick up the new code. If you run Reverb, restart it too with `php artisan reverb:restart`.
+`momcrm:install` keeps your settings and updates the database, and `queue:restart` has the queue workers pick up the new code. If you run Horizon, run `php artisan horizon:terminate` as well, so it starts again with any change to its settings. If you run Reverb, restart it too with `php artisan reverb:restart`.
 
 ### Docker
 

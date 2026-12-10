@@ -118,3 +118,16 @@ it('returns 403, not a broken error page, for a forbidden request outside the we
         ->assertForbidden()
         ->assertHeaderMissing('X-Inertia');
 });
+
+it('shows the Horizon dashboard to platform admins only', function (): void {
+    $admin = UserEloquentModel::factory()->platformAdmin()->withPersonalTeam()->create();
+    $member = UserEloquentModel::factory()->withPersonalTeam()->create();
+
+    actingAs($admin)->get('/horizon')->assertOk();
+    actingAs($member)->get('/horizon')->assertForbidden();
+    actingAs($member)->get('/horizon/api/stats')->assertForbidden();
+});
+
+it('keeps the Horizon dashboard from visitors who are not signed in', function (): void {
+    get('/horizon')->assertForbidden();
+});

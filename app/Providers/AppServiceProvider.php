@@ -72,6 +72,7 @@ use App\TeamInvitation\Listeners\AcceptPendingTeamInvitation;
 use App\Ticket\Ticket;
 use App\Ticket\TicketPolicy;
 use App\User\Listeners\SendWelcomeNotification;
+use App\User\Properties\IsPlatformAdmin;
 use App\User\UserEloquentModel;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -95,6 +96,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Inertia\ExceptionResponse;
 use Inertia\Inertia;
+use Laravel\Horizon\Horizon;
 use Laravel\Passkeys\Http\Requests\PasskeyVerificationRequest;
 use Laravel\Passkeys\Passkeys;
 use Laravel\Socialite\Socialite;
@@ -150,6 +152,18 @@ class AppServiceProvider extends ServiceProvider
         $this->configureMail();
         $this->configureErrorPages();
         $this->configureRateLimiting();
+        $this->configureHorizon();
+    }
+
+    /**
+     * Horizon's dashboard, at /horizon, shows every job's data, which can
+     * hold what customers wrote, so only platform admins open it, in every
+     * environment.
+     */
+    protected function configureHorizon(): void
+    {
+        Horizon::auth(fn (Request $request): bool => $request->user() instanceof UserEloquentModel
+            && $request->user()->getAttribute(IsPlatformAdmin::getDatabaseTableColumnName()) === true);
     }
 
     /**

@@ -15,6 +15,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -172,3 +173,9 @@ Artisan::command('momcrm:check-for-updates', function (): int {
 })->purpose('Check GitHub for a newer MomCRM release');
 
 Schedule::command('momcrm:check-for-updates')->dailyAt('04:17')->when(fn (): bool => CheckForUpdates::isEnabled());
+
+// The throughput and runtime charts on Horizon's metrics page. Only an install
+// whose queue is on Redis runs Horizon; without Redis this would fail.
+Schedule::command('horizon:snapshot')->everyFiveMinutes()->when(
+    fn (): bool => Config::string('queue.connections.'.Config::string('queue.default').'.driver', '') === 'redis'
+);
