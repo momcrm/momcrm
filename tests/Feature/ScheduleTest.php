@@ -121,3 +121,19 @@ it('skips the update check when it is turned off', function (): void {
 
     Http::assertNothingSent();
 });
+
+it('records Horizon metrics every five minutes when the queue is on Redis', function (): void {
+    $snapshot = collect(app(Schedule::class)->events())
+        ->first(fn (Event $event): bool => str_contains((string) $event->command, 'horizon:snapshot'));
+
+    expect($snapshot)->not->toBeNull()
+        ->and($snapshot->expression)->toBe('*/5 * * * *');
+
+    config()->set('queue.default', 'redis');
+
+    expect($snapshot->filtersPass(app()))->toBeTrue();
+
+    config()->set('queue.default', 'database');
+
+    expect($snapshot->filtersPass(app()))->toBeFalse();
+});

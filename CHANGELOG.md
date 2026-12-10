@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+Installs without Docker need PHP's `pcntl` and `posix` extensions before updating: `composer install` stops without them. Docker installs need nothing by hand.
+
+### Added
+
+- [Horizon](https://laravel.com/docs/horizon) runs the queue when it is on Redis (`QUEUE_CONNECTION=redis`): it starts one worker and adds more while jobs wait, up to `HORIZON_MAX_PROCESSES` (3 by default), and retries a failed job twice, 30 seconds apart, unless the job says otherwise. Platform admins watch the queue, its throughput and its failed jobs at `/horizon`; no one else can open it.
+
+### Changed
+
+- `docker-compose.yaml`, and so Coolify, runs Redis for the queue, and its worker runs Horizon. Jobs still waiting in the database are run first. Without Docker Compose, the queue stays in the database unless you move it: see [Installing](docs/install.md#on-redis-with-horizon).
+- The Docker image has the `redis` extension. Its worker runs Horizon when `QUEUE_CONNECTION=redis`, and `queue:work` as before otherwise.
+
 ## [2.1.0] - 2026-12-09
 
 A security release: update when you can. Nothing needs doing by hand; the migrations run by themselves.

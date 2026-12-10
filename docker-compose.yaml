@@ -3,7 +3,8 @@
 # for ADMIN_EMAIL. See the README for running it with plain Docker Compose.
 #
 # The site, the queue worker and the scheduler run the same image, and share
-# uploaded files through the momcrm-files volume.
+# uploaded files through the momcrm-files volume. The queue is on Redis, and
+# Horizon runs its workers.
 
 services:
     momcrm:
@@ -27,6 +28,9 @@ services:
             - DB_DATABASE=${POSTGRES_DB:-momcrm}
             - DB_USERNAME=${SERVICE_USER_POSTGRES}
             - DB_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+            - QUEUE_CONNECTION=redis
+            - REDIS_HOST=redis
+            - REDIS_PASSWORD=${SERVICE_PASSWORD_REDIS}
             - MOMCRM_COPY_FROM_MYSQL=${MOMCRM_COPY_FROM_MYSQL:-}
             - FILESYSTEM_DISK=${FILESYSTEM_DISK:-local}
             - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
@@ -44,6 +48,8 @@ services:
             - momcrm-files:/app/storage/app
         depends_on:
             postgres:
+                condition: service_healthy
+            redis:
                 condition: service_healthy
             mysql:
                 condition: service_healthy
@@ -76,6 +82,9 @@ services:
             - DB_DATABASE=${POSTGRES_DB:-momcrm}
             - DB_USERNAME=${SERVICE_USER_POSTGRES}
             - DB_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+            - QUEUE_CONNECTION=redis
+            - REDIS_HOST=redis
+            - REDIS_PASSWORD=${SERVICE_PASSWORD_REDIS}
             - FILESYSTEM_DISK=${FILESYSTEM_DISK:-local}
             - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
             - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
@@ -112,6 +121,9 @@ services:
             - DB_DATABASE=${POSTGRES_DB:-momcrm}
             - DB_USERNAME=${SERVICE_USER_POSTGRES}
             - DB_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+            - QUEUE_CONNECTION=redis
+            - REDIS_HOST=redis
+            - REDIS_PASSWORD=${SERVICE_PASSWORD_REDIS}
             - FILESYSTEM_DISK=${FILESYSTEM_DISK:-local}
             - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
             - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
@@ -132,6 +144,30 @@ services:
         healthcheck:
             test: ['CMD', 'php', '-v']
             interval: 30s
+
+    # The queue. Horizon, in the worker, runs what waits in it; jobs are kept on
+    # disk, so a restart loses none.
+    redis:
+        image: redis:8.10.3
+        command:
+            [
+                'sh',
+                '-c',
+                'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"',
+            ]
+        environment:
+            - REDIS_PASSWORD=${SERVICE_PASSWORD_REDIS}
+        volumes:
+            - momcrm-redis:/data
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'redis-cli -a "$$REDIS_PASSWORD" --no-auth-warning ping | grep -q PONG',
+                ]
+            interval: 5s
+            timeout: 20s
+            retries: 20
 
     postgres:
         image: postgres:18.7
@@ -177,4 +213,5 @@ services:
 volumes:
     momcrm-files:
     momcrm-postgres:
+    momcrm-redis:
     momcrm-mysql:

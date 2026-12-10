@@ -200,7 +200,7 @@ The app, the worker and the scheduler run a release's Docker image, such as `ghc
 
 ## Deploy on Coolify or with Docker Compose
 
-`docker-compose.yaml` runs MomCRM, a queue worker, the scheduler and PostgreSQL from one image built by `docker/Dockerfile`. Uploaded files are kept in a volume the three share.
+`docker-compose.yaml` runs MomCRM, a queue worker, the scheduler, PostgreSQL and Redis. The first three run one image built by `docker/Dockerfile`, and share a volume for uploaded files. The queue is on Redis, and the worker runs [Horizon](https://laravel.com/docs/horizon): platform admins can watch it at `/horizon`.
 
 On [Coolify](https://coolify.io), create a resource from this repository and choose the Docker Compose build pack. Coolify generates the app key and passwords and asks for `ADMIN_EMAIL`, the email address of the first account. Give the `momcrm` service a domain.
 
@@ -218,6 +218,7 @@ SERVICE_REALBASE64_APPKEY=
 SERVICE_PASSWORD_ADMIN=
 SERVICE_USER_POSTGRES=momcrm
 SERVICE_PASSWORD_POSTGRES=
+SERVICE_PASSWORD_REDIS=
 ADMIN_EMAIL=you@example.com
 ```
 
@@ -225,7 +226,7 @@ Then run `docker compose --env-file docker.env up -d --build`. The site listens 
 
 ## Docker image
 
-Every release is published as `ghcr.io/momcrm/momcrm`, tagged with its version (`0.1.0`), its minor version (`0.1`) and its major version (`0`), and the newest release as `latest`. Within a major version, an upgrade needs no steps by hand. The image runs the site on port 8080 by default; pass `worker` or `scheduler` to run the queue worker or the scheduler instead, or `migrate` to update the database and stop. Each waits for the database rather than failing when it isn't up yet, and the worker and the scheduler wait until it is up to date. Settings come from the environment, as in `docker-compose.yaml`.
+Every release is published as `ghcr.io/momcrm/momcrm`, tagged with its version (`0.1.0`), its minor version (`0.1`) and its major version (`0`), and the newest release as `latest`. Within a major version, an upgrade needs no steps by hand. The image runs the site on port 8080 by default; pass `worker` or `scheduler` to run the queue worker (Horizon, when `QUEUE_CONNECTION=redis`) or the scheduler instead, or `migrate` to update the database and stop. Each waits for the database rather than failing when it isn't up yet, and the worker and the scheduler wait until it is up to date. Settings come from the environment, as in `docker-compose.yaml`.
 
 ## Updating
 

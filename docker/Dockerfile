@@ -11,8 +11,9 @@
 FROM dunglas/frankenphp:1.14.0-php8.4-bookworm AS base
 
 # pdo_mysql is only for `php artisan momcrm:copy-from-mysql`, which moves an
-# install from before 2.0 to PostgreSQL.
-RUN install-php-extensions gd intl opcache pcntl pdo_mysql pdo_pgsql zip
+# install from before 2.0 to PostgreSQL. redis is for the queue, which Horizon
+# runs when it is on Redis.
+RUN install-php-extensions gd intl opcache pcntl pdo_mysql pdo_pgsql redis zip
 
 WORKDIR /app
 

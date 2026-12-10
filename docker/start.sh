@@ -93,6 +93,12 @@ case "${1:-web}" in
         require_postgresql
         php artisan optimize
         wait_for_migrations
+        # With the queue on Redis, Horizon runs the workers. Jobs still
+        # waiting in the database from before the move are run first.
+        if [ "${QUEUE_CONNECTION:-database}" = 'redis' ]; then
+            php artisan queue:work database --stop-when-empty
+            exec php artisan horizon
+        fi
         exec php artisan queue:work
         ;;
     scheduler)
