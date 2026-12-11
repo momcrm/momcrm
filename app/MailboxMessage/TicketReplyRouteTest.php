@@ -59,3 +59,30 @@ it('cannot send when the team has no connected mailbox', function (): void {
     expect($route->toArray())->toBe(['to' => 'sam@acme.test', 'from' => null])
         ->and($route->isOpen())->toBeFalse();
 });
+
+it('sends to typed addresses instead, from the same mailbox', function (): void {
+    $team = TeamEloquentModel::factory()->create();
+    MailboxEloquentModel::factory()->create(['team_id' => $team->id, 'address' => 'support@helpdesk.test']);
+    $ticket = TicketEloquentModel::factory()->create(['team_id' => $team->id, 'requester_email' => 'sam@acme.test']);
+
+    $route = TicketReplyRoute::forTicket(Ticket::fromEloquentModel($ticket));
+    $typed = $route->sendingTo([' Jo@Acme.test', '', 'it@acme.test', 'jo@acme.test']);
+
+    expect($route->recipients)->toBe(['sam@acme.test'])
+        ->and($typed->recipients)->toBe(['jo@acme.test', 'it@acme.test'])
+        ->and($typed->toArray())->toBe(['to' => 'jo@acme.test', 'from' => 'support@helpdesk.test'])
+        ->and($typed->isOpen())->toBeTrue()
+        ->and($route->sendingTo([])->isOpen())->toBeFalse();
+});
+
+it('copies to the cc addresses, never to someone it is already sent to', function (): void {
+    $team = TeamEloquentModel::factory()->create();
+    MailboxEloquentModel::factory()->create(['team_id' => $team->id]);
+    $ticket = TicketEloquentModel::factory()->create(['team_id' => $team->id, 'requester_email' => 'sam@acme.test']);
+
+    $route = TicketReplyRoute::forTicket(Ticket::fromEloquentModel($ticket))->copying(['Jo@Acme.test', 'sam@acme.test', 'it@acme.test']);
+
+    expect($route->recipients)->toBe(['sam@acme.test'])
+        ->and($route->cc)->toBe(['jo@acme.test', 'it@acme.test'])
+        ->and($route->sendingTo(['jo@acme.test'])->cc)->toBe(['it@acme.test']);
+});

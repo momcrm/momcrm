@@ -136,6 +136,78 @@ it('lines up a reply to be emailed to whoever wrote in, from the mailbox the tic
     Queue::assertPushed(fn (SendMailboxMessageJob $job): bool => $job->messageId === $message->id);
 });
 
+it('emails a reply to the addresses typed in place of the ticket\'s own', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    MailboxEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'address' => 'support@helpdesk.test']);
+    $ticket = TicketEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'requester_email' => 'sam@acme.test']);
+    Queue::fake([SendMailboxMessageJob::class]);
+
+    actingAs($user)
+        ->post(route('comments.store', $ticket->id), [
+            'body' => 'Forwarding this to your IT manager.',
+            'visibility' => 'public',
+            'to' => [' Jo@Acme.test ', 'it@acme.test', 'jo@acme.test'],
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect(MailboxMessageEloquentModel::query()->sole()->to_recipients)->toBe(['jo@acme.test', 'it@acme.test']);
+
+    Queue::assertPushedTimes(SendMailboxMessageJob::class, 1);
+});
+
+it('emails a reply to a typed address on a ticket with no address of its own', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    MailboxEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    $ticket = TicketEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    Queue::fake([SendMailboxMessageJob::class]);
+
+    actingAs($user)
+        ->post(route('comments.store', $ticket->id), ['body' => 'Hello', 'visibility' => 'public', 'to' => ['kim@acme.test']])
+        ->assertSessionHasNoErrors();
+
+    expect(MailboxMessageEloquentModel::query()->sole()->to_recipients)->toBe(['kim@acme.test']);
+});
+
+it('copies a reply to the cc addresses, leaving out anyone it is already sent to', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    MailboxEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    $ticket = TicketEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'requester_email' => 'sam@acme.test']);
+    Queue::fake([SendMailboxMessageJob::class]);
+
+    actingAs($user)
+        ->post(route('comments.store', $ticket->id), ['body' => 'Hello', 'visibility' => 'public', 'to' => ['sam@acme.test'], 'cc' => ['Jo@Acme.test', 'sam@acme.test']])
+        ->assertSessionHasNoErrors();
+
+    expect(MailboxMessageEloquentModel::query()->sole())
+        ->to_recipients->toBe(['sam@acme.test'])
+        ->cc_recipients->toBe(['jo@acme.test']);
+});
+
+it('refuses typed addresses that are not email addresses', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    MailboxEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    $ticket = TicketEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'requester_email' => 'sam@acme.test']);
+
+    actingAs($user)
+        ->post(route('comments.store', $ticket->id), ['body' => 'Hello', 'visibility' => 'public', 'to' => ['sam@acme.test', 'not-an-address'], 'cc' => ['also wrong']])
+        ->assertSessionHasErrors(['to.1' => 'not-an-address is not an email address.', 'cc.0' => 'also wrong is not an email address.']);
+
+    expect(CommentEloquentModel::query()->exists())->toBeFalse();
+});
+
+it('needs a mailbox to email typed addresses, even when the contact uses the portal', function (array $addresses): void {
+    $contact = portalContact();
+    $staff = UserEloquentModel::query()->where('current_team_id', $contact->team_id)->sole();
+    $ticket = portalTicket($contact, ['contact_id' => $contact->id]);
+
+    actingAs($staff)
+        ->post(route('comments.store', $ticket->id), ['body' => 'Hello', 'visibility' => 'public', ...$addresses])
+        ->assertSessionHasErrors(['visibility' => 'Connect a mailbox in Settings → Email before replying to customers.']);
+})->with([
+    'to' => [['to' => ['kim@acme.test']]],
+    'cc' => [['cc' => ['kim@acme.test']]],
+]);
+
 it('refuses a reply that cannot be sent, and saves nothing', function (Closure $ticketFor, string $message): void {
     $user = UserEloquentModel::factory()->withPersonalTeam()->create();
     $ticket = $ticketFor($user->current_team_id);

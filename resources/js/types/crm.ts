@@ -774,6 +774,10 @@ export type TicketComment = {
         /** "portal" when no mailbox sent it: the customer was told to read it in the portal. */
         status: 'pending' | 'sent' | 'failed' | 'portal';
         error: string | null;
+        /** Who the email was addressed to. */
+        to?: string[];
+        /** Who the email was copied to. */
+        cc?: string[];
     } | null;
     /** The email it came in, when that can be shown as it was sent. */
     original_email_id?: string | null;

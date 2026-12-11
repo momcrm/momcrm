@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A reply to the customer on a ticket can go to any email addresses, and be copied to others: the reply box has a To field and a Cc field. To starts with the ticket's own address, and works on a ticket that has none. Each reply sent by email shows who it went to and who was copied. Microsoft 365, Gmail, IMAP/SMTP and Cloudflare all send the copies.
+
 ## [3.0.0] - 2026-12-11
 
 This is a new major version because installs without Docker have a step of their own. They need PHP's `pcntl` and `posix` extensions before updating: `composer install` stops without them. Docker installs need nothing by hand.

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "67e927019643e07773c43f1649c227ad",
+    "content-hash": "77826ee9b66d4fe3da964048f2782731",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -3754,16 +3754,16 @@
         },
         {
             "name": "mom/connectors",
-            "version": "v6.5.0",
+            "version": "v6.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/momphp/connectors.git",
-                "reference": "c78cc7673fd84d3648ebe5eb83b1bf60a5c54623"
+                "reference": "2521e66c74cef24fd36d3e96755858237379d03d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/momphp/connectors/zipball/c78cc7673fd84d3648ebe5eb83b1bf60a5c54623",
-                "reference": "c78cc7673fd84d3648ebe5eb83b1bf60a5c54623",
+                "url": "https://api.github.com/repos/momphp/connectors/zipball/2521e66c74cef24fd36d3e96755858237379d03d",
+                "reference": "2521e66c74cef24fd36d3e96755858237379d03d",
                 "shasum": ""
             },
             "require": {
@@ -3801,14 +3801,14 @@
             "description": "A small SDK for describing the outside accounts a Laravel app connects.",
             "support": {
                 "issues": "https://github.com/momphp/connectors/issues",
-                "source": "https://github.com/momphp/connectors/tree/v6.5.0"
+                "source": "https://github.com/momphp/connectors/tree/v6.6.0"
             },
-            "time": "2026-11-26T09:21:48+00:00",
-            "published-time": "2026-11-26T09:22:39+00:00"
+            "time": "2026-12-11T03:32:13+00:00",
+            "published-time": "2026-12-11T03:32:25+00:00"
         },
         {
             "name": "mom/data",
-            "version": "v6.5.0",
+            "version": "v6.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/momphp/data.git",
@@ -3849,28 +3849,28 @@
             "description": "A simple DTO package.",
             "support": {
                 "issues": "https://github.com/momphp/data/issues",
-                "source": "https://github.com/momphp/data/tree/v6.5.0"
+                "source": "https://github.com/momphp/data/tree/v6.6.0"
             },
             "time": "2026-11-14T04:46:49+00:00",
-            "published-time": "2026-11-26T09:22:37+00:00"
+            "published-time": "2026-12-11T03:32:27+00:00"
         },
         {
             "name": "mom/microsoft",
-            "version": "v6.5.0",
+            "version": "v6.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/momphp/microsoft.git",
-                "reference": "f1da40c07e0e948d3f22144f31717365e4da0517"
+                "reference": "ae68c7e8eb43f1bbbdca256f645660dc9e5203ca"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/momphp/microsoft/zipball/f1da40c07e0e948d3f22144f31717365e4da0517",
-                "reference": "f1da40c07e0e948d3f22144f31717365e4da0517",
+                "url": "https://api.github.com/repos/momphp/microsoft/zipball/ae68c7e8eb43f1bbbdca256f645660dc9e5203ca",
+                "reference": "ae68c7e8eb43f1bbbdca256f645660dc9e5203ca",
                 "shasum": ""
             },
             "require": {
                 "laravel/framework": "^13.30",
-                "mom/connectors": "^6.5",
+                "mom/connectors": "^6.6",
                 "php": "^8.4"
             },
             "require-dev": {
@@ -3900,10 +3900,10 @@
             "description": "A Microsoft 365 connector for mom/connectors: sign in with Microsoft and read and send mail through Microsoft Graph.",
             "support": {
                 "issues": "https://github.com/momphp/microsoft/issues",
-                "source": "https://github.com/momphp/microsoft/tree/v6.5.0"
+                "source": "https://github.com/momphp/microsoft/tree/v6.6.0"
             },
-            "time": "2026-11-26T09:21:50+00:00",
-            "published-time": "2026-11-26T09:22:40+00:00"
+            "time": "2026-12-11T03:32:18+00:00",
+            "published-time": "2026-12-11T03:32:23+00:00"
         },
         {
             "name": "monolog/monolog",

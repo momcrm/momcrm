@@ -190,8 +190,8 @@ it('shows who a reply would go to and how the replies already sent fared', funct
     $note = CommentEloquentModel::factory()->create(['ticket_id' => $ticket->id, 'user_id' => $user->id, 'created_at' => now()->subMinutes(3)]);
     $sent = CommentEloquentModel::factory()->public()->create(['ticket_id' => $ticket->id, 'user_id' => $user->id, 'created_at' => now()->subMinutes(2)]);
     $failed = CommentEloquentModel::factory()->public()->create(['ticket_id' => $ticket->id, 'user_id' => $user->id, 'created_at' => now()->subMinute()]);
-    MailboxMessageEloquentModel::factory()->outbound()->create(['mailbox_id' => $mailbox->id, 'ticket_id' => $ticket->id, 'comment_id' => $sent->id]);
-    MailboxMessageEloquentModel::factory()->outbound()->create(['mailbox_id' => $mailbox->id, 'ticket_id' => $ticket->id, 'comment_id' => $failed->id, 'status' => 'failed', 'error' => 'Access is denied.']);
+    MailboxMessageEloquentModel::factory()->outbound()->create(['mailbox_id' => $mailbox->id, 'ticket_id' => $ticket->id, 'comment_id' => $sent->id, 'to_recipients' => ['jo@acme.test', 'it@acme.test'], 'cc_recipients' => ['sam@acme.test']]);
+    MailboxMessageEloquentModel::factory()->outbound()->create(['mailbox_id' => $mailbox->id, 'ticket_id' => $ticket->id, 'comment_id' => $failed->id, 'status' => 'failed', 'error' => 'Access is denied.', 'to_recipients' => ['sam@acme.test']]);
 
     actingAs($user)
         ->get(route('tickets.show', $ticket->id))
@@ -200,8 +200,8 @@ it('shows who a reply would go to and how the replies already sent fared', funct
             ->where('drawer.reply', ['to' => 'sam@acme.test', 'from' => 'support@helpdesk.test'])
             ->where('drawer.comments.0.id', $note->id)
             ->where('drawer.comments.0.delivery', null)
-            ->where('drawer.comments.1.delivery', ['status' => 'sent', 'error' => null])
-            ->where('drawer.comments.2.delivery', ['status' => 'failed', 'error' => 'Access is denied.']));
+            ->where('drawer.comments.1.delivery', ['status' => 'sent', 'error' => null, 'to' => ['jo@acme.test', 'it@acme.test'], 'cc' => ['sam@acme.test']])
+            ->where('drawer.comments.2.delivery', ['status' => 'failed', 'error' => 'Access is denied.', 'to' => ['sam@acme.test'], 'cc' => []]));
 });
 
 it('reloads the ticket when it changes', function (): void {

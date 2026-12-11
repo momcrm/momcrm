@@ -7,6 +7,7 @@ namespace App\MailboxMessage;
 use App\MailboxMessage\Factories\MailboxMessageFactory;
 use App\MailboxMessage\Properties\BodyHtml;
 use App\MailboxMessage\Properties\BodyText;
+use App\MailboxMessage\Properties\CcRecipients;
 use App\MailboxMessage\Properties\CommentId;
 use App\MailboxMessage\Properties\CreatedAt;
 use App\MailboxMessage\Properties\Direction;
@@ -43,6 +44,7 @@ final class MailboxMessage extends AbstractData
     public function __construct(
         public BodyHtml $bodyHtml,
         public BodyText $bodyText,
+        public CcRecipients $ccRecipients,
         public CommentId $commentId,
         public CreatedAt $createdAt,
         public Direction $direction,
@@ -375,6 +377,18 @@ final class MailboxMessage extends AbstractData
     public function setTicketId(mixed $ticketId): self
     {
         $this->ticketId = new TicketId($ticketId instanceof AbstractValue ? $ticketId->toValue() : $ticketId);
+
+        return $this;
+    }
+
+    public function getCcRecipients(): CcRecipients
+    {
+        return $this->ccRecipients;
+    }
+
+    public function setCcRecipients(mixed $ccRecipients): self
+    {
+        $this->ccRecipients = new CcRecipients($ccRecipients instanceof AbstractValue ? $ccRecipients->toValue() : $ccRecipients);
 
         return $this;
     }

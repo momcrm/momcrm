@@ -65,13 +65,19 @@ final class StoreCommentFormRequest extends FormRequest
             Mentions::getNameForValidation() => ['sometimes', 'array', 'max:20'],
             Mentions::getNameForValidation().'.*' => ['uuid', Rule::exists(Table::TeamUser->value, 'user_id')->where('team_id', $this->user()?->current_team_id)],
             Visibility::getNameForValidation() => Visibility::getValidationRulesForCreate($this),
+            'to' => ['sometimes', 'array', 'max:10'],
+            'to.*' => ['required', 'string', 'email', 'max:255'],
+            'cc' => ['sometimes', 'array', 'max:10'],
+            'cc.*' => ['required', 'string', 'email', 'max:255'],
         ];
     }
 
     /**
      * A reply to the customer needs someone to send it to and a mailbox to
      * send it from, unless the ticket's contact uses the customer portal: then
-     * they are emailed a link to the reply there instead.
+     * they are emailed a link to the reply there instead. A reply to
+     * addresses someone typed, or copied to anyone, is always emailed, so it
+     * needs a mailbox.
      *
      * @return array<int, Closure(Validator): void>
      */
@@ -82,13 +88,13 @@ final class StoreCommentFormRequest extends FormRequest
                 return;
             }
 
-            $route = TicketReplyRoute::forTicket($this->ticket);
+            $route = $this->replyRoute();
 
-            if ($route->mailbox->isNull() && FindPortalReplyRecipient::forTicket($this->ticket)->isNotNull()) {
+            if ($route->mailbox->isNull() && ! $this->hasTypedAddresses() && FindPortalReplyRecipient::forTicket($this->ticket)->isNotNull()) {
                 return;
             }
 
-            if ($route->to === null) {
+            if ($route->recipients === []) {
                 $validator->errors()->add(Visibility::getNameForValidation(), __('This ticket has no email address to reply to.'));
             } elseif ($route->mailbox->isNull()) {
                 $validator->errors()->add(Visibility::getNameForValidation(), __('Connect a mailbox in Settings → Email before replying to customers.'));
@@ -104,6 +110,10 @@ final class StoreCommentFormRequest extends FormRequest
         return [
             Body::getNameForValidation().'.required' => __('Write a comment first.'),
             Mentions::getNameForValidation().'.*.exists' => __('You can only mention people in your team.'),
+            'to.max' => __('Send a reply to at most 10 addresses.'),
+            'to.*.email' => __(':input is not an email address.'),
+            'cc.max' => __('Copy a reply to at most 10 addresses.'),
+            'cc.*.email' => __(':input is not an email address.'),
         ];
     }
 
@@ -128,7 +138,7 @@ final class StoreCommentFormRequest extends FormRequest
                 return;
             }
 
-            $route = TicketReplyRoute::forTicket($this->ticket);
+            $route = $this->replyRoute();
 
             if ($route->mailbox->isNotNull()) {
                 QueueCommentEmail::forComment($comment, $route);
@@ -154,5 +164,32 @@ final class StoreCommentFormRequest extends FormRequest
     private function isReply(): bool
     {
         return $this->input(Visibility::getNameForValidation()) === CommentVisibilityEnum::Public->value;
+    }
+
+    /**
+     * Who the reply goes to: the addresses typed in the reply box, or else
+     * the ticket's own, and who it is copied to.
+     */
+    private function replyRoute(): TicketReplyRoute
+    {
+        $route = TicketReplyRoute::forTicket($this->ticket);
+        $to = $this->typedAddresses('to');
+
+        return ($to === [] ? $route : $route->sendingTo($to))->copying($this->typedAddresses('cc'));
+    }
+
+    private function hasTypedAddresses(): bool
+    {
+        return $this->typedAddresses('to') !== [] || $this->typedAddresses('cc') !== [];
+    }
+
+    /**
+     * The addresses typed in the reply's To or Cc field.
+     *
+     * @return list<string>
+     */
+    private function typedAddresses(string $field): array
+    {
+        return Types::stringList($this->input($field, []));
     }
 }

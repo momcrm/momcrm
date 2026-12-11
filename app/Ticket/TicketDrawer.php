@@ -159,7 +159,7 @@ final class TicketDrawer
                     'sender_email' => $comment->sender_email,
                     'from_portal' => $comment->contact_id !== null,
                     'visibility' => $comment->visibility,
-                    'delivery' => $deliveries[$comment->id] ?? ($repliesShowInPortal && $comment->user_id !== null ? ['status' => 'portal', 'error' => null] : null),
+                    'delivery' => $deliveries[$comment->id] ?? ($repliesShowInPortal && $comment->user_id !== null ? ['status' => 'portal', 'error' => null, 'to' => [], 'cc' => []] : null),
                     'original_email_id' => $originals['comments'][$comment->id] ?? null,
                     'mentions' => $comment->mentions ?? [],
                     'created_at' => $comment->created_at?->toIso8601String(),

@@ -1,6 +1,6 @@
 import { router, usePage, usePoll } from '@inertiajs/react';
 import { AlignLeft, Mail, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { toast } from 'sonner';
 import LinkedText from '@/components/linked-text';
@@ -340,7 +340,11 @@ function Delivery({ comment }: { comment: TicketComment }) {
     }
 
     if (comment.delivery?.status === 'sent') {
-        return <SoftBadge tone="success">Sent to customer</SoftBadge>;
+        return (
+            <span title={recipientsOf(comment)}>
+                <SoftBadge tone="success">Sent to customer</SoftBadge>
+            </span>
+        );
     }
 
     if (comment.delivery?.status === 'portal') {
@@ -348,7 +352,11 @@ function Delivery({ comment }: { comment: TicketComment }) {
     }
 
     if (comment.delivery?.status === 'pending') {
-        return <SoftBadge tone="neutral">Sending</SoftBadge>;
+        return (
+            <span title={recipientsOf(comment)}>
+                <SoftBadge tone="neutral">Sending</SoftBadge>
+            </span>
+        );
     }
 
     return (
@@ -356,6 +364,31 @@ function Delivery({ comment }: { comment: TicketComment }) {
             <SoftBadge tone="destructive">Not sent</SoftBadge>
         </span>
     );
+}
+
+function recipientsOf(comment: TicketComment): string | undefined {
+    const to = comment.delivery?.to ?? [];
+    const cc = comment.delivery?.cc ?? [];
+
+    return (
+        [
+            to.length > 0 ? `To ${to.join(', ')}` : null,
+            cc.length > 0 ? `Cc ${cc.join(', ')}` : null,
+        ]
+            .filter(Boolean)
+            .join(' · ') || undefined
+    );
+}
+
+/**
+ * The addresses typed in a reply's To field, split on commas, semicolons
+ * and spaces.
+ */
+function addressesIn(value: string): string[] {
+    return value
+        .split(/[\s,;]+/)
+        .map((address) => address.trim())
+        .filter(Boolean);
 }
 
 function Composer({
@@ -370,10 +403,29 @@ function Composer({
     reply?: TicketReply;
 }) {
     const { auth } = usePage().props;
-    const canReply = Boolean(reply?.to && reply.from);
+    // With a mailbox to send from, a reply can go to any address typed in.
+    const canReply = Boolean(reply?.from);
     const [visibility, setVisibility] =
         useState<TicketComment['visibility']>('internal');
     const isReply = canReply && visibility === 'public';
+    const [to, setTo] = useState(reply?.to ?? '');
+    const [toFor, setToFor] = useState(reply?.to);
+    const [cc, setCc] = useState('');
+    const [showCc, setShowCc] = useState(false);
+    // The Cc field appears when asked for, ready to type in straight away.
+    const focusOnOpen = useCallback(
+        (element: HTMLInputElement | null) => element?.focus(),
+        [],
+    );
+    const recipients = addressesIn(to);
+
+    // Another ticket opened in the same place starts from its own address.
+    if (toFor !== reply?.to) {
+        setToFor(reply?.to);
+        setTo(reply?.to ?? '');
+        setCc('');
+        setShowCc(false);
+    }
     const [body, setBody] = useState('');
     const [mentioned, setMentioned] = useState<CustomerOption[]>([]);
     const [query, setQuery] = useState<string | null>(null);
@@ -422,7 +474,7 @@ function Composer({
     const send = () => {
         const text = body.trim();
 
-        if (!text || sending) {
+        if (!text || sending || (isReply && recipients.length === 0)) {
             return;
         }
 
@@ -434,6 +486,7 @@ function Composer({
                     .filter((member) => text.includes(`@${member.name}`))
                     .map((member) => member.id),
                 visibility: isReply ? 'public' : 'internal',
+                ...(isReply ? { to: recipients, cc: addressesIn(cc) } : {}),
             },
             {
                 only: reload,
@@ -444,6 +497,8 @@ function Composer({
                 onSuccess: () => {
                     setBody('');
                     setMentioned([]);
+                    setCc('');
+                    setShowCc(false);
                 },
                 onError: (errors) =>
                     toast.error(
@@ -492,6 +547,46 @@ function Composer({
 
     return (
         <div className="relative rounded-lg border bg-card shadow-xs focus-within:border-input focus-within:ring-[3px] focus-within:ring-ring/30">
+            {isReply && (
+                <>
+                    <div className="flex items-center gap-2 border-b px-3 py-1.5 text-sm">
+                        <label className="flex min-w-0 flex-1 items-center gap-2">
+                            <span className="text-subtle-foreground">To</span>
+                            <input
+                                type="text"
+                                value={to}
+                                onChange={(event) => setTo(event.target.value)}
+                                aria-label="Send the reply to"
+                                placeholder="name@example.com, another@example.com"
+                                className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-subtle-foreground"
+                            />
+                        </label>
+                        {!showCc && (
+                            <button
+                                type="button"
+                                onClick={() => setShowCc(true)}
+                                className="text-xs text-subtle-foreground hover:text-foreground"
+                            >
+                                Cc
+                            </button>
+                        )}
+                    </div>
+                    {showCc && (
+                        <label className="flex items-center gap-2 border-b px-3 py-1.5 text-sm">
+                            <span className="text-subtle-foreground">Cc</span>
+                            <input
+                                ref={focusOnOpen}
+                                type="text"
+                                value={cc}
+                                onChange={(event) => setCc(event.target.value)}
+                                aria-label="Copy the reply to"
+                                placeholder="name@example.com, another@example.com"
+                                className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-subtle-foreground"
+                            />
+                        </label>
+                    )}
+                </>
+            )}
             <textarea
                 ref={textarea}
                 value={body}
@@ -556,7 +651,7 @@ function Composer({
                         </ToggleGroup>
                         <Hint>
                             {isReply
-                                ? `Emailed to ${reply?.to} from ${reply?.from}`
+                                ? `Emailed from ${reply?.from}`
                                 : 'Only your team sees this'}
                         </Hint>
                     </div>
@@ -566,7 +661,11 @@ function Composer({
                 <Button
                     size="sm"
                     className="h-7"
-                    disabled={!body.trim() || sending}
+                    disabled={
+                        !body.trim() ||
+                        sending ||
+                        (isReply && recipients.length === 0)
+                    }
                     onClick={send}
                 >
                     {isReply ? 'Send reply' : 'Comment'}

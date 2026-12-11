@@ -188,6 +188,24 @@ describe('sending', function (): void {
             ]);
     });
 
+    it('copies a reply to the cc addresses', function (): void {
+        Http::preventStrayRequests();
+        $mailbox = cloudflareMailbox();
+        $account = cloudflareAccountOf($mailbox);
+        Http::fake([
+            CLOUDFLARE_API."/accounts/{$account}/email/sending/send" => Http::response(cloudflareResult([
+                'message_id' => '<sent-9@helpdesk.test>',
+                'delivered' => ['sam@acme.test', 'jo@acme.test'],
+                'permanent_bounces' => [],
+                'queued' => [],
+            ])),
+        ]);
+
+        ResolveMailClient::forMailbox($mailbox)->send(new OutgoingMail(['sam@acme.test'], 'Hello', 'Printer offline', '[#12]', cc: ['jo@acme.test']));
+
+        Http::assertSent(fn (Request $request): bool => $request['to'] === ['sam@acme.test'] && $request['cc'] === ['jo@acme.test']);
+    });
+
     it('starts a thread without naming an email to answer', function (): void {
         Http::preventStrayRequests();
         $mailbox = cloudflareMailbox();

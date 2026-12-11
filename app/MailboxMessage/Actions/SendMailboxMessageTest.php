@@ -153,6 +153,21 @@ it('sends what was typed as text, not as markup', function (): void {
         && ! str_contains($request['body']['content'], '<script>'));
 });
 
+it('copies the reply to whoever it was copied to', function (): void {
+    Http::preventStrayRequests();
+    $message = waitingReply(['cc_recipients' => ['jo@acme.test']]);
+    Http::fake([
+        'graph.microsoft.com/v1.0/me/messages/draft-2/send' => Http::response(null, 202),
+        'graph.microsoft.com/v1.0/me/messages' => Http::response(['id' => 'draft-2', 'internetMessageId' => '<draft-2@helpdesk.test>'], 201),
+    ]);
+
+    sendReply($message);
+
+    Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/me/messages')
+        && $request['toRecipients'] === [['emailAddress' => ['address' => 'sam@acme.test']]]
+        && $request['ccRecipients'] === [['emailAddress' => ['address' => 'jo@acme.test']]]);
+});
+
 it('sends from a shared mailbox by its address', function (): void {
     Http::preventStrayRequests();
     $message = waitingReply(mailbox: MailboxEloquentModel::factory()->shared()->create(['address' => 'support@helpdesk.test']));

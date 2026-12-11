@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\MailboxMessage;
 
 use App\MailboxMessage\Factories\MailboxMessageFactory;
+use App\MailboxMessage\Properties\CcRecipients;
 use App\MailboxMessage\Properties\Id;
 use App\MailboxMessage\Properties\ReceivedAt;
 use App\MailboxMessage\Properties\ReferenceIds;
@@ -44,6 +45,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $team_id
  * @property string|null $ticket_id
  * @property array<int, string>|null $to_recipients
+ * @property array<int, string>|null $cc_recipients
  * @property CarbonImmutable|null $updated_at
  */
 #[ObservedBy(TicketChangeObserver::class)]
@@ -91,6 +93,7 @@ final class MailboxMessageEloquentModel extends Model implements ChangesTicket
             ReceivedAt::getDatabaseTableColumnName() => 'immutable_datetime',
             ReferenceIds::getDatabaseTableColumnName() => 'array',
             ToRecipients::getDatabaseTableColumnName() => 'array',
+            CcRecipients::getDatabaseTableColumnName() => 'array',
         ];
     }
 

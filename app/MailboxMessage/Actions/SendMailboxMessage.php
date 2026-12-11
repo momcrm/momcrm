@@ -110,6 +110,7 @@ final readonly class SendMailboxMessage
             subject: $ticket->getTitle()->toString(),
             subjectTag: $answered->isNull() ? "[#{$ticket->getNumber()->toInteger()}]" : '',
             answered: $answered->isNull() ? null : $answered->toInboundMail(),
+            cc: Types::stringList($this->message->getCcRecipients()->toArray()),
         ));
 
         return UpdateMailboxMessage::fromMessage(
