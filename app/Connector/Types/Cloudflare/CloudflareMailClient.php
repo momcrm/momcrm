@@ -188,6 +188,7 @@ final class CloudflareMailClient implements MailClient
         $sent = $this->asking(fn (CloudflareApi $api): array => $api->send([
             'from' => $address,
             'to' => $mail->to,
+            ...($mail->cc === [] ? [] : ['cc' => $mail->cc]),
             'subject' => $subject,
             'text' => $mail->bodyText,
             'html' => $mail->bodyHtml(),

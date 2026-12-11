@@ -38,7 +38,8 @@ final readonly class QueueCommentEmail
                 // Every message needs an id of its own; Microsoft gives the real one when it is drafted.
                 ->setInternetMessageId("pending:{$id->toString()}")
                 ->setFromAddress($this->route->mailbox->getAddress())
-                ->setToRecipients($this->route->to === null ? null : [$this->route->to])
+                ->setToRecipients($this->route->recipients === [] ? null : $this->route->recipients)
+                ->setCcRecipients($this->route->cc === [] ? null : $this->route->cc)
                 ->setBodyText($this->comment->getBody())
                 ->setTicketId($this->comment->getTicketId())
                 ->setCommentId($this->comment->getId()),

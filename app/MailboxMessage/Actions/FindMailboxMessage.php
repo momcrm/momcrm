@@ -116,9 +116,10 @@ final class FindMailboxMessage
 
     /**
      * How the replies sent from a ticket fared, by the comment each one
-     * carried: whether it is waiting, sent or failed, and why it failed.
+     * carried: whether it is waiting, sent or failed, why it failed, and who
+     * it was addressed and copied to.
      *
-     * @return array<string, array{status: string, error: ?string}>
+     * @return array<string, array{status: string, error: ?string, to: array<int, string>, cc: array<int, string>}>
      */
     public static function deliveriesForTicket(string $ticketId, string $teamId): array
     {
@@ -131,7 +132,7 @@ final class FindMailboxMessage
             ->get();
 
         foreach ($messages as $message) {
-            $deliveries[(string) $message->comment_id] = ['status' => $message->status, 'error' => $message->error];
+            $deliveries[(string) $message->comment_id] = ['status' => $message->status, 'error' => $message->error, 'to' => $message->to_recipients ?? [], 'cc' => $message->cc_recipients ?? []];
         }
 
         return $deliveries;
