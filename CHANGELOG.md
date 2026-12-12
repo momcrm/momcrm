@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-12
+
+It holds security fixes: update when you can. The migration runs by itself. Behind nginx, check that it passes the `Host` it was asked for (`proxy_set_header Host $host;`) before updating, or links in emails may point at the wrong address; Coolify, Caddy and Traefik need nothing.
+
 ### Added
 
 - A reply to the customer on a ticket can go to any email addresses, and be copied to others: the reply box has a To field and a Cc field. To starts with the ticket's own address, and works on a ticket that has none. Each reply sent by email shows who it went to and who was copied. Microsoft 365, Gmail, IMAP/SMTP and Cloudflare all send the copies.
@@ -233,7 +237,8 @@ The first release of MomCRM, an open-source CRM for service businesses built wit
 - **Installing and running.** `php artisan momcrm:install` sets up `.env`, the database and the first account, with or without questions. Deploy with the Railway template, on Coolify or with Docker Compose. Platform admins edit the `.env` from Settings. `TRUSTED_PROXIES` for running behind a proxy, uploads on any filesystem disk such as S3, structured JSON logs with a request id, and audit and activity retention pruned daily.
 - **Extending.** Packages can add pages to the Settings menu, suspend teams (a suspended team is read-only and scheduled work skips it) and link the suspended banner to what to do about it.
 
-[Unreleased]: https://github.com/momcrm/momcrm/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/momcrm/momcrm/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/momcrm/momcrm/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/momcrm/momcrm/compare/v2.1.0...v3.0.0
 [2.1.0]: https://github.com/momcrm/momcrm/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/momcrm/momcrm/compare/v1.0.0...v2.0.0
