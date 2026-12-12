@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+It holds security fixes: update when you can. Nothing needs doing by hand. Two things work differently afterwards: an access rule with "is not" or "is none of" now also matches a record whose field is empty, and an IMAP/SMTP connector can only be connected on a mail port.
+
+### Changed
+
+- In an access rule, "is not" and "is none of" hold when the field is empty, as they already did for a ticket with no labels. A rule that denies tickets whose group is not Support now also denies a ticket with no group; before, that ticket slipped past the rule. The same goes for allow rules: "allow where the group is not Finance" now also allows a ticket with no group. Check any rule that uses either.
+- An IMAP/SMTP connector takes only the ports mail servers use: 143 or 993 for IMAP, and 25, 465, 587 or 2525 for SMTP. A connector already on another port keeps working until it is connected again.
+- Only the team's owner can invite someone as an admin. An admin could, though only the owner can change a member's role. The invitation form leaves the Admin role out for people who may not give it.
+- A member can delete only their own time on a ticket. Deleting someone else's takes an owner or admin who may also delete its charge; before, anyone who could edit the ticket could.
+- The IP address a change was made from is shown only on the owner's team activity page and on each person's own account activity. It is no longer sent with the activity on a ticket, a deal, a record or the workspace page.
+
+### Security
+
+- A team's name or a person's name is printed as plain text in an email. The footer, the sign-off and the greeting of the confirm-email message are read as Markdown, so a name written as a link became a link in an email MomCRM sends.
+- Someone removed from a team is no longer emailed about the conversations they were in or the tickets they were watching there, and the stars they left in the team are deleted.
+- What is typed into a form that fails validation is no longer written to the session. A mailbox password, an API token or a secret's value was kept there until the next request.
+- The audit log stores the address of a request with its tokens and codes taken out, so a password reset token or a sign-in code is not kept with the change.
+- An invoice no longer names another team's invoice. A charge from another team was looked up before it was refused, and the error gave the reference of the invoice it was billed on.
+- A slash in an invoice's prefix is replaced in the PDF's file name.
+- `DB_URL`, `DATABASE_URL`, `REDIS_URL`, `MAIL_URL` and `MAILER_URL` are hidden on the environment page, as other secrets are. Each carries a password.
+- An email with hostile HTML no longer stalls or crashes a worker. One with an unclosed `<style>` or `<script>` took seconds to turn into plain text, and far longer as it grew; one nested tens of thousands of tags deep crashed PHP when it was cleaned for display. HTML nested deeper than any real email or article is now shown as plain text.
+- An IMAP message over 64 MB is skipped and logged instead of being read into memory.
+- A suspended team stays read-only in two more places: its portal, for a contact who is also signed in as staff of another team, and the page a connector sends someone back to after signing in.
+
 ## [3.1.0] - 2026-12-12
 
 It holds security fixes: update when you can. The migration runs by itself. Behind nginx, check that it passes the `Host` it was asked for (`proxy_set_header Host $host;`) before updating, or links in emails may point at the wrong address; Coolify, Caddy and Traefik need nothing.
