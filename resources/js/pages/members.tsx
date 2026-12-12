@@ -607,6 +607,7 @@ export default function Members({
                     <InviteForm
                         action={StoreTeamInvitationController.form()}
                         groups={groups}
+                        canInviteAdmins={canChangeRoles}
                         inDialog
                         onSuccess={() => setInviting(false)}
                         secondaryAction={

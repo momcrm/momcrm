@@ -194,7 +194,10 @@ export default function Team({
                         title="Invite people"
                         description="They'll get an email with a link to join. Invitations expire after 7 days."
                     />
-                    <InviteForm action={StoreTeamInvitationController.form()} />
+                    <InviteForm
+                        action={StoreTeamInvitationController.form()}
+                        canInviteAdmins={canUpdateTeam}
+                    />
                 </div>
             )}
 
