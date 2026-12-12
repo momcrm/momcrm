@@ -11,6 +11,8 @@ use App\TimeEntry\Actions\FindTimeEntry;
 use App\TimeEntry\Exceptions\CouldNotFindTimeEntry;
 use App\TimeEntry\Properties\Minutes;
 use App\TimeEntry\TimeEntry;
+use App\TimeEntry\TimeEntryAccess;
+use App\User\UserEloquentModel;
 use Closure;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
@@ -47,7 +49,15 @@ final class DeleteTimeEntryFormRequest extends FormRequest
             throw CouldNotFindTimeEntry::notFound();
         }
 
-        return Gate::authorize('update', $ticket);
+        Gate::authorize('update', $ticket);
+
+        $charge = FindCharge::byIdForTeam($this->timeEntry->getChargeId()->toNullableString(), $this->timeEntry->getTeamId()->toString());
+
+        $user = $this->user();
+
+        return $user instanceof UserEloquentModel && TimeEntryAccess::mayDelete($user, $this->timeEntry, $ticket, $charge)
+            ? Response::allow()
+            : Response::deny(__("Only an owner or admin can delete someone else's time."));
     }
 
     /**

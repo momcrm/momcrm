@@ -50,7 +50,7 @@ final class TicketTime
         $canBill = $canLog && $currency !== null && AccessEvaluator::allows($user, AccessResourceEnum::Charge, AccessActionEnum::Create);
 
         return [
-            'entries' => array_values($entries->map(function (TimeEntry $entry) use ($charges, $billedOn, $names, $canLog): array {
+            'entries' => array_values($entries->map(function (TimeEntry $entry) use ($charges, $billedOn, $names, $ticket, $user): array {
                 $chargeId = $entry->getChargeId()->toNullableString();
                 $charge = $chargeId === null ? null : $charges[$chargeId] ?? null;
                 $invoice = $chargeId === null ? null : $billedOn[$chargeId] ?? null;
@@ -68,7 +68,7 @@ final class TicketTime
                         'currency' => $charge->getCurrency()->toEnum()->value,
                         'invoice' => $invoice,
                     ],
-                    'can_delete' => $canLog && $invoice === null,
+                    'can_delete' => $invoice === null && TimeEntryAccess::mayDelete($user, $entry, $ticket, $charge ?? Charge::new()),
                 ];
             })->all()),
             'total_minutes' => (int) $entries->sum(fn (TimeEntry $entry): int => $entry->getMinutes()->toInteger()),
