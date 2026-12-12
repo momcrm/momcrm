@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Security
 
 - MomCRM never takes its own address from a header a proxy passes on. With `TRUSTED_PROXIES` set, a visitor could send `X-Forwarded-Host` through the proxy, and the links in emails such as a password reset then pointed at the host they named. A trusted proxy is now believed only about the visitor's address and whether they came over HTTPS (`X-Forwarded-For` and `X-Forwarded-Proto`), so it must pass the `Host` it was asked for on to MomCRM: Coolify, Caddy and Traefik do, and nginx needs `proxy_set_header Host $host;`.
+- Changing who leads a project needs the right to manage its members. Someone who could only edit a project could make themselves or anyone else its lead, which also added that person to a project only its members can see. The Lead field is left out for people who may not change it.
 
 ## [3.0.0] - 2026-12-11
 

@@ -152,11 +152,19 @@ final class UpdateProjectFormRequest extends FormRequest
     }
 
     /**
-     * Whether the request changes who is in the project. The lead is always a
-     * member, so they count as one of the requested members.
+     * Whether the request changes who is in the project or who leads it. The
+     * lead is always a member, so they count as one of the requested members,
+     * and a new lead is a change even when the members are left out.
      */
     private function changesMembers(): bool
     {
+        $requestedLeadId = $this->input(LeadId::getNameForValidation());
+        $requestedLeadId = is_string($requestedLeadId) && $requestedLeadId !== '' ? $requestedLeadId : null;
+
+        if ($requestedLeadId !== $this->project->getLeadId()->toNullableString()) {
+            return true;
+        }
+
         if (! $this->has(ProjectValidationRules::MEMBER_IDS)) {
             return false;
         }

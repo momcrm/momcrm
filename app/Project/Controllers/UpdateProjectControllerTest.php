@@ -79,6 +79,32 @@ it("lets a member edit a project but not change who can see it or who's in it", 
         ->and($project->fresh()->members->pluck('id')->all())->toBe([$owner->id]);
 });
 
+it('does not let a member change who leads a project, which would add the new lead to it', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $member = UserEloquentModel::factory()->inTeam($owner->current_team_id)->create();
+    $project = ProjectEloquentModel::factory()->create(['team_id' => $owner->current_team_id, 'visibility' => 'open', 'lead_id' => $owner->id, 'status' => 'planning']);
+    $project->members()->attach($owner->id);
+
+    actingAs($member)->put(route('projects.update', $project->id), ['lead_id' => $member->id])->assertForbidden();
+    actingAs($member)->put(route('projects.update', $project->id), ['lead_id' => ''])->assertForbidden();
+    actingAs($member)->put(route('projects.update', $project->id), ['status' => 'at_risk', 'lead_id' => $owner->id])->assertSessionHasNoErrors();
+
+    expect($project->fresh())->lead_id->toBe($owner->id)->status->toBe('at_risk')
+        ->and($project->fresh()->members->pluck('id')->all())->toBe([$owner->id]);
+});
+
+it('lets someone who manages the members change who leads a project', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $member = UserEloquentModel::factory()->inTeam($owner->current_team_id)->create();
+    $project = ProjectEloquentModel::factory()->create(['team_id' => $owner->current_team_id, 'lead_id' => $owner->id]);
+    $project->members()->attach($owner->id);
+
+    actingAs($owner)->put(route('projects.update', $project->id), ['lead_id' => $member->id])->assertSessionHasNoErrors();
+
+    expect($project->fresh())->lead_id->toBe($member->id)
+        ->and($project->fresh()->members->pluck('id')->sort()->values()->all())->toBe(collect([$owner->id, $member->id])->sort()->values()->all());
+});
+
 it('sets the labels, keeping an archived one the project has but not adding one', function (): void {
     $user = UserEloquentModel::factory()->withPersonalTeam()->create();
     $project = ProjectEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
