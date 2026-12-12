@@ -137,7 +137,11 @@ it('saves nothing and says which field to look at', function (Closure $setUp, ar
     ],
     'a port that cannot be one' => [
         fn () => mailServerInput(['smtp_port' => 70000]),
-        ['smtp_port' => 'The smtp port field must be between 1 and 65535.'],
+        ['smtp_port' => 'Use one of the ports mail servers use: 25, 465, 587, 2525.'],
+    ],
+    'a port that mail servers do not use, where something else may answer' => [
+        fn () => mailServerInput(['imap_port' => 5432]),
+        ['imap_port' => 'Use one of the ports mail servers use: 143, 993.'],
     ],
     'an encryption we do not know' => [
         fn () => mailServerInput(['imap_encryption' => 'rot13']),
