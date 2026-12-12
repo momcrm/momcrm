@@ -70,10 +70,13 @@ final class AuditLog extends AbstractData
 
     /**
      * The row as shown in audit trails, with one entry per changed field.
+     * Where the change was made from is only for the pages that say so: the
+     * team's activity, which its owner sees, and someone's own account
+     * activity.
      *
      * @return array{id: string, event: string, subject: string, changes: array<int, array{field: string, old: string|null, new: string|null}>, actor: string|null, ip_address: string|null, created_at: string|null}
      */
-    public function toListItem(): array
+    public function toListItem(bool $withIpAddress = false): array
     {
         $old = $this->getOldValues()->toNullableArray() ?? [];
         $new = $this->getNewValues()->toNullableArray() ?? [];
@@ -93,7 +96,7 @@ final class AuditLog extends AbstractData
             'subject' => $this->getAuditableType()->toString(),
             'changes' => $changes,
             'actor' => $this->actorName(),
-            'ip_address' => $this->getIpAddress()->toNullableString(),
+            'ip_address' => $withIpAddress ? $this->getIpAddress()->toNullableString() : null,
             'created_at' => $this->getCreatedAt()->toNullableISOString(),
         ];
     }

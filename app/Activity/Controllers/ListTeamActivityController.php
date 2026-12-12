@@ -56,10 +56,10 @@ final class ListTeamActivityController
     {
         return [
             'activities' => $activities->through(
-                fn (Activity $activity): array => $activity->toListItem(),
+                fn (Activity $activity): array => $activity->toListItem(withIpAddress: true),
             ),
             'auditLogs' => $auditLogs->through(
-                fn (AuditLog $auditLog): array => $auditLog->toListItem(),
+                fn (AuditLog $auditLog): array => $auditLog->toListItem(withIpAddress: true),
             ),
         ];
     }
