@@ -244,6 +244,8 @@ Tokens are stored encrypted and can be forgotten from the same dialog. Anywhere 
 
 When MomCRM runs behind a load balancer or a host's proxy that isn't set up above, set `TRUSTED_PROXIES` so it knows requests arrive over HTTPS. See `.env.example`.
 
+The proxy must pass the `Host` it was asked for on to MomCRM, as Coolify, Caddy and Traefik do; nginx needs `proxy_set_header Host $host;`. MomCRM never takes its own address from an `X-Forwarded-*` header, because a visitor can send one through the proxy.
+
 ## Testing
 
 ```bash

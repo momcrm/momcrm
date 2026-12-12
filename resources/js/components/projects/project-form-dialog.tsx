@@ -200,20 +200,22 @@ export default function ProjectFormDialog({
                                         )}
                                         error={errors.customer_id}
                                     />
-                                    <Select
-                                        id="project-lead"
-                                        name="lead_id"
-                                        label="Lead"
-                                        value={project?.lead_id ?? ''}
-                                        empty="Me"
-                                        choices={options.members.map(
-                                            (member) => ({
-                                                value: member.id,
-                                                label: member.name,
-                                            }),
-                                        )}
-                                        error={errors.lead_id}
-                                    />
+                                    {canManageMembers && (
+                                        <Select
+                                            id="project-lead"
+                                            name="lead_id"
+                                            label="Lead"
+                                            value={project?.lead_id ?? ''}
+                                            empty="Me"
+                                            choices={options.members.map(
+                                                (member) => ({
+                                                    value: member.id,
+                                                    label: member.name,
+                                                }),
+                                            )}
+                                            error={errors.lead_id}
+                                        />
+                                    )}
                                     {options.groups.length > 0 && (
                                         <Select
                                             id="project-group"

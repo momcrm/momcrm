@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - A reply to the customer on a ticket can go to any email addresses, and be copied to others: the reply box has a To field and a Cc field. To starts with the ticket's own address, and works on a ticket that has none. Each reply sent by email shows who it went to and who was copied. Microsoft 365, Gmail, IMAP/SMTP and Cloudflare all send the copies.
 
+### Security
+
+- MomCRM never takes its own address from a header a proxy passes on. With `TRUSTED_PROXIES` set, a visitor could send `X-Forwarded-Host` through the proxy, and the links in emails such as a password reset then pointed at the host they named. A trusted proxy is now believed only about the visitor's address and whether they came over HTTPS (`X-Forwarded-For` and `X-Forwarded-Proto`), so it must pass the `Host` it was asked for on to MomCRM: Coolify, Caddy and Traefik do, and nginx needs `proxy_set_header Host $host;`.
+- Changing who leads a project needs the right to manage its members. Someone who could only edit a project could make themselves or anyone else its lead, which also added that person to a project only its members can see. The Lead field is left out for people who may not change it.
+
 ## [3.0.0] - 2026-12-11
 
 This is a new major version because installs without Docker have a step of their own. They need PHP's `pcntl` and `posix` extensions before updating: `composer install` stops without them. Docker installs need nothing by hand.

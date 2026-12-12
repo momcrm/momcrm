@@ -26,6 +26,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        // A trusted proxy is believed about who is asking and whether they
+        // came over HTTPS, never about the app's own address. A visitor can
+        // send X-Forwarded-Host, -Port and -Prefix through a proxy, and the
+        // links in emails, such as a password reset, are built from the
+        // address of the request that asked for them.
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
+
         // A customer's contact who opens a staff page goes to the portal's home.
         $middleware->redirectGuestsTo(fn (): string => PortalAuth::isSignedInAsContact() ? route('home') : route('login'));
 
