@@ -34,3 +34,15 @@ it('ignores forwarded headers from a proxy that is not listed', function (): voi
 
     get('http://localhost/seen-request', FORWARDED_BY_A_PROXY)->assertContent('http 127.0.0.1');
 });
+
+it("does not take the app's own address from a trusted proxy, as a visitor can send those headers through it", function (): void {
+    Config::set('trustedproxy.proxies', '*');
+    Route::get('seen-address', fn (Request $request): string => $request->getSchemeAndHttpHost().$request->getBaseUrl());
+
+    get('http://localhost/seen-address', [
+        ...FORWARDED_BY_A_PROXY,
+        'X-Forwarded-Host' => 'evil.example',
+        'X-Forwarded-Port' => '8443',
+        'X-Forwarded-Prefix' => '/elsewhere',
+    ])->assertContent('https://localhost');
+});
