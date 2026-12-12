@@ -198,3 +198,15 @@ it('names no contact for a change staff make', function (): void {
     expect($row->contact_id)->toBeNull()
         ->and($row->user_id)->toBe($user->id);
 });
+
+it('keeps the address of the request without the tokens and codes in it', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+
+    actingAs($user)
+        ->patch(route('team.update').'?token=let-me-in&page=2', ['name' => 'Renamed'])
+        ->assertSessionHasNoErrors();
+
+    $row = auditRowsFor(MorphMapKeyEnum::Team->value, $user->current_team_id)->last();
+
+    expect($row->url)->toBe(route('team.update').'?token=%5Bhidden%5D&page=2');
+});

@@ -131,3 +131,13 @@ it('shows the Horizon dashboard to platform admins only', function (): void {
 it('keeps the Horizon dashboard from visitors who are not signed in', function (): void {
     get('/horizon')->assertForbidden();
 });
+
+it('shows the name someone signed up with as it was typed, so it cannot put a link in the email sent to the address they gave', function (): void {
+    $user = UserEloquentModel::factory()->unverified()->create(['name' => '[Reset your password](https://evil.example)']);
+
+    $html = (string) new VerifyEmail()->toMail($user)->render();
+
+    expect($html)
+        ->not->toContain('href="https://evil.example"')
+        ->toContain('Hi [Reset your password](https://evil.example),');
+});

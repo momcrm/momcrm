@@ -70,7 +70,10 @@ final class KeepSuspendedTeamReadOnly
      */
     private function team(Request $request): Team
     {
-        if (PortalAuth::isServingContactPage($request)) {
+        // The portal's own pages are the contact's, whoever else the browser
+        // is signed in as: a contact who is also on the staff of another
+        // team still changes their own company's tickets there.
+        if (PortalAuth::isServingContactPage($request) || ($request->routeIs('portal.*') && PortalAuth::contact() !== null)) {
             return FindTeam::byId(PortalAuth::contact()?->team_id);
         }
 

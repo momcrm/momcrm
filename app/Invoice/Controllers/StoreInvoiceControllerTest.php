@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Charge\ChargeEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldTargetEnum;
@@ -129,4 +130,20 @@ it('saves an invoice with its custom field values, rejecting one of the wrong ty
         ->assertSessionHasNoErrors();
 
     expect(InvoiceEloquentModel::query()->sole()->custom_fields)->toEqual([$text->id => 'Cost centre 7', $date->id => '2026-11-30']);
+});
+
+it("does not say which invoice another team's charge is on", function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    $theirCustomer = CustomerEloquentModel::factory()->create();
+    $theirCharge = ChargeEloquentModel::factory()->forCustomer($theirCustomer)->create();
+    $theirInvoice = InvoiceEloquentModel::factory()->create(['team_id' => $theirCustomer->team_id, 'customer_id' => $theirCustomer->id, 'prefix' => 'PRIVATE-', 'number' => 7]);
+    InvoiceItemEloquentModel::factory()->create(['team_id' => $theirCustomer->team_id, 'invoice_id' => $theirInvoice->id, 'charge_id' => $theirCharge->id]);
+
+    $response = actingAs($user)->post(route('invoices.store'), invoicePayload($customer->id, [
+        'items' => [['description' => 'Laptop', 'quantity' => '1', 'unit_price' => '10', 'charge_id' => $theirCharge->id]],
+    ]));
+
+    $response->assertSessionHasErrors('items.0.charge_id');
+    expect(implode(' ', session('errors')->all()))->not->toContain('PRIVATE-0007');
 });

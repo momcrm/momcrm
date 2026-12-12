@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Connector\Types\Imap;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Log;
 use Mom\Connectors\CouldNotReachConnector;
 use Throwable;
 use Webklex\PHPIMAP\Attachment;
@@ -28,6 +29,14 @@ final readonly class WebklexImapInbox implements ImapInbox
      * How many messages one request asks the server about.
      */
     private const int UIDS_PER_REQUEST = 200;
+
+    /**
+     * The largest message that is read. A message is read into memory whole,
+     * and anyone can send a mailbox one large enough to stop the job that
+     * reads it, again at every check. Mail servers refuse messages well
+     * below this size, and files over 20 MB are not kept in any case.
+     */
+    private const int MAX_MESSAGE_BYTES = 64 * 1024 * 1024;
 
     public function __construct(
         private Client $client,
@@ -69,6 +78,14 @@ final readonly class WebklexImapInbox implements ImapInbox
     {
         try {
             $this->client->openFolder(self::FOLDER);
+
+            $size = $this->size($uid);
+
+            if ($size !== null && $size > self::MAX_MESSAGE_BYTES) {
+                Log::warning('A message was left unread in the mailbox: it is too large to take in.', ['uid' => $uid, 'bytes' => $size]);
+
+                return null;
+            }
 
             // Reading must never mark the customer's mail as read.
             $message = new WhereQuery($this->client)->leaveUnread()->getMessageByUid($uid);
@@ -141,6 +158,25 @@ final readonly class WebklexImapInbox implements ImapInbox
         }
 
         return $dates;
+    }
+
+    /**
+     * How large the server says the message is, in bytes, or null when it
+     * does not say.
+     *
+     * @throws CouldNotReachConnector
+     */
+    private function size(int $uid): ?int
+    {
+        $lines = $this->connection()->requestAndResponse('UID FETCH', [(string) $uid, '(RFC822.SIZE)'], true)->data();
+
+        foreach (is_array($lines) ? $lines : [] as $line) {
+            if (is_string($line) && preg_match('/\bRFC822\.SIZE (\d+)\b/i', $line, $size) === 1) {
+                return (int) $size[1];
+            }
+        }
+
+        return null;
     }
 
     /**

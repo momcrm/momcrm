@@ -18,6 +18,8 @@ final class RequestContext
 
     public const string TEAM_ID = 'team_id';
 
+    public const string URL = 'url';
+
     public static function requestId(): ?string
     {
         $value = Context::get(self::REQUEST_ID);
@@ -40,8 +42,15 @@ final class RequestContext
         return self::isHttp() ? request()->userAgent() : null;
     }
 
+    /**
+     * The address asked for, as AddRequestContext keeps it: without the
+     * tokens and codes that let someone in, which an audit row would
+     * otherwise show to everyone who may read it.
+     */
     public static function url(): ?string
     {
-        return self::isHttp() ? request()->fullUrl() : null;
+        $value = Context::get(self::URL);
+
+        return self::isHttp() && is_string($value) ? $value : null;
     }
 }

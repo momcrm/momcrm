@@ -15,6 +15,7 @@ use App\Message\Message;
 use App\Message\MessageEloquentModel;
 use App\Message\Notifications\MessageReceivedNotification;
 use App\Message\Properties\Id;
+use App\Shared\Table;
 use App\Shared\Types;
 use App\User\UserEloquentModel;
 use Illuminate\Support\Facades\DB;
@@ -48,11 +49,17 @@ final readonly class CreateMessage
                 MarkConversationRead::forParticipant($model->conversation_id, $model->user_id);
             }
 
+            // Only the others who are still in the team: someone taken out
+            // of it stays in the conversation's history, and is no longer
+            // sent what is said in it.
             $recipients = UserEloquentModel::query()
                 ->whereIn('id', ConversationParticipantEloquentModel::query()
                     ->where(ConversationId::getDatabaseTableColumnName(), $model->conversation_id)
                     ->where(UserId::getDatabaseTableColumnName(), '!=', $model->user_id)
                     ->select(UserId::getDatabaseTableColumnName()))
+                ->whereIn('id', DB::table(Table::TeamUser->value)
+                    ->where('team_id', $model->team_id)
+                    ->select('user_id'))
                 ->get();
 
             if ($recipients->isNotEmpty()) {

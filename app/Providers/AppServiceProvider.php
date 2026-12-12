@@ -38,6 +38,7 @@ use App\Environment\EnvironmentVariables;
 use App\Environment\HostEnvironment;
 use App\Group\Group;
 use App\Group\GroupPolicy;
+use App\Inbox\InboxMail;
 use App\Inbox\Listeners\AnnounceInboxNotification;
 use App\Invoice\Invoice;
 use App\Invoice\InvoicePolicy;
@@ -216,7 +217,7 @@ class AppServiceProvider extends ServiceProvider
     {
         VerifyEmail::toMailUsing(fn (mixed $notifiable, string $url): MailMessage => new MailMessage()
             ->subject(__('Confirm your email to finish setting up MomCRM'))
-            ->greeting($notifiable instanceof UserEloquentModel ? __('Hi :name,', ['name' => $notifiable->name]) : __('Hi,'))
+            ->greeting($notifiable instanceof UserEloquentModel ? __('Hi :name,', ['name' => InboxMail::plain($notifiable->name)]) : __('Hi,'))
             ->line(__("Thanks for signing up. Confirm your email address so we know it's really you."))
             ->action(__('Confirm my email'), $url)
             ->line(__("Didn't create a MomCRM account? You can ignore this email — nothing happens unless you click the button.")));

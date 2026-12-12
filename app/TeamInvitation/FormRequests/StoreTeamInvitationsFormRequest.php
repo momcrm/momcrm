@@ -59,7 +59,16 @@ final class StoreTeamInvitationsFormRequest extends FormRequest
             throw CouldNotUpdateTeam::notFound();
         }
 
-        return Gate::authorize('invite', $this->team);
+        Gate::authorize('invite', $this->team);
+
+        // Making someone an admin is the owner's to do, as changing a
+        // member's role is: an admin who could invite admins could make
+        // themselves as many as they liked.
+        if ($this->input(Role::getNameForValidation()) === TeamRoleEnum::Admin->value && Gate::denies('update', $this->team)) {
+            return Response::deny(__('Only the team owner can invite someone as an admin.'));
+        }
+
+        return Response::allow();
     }
 
     /**

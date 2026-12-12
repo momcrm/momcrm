@@ -13,7 +13,9 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -49,4 +51,20 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // A form that is refused goes back with its errors and nothing else.
+        // Laravel would also keep what was typed in the session for the next
+        // page, which no page reads: Inertia keeps a form's values in the
+        // browser. Left out, a mailbox password, an API token or a secret's
+        // value someone typed is never written to the session store.
+        $exceptions->render(function (ValidationException $exception, Request $request): ?RedirectResponse {
+            if ($exception->response !== null || $request->is('api/*') || $request->expectsJson()) {
+                return null;
+            }
+
+            $errorBag = $request->input('_error_bag');
+
+            return redirect($exception->redirectTo ?? url()->previous())
+                ->withErrors($exception->errors(), is_string($errorBag) ? $errorBag : $exception->errorBag);
+        });
     })->create();

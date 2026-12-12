@@ -28,9 +28,10 @@ final class EnvironmentVariables
 
     /**
      * Values whose key mentions one of these are never listed, only revealed
-     * one at a time.
+     * one at a time. The addresses of a database, Redis or a mail server are
+     * among them: such an address carries the password.
      */
-    private const string SECRET_PATTERN = '/KEY|SECRET|PASSWORD|PASSWD|TOKEN|DSN|WEBHOOK|PRIVATE|CREDENTIAL|SALT|GUID/';
+    private const string SECRET_PATTERN = '/KEY|SECRET|PASSWORD|PASSWD|TOKEN|DSN|WEBHOOK|PRIVATE|CREDENTIAL|SALT|GUID|(DB|DATABASE|REDIS|MAIL|MAILER)_URL|COPY_FROM/';
 
     private const string CHANGED_AT_CACHE_KEY = 'environment:changed_at';
 

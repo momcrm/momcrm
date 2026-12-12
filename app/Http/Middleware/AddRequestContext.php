@@ -40,7 +40,7 @@ final class AddRequestContext
         $requestId = is_string($incoming) && Str::isUuid($incoming) ? $incoming : Str::uuid7()->toString();
 
         Context::add(RequestContext::REQUEST_ID, $requestId);
-        Context::add('url', self::urlWithoutSecrets($request));
+        Context::add(RequestContext::URL, self::urlWithoutSecrets($request));
         Context::add('method', $request->method());
 
         $user = $request->user();

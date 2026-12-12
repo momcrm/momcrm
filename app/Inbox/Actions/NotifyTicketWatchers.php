@@ -58,6 +58,10 @@ final class NotifyTicketWatchers
     }
 
     /**
+     * The ticket's assignee and whoever starred it. Only people still in the
+     * team are counted: someone taken out of it is no longer told about its
+     * tickets, whatever they had starred or were assigned.
+     *
      * @return Collection<int, UserEloquentModel>
      */
     public static function watchers(TicketEloquentModel $ticket): Collection
@@ -71,6 +75,7 @@ final class NotifyTicketWatchers
 
         return UserEloquentModel::query()
             ->whereIn('id', array_values(array_filter([$ticket->assignee_id, ...$starredBy])))
+            ->whereIn('id', DB::table(Table::TeamUser->value)->where('team_id', $ticket->team_id)->select('user_id'))
             ->get();
     }
 

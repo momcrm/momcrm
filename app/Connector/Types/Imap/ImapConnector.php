@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Connector\Types\Imap;
 
 use App\Connector\PublicAddress;
+use Illuminate\Validation\Rule;
 use Mom\Connectors\ConnectedAccount;
 use Mom\Connectors\Connection;
 use Mom\Connectors\ConnectorType;
@@ -24,6 +25,16 @@ final class ImapConnector extends ConnectorType implements ConnectsByForm, Provi
     public const string KEY = 'imap';
 
     public const string COMPANY = 'The mail server';
+
+    /**
+     * @var list<int>
+     */
+    private const array IMAP_PORTS = [143, 993];
+
+    /**
+     * @var list<int>
+     */
+    private const array SMTP_PORTS = [25, 465, 587, 2525];
 
     private const string INCOMING = 'Incoming mail (IMAP)';
 
@@ -67,24 +78,39 @@ final class ImapConnector extends ConnectorType implements ConnectsByForm, Provi
             ->placeholder($example)
             ->rules(['regex:/^[A-Za-z0-9.\-:\[\]]+$/'])
             ->message('regex', (string) __('Enter the server\'s name, such as :example, without "https://" or a path.', ['example' => $example]));
-        $port = fn (string $name): Field => Field::number($name, 'Port')->required()->span(1)->rules(['between:1,65535']);
 
         return [
             Field::email('from_address', 'Email address')->required()->span(3)->placeholder('support@yourcompany.com'),
             Field::text('from_name', 'Name customers see')->span(3)->placeholder('Optional'),
 
             $host('imap_host', 'imap.yourcompany.com')->group(self::INCOMING),
-            $port('imap_port')->group(self::INCOMING)->default(993),
+            self::port('imap_port', self::IMAP_PORTS)->group(self::INCOMING)->default(993),
             Field::select('imap_encryption', 'Encryption', $encryptions)->required()->group(self::INCOMING)->span(2)->default(MailServerSettings::ENCRYPTION_SSL),
             Field::text('imap_username', 'Username')->required()->group(self::INCOMING)->span(3),
             Field::password(MailServerSettings::IMAP_PASSWORD, 'Password')->required()->group(self::INCOMING)->span(3),
 
             $host('smtp_host', 'smtp.yourcompany.com')->group(self::OUTGOING),
-            $port('smtp_port')->group(self::OUTGOING)->default(587),
+            self::port('smtp_port', self::SMTP_PORTS)->group(self::OUTGOING)->default(587),
             Field::select('smtp_encryption', 'Encryption', $encryptions)->required()->group(self::OUTGOING)->span(2)->default(MailServerSettings::ENCRYPTION_STARTTLS),
             Field::text('smtp_username', 'Username')->group(self::OUTGOING)->span(3)->hint('Leave empty to use the incoming one.'),
             Field::password(MailServerSettings::SMTP_PASSWORD, 'Password')->group(self::OUTGOING)->span(3)->hint('Leave empty to use the incoming one.'),
         ];
+    }
+
+    /**
+     * A port field that takes only the ports mail servers listen on. With
+     * any port allowed, the form could be used to find out what else answers
+     * at an address, this server's own included.
+     *
+     * @param  list<int>  $ports
+     */
+    private static function port(string $name, array $ports): Field
+    {
+        return Field::number($name, 'Port')
+            ->required()
+            ->span(1)
+            ->rules([Rule::in($ports)])
+            ->message('in', (string) __('Use one of the ports mail servers use: :ports.', ['ports' => implode(', ', $ports)]));
     }
 
     public function accountField(): string

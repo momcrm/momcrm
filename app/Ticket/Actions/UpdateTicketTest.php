@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Activity\ActivityEloquentModel;
 use App\Activity\ActivityTypeEnum;
 use App\Favorite\FavoriteEloquentModel;
+use App\Team\TeamEloquentModel;
 use App\Ticket\Actions\UpdateTicket;
 use App\Ticket\Notifications\TicketAssignedNotification;
 use App\Ticket\Notifications\TicketStatusChangedNotification;
@@ -38,10 +39,11 @@ it('does not tell you about tickets you assign to yourself', function (): void {
 
 it("tells the watchers a ticket's status changed, but not whoever changed it", function (): void {
     Notification::fake();
-    $actor = UserEloquentModel::factory()->create();
-    $assignee = UserEloquentModel::factory()->create();
-    $model = TicketEloquentModel::factory()->create(['assignee_id' => $assignee->id]);
-    $stargazer = UserEloquentModel::factory()->create();
+    $team = TeamEloquentModel::factory()->create();
+    $actor = UserEloquentModel::factory()->inTeam($team->id)->create();
+    $assignee = UserEloquentModel::factory()->inTeam($team->id)->create();
+    $model = TicketEloquentModel::factory()->create(['team_id' => $team->id, 'assignee_id' => $assignee->id]);
+    $stargazer = UserEloquentModel::factory()->inTeam($team->id)->create();
     FavoriteEloquentModel::factory()->forFavoritable($model, $stargazer)->create();
     FavoriteEloquentModel::factory()->forFavoritable($model, $actor)->create();
 

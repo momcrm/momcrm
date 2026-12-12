@@ -6,6 +6,7 @@ use App\Connector\Actions\GetConnectorAccessToken;
 use App\Connector\Connector;
 use App\Connector\ConnectorEloquentModel;
 use App\Connector\ConnectorSession;
+use App\Team\TeamEloquentModel;
 use App\User\UserEloquentModel;
 use Illuminate\Support\Facades\Http;
 use Laravel\Socialite\Socialite;
@@ -200,6 +201,19 @@ it('forbids members', function (): void {
     fakeConnectorSignIn();
 
     actingAs($member)->get(route('connectors.callback', 'microsoft'))->assertForbidden();
+
+    expect(ConnectorEloquentModel::query()->withoutGlobalScopes()->exists())->toBeFalse();
+});
+
+it('saves nothing for a suspended team, though the sign-in comes back as a page being opened', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    TeamEloquentModel::query()->whereKey($owner->current_team_id)->update(['suspended_at' => now()]);
+    fakeConnectorSignIn();
+
+    actingAs($owner)
+        ->get(route('connectors.callback', 'microsoft'))
+        ->assertRedirectToRoute('connectors.index')
+        ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'This workspace is suspended, so nothing in it can be changed.']);
 
     expect(ConnectorEloquentModel::query()->withoutGlobalScopes()->exists())->toBeFalse();
 });

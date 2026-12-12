@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\MailboxMessage;
 
+use App\Shared\HtmlDepth;
 use Dom\HTMLDocument;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
@@ -62,6 +63,14 @@ final class EmailHtml
      */
     public static function toPage(string $html, string $nonce): string
     {
+        // An email too deep to clean safely is shown as its words alone.
+        if (HtmlDepth::isTooDeep($html)) {
+            return '<!DOCTYPE html><html><head><meta charset="utf-8">'
+                .'<script nonce="'.e($nonce).'">'.self::SCRIPT.'</script>'
+                .'<style>'.self::BASE_STYLES.'</style>'
+                .'</head><body><div style="white-space: pre-wrap;">'.e(HtmlToText::convert($html)).'</div></body></html>';
+        }
+
         return '<!DOCTYPE html><html><head><meta charset="utf-8">'
             .'<script nonce="'.e($nonce).'">'.self::SCRIPT.'</script>'
             .'<style>'.self::BASE_STYLES.'</style>'

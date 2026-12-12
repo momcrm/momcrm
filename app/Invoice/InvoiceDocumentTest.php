@@ -28,3 +28,12 @@ it("puts the team's billing name on the invoice, or its team name without one", 
     'with a billing name' => ['Cebugle Pty Ltd', 'Cebugle Pty Ltd'],
     'without one' => [null, 'Cebugle'],
 ]);
+
+it('names the PDF after the invoice, with a slash in its prefix written as a dash', function (): void {
+    $team = TeamEloquentModel::factory()->create();
+    $invoice = InvoiceEloquentModel::factory()->create(['team_id' => $team->id, 'prefix' => 'ACME/26-', 'number' => 42]);
+    $document = InvoiceDocument::for(FindInvoice::byIdForTeam($invoice->id, $team->id));
+
+    expect($document->invoice->getReference())->toBe('ACME/26-0042')
+        ->and($document->fileName())->toBe('ACME-26-0042.pdf');
+});

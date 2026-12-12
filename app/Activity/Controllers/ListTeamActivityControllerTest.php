@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Activity\Actions\RecordActivity;
+use App\Activity\ActivityEloquentModel;
 use App\Activity\ActivityTypeEnum;
 use App\Shared\MorphMapKeyEnum;
 use App\Team\TeamEloquentModel;
@@ -39,4 +40,14 @@ it('forbids members who do not own the team', function (): void {
     actingAs($member)
         ->get(route('team-activity.index'))
         ->assertForbidden();
+});
+
+it('shows the owner where each thing was done from', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    RecordActivity::for(type: ActivityTypeEnum::TeamRenamed, userId: $owner->id, teamId: $owner->current_team_id);
+    ActivityEloquentModel::query()->withoutGlobalScopes()->update(['ip_address' => '203.0.113.9']);
+
+    actingAs($owner)
+        ->get(route('team-activity.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('activities.data.0.ip_address', '203.0.113.9'));
 });

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Article;
 
 use App\Article\Properties\Body;
+use App\MailboxMessage\HtmlToText;
+use App\Shared\HtmlDepth;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
@@ -67,6 +69,14 @@ final class ArticleBody
     {
         if ($html === null || trim($html) === '') {
             return '';
+        }
+
+        // A body too deep to clean safely keeps its words, a paragraph each.
+        if (HtmlDepth::isTooDeep($html)) {
+            return implode('', array_map(
+                fn (string $line): string => '<p>'.e($line).'</p>',
+                array_filter(explode("\n", HtmlToText::convert($html)), fn (string $line): bool => $line !== ''),
+            ));
         }
 
         $sanitised = trim((string) preg_replace('#<img(?![^>]*\ssrc=)[^>]*>#i', '', self::sanitizer()->sanitize($html)));

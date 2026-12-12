@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Activity\Actions\RecordActivity;
+use App\Activity\ActivityEloquentModel;
 use App\Activity\ActivityTypeEnum;
 use App\CustomObject\CustomObjectEloquentModel;
 use App\Record\RecordEloquentModel;
@@ -65,4 +66,15 @@ it('sends the old activity address to the Overview’s Activity tab', function (
     actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->get('/activity')
         ->assertRedirect(route('activity'));
+});
+
+it('does not show where a colleague did something from', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $ticket = TicketEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    RecordActivity::for(ActivityTypeEnum::TicketClosed, $user->id, $user->current_team_id, $ticket);
+    ActivityEloquentModel::query()->withoutGlobalScopes()->update(['ip_address' => '203.0.113.9']);
+
+    actingAs($user)
+        ->get(route('activity'))
+        ->assertInertia(fn (Assert $page) => $page->where('activities.total', 1)->where('activities.data.0.ip_address', null));
 });

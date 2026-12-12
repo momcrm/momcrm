@@ -36,3 +36,25 @@ it('never lets markup through as text', function (): void {
     expect(HtmlToText::convert('<p>Hello <a href="https://example.test" onclick="steal()">there</a></p><img src=x onerror=alert(1)>'))
         ->toBe('Hello there');
 });
+
+it('hides everything after a style, script, head or comment that never closes, as a browser does', function (string $html, string $text): void {
+    expect(HtmlToText::convert($html))->toBe($text);
+})->with([
+    'a style' => ['<p>Hello</p><style>p { color: red; }<p>never shown</p>', 'Hello'],
+    'a comment' => ['<p>Hello</p><!-- <p>never shown</p>', 'Hello'],
+    'a script closed in capitals' => ['<p>Hello</p><SCRIPT>steal()</Script ><p>Kim</p>', "Hello\n\nKim"],
+    'a title inside a head' => ['<head><title>Printer</title></head><p>Hello</p>', 'Hello'],
+]);
+
+it('takes no longer over a large email made of tags that never close', function (string $html): void {
+    $started = microtime(true);
+
+    HtmlToText::convert($html);
+
+    expect(microtime(true) - $started)->toBeLessThan(2.0);
+})->with([
+    'styles that never close' => [str_repeat('<style>', 140_000).'</stylx>'],
+    'styles that nearly close' => [str_repeat('<style></styl>', 70_000)],
+    'heads with a closing tag of another kind' => [str_repeat('<head>', 150_000).'</title>'],
+    'comments that never close' => [str_repeat('<!--', 250_000).'>'],
+]);

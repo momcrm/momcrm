@@ -135,3 +135,22 @@ it('only lets someone send invitations ten times an hour', function (): void {
 
     expect(TeamInvitationEloquentModel::query()->withoutGlobalScopes()->count())->toBe(10);
 });
+
+it('lets only the owner invite someone as an admin, as only the owner changes roles', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $admin = UserEloquentModel::factory()->create(['current_team_id' => $owner->current_team_id]);
+    CreateTeamUser::fromIds(teamId: $owner->current_team_id, userId: $admin->id, role: TeamRoleEnum::Admin);
+
+    actingAs($admin)
+        ->post(route('team.invitations.store'), ['emails' => 'sam@acme.test', 'role' => 'admin'])
+        ->assertForbidden();
+
+    expect(TeamInvitationEloquentModel::query()->withoutGlobalScopes()->count())->toBe(0);
+    Notification::assertNothingSent();
+
+    actingAs($admin)
+        ->post(route('team.invitations.store'), ['emails' => 'sam@acme.test', 'role' => 'member'])
+        ->assertSessionHasNoErrors();
+
+    expect(TeamInvitationEloquentModel::query()->withoutGlobalScopes()->sole()->role)->toBe('member');
+});

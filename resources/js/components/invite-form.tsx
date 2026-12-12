@@ -20,6 +20,7 @@ export default function InviteForm({
     submitLabel = 'Send invites',
     secondaryAction,
     groups,
+    canInviteAdmins = true,
     onSuccess,
     inDialog = false,
 }: {
@@ -27,6 +28,8 @@ export default function InviteForm({
     submitLabel?: string;
     secondaryAction?: ReactNode;
     groups?: { id: string; name: string }[];
+    /** Only the team's owner invites admins; for anyone else the choice is left out. */
+    canInviteAdmins?: boolean;
     onSuccess?: () => void;
     /** Put the buttons in a dialog footer, full width on a divider. */
     inDialog?: boolean;
@@ -81,11 +84,15 @@ export default function InviteForm({
                                         defaultValue="member"
                                     >
                                         <option value="member">Member</option>
-                                        <option value="admin">Admin</option>
+                                        {canInviteAdmins && (
+                                            <option value="admin">Admin</option>
+                                        )}
                                     </NativeSelect>
-                                    <p className="text-sm text-muted-foreground">
-                                        Admins can invite people too.
-                                    </p>
+                                    {canInviteAdmins && (
+                                        <p className="text-sm text-muted-foreground">
+                                            Admins can invite people too.
+                                        </p>
+                                    )}
                                     <InputError message={errors.role} />
                                 </div>
 

@@ -38,3 +38,12 @@ it('shows the highlighted value under the greeting, in the HTML and the plain te
         ->toContain('1 Oct 2026 to 25 Nov 2026</div>')
         ->and($text)->toContain("Balance owing: A$875.00\n1 Oct 2026 to 25 Nov 2026");
 });
+
+it("shows a team's name as it was typed, so the name cannot put a link of its own in the email", function (): void {
+    $html = (string) new BrandedMailMessage()->sentBy('Acme [Sign in again](https://evil.example)')->line('Your invoice is attached.')->render();
+
+    expect($html)
+        ->not->toContain('href="https://evil.example"')
+        ->toContain('Sent by Acme [Sign in again](https://evil.example) with '.config('app.name'))
+        ->toContain('Acme [Sign in again](https://evil.example)</p>');
+});

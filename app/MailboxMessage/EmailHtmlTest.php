@@ -64,3 +64,12 @@ it('lets the page load nothing and run only its own script, and pictures from th
         ->and(EmailHtml::policy('nonce-1', withPictures: true))->toContain('img-src data: https:;', "script-src 'nonce-nonce-1';")
         ->not->toContain('allow-same-origin');
 });
+
+it('shows an email too deep to clean safely as its words alone', function (): void {
+    $page = EmailHtml::toPage(str_repeat('<div>', 20_000).'<p>Please <b>sign in</b> &amp; reply.</p><script>steal()</script>', 'nonce-1');
+
+    expect($page)
+        ->toStartWith('<!DOCTYPE html>')
+        ->toContain('<div style="white-space: pre-wrap;">Please sign in &amp; reply.</div>')
+        ->not->toContain('steal()', '<b>');
+});

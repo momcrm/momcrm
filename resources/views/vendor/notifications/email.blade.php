@@ -45,7 +45,7 @@
 {{ $salutation }}
 @else
 @lang('Thanks,')<br>
-{{ $sender ?? config('app.name') }}
+{{ isset($sender) ? \App\Inbox\InboxMail::plain($sender) : config('app.name') }}
 @endif
 
 {{-- Subcopy --}}

@@ -61,11 +61,14 @@ final class Activity extends AbstractData
     }
 
     /**
-     * The row as shown in activity lists.
+     * The row as shown in activity lists. Where it was done from is only for
+     * the pages that say so: the team's activity, which its owner sees, and
+     * someone's own account activity. Everyone else in the team sees the row
+     * without the address.
      *
      * @return array{id: string, type: string, label: string, details: array<array-key, mixed>|null, actor: string|null, ip_address: string|null, created_at: string|null}
      */
-    public function toListItem(): array
+    public function toListItem(bool $withIpAddress = false): array
     {
         return [
             'id' => $this->getId()->toString(),
@@ -73,7 +76,7 @@ final class Activity extends AbstractData
             'label' => $this->getType()->toEnum()->label(),
             'details' => $this->getDetails()->toNullableArray(),
             'actor' => $this->getActor()->toNullableData()?->getName()->toString() ?? $this->actorNameFromDetails(),
-            'ip_address' => $this->getIpAddress()->toNullableString(),
+            'ip_address' => $withIpAddress ? $this->getIpAddress()->toNullableString() : null,
             'created_at' => $this->getCreatedAt()->toNullableISOString(),
         ];
     }

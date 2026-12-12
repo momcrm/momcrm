@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\TeamUser\Actions;
 
 use App\AuditLog\Actions\SyncAuditedRelation;
+use App\Favorite\FavoriteEloquentModel;
 use App\Group\GroupEloquentModel;
 use App\Project\ProjectEloquentModel;
 use App\Shared\Table;
@@ -61,6 +62,14 @@ final readonly class RemoveTeamMember
                 ->whereIn('status_id', TicketStatusCategoryEnum::Open->statusIds())
                 ->lazyById()
                 ->each(fn (TicketEloquentModel $ticket): bool => $ticket->update(['assignee_id' => null]));
+
+            // What they starred in the team is theirs alone, and would go on
+            // telling them about tickets they can no longer open.
+            FavoriteEloquentModel::query()
+                ->withoutGlobalScopes()
+                ->where('team_id', $teamId)
+                ->where('user_id', $userId)
+                ->delete();
 
             TeamUserEloquentModel::query()
                 ->find($this->membership->getId()->toString())

@@ -7,6 +7,7 @@ use App\ConversationParticipant\ConversationParticipantEloquentModel;
 use App\Inbox\Events\InboxChanged;
 use App\Message\MessageEloquentModel;
 use App\Message\Notifications\MessageReceivedNotification;
+use App\TeamUser\TeamUserEloquentModel;
 use App\User\UserEloquentModel;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
@@ -67,4 +68,19 @@ it("tells every participant's open pages about the new message", function (): vo
 
     $userIds = Event::dispatched(InboxChanged::class)->map(fn (array $dispatch): string => $dispatch[0]->userId)->sort()->values()->all();
     expect($userIds)->toBe(collect([$user->id, $sam->id])->sort()->values()->all());
+});
+
+it('no longer tells someone who was taken out of the team what is said in their conversations', function (): void {
+    Notification::fake();
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $sam = messagingTeammate($user);
+    $gone = messagingTeammate($user);
+    $conversation = ConversationEloquentModel::factory()->between($user, $sam)->create();
+    ConversationParticipantEloquentModel::query()->create(['conversation_id' => $conversation->id, 'user_id' => $gone->id]);
+    TeamUserEloquentModel::query()->where('team_id', $user->current_team_id)->where('user_id', $gone->id)->delete();
+
+    actingAs($user)->post(route('messages.store', $conversation->id), ['body' => 'The new door code is 4471'])->assertSessionHasNoErrors();
+
+    Notification::assertSentTo($sam, MessageReceivedNotification::class);
+    Notification::assertNothingSentTo($gone);
 });
