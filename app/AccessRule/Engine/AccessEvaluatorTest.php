@@ -12,6 +12,7 @@ use App\Choice\Actions\FindChoice;
 use App\Choice\ChoiceListEnum;
 use App\Contact\ContactEloquentModel;
 use App\Customer\CustomerEloquentModel;
+use App\Group\GroupEloquentModel;
 use App\Project\Project;
 use App\Project\ProjectEloquentModel;
 use App\TeamUser\Actions\CreateTeamUser;
@@ -124,6 +125,28 @@ it('compares values with each operator', function (string $operator, string|arra
     'is none of, matching' => ['not_in', ['completed', 'planning'], false],
     'is none of, not matching' => ['not_in', ['completed', 'on_hold'], true],
 ]);
+
+it('takes an attribute left empty as being none of the values, so a rule about every other group covers a ticket in no group', function (string $operator): void {
+    ['person' => $person, 'teamId' => $teamId] = teamWithoutRules();
+    $group = GroupEloquentModel::factory()->create(['team_id' => $teamId]);
+    accessRule($teamId, resources: ['ticket']);
+    accessRule($teamId, 'deny', conditions: [['attribute' => 'ticket.group', 'operator' => $operator, 'value' => $operator === 'not_in' ? [$group->id] : $group->id]], resources: ['ticket']);
+    $inGroup = Ticket::fromEloquentModel(TicketEloquentModel::factory()->create(['team_id' => $teamId, 'group_id' => $group->id]));
+    $inNoGroup = Ticket::fromEloquentModel(TicketEloquentModel::factory()->create(['team_id' => $teamId, 'group_id' => null]));
+
+    expect(AccessEvaluator::allows($person, AccessResourceEnum::Ticket, AccessActionEnum::Update, $inGroup))->toBeTrue()
+        ->and(AccessEvaluator::allows($person, AccessResourceEnum::Ticket, AccessActionEnum::Update, $inNoGroup))->toBeFalse()
+        ->and(AccessEvaluator::allows($person, AccessResourceEnum::Ticket, AccessActionEnum::Create))->toBeTrue();
+})->with(['is not' => 'not_equals', 'is none of' => 'not_in']);
+
+it('does not take an attribute left empty as being any value', function (): void {
+    ['person' => $person, 'teamId' => $teamId] = teamWithoutRules();
+    $group = GroupEloquentModel::factory()->create(['team_id' => $teamId]);
+    accessRule($teamId, conditions: [['attribute' => 'ticket.group', 'operator' => 'equals', 'value' => $group->id]], resources: ['ticket']);
+    $inNoGroup = Ticket::fromEloquentModel(TicketEloquentModel::factory()->create(['team_id' => $teamId, 'group_id' => null]));
+
+    expect(AccessEvaluator::allows($person, AccessResourceEnum::Ticket, AccessActionEnum::Update, $inNoGroup))->toBeFalse();
+});
 
 it('checks yes/no attributes with is yes and is no', function (): void {
     ['person' => $person, 'teamId' => $teamId] = teamWithoutRules();

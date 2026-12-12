@@ -25,6 +25,12 @@ use Mom\Data\AbstractData;
 /**
  * Reads an attribute's value for an access decision. Returns null when there
  * is nothing to read, such as a record attribute while creating a record.
+ *
+ * A record that is there with the attribute left empty, such as a ticket in
+ * no group, reads as no values rather than as nothing to read. So "is not"
+ * and "is none of" hold for it, as they do for a ticket with no labels: a
+ * rule that denies every ticket outside one group denies the ticket that has
+ * no group too.
  */
 final class AccessAttributeResolver
 {
@@ -86,12 +92,12 @@ final class AccessAttributeResolver
 
         return match ($attribute) {
             AccessAttributeEnum::ContactCustomer => $subject->customerId,
-            AccessAttributeEnum::ContactCustomerStatus => $subject->customerStatus,
-            AccessAttributeEnum::ContactCustomerType => $subject->customerTypeId,
+            AccessAttributeEnum::ContactCustomerStatus => $subject->customerStatus ?? [],
+            AccessAttributeEnum::ContactCustomerType => $subject->customerTypeId ?? [],
             AccessAttributeEnum::ContactIs => $subject->contactId,
             AccessAttributeEnum::ContactIsPrimary => $subject->isPrimary,
             AccessAttributeEnum::ContactReceivesInvoices => $subject->receivesInvoices,
-            AccessAttributeEnum::ContactRole => $subject->roleId,
+            AccessAttributeEnum::ContactRole => $subject->roleId ?? [],
             AccessAttributeEnum::TicketSubjectIsRequester => $record instanceof Ticket ? $record->getContactId()->equalsTo($subject->contactId) : null,
             default => self::resolveRecord($attribute, $record),
         };
@@ -106,22 +112,22 @@ final class AccessAttributeResolver
     private static function resolveRecord(AccessAttributeEnum $attribute, ?AbstractData $record): string|array|bool|null
     {
         return match ($attribute) {
-            AccessAttributeEnum::ProjectStatus => $record instanceof Project ? $record->getStatus()->toNullableString() : null,
-            AccessAttributeEnum::ProjectVisibility => $record instanceof Project ? $record->getVisibility()->toNullableString() : null,
-            AccessAttributeEnum::ProjectGroup => $record instanceof Project ? $record->getGroupId()->toNullableString() : null,
+            AccessAttributeEnum::ProjectStatus => $record instanceof Project ? $record->getStatus()->toNullableString() ?? [] : null,
+            AccessAttributeEnum::ProjectVisibility => $record instanceof Project ? $record->getVisibility()->toNullableString() ?? [] : null,
+            AccessAttributeEnum::ProjectGroup => $record instanceof Project ? $record->getGroupId()->toNullableString() ?? [] : null,
             AccessAttributeEnum::ProjectLabel => $record instanceof Project ? self::labelIds(LabelTargetEnum::Project, $record->getId()->toString()) : null,
             AccessAttributeEnum::ProjectIsArchived => $record instanceof Project ? $record->getArchivedAt()->isNotNull() : null,
-            AccessAttributeEnum::TicketStatus => $record instanceof Ticket ? $record->getStatusId()->toNullableString() : null,
-            AccessAttributeEnum::TicketPriority => $record instanceof Ticket ? $record->getPriorityId()->toNullableString() : null,
-            AccessAttributeEnum::TicketType => $record instanceof Ticket ? $record->getTypeId()->toNullableString() : null,
-            AccessAttributeEnum::TicketGroup => $record instanceof Ticket ? $record->getGroupId()->toNullableString() : null,
-            AccessAttributeEnum::TicketProject => $record instanceof Ticket ? $record->getProjectId()->toNullableString() : null,
+            AccessAttributeEnum::TicketStatus => $record instanceof Ticket ? $record->getStatusId()->toNullableString() ?? [] : null,
+            AccessAttributeEnum::TicketPriority => $record instanceof Ticket ? $record->getPriorityId()->toNullableString() ?? [] : null,
+            AccessAttributeEnum::TicketType => $record instanceof Ticket ? $record->getTypeId()->toNullableString() ?? [] : null,
+            AccessAttributeEnum::TicketGroup => $record instanceof Ticket ? $record->getGroupId()->toNullableString() ?? [] : null,
+            AccessAttributeEnum::TicketProject => $record instanceof Ticket ? $record->getProjectId()->toNullableString() ?? [] : null,
             AccessAttributeEnum::TicketLabel => $record instanceof Ticket ? self::labelIds(LabelTargetEnum::Ticket, $record->getId()->toString()) : null,
             AccessAttributeEnum::TicketIsArchived => $record instanceof Ticket ? $record->getArchivedAt()->isNotNull() : null,
             AccessAttributeEnum::AssetLabel => $record instanceof Asset ? self::labelIds(LabelTargetEnum::Asset, $record->getId()->toString()) : null,
-            AccessAttributeEnum::CustomerStatus => $record instanceof Customer ? $record->getStatus()->toNullableString() : null,
-            AccessAttributeEnum::InvoiceStatus => $record instanceof Invoice ? $record->getStatus()->toNullableString() : null,
-            AccessAttributeEnum::RecordObject => $record instanceof Record ? $record->getObjectId()->toNullableString() : null,
+            AccessAttributeEnum::CustomerStatus => $record instanceof Customer ? $record->getStatus()->toNullableString() ?? [] : null,
+            AccessAttributeEnum::InvoiceStatus => $record instanceof Invoice ? $record->getStatus()->toNullableString() ?? [] : null,
+            AccessAttributeEnum::RecordObject => $record instanceof Record ? $record->getObjectId()->toNullableString() ?? [] : null,
             default => null,
         };
     }
