@@ -41,7 +41,9 @@ final class InvoiceValidationRules
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:100000'],
             'items.*.unit_price_in_cents' => ['required', 'integer', 'min:0', 'max:100000000'],
             'items.*.service_id' => ['nullable', 'uuid', Rule::exists(Table::Services->value, 'id')->where('customer_id', $customerId)],
-            'items.*.charge_id' => ['nullable', 'uuid', 'distinct', Rule::exists(Table::Charges->value, 'id')->where('customer_id', $customerId), self::notBilledElsewhere($invoiceId)],
+            // Stops at the first rule that fails, so a charge that is not this
+            // customer's is never looked up among the invoices of other teams.
+            'items.*.charge_id' => ['bail', 'nullable', 'uuid', 'distinct', Rule::exists(Table::Charges->value, 'id')->where('customer_id', $customerId), self::notBilledElsewhere($invoiceId)],
             'items.*.rental_starts_on' => ['nullable', 'date', 'required_with:items.*.rental_ends_on'],
             'items.*.rental_ends_on' => ['nullable', 'date', 'required_with:items.*.rental_starts_on', 'after_or_equal:items.*.rental_starts_on'],
         ];

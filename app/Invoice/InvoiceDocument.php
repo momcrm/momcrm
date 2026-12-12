@@ -61,11 +61,12 @@ final readonly class InvoiceDocument
     }
 
     /**
-     * The file name the PDF downloads as, e.g. INV-0042.pdf.
+     * The file name the PDF downloads as, e.g. INV-0042.pdf. A prefix may
+     * have a slash in it, which a file name may not.
      */
     public function fileName(): string
     {
-        return $this->invoice->getReference().'.pdf';
+        return str_replace(['/', '\\'], '-', $this->invoice->getReference()).'.pdf';
     }
 
     /**
