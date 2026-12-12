@@ -49,3 +49,9 @@ it('keeps a body that is only a picture', function (): void {
 
     expect(ArticleBody::sanitise("<img src=\"{$ours}\">"))->toBe("<img src=\"{$ours}\" />");
 });
+
+it('keeps only the words of a body too deep to clean safely, a paragraph each', function (): void {
+    $clean = ArticleBody::sanitise(str_repeat('<blockquote>', 20_000).'<p>First <strong>step</strong></p><p>Second &amp; last</p><script>steal()</script>');
+
+    expect($clean)->toBe('<p>First step</p><p>Second &amp; last</p>');
+});
