@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Favorite\FavoriteEloquentModel;
 use App\Group\GroupEloquentModel;
 use App\Project\ProjectEloquentModel;
 use App\TeamUser\TeamUserEloquentModel;
@@ -106,4 +107,18 @@ it('records in the audit log each group, project and ticket the member was taken
         ->and($projectRows->pluck('new_values')->all())->toEqual([['members' => []], ['lead_id' => null]])
         ->and($ticketRow->old_values)->toEqual(['assignee_id' => $member->id])
         ->and($ticketRow->new_values)->toEqual(['assignee_id' => null]);
+});
+
+it('drops what the member starred in the team, and nothing they starred elsewhere', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $member = addToTeam($owner);
+    $ticket = TicketEloquentModel::factory()->create(['team_id' => $owner->current_team_id]);
+    FavoriteEloquentModel::factory()->forFavoritable($ticket, $member)->create();
+    FavoriteEloquentModel::factory()->forFavoritable($ticket, $owner)->create();
+    $elsewhere = FavoriteEloquentModel::factory()->forFavoritable(TicketEloquentModel::factory()->create(), $member)->create();
+
+    actingAs($owner)->delete(route('members.destroy', $member->id))->assertSessionHasNoErrors();
+
+    expect(FavoriteEloquentModel::query()->withoutGlobalScopes()->where('team_id', $owner->current_team_id)->pluck('user_id')->all())->toBe([$owner->id])
+        ->and($elsewhere->fresh())->not->toBeNull();
 });
