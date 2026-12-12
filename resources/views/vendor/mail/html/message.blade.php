@@ -23,7 +23,8 @@
 @if ($sender === null)
 © {{ date('Y') }} [{{ config('app.name') }}]({{ config('app.url') }})
 @else
-{{ __('Sent by :sender with :app', ['sender' => $sender, 'app' => config('app.name')]) }}
+{{-- The footer is read as Markdown, so a team's name is escaped: it could otherwise put a link of its own in the email. --}}
+{{ __('Sent by :sender with :app', ['sender' => \App\Inbox\InboxMail::plain($sender), 'app' => config('app.name')]) }}
 @endif
 </x-mail::footer>
 </x-slot:footer>
