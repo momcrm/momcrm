@@ -44,6 +44,12 @@ final class HandleConnectorCallbackController
 
         Gate::authorize('manageConnectors', $team);
 
+        // The other service sends the browser back here with a GET, which
+        // the middleware that keeps a suspended team as it is lets through.
+        if ($team->isSuspended()) {
+            return self::failed(__('This workspace is suspended, so nothing in it can be changed.'));
+        }
+
         $type = ConnectorRegistry::instance()->find((string) $request->route('type'));
 
         if (! $type instanceof ConnectsBySignIn || ! $type->isAvailable()) {

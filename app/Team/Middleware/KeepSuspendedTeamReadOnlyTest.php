@@ -79,3 +79,17 @@ it("refuses a change from the portal of a suspended team's customer", function (
 
     expect($ticket->fresh()?->closed_at)->toBeNull();
 });
+
+it("refuses a change from the portal of a suspended team's customer when the contact is also signed in as staff of another team", function (): void {
+    $contact = portalContact();
+    $ticket = portalTicket($contact);
+    TeamEloquentModel::query()->whereKey($contact->team_id)->update(['suspended_at' => now()]);
+    $staffElsewhere = UserEloquentModel::factory()->withPersonalTeam()->create();
+
+    actingAs($staffElsewhere)
+        ->actingAs($contact, 'portal')
+        ->post(route('portal.tickets.close', $ticket->id))
+        ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'This workspace is suspended, so nothing in it can be changed.']);
+
+    expect($ticket->fresh()?->closed_at)->toBeNull();
+});
