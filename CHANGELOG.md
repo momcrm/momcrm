@@ -6,7 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-It holds security fixes: update when you can. Nothing needs doing by hand. Two things work differently afterwards: an access rule with "is not" or "is none of" now also matches a record whose field is empty, and an IMAP/SMTP connector can only be connected on a mail port.
+## [3.2.0] - 2026-12-16
+
+It holds security fixes: update when you can. Nothing needs doing by hand. Three things work differently afterwards: an access rule with "is not" or "is none of" now also matches a record whose field is empty, an IMAP/SMTP connector can only be connected on a mail port, and the company import page needs the right to import companies.
 
 ### Added
 
@@ -265,7 +267,8 @@ The first release of MomCRM, an open-source CRM for service businesses built wit
 - **Installing and running.** `php artisan momcrm:install` sets up `.env`, the database and the first account, with or without questions. Deploy with the Railway template, on Coolify or with Docker Compose. Platform admins edit the `.env` from Settings. `TRUSTED_PROXIES` for running behind a proxy, uploads on any filesystem disk such as S3, structured JSON logs with a request id, and audit and activity retention pruned daily.
 - **Extending.** Packages can add pages to the Settings menu, suspend teams (a suspended team is read-only and scheduled work skips it) and link the suspended banner to what to do about it.
 
-[Unreleased]: https://github.com/momcrm/momcrm/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/momcrm/momcrm/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/momcrm/momcrm/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/momcrm/momcrm/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/momcrm/momcrm/compare/v2.1.0...v3.0.0
 [2.1.0]: https://github.com/momcrm/momcrm/compare/v2.0.0...v2.1.0
