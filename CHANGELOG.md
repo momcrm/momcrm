@@ -8,8 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 It holds security fixes: update when you can. Nothing needs doing by hand. Two things work differently afterwards: an access rule with "is not" or "is none of" now also matches a record whose field is empty, and an IMAP/SMTP connector can only be connected on a mail port.
 
+### Added
+
+- The company import asks what each column holds when it can't tell from a heading, showing the file's first rows, instead of leaving the column out. It also reads a company's status, currency, days to pay, notes and address (as its main location), a contact's work phone, position and whether they get invoices, and your own fields for companies and contacts. A company you already have, by name, gets the file's new contacts instead of a second copy of the company.
+
 ### Changed
 
+- The company import page and its links are only shown to people whose access rules let them import companies, and importing contacts also needs the right to add contacts. Before, only the upload itself was checked.
 - In an access rule, "is not" and "is none of" hold when the field is empty, as they already did for a ticket with no labels. A rule that denies tickets whose group is not Support now also denies a ticket with no group; before, that ticket slipped past the rule. The same goes for allow rules: "allow where the group is not Finance" now also allows a ticket with no group. Check any rule that uses either.
 - An IMAP/SMTP connector takes only the ports mail servers use: 143 or 993 for IMAP, and 25, 465, 587 or 2525 for SMTP. A connector already on another port keeps working until it is connected again.
 - Only the team's owner can invite someone as an admin. An admin could, though only the owner can change a member's role. The invitation form leaves the Admin role out for people who may not give it.

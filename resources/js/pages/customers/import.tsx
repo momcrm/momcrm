@@ -15,7 +15,7 @@ export default function ImportCustomers({ maxRows }: { maxRows: number }) {
                     description="Upload a CSV from your spreadsheet or old CRM."
                 />
                 <CsvUpload
-                    action={ImportCustomersController.form()}
+                    action={ImportCustomersController()}
                     maxRows={maxRows}
                 />
             </div>
