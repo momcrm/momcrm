@@ -71,11 +71,14 @@ export default function CustomersIndex({
     filters,
     billingTypes,
     statuses,
+    can,
 }: {
     customers: Paginated<CustomerListItem>;
     filters: Filters;
     billingTypes: Option[];
     statuses: Option[];
+    /** Whether the person may import companies from a CSV. */
+    can: { import: boolean };
 }) {
     const { canManageCustomObjects } = usePage().props;
     const types = useCustomerTypes(filters.type);
@@ -210,9 +213,11 @@ export default function CustomersIndex({
                         description="Add the businesses and people you work for. Contacts, sites and tickets all hang off a company."
                         action={
                             <div className="flex items-center gap-1.5">
-                                <Button variant="outline" asChild>
-                                    <Link href={importRoute()}>Import</Link>
-                                </Button>
+                                {can.import && (
+                                    <Button variant="outline" asChild>
+                                        <Link href={importRoute()}>Import</Link>
+                                    </Button>
+                                )}
                                 <Button onClick={() => openCreateCustomer()}>
                                     Add company
                                 </Button>
@@ -242,12 +247,14 @@ export default function CustomersIndex({
                         onReset={reset}
                         options={
                             <>
-                                <DropdownMenuItem asChild>
-                                    <Link href={importRoute()}>
-                                        <Upload />
-                                        Import companies
-                                    </Link>
-                                </DropdownMenuItem>
+                                {can.import && (
+                                    <DropdownMenuItem asChild>
+                                        <Link href={importRoute()}>
+                                            <Upload />
+                                            Import companies
+                                        </Link>
+                                    </DropdownMenuItem>
+                                )}
                                 {customizeHref && (
                                     <DropdownMenuItem asChild>
                                         <Link href={customizeHref}>

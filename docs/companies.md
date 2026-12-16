@@ -221,12 +221,16 @@ The Files tab holds documents, photos and diagrams for the company, sorted into 
 
 ## Importing companies and contacts
 
-**Import companies**, in the Companies list's Options menu (or **Import** when there are no companies yet), takes a CSV from a spreadsheet or an old CRM.
+**Import companies**, in the Companies list's Options menu (or **Import** when there are no companies yet), takes a CSV from a spreadsheet or an old CRM. Only people whose [access rules](team-and-access.md#access-rules) let them import companies see it.
 
-- Columns are matched by their heading. A name column is needed, headed Name, Company, Customer, Client, Business or Organisation, for example.
-- It also reads the company's Email, Phone, Website and tax ID. A tax ID column headed ABN, VAT, GST No, NZBN, UEN, TIN or EIN gives the tax ID that label; a column headed Tax ID label sets it per row.
-- For a contact, it reads Contact name (or First name and Last name), Contact email and Mobile (or Contact phone).
+- Columns are matched by their heading. A name column is needed, headed Name, Company, Customer, Client, Business, Organisation or Account, for example.
+- For a company, it reads Email, Phone, Website, the tax ID, Status (Active or Inactive), Currency (a code such as AUD), Days to pay (30, Net 30 and 30 days all mean 30) and Notes. A website without https://, such as acme.com, gets it. A tax ID column headed ABN, VAT, GST No, NZBN, UEN, TIN or EIN gives the tax ID that label; a column headed Tax ID label sets it per row.
+- An address, from columns such as Address, Address 2, City or Suburb, State, Postcode and Country, becomes the company's main location, named Main office.
+- For a contact, it reads Contact name (or First name and Last name), Contact email, Mobile, Work phone, Position (or Job title) and Gets invoices (yes or no).
+- Your own fields for companies and contacts are read from a column headed with the field's name; for a contact's field, "Contact" and its name also works. A select takes the option's name, a multi-select several names separated by commas, a checkbox yes or no, and a date is written as 2026-12-31. Fields that link to other records aren't imported.
+- When a column's heading matches nothing, or there is no column for the company name, nothing is saved yet. The import shows the file's first rows and asks what each column holds, with **Don't import** for the ones to leave out. It asks too when a file has contacts' names and a plain Email column, which is most likely the contacts' email.
 - Rows with the same company name become one company, with one contact per row. The first contact of each company becomes its primary contact.
-- Up to 1,000 rows at a time, in a file of up to 1 MB.
+- A company you already have, by name in any letter case, isn't changed or duplicated: the file's contacts are added to it, except those it already has by email (or, without an email, by name). The first one added becomes its primary contact only if it has none.
+- Up to 1,000 rows and 100 columns at a time, in a file of up to 1 MB.
 
-The import is all or nothing. If any row is wrong, such as an email that isn't valid or a website that doesn't start with https://, it lists the rows and saves nothing. Imported companies are new companies; an existing company with the same name isn't updated.
+The import is all or nothing. If any row is wrong, such as an email that isn't valid, a status other than Active or Inactive, or a select option that doesn't exist, it lists the rows and saves nothing. Importing contacts also needs the right to add contacts.

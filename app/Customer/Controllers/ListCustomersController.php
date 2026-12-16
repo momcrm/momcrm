@@ -18,6 +18,7 @@ use App\CustomField\CustomFieldTargetEnum;
 use App\Invoice\Actions\FindInvoice;
 use App\Payment\Actions\FindPayment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -63,6 +64,7 @@ final class ListCustomersController
             ],
             'billingTypes' => CustomerBillingTypeEnum::options(),
             'statuses' => CustomerStatusEnum::options(),
+            'can' => ['import' => Gate::allows('import', Customer::class)],
         ]);
     }
 }

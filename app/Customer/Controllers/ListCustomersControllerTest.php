@@ -156,3 +156,12 @@ it('says for each customer whether the viewer may change it', function (): void 
     actingAs($member)->get(route('customers.index'))
         ->assertInertia(fn (Assert $page) => $page->where('customers.data.0.can.update', false));
 });
+
+it('says whether the person may import companies', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $member = UserEloquentModel::factory()->inTeam($owner->current_team_id)->create();
+    AccessRuleEloquentModel::factory()->deny()->create(['team_id' => $owner->current_team_id, 'resources' => ['customer'], 'actions' => ['import']]);
+
+    actingAs($owner)->get(route('customers.index'))->assertInertia(fn (Assert $page) => $page->where('can.import', true));
+    actingAs($member)->get(route('customers.index'))->assertInertia(fn (Assert $page) => $page->where('can.import', false));
+});

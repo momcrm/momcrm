@@ -1368,6 +1368,20 @@ export type StatementColumnsRequest = {
     guess: StatementColumns;
 };
 
+/** A field a column of an imported CSV of companies can fill. */
+export type CustomerImportField = { key: string; label: string; group: string };
+
+/** What the company import asks when it can't place a CSV's columns. */
+export type CustomerColumnsRequest = {
+    file: string;
+    headings: string[];
+    /** The first rows, one value per heading. */
+    rows: string[][];
+    /** The field each column fills, by position; '' for none. */
+    guess: string[];
+    fields: CustomerImportField[];
+};
+
 /** A customer to pick for a bank feed line, with the currency they pay in. */
 export type BankFeedCustomer = { id: string; name: string; currency: string };
 

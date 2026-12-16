@@ -102,7 +102,7 @@ export default function Start({
                 )}
                 {choice === 'import' && (
                     <CsvUpload
-                        action={StartWithImportController.form()}
+                        action={StartWithImportController()}
                         maxRows={maxRows}
                     />
                 )}
