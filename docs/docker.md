@@ -84,7 +84,7 @@ This runs the published image with a queue worker, the scheduler and PostgreSQL.
 
 ## With Docker Compose
 
-`docker-compose.yaml` in the repository runs the site, a queue worker, the scheduler and PostgreSQL 18. It builds the image from `docker/Dockerfile` rather than pulling it, and is the same file [Coolify](coolify.md) uses. Uploaded files are kept in the `momcrm-files` volume the three MomCRM containers share, and the database in `momcrm-postgres`.
+`docker-compose.yaml` in the repository runs the site, a queue worker, the scheduler, PostgreSQL 18 and Redis. It builds the image from `docker/Dockerfile` rather than pulling it, and is the same file [Coolify](coolify.md) uses. Uploaded files are kept in the `momcrm-files` volume the three MomCRM containers share, and the database in `momcrm-postgres`.
 
 It reads the values Coolify would fill in. Without Coolify, put them in a file kept out of Git, for example `docker.env`:
 
@@ -96,6 +96,7 @@ SERVICE_REALBASE64_APPKEY=
 SERVICE_PASSWORD_ADMIN=
 SERVICE_USER_POSTGRES=momcrm
 SERVICE_PASSWORD_POSTGRES=
+SERVICE_PASSWORD_REDIS=
 ADMIN_EMAIL=you@example.com
 ```
 
