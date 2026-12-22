@@ -184,6 +184,19 @@ php artisan momcrm:install --no-interaction \
 
 The app runs at http://localhost:8000.
 
+## Try it with Docker
+
+From a clone of this repository, Docker is all you need, with nothing to fill in first:
+
+```bash
+docker compose -f docker-compose.quickstart.yaml up -d
+docker compose -f docker-compose.quickstart.yaml logs setup
+```
+
+The second command prints the address, `http://localhost:8080`, and the email address and password to sign in with. Enter the email address, then choose **Use a password instead**: the code MomCRM offers to email is only written to the log. The first start downloads the images and sets up the database, so give it a few minutes.
+
+It is for trying MomCRM on your own computer; to run it for a team, see below. More in [docs/docker.md](docs/docker.md#try-it-on-your-computer).
+
 ## Deploy on Railway
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/momcrm?utm_medium=integration&utm_source=button&utm_campaign=momcrm)

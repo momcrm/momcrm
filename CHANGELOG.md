@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `docker-compose.quickstart.yaml` runs MomCRM on your own computer with one command and no settings to fill in. See [Docker](docs/docker.md#try-it-on-your-computer).
+
 ## [3.2.0] - 2026-12-16
 
 It holds security fixes: update when you can. Nothing needs doing by hand. Three things work differently afterwards: an access rule with "is not" or "is none of" now also matches a record whose field is empty, an IMAP/SMTP connector can only be connected on a mail port, and the company import page needs the right to import companies.
