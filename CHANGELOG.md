@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `docker-compose.quickstart.yaml` runs MomCRM on your own computer with one command and no settings to fill in. See [Docker](docs/docker.md#try-it-on-your-computer).
 
+### Security
+
+- Symfony, Guzzle, CommonMark and phpseclib are updated to releases that fix 55 published vulnerabilities, 18 of them rated high.
+
 ## [3.2.0] - 2026-12-16
 
 It holds security fixes: update when you can. Nothing needs doing by hand. Three things work differently afterwards: an access rule with "is not" or "is none of" now also matches a record whose field is empty, an IMAP/SMTP connector can only be connected on a mail port, and the company import page needs the right to import companies.
