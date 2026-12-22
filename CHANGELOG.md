@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.3.1] - 2026-12-22
+
+It holds a security fix for the Docker image: update when you can if you run it. Nothing needs doing by hand. If you run MomCRM on your own PHP, update that to 8.4.29 yourself.
+
+### Security
+
+- The Docker image runs PHP 8.4.29, the security release of 17 December, instead of 8.4.28. Its web server, FrankenPHP, goes from 1.14.0 to 1.14.2, which also fixes vulnerabilities.
+
 ## [3.3.0] - 2026-12-22
 
 It holds security fixes: update when you can. Nothing needs doing by hand.
@@ -279,7 +287,8 @@ The first release of MomCRM, an open-source CRM for service businesses built wit
 - **Installing and running.** `php artisan momcrm:install` sets up `.env`, the database and the first account, with or without questions. Deploy with the Railway template, on Coolify or with Docker Compose. Platform admins edit the `.env` from Settings. `TRUSTED_PROXIES` for running behind a proxy, uploads on any filesystem disk such as S3, structured JSON logs with a request id, and audit and activity retention pruned daily.
 - **Extending.** Packages can add pages to the Settings menu, suspend teams (a suspended team is read-only and scheduled work skips it) and link the suspended banner to what to do about it.
 
-[Unreleased]: https://github.com/momcrm/momcrm/compare/v3.3.0...HEAD
+[Unreleased]: https://github.com/momcrm/momcrm/compare/v3.3.1...HEAD
+[3.3.1]: https://github.com/momcrm/momcrm/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/momcrm/momcrm/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/momcrm/momcrm/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/momcrm/momcrm/compare/v3.0.0...v3.1.0
