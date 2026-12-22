@@ -1,0 +1,117 @@
+# Try MomCRM on your own computer, with nothing to fill in first:
+#
+#   docker compose -f docker-compose.quickstart.yaml up -d
+#   docker compose -f docker-compose.quickstart.yaml logs setup
+#
+# The second command prints the address, email and password to sign in with.
+# MomCRM answers on this computer only, over plain HTTP, and writes its emails
+# to the log. To run it for your team, use docker-compose.yaml: see
+# docs/docker.md.
+
+name: momcrm-quickstart
+
+x-momcrm: &momcrm
+    image: ghcr.io/momcrm/momcrm:3
+    # The only platform the image is built for; Docker emulates it on ARM.
+    platform: linux/amd64
+    restart: unless-stopped
+    environment: &environment
+        APP_URL: http://localhost:${MOMCRM_PORT:-8080}
+        DB_CONNECTION: pgsql
+        DB_HOST: postgres
+        DB_PORT: 5432
+        DB_DATABASE: momcrm
+        DB_USERNAME: momcrm
+        # The database has no port open outside this file's own network.
+        DB_PASSWORD: momcrm
+        QUEUE_CONNECTION: database
+        FILESYSTEM_DISK: local
+        MAIL_MAILER: log
+    volumes:
+        - files:/app/storage/app
+        - secrets:/secrets:ro
+    depends_on:
+        setup:
+            condition: service_completed_successfully
+        postgres:
+            condition: service_healthy
+    # In place of the base image's check, which asks a port MomCRM turns off.
+    healthcheck:
+        test: ['CMD', 'php', '-v']
+        interval: 30s
+
+services:
+    momcrm:
+        <<: *momcrm
+        command: ['sh', '-c', '. /secrets/env && exec start-momcrm web']
+        ports:
+            - '127.0.0.1:${MOMCRM_PORT:-8080}:8080'
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'php',
+                    '-r',
+                    "exit(@file_get_contents('http://127.0.0.1:8080/up') === false ? 1 : 0);",
+                ]
+            interval: 10s
+            timeout: 10s
+            retries: 10
+            start_period: 120s
+
+    worker:
+        <<: *momcrm
+        command: ['sh', '-c', '. /secrets/env && exec start-momcrm worker']
+
+    scheduler:
+        <<: *momcrm
+        command: ['sh', '-c', '. /secrets/env && exec start-momcrm scheduler']
+
+    # Makes the app key and the first account's password on the first start,
+    # and keeps them in a volume: the key encrypts what MomCRM stores, so it
+    # has to stay the same.
+    setup:
+        image: postgres:18.7
+        entrypoint: ['sh', '-ec']
+        command:
+            - |
+                if [ ! -s /secrets/env ]; then
+                    key=$$(head -c 32 /dev/urandom | base64)
+                    password=$$(head -c 18 /dev/urandom | base64 | tr '+/' 'xy')-Aa1
+                    {
+                        echo "export APP_KEY='base64:$$key'"
+                        echo "export ADMIN_EMAIL='$$FIRST_EMAIL'"
+                        echo "export ADMIN_PASSWORD='$$password'"
+                    } > /secrets/env.new
+                    mv /secrets/env.new /secrets/env
+                fi
+                . /secrets/env
+                echo "Address:  $$APP_URL (ready a minute or two after the first start)"
+                echo "Email:    $$ADMIN_EMAIL"
+                echo "Password: $$ADMIN_PASSWORD (until you change it in the app)"
+                echo "Enter the email, then choose \"Use a password instead\": no emails are sent."
+        environment:
+            APP_URL: http://localhost:${MOMCRM_PORT:-8080}
+            FIRST_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
+        volumes:
+            - secrets:/secrets
+
+    postgres:
+        image: postgres:18.7
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: momcrm
+            POSTGRES_USER: momcrm
+            POSTGRES_PASSWORD: momcrm
+        volumes:
+            - postgres:/var/lib/postgresql
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U momcrm -d momcrm']
+            interval: 5s
+            timeout: 20s
+            retries: 20
+
+volumes:
+    files:
+    postgres:
+    secrets:

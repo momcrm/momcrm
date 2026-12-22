@@ -65,6 +65,23 @@ The [Configuration](configuration.md) page lists every setting.
 - **`/app/storage/app`** holds uploaded files when `FILESYSTEM_DISK=local`. Mount a volume there and share it between the `web`, `worker` and `scheduler` containers. With a bucket you don't need it.
 - **The database's data**, for the PostgreSQL container: `/var/lib/postgresql` with the `postgres:18` image.
 
+## Try it on your computer
+
+Docker is all you need, with nothing to fill in first:
+
+```bash
+docker compose -f docker-compose.quickstart.yaml up -d
+docker compose -f docker-compose.quickstart.yaml logs setup
+```
+
+The second command prints the address, `http://localhost:8080`, and the email address and password to sign in with. Enter the email address, then choose **Use a password instead**: the code MomCRM offers to email is only written to the log. The first start downloads the images and sets up the database, so give it a few minutes.
+
+This runs the published image with a queue worker, the scheduler and PostgreSQL. It makes its own app key and first password, and keeps them in a volume. It is for trying MomCRM, not for a team: it answers on your computer only, over plain HTTP, and emails are only written to the log.
+
+- **Another port, or your own email address.** Put `MOMCRM_PORT=8090` or `ADMIN_EMAIL=you@example.com` in front of the first command. The email address is only read on the first start.
+- **On ARM**, such as a Mac with Apple silicon, Docker emulates the image, which is slower.
+- **Stop it** with `docker compose -f docker-compose.quickstart.yaml down`. Add `-v` to delete its data too.
+
 ## With Docker Compose
 
 `docker-compose.yaml` in the repository runs the site, a queue worker, the scheduler and PostgreSQL 18. It builds the image from `docker/Dockerfile` rather than pulling it, and is the same file [Coolify](coolify.md) uses. Uploaded files are kept in the `momcrm-files` volume the three MomCRM containers share, and the database in `momcrm-postgres`.
