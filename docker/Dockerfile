@@ -8,7 +8,9 @@
 # root Dockerfile whenever there is one, and installs from the Railway template
 # made before 0.1.0 still build from main with Railpack.
 
-FROM dunglas/frankenphp:1.14.0-php8.4-bookworm AS base
+# Pinned to a PHP patch release, so the version in git is the one that runs.
+# Bump it when php.net publishes a security release: https://www.php.net/archive/
+FROM dunglas/frankenphp:1.14.2-php8.4.29-bookworm AS base
 
 # pdo_mysql is only for `php artisan momcrm:copy-from-mysql`, which moves an
 # install from before 2.0 to PostgreSQL. redis is for the queue, which Horizon
