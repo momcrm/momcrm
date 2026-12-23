@@ -317,7 +317,6 @@ CustomObjects.layout = {
         { title: 'Objects', href: edit() },
     ],
     title: 'Data model',
-    column: 'centered',
 };
 
 /**

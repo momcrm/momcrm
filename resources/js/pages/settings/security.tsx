@@ -1,12 +1,15 @@
-import { Check } from 'lucide-react';
+import {
+    SettingsFooter,
+    SettingsHeader,
+    SettingsRow,
+    SettingsSection,
+} from '@/components/settings-section';
+import { Check, Shield } from 'lucide-react';
 import { Form, Head } from '@inertiajs/react';
 import { useRef } from 'react';
 import UpdatePasswordController from '@/actions/App/User/Controllers/UpdatePasswordController';
 import { SubmitButton } from '@/components/submit-button';
-import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
-import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/security';
 import type { Props as ManagePasskeysProps } from '@/components/manage-passkeys';
 import ManagePasskeys from '@/components/manage-passkeys';
@@ -28,21 +31,19 @@ export default function Security(props: Props) {
         <>
             <Head title="Security settings" />
 
-            <h1 className="sr-only">Security settings</h1>
-
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title={
-                        props.hasPassword ? 'Update password' : 'Set a password'
-                    }
-                    description={
-                        props.hasPassword
-                            ? "Use a long passphrase you don't use anywhere else."
-                            : "You sign in with emailed codes. Add a password if you'd rather type one."
-                    }
-                />
-
+            <SettingsHeader
+                icon={Shield}
+                title="Security"
+                description="How you sign in, and what keeps your account yours."
+            />
+            <SettingsSection
+                title={props.hasPassword ? 'Update password' : 'Set a password'}
+                description={
+                    props.hasPassword
+                        ? "Use a long passphrase you don't use anywhere else."
+                        : "You sign in with emailed codes. Add a password if you'd rather type one."
+                }
+            >
                 <Form
                     {...UpdatePasswordController.form()}
                     options={{
@@ -63,67 +64,56 @@ export default function Security(props: Props) {
                             currentPasswordInput.current?.focus();
                         }
                     }}
-                    className="space-y-6"
+                    className="divide-y"
                 >
                     {({ errors, processing }) => (
                         <>
                             {props.hasPassword && (
-                                <div className="grid gap-2">
-                                    <Label htmlFor="current_password">
-                                        Current password
-                                    </Label>
-
+                                <SettingsRow
+                                    label="Current password"
+                                    htmlFor="current_password"
+                                    error={errors.current_password}
+                                >
                                     <PasswordInput
                                         id="current_password"
                                         ref={currentPasswordInput}
                                         name="current_password"
-                                        className="mt-1 block w-full"
                                         autoComplete="current-password"
                                         placeholder="Current password"
                                     />
-
-                                    <InputError
-                                        message={errors.current_password}
-                                    />
-                                </div>
+                                </SettingsRow>
                             )}
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="password">New password</Label>
-
+                            <SettingsRow
+                                label="New password"
+                                htmlFor="password"
+                                error={errors.password}
+                            >
                                 <PasswordInput
                                     id="password"
                                     ref={passwordInput}
                                     name="password"
-                                    className="mt-1 block w-full"
                                     autoComplete="new-password"
                                     placeholder="New password"
                                     passwordrules={props.passwordRules}
                                 />
+                            </SettingsRow>
 
-                                <InputError message={errors.password} />
-                            </div>
-
-                            <div className="grid gap-2">
-                                <Label htmlFor="password_confirmation">
-                                    Confirm password
-                                </Label>
-
+                            <SettingsRow
+                                label="Confirm password"
+                                htmlFor="password_confirmation"
+                                error={errors.password_confirmation}
+                            >
                                 <PasswordInput
                                     id="password_confirmation"
                                     name="password_confirmation"
-                                    className="mt-1 block w-full"
                                     autoComplete="new-password"
                                     placeholder="Confirm password"
                                     passwordrules={props.passwordRules}
                                 />
+                            </SettingsRow>
 
-                                <InputError
-                                    message={errors.password_confirmation}
-                                />
-                            </div>
-
-                            <div className="flex items-center gap-4">
+                            <SettingsFooter>
                                 <SubmitButton
                                     icon={Check}
                                     processing={processing}
@@ -131,11 +121,11 @@ export default function Security(props: Props) {
                                 >
                                     Save
                                 </SubmitButton>
-                            </div>
+                            </SettingsFooter>
                         </>
                     )}
                 </Form>
-            </div>
+            </SettingsSection>
 
             <ManageTwoFactor
                 canManageTwoFactor={props.canManageTwoFactor}

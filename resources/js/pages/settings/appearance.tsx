@@ -1,8 +1,7 @@
+import { SettingsHeader, SettingsSection } from '@/components/settings-section';
 import { Head } from '@inertiajs/react';
-import { Check, Monitor, Moon, Sun } from 'lucide-react';
+import { Check, Monitor, Moon, Palette, Sun } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
-import Heading from '@/components/heading';
 import { useAppearance } from '@/hooks/use-appearance';
 import type { Appearance } from '@/hooks/use-appearance';
 import { accents, usePreferences } from '@/hooks/use-preferences';
@@ -59,105 +58,102 @@ export default function AppearanceSettings() {
         <>
             <Head title="Appearance settings" />
 
-            <h1 className="sr-only">Appearance settings</h1>
-
             <div className="space-y-8">
-                <Heading
-                    variant="small"
+                <SettingsHeader
+                    icon={Palette}
                     title="Appearance"
                     description="How MomCRM looks on this device."
                 />
 
-                <Section title="Theme">
-                    <div className="grid grid-cols-3 gap-3">
-                        {themes.map((theme) => (
-                            <button
-                                key={theme.value}
-                                type="button"
-                                aria-pressed={appearance === theme.value}
-                                onClick={() => updateAppearance(theme.value)}
-                                className={cn(
-                                    'overflow-hidden rounded-lg border bg-card text-left shadow-xs transition hover:border-border-strong',
-                                    appearance === theme.value &&
-                                        'border-primary ring-2 ring-ring',
-                                )}
-                            >
-                                <span
+                <SettingsSection title="Theme">
+                    <div className="p-4">
+                        <div className="grid grid-cols-3 gap-3">
+                            {themes.map((theme) => (
+                                <button
+                                    key={theme.value}
+                                    type="button"
+                                    aria-pressed={appearance === theme.value}
+                                    onClick={() =>
+                                        updateAppearance(theme.value)
+                                    }
                                     className={cn(
-                                        'block h-16 border-b',
-                                        theme.preview,
+                                        'overflow-hidden rounded-lg border bg-card text-left shadow-xs transition hover:border-border-strong',
+                                        appearance === theme.value &&
+                                            'border-primary ring-2 ring-ring',
                                     )}
-                                />
-                                <span className="flex items-center gap-1.5 px-3 py-2 text-sm">
-                                    <theme.icon className="size-3.5" />
-                                    {theme.label}
-                                </span>
-                            </button>
-                        ))}
+                                >
+                                    <span
+                                        className={cn(
+                                            'block h-16 border-b',
+                                            theme.preview,
+                                        )}
+                                    />
+                                    <span className="flex items-center gap-1.5 px-3 py-2 text-sm">
+                                        <theme.icon className="size-3.5" />
+                                        {theme.label}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
                     </div>
-                </Section>
+                </SettingsSection>
 
-                <Section title="Accent colour">
-                    <div className="flex flex-wrap gap-2">
-                        {accents.map((value) => (
-                            <button
-                                key={value}
-                                type="button"
-                                aria-label={value}
-                                aria-pressed={accent === value}
-                                onClick={() => update({ accent: value })}
-                                className={cn(
-                                    'flex size-8 items-center justify-center rounded-full text-white ring-offset-2 ring-offset-background',
-                                    accentSwatches[value],
-                                    accent === value &&
-                                        'ring-2 ring-foreground/40',
-                                )}
-                            >
-                                {accent === value && (
-                                    <Check className="size-4" />
-                                )}
-                            </button>
-                        ))}
+                <SettingsSection title="Accent colour">
+                    <div className="p-4">
+                        <div className="flex flex-wrap gap-2">
+                            {accents.map((value) => (
+                                <button
+                                    key={value}
+                                    type="button"
+                                    aria-label={value}
+                                    aria-pressed={accent === value}
+                                    onClick={() => update({ accent: value })}
+                                    className={cn(
+                                        'flex size-8 items-center justify-center rounded-full text-white ring-offset-2 ring-offset-card',
+                                        accentSwatches[value],
+                                        accent === value &&
+                                            'ring-2 ring-foreground/40',
+                                    )}
+                                >
+                                    {accent === value && (
+                                        <Check className="size-4" />
+                                    )}
+                                </button>
+                            ))}
+                        </div>
                     </div>
-                </Section>
+                </SettingsSection>
 
-                <Section title="Density">
-                    <div className="grid gap-3 sm:grid-cols-2">
-                        {densities.map((option) => (
-                            <button
-                                key={option.value}
-                                type="button"
-                                aria-pressed={density === option.value}
-                                onClick={() =>
-                                    update({ density: option.value })
-                                }
-                                className={cn(
-                                    'rounded-lg border bg-card px-3 py-2.5 text-left shadow-xs hover:border-border-strong',
-                                    density === option.value &&
-                                        'border-primary ring-2 ring-ring',
-                                )}
-                            >
-                                <span className="block text-sm font-medium">
-                                    {option.label}
-                                </span>
-                                <span className="block text-xs text-muted-foreground">
-                                    {option.description}
-                                </span>
-                            </button>
-                        ))}
+                <SettingsSection title="Density">
+                    <div className="p-4">
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            {densities.map((option) => (
+                                <button
+                                    key={option.value}
+                                    type="button"
+                                    aria-pressed={density === option.value}
+                                    onClick={() =>
+                                        update({ density: option.value })
+                                    }
+                                    className={cn(
+                                        'rounded-lg border bg-card px-3 py-2.5 text-left shadow-xs hover:border-border-strong',
+                                        density === option.value &&
+                                            'border-primary ring-2 ring-ring',
+                                    )}
+                                >
+                                    <span className="block text-sm font-medium">
+                                        {option.label}
+                                    </span>
+                                    <span className="block text-xs text-muted-foreground">
+                                        {option.description}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
                     </div>
-                </Section>
+                </SettingsSection>
             </div>
         </>
-    );
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-    return (
-        <section className="space-y-3">
-            <h2 className="text-sm font-medium">{title}</h2>
-            {children}
-        </section>
     );
 }
 

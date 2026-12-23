@@ -1,10 +1,11 @@
+import EmptyState from '@/components/empty-state';
+import { SettingsHeader } from '@/components/settings-section';
 import { Form, Head, Link, router, usePage } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { Mail, Plug, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { SubmitButton } from '@/components/submit-button';
 import ConfirmDelete from '@/components/confirm-delete';
 import FormField from '@/components/form-field';
-import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
 import SoftBadge from '@/components/soft-badge';
@@ -58,54 +59,56 @@ export default function Email({
         <>
             <Head title="Email" />
 
-            <h1 className="sr-only">Email</h1>
-
-            <div className="space-y-6">
-                <div className="flex items-start justify-between gap-4">
-                    <Heading
-                        variant="small"
-                        title="Email"
-                        description="Mail sent to these mailboxes opens tickets. A mailbox is read and sent through a connected account, and only mail that arrives after it is added is read."
-                    />
-                    {canAdd && (
-                        <Button
-                            size="sm"
-                            className="shrink-0"
-                            onClick={() => setAdding(true)}
-                        >
-                            <Plus />
-                            Add mailbox
-                        </Button>
-                    )}
-                </div>
+            <div className="space-y-8">
+                <SettingsHeader
+                    icon={Mail}
+                    title="Email"
+                    description="Mail sent to these mailboxes opens tickets. A mailbox is read and sent through a connected account, and only mail that arrives after it is added is read."
+                    action={
+                        canAdd && (
+                            <Button
+                                size="sm"
+                                className="shrink-0"
+                                onClick={() => setAdding(true)}
+                            >
+                                <Plus />
+                                Add mailbox
+                            </Button>
+                        )
+                    }
+                />
 
                 {!canAdd && (
-                    <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                        Connect an account that can do email first, then add its
-                        mailbox here.{' '}
-                        {canManageConnectors && (
-                            <Link
-                                href={connectorsIndex()}
-                                className="font-medium text-foreground underline underline-offset-4"
-                            >
-                                Go to Connectors
-                            </Link>
-                        )}
-                    </p>
+                    <EmptyState
+                        icon={Plug}
+                        title="Connect an account first"
+                        description="Connect one that can do email, then add its mailbox here."
+                        action={
+                            canManageConnectors && (
+                                <Button asChild variant="outline">
+                                    <Link href={connectorsIndex()}>
+                                        Go to Connectors
+                                    </Link>
+                                </Button>
+                            )
+                        }
+                    />
                 )}
 
                 {canAdd && mailboxes.length === 0 && (
-                    <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                        No mailboxes added yet.
-                    </p>
+                    <EmptyState
+                        icon={Mail}
+                        title="No mailboxes yet"
+                        description="Add one, and mail sent to it opens tickets."
+                    />
                 )}
 
                 {mailboxes.length > 0 && (
-                    <ul className="space-y-2">
+                    <ul className="space-y-3">
                         {mailboxes.map((mailbox) => (
                             <li
                                 key={mailbox.id}
-                                className="space-y-3 rounded-lg border bg-card p-3 shadow-xs"
+                                className="space-y-4 rounded-xl border bg-card p-4 shadow-xs"
                             >
                                 <div className="flex items-start gap-2">
                                     <div className="min-w-0 flex-1 space-y-1">
@@ -157,7 +160,7 @@ export default function Email({
                                         )}
                                 </div>
 
-                                <div className="flex flex-wrap items-end justify-between gap-3 border-t pt-3">
+                                <div className="flex flex-wrap items-end justify-between gap-3 border-t pt-4">
                                     <div className="flex flex-wrap items-end gap-4">
                                         <div className="grid gap-1.5">
                                             <Label

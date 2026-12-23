@@ -1,8 +1,9 @@
+import EmptyState from '@/components/empty-state';
+import { SettingsHeader } from '@/components/settings-section';
 import { Head } from '@inertiajs/react';
-import { Building2, Clock, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Building2, Clock, Pencil, Plus, Timer, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import ConfirmDelete from '@/components/confirm-delete';
-import Heading from '@/components/heading';
 import SlaPolicyDialog from '@/components/slas/sla-policy-dialog';
 import SoftBadge from '@/components/soft-badge';
 import { Button } from '@/components/ui/button';
@@ -165,37 +166,31 @@ export default function Slas({
         <>
             <Head title="SLAs" />
 
-            <h1 className="sr-only">SLAs</h1>
-
-            <div className="space-y-6">
-                <div className="flex items-start justify-between gap-4">
-                    <Heading
-                        variant="small"
-                        title="SLAs"
-                        description="How soon each ticket must get a first reply and be resolved. A company is held to its own policy, or else the default. Tickets show a clock that turns amber near the deadline and red once it's missed, and the assignee is warned half an hour before."
-                    />
-                    <Button
-                        size="sm"
-                        className="shrink-0"
-                        onClick={() => setEditing('new')}
-                    >
-                        <Plus />
-                        Add policy
-                    </Button>
-                </div>
+            <div className="space-y-8">
+                <SettingsHeader
+                    icon={Timer}
+                    title="SLAs"
+                    description="How soon each ticket must get a first reply and be resolved. A company is held to its own policy, or else the default. Tickets show a clock that turns amber near the deadline and red once it's missed, and the assignee is warned half an hour before."
+                    action={
+                        <Button
+                            size="sm"
+                            className="shrink-0"
+                            onClick={() => setEditing('new')}
+                        >
+                            <Plus />
+                            Add policy
+                        </Button>
+                    }
+                />
 
                 {policies.length === 0 ? (
-                    <div className="rounded-lg border border-dashed p-6 text-sm">
-                        <p className="font-medium">No SLA policies yet.</p>
-                        <p className="mt-1 text-muted-foreground">
-                            Start with a default, such as a first reply within 1
-                            hour and resolution within 8 working hours for
-                            urgent tickets, then give companies on a premium
-                            plan a policy of their own.
-                        </p>
-                    </div>
+                    <EmptyState
+                        icon={Timer}
+                        title="No SLA policies yet"
+                        description="Start with a default, such as a first reply within 1 hour and resolution within 8 working hours for urgent tickets, then give companies on a premium plan a policy of their own."
+                    />
                 ) : (
-                    <ul className="divide-y rounded-lg border bg-card shadow-xs">
+                    <ul className="divide-y rounded-xl border bg-card shadow-xs">
                         {policies.map((policy) => (
                             <PolicyRow
                                 key={policy.id}

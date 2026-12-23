@@ -1,3 +1,5 @@
+import { Activity as ActivityIcon } from 'lucide-react';
+import { SettingsHeader } from '@/components/settings-section';
 import { Head } from '@inertiajs/react';
 import { ActivityList, AuditTrail } from '@/components/activity-log';
 import { index } from '@/routes/activity';
@@ -14,7 +16,11 @@ export default function Activity({
         <>
             <Head title="Account activity" />
 
-            <h1 className="sr-only">Account activity</h1>
+            <SettingsHeader
+                icon={ActivityIcon}
+                title="Account activity"
+                description="What happened on your account, and when."
+            />
 
             <ActivityList
                 activities={activities}

@@ -1,9 +1,22 @@
+import EmptyState from '@/components/empty-state';
+import {
+    SettingsHeader,
+    SettingsRow,
+    SettingsSection,
+} from '@/components/settings-section';
 import { Form, Head, Link, router, usePage } from '@inertiajs/react';
-import { MoreHorizontal, Pencil, Plus, Star, Trash2, X } from 'lucide-react';
+import {
+    Clock,
+    MoreHorizontal,
+    Pencil,
+    Plus,
+    Star,
+    Trash2,
+    X,
+} from 'lucide-react';
 import { useState } from 'react';
 import WorkScheduleDialog from '@/components/attendance/work-schedule-dialog';
 import ConfirmDelete from '@/components/confirm-delete';
-import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
 import StatusPill from '@/components/status-pill';
@@ -56,13 +69,10 @@ function Schedules({
         ).length;
 
     return (
-        <section className="space-y-4">
-            <div className="flex items-start justify-between gap-4">
-                <Heading
-                    variant="small"
-                    title="Work schedules"
-                    description="The hours people are expected to work. Days are measured against them to show who is late, absent or doing overtime. Everyone works to the default unless you choose another for them."
-                />
+        <SettingsSection
+            title="Work schedules"
+            description="The hours people are expected to work. Days are measured against them to show who is late, absent or doing overtime. Everyone works to the default unless you choose another for them."
+            action={
                 <Button
                     size="sm"
                     className="shrink-0"
@@ -71,15 +81,17 @@ function Schedules({
                     <Plus />
                     Add schedule
                 </Button>
-            </div>
-
+            }
+        >
             {schedules.length === 0 ? (
-                <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                    No schedules yet. Until you add one, attendance shows hours
-                    worked but nobody is late, absent or on overtime.
-                </p>
+                <EmptyState
+                    compact
+                    icon={Clock}
+                    title="No schedules yet"
+                    description="Until you add one, attendance shows hours worked but nobody is late, absent or on overtime."
+                />
             ) : (
-                <ul className="divide-y rounded-lg border bg-card shadow-xs">
+                <ul className="divide-y">
                     {schedules.map((schedule) => {
                         const count = memberCount(schedule);
                         const canDelete =
@@ -88,7 +100,7 @@ function Schedules({
                         return (
                             <li
                                 key={schedule.id}
-                                className="flex items-center gap-2 px-3 py-2"
+                                className="flex items-center gap-2 px-4 py-2.5"
                             >
                                 <div className="min-w-0 flex-1">
                                     <p className="flex items-center gap-2 truncate text-sm font-medium">
@@ -190,7 +202,7 @@ function Schedules({
                     onOpenChange={(open) => !open && setDeleting(null)}
                 />
             )}
-        </section>
+        </SettingsSection>
     );
 }
 
@@ -207,17 +219,15 @@ function Assignments({
     const fallback = schedules.find((schedule) => schedule.is_default);
 
     return (
-        <section className="space-y-4">
-            <Heading
-                variant="small"
-                title="Who works to which"
-                description="Changing someone’s schedule also changes how their past days are measured, except in approved timesheets."
-            />
-            <ul className="divide-y rounded-lg border bg-card shadow-xs">
+        <SettingsSection
+            title="Who works to which"
+            description="Changing someone’s schedule also changes how their past days are measured, except in approved timesheets."
+        >
+            <ul className="divide-y">
                 {members.map((member) => (
                     <li
                         key={member.id}
-                        className="flex items-center justify-between gap-4 px-3 py-2"
+                        className="flex items-center justify-between gap-4 px-4 py-2.5"
                     >
                         <span className="min-w-0 truncate text-sm font-medium">
                             {member.name}
@@ -255,7 +265,7 @@ function Assignments({
                     </li>
                 ))}
             </ul>
-        </section>
+        </SettingsSection>
     );
 }
 
@@ -267,21 +277,19 @@ function Holidays({ holidays }: { holidays: HolidaySummary[] }) {
     const todayDate = today();
 
     return (
-        <section className="space-y-4">
-            <Heading
-                variant="small"
-                title="Holidays"
-                description="Days nobody is expected to work. Time worked on one counts as overtime."
-            />
+        <SettingsSection
+            title="Holidays"
+            description="Days nobody is expected to work. Time worked on one counts as overtime."
+        >
             <Form
                 {...storeHoliday.form()}
                 options={{ preserveScroll: true }}
                 resetOnSuccess
-                className="space-y-1"
+                className="space-y-1 p-4"
             >
                 {({ errors, processing }) => (
                     <>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2 sm:flex-nowrap">
                             <Input
                                 aria-label="Date"
                                 name="date"
@@ -310,12 +318,12 @@ function Holidays({ holidays }: { holidays: HolidaySummary[] }) {
                 )}
             </Form>
             {holidays.length > 0 && (
-                <ul className="divide-y rounded-lg border bg-card shadow-xs">
+                <ul className="divide-y">
                     {holidays.map((holiday) => (
                         <li
                             key={holiday.id}
                             className={cn(
-                                'flex items-center gap-3 px-3 py-1.5 text-sm',
+                                'flex items-center gap-3 px-4 py-2 text-sm',
                                 holiday.date < todayDate &&
                                     'text-muted-foreground',
                             )}
@@ -343,7 +351,7 @@ function Holidays({ holidays }: { holidays: HolidaySummary[] }) {
                     ))}
                 </ul>
             )}
-        </section>
+        </SettingsSection>
     );
 }
 
@@ -352,28 +360,28 @@ function Holidays({ holidays }: { holidays: HolidaySummary[] }) {
  */
 function PayPeriods({ period }: { period: 'weekly' | 'fortnightly' }) {
     return (
-        <section className="space-y-3">
-            <Heading
-                variant="small"
-                title="Timesheets"
-                description="How long each timesheet is. Both start on a Monday; fortnights count from the week you switch."
-            />
-            <NativeSelect
-                aria-label="Pay period"
-                className="w-48"
-                value={period}
-                onChange={(event) =>
-                    router.put(
-                        timesheetSettings.url(),
-                        { timesheet_period: event.target.value },
-                        { preserveScroll: true },
-                    )
-                }
-            >
-                <option value="weekly">Weekly</option>
-                <option value="fortnightly">Fortnightly</option>
-            </NativeSelect>
-        </section>
+        <SettingsSection
+            title="Timesheets"
+            description="How long each timesheet is. Both start on a Monday; fortnights count from the week you switch."
+        >
+            <SettingsRow label="Pay period">
+                <NativeSelect
+                    aria-label="Pay period"
+                    className="w-48"
+                    value={period}
+                    onChange={(event) =>
+                        router.put(
+                            timesheetSettings.url(),
+                            { timesheet_period: event.target.value },
+                            { preserveScroll: true },
+                        )
+                    }
+                >
+                    <option value="weekly">Weekly</option>
+                    <option value="fortnightly">Fortnightly</option>
+                </NativeSelect>
+            </SettingsRow>
+        </SettingsSection>
     );
 }
 
@@ -386,13 +394,11 @@ function LeaveTypes() {
     );
 
     return (
-        <section className="space-y-3">
-            <Heading
-                variant="small"
-                title="Leave types"
-                description="The kinds of time off people can ask for. They’re kept with the team’s other lists."
-            />
-            <p className="text-sm text-muted-foreground">
+        <SettingsSection
+            title="Leave types"
+            description="The kinds of time off people can ask for. They’re kept with the team’s other lists."
+        >
+            <p className="px-4 py-3 text-sm text-muted-foreground">
                 {types.length > 0
                     ? types.map((type) => type.name).join(', ')
                     : 'None yet.'}{' '}
@@ -403,7 +409,7 @@ function LeaveTypes() {
                     {types.length > 0 ? 'Edit leave types' : 'Add leave types'}
                 </Link>
             </p>
-        </section>
+        </SettingsSection>
     );
 }
 
@@ -422,7 +428,11 @@ export default function AttendanceSettings({
         <>
             <Head title="Attendance" />
 
-            <h1 className="sr-only">Attendance</h1>
+            <SettingsHeader
+                icon={Clock}
+                title="Attendance"
+                description="The hours your team is expected to work, and the days it has off."
+            />
 
             <Schedules schedules={schedules} members={members} />
 

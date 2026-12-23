@@ -1,3 +1,4 @@
+import { SettingsHeader, SettingsSection } from '@/components/settings-section';
 import { Head, router } from '@inertiajs/react';
 import {
     ArrowDown,
@@ -6,6 +7,7 @@ import {
     Eye,
     EyeOff,
     FolderKanban,
+    PanelLeft,
     Plus,
     RotateCcw,
     Star,
@@ -15,7 +17,6 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { sidebarLinks, workspaceNavigation } from '@/lib/workspace-navigation';
@@ -84,11 +85,9 @@ export default function SidebarSettings({
         <>
             <Head title="Sidebar" />
 
-            <h1 className="sr-only">Sidebar</h1>
-
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
+            <div className="space-y-8">
+                <SettingsHeader
+                    icon={PanelLeft}
                     title="Sidebar"
                     description="Arrange the sidebar for everyone in the team. Favorites stay personal; hidden pages can still be opened with the / search."
                 />
@@ -284,7 +283,7 @@ function SidebarEditor({
                     return (
                         <section
                             key={section.key}
-                            className="flex min-h-12 items-center gap-3 rounded-lg border bg-card px-3 py-1.5 shadow-xs"
+                            className="flex min-h-12 items-center gap-3 rounded-xl border bg-card px-4 py-1.5 shadow-xs"
                         >
                             <block.icon className="size-4 shrink-0 text-muted-foreground" />
                             <div className="min-w-0 flex-1">
@@ -318,9 +317,9 @@ function SidebarEditor({
                 return (
                     <section
                         key={`links-${index}`}
-                        className="overflow-hidden rounded-lg border bg-card shadow-xs"
+                        className="overflow-hidden rounded-xl border bg-card shadow-xs"
                     >
-                        <header className="flex items-center gap-2 border-b bg-muted/40 px-3 py-1.5">
+                        <header className="flex items-center gap-2 border-b bg-muted/40 px-4 py-1.5">
                             <Input
                                 value={section.title ?? ''}
                                 maxLength={MAX_TITLE_LENGTH}
@@ -363,7 +362,7 @@ function SidebarEditor({
                                     return (
                                         <li
                                             key={key}
-                                            className="flex h-10 items-center gap-3 px-3"
+                                            className="flex h-10 items-center gap-3 px-4"
                                         >
                                             {link.icon && (
                                                 <link.icon className="size-4 shrink-0 text-muted-foreground" />
@@ -422,15 +421,11 @@ function SidebarEditor({
             </Button>
 
             {hidden.length > 0 && (
-                <section className="space-y-2">
-                    <div>
-                        <h2 className="text-sm font-medium">Hidden</h2>
-                        <p className="text-xs text-muted-foreground">
-                            Out of the sidebar for everyone. Pages can still be
-                            opened with the / search.
-                        </p>
-                    </div>
-                    <ul className="divide-y rounded-lg border bg-card shadow-xs">
+                <SettingsSection
+                    title="Hidden"
+                    description="Out of the sidebar for everyone. Pages can still be opened with the / search."
+                >
+                    <ul className="divide-y">
                         {hidden.map((key) => {
                             const item = isBlock(key)
                                 ? blocks[key]
@@ -443,7 +438,7 @@ function SidebarEditor({
                             return (
                                 <li
                                     key={key}
-                                    className="flex h-10 items-center gap-3 px-3"
+                                    className="flex h-10 items-center gap-3 px-4"
                                 >
                                     {item.icon && (
                                         <item.icon className="size-4 shrink-0 text-muted-foreground opacity-60" />
@@ -464,7 +459,7 @@ function SidebarEditor({
                             );
                         })}
                     </ul>
-                </section>
+                </SettingsSection>
             )}
 
             <div className="flex flex-wrap items-center gap-2 border-t pt-4">

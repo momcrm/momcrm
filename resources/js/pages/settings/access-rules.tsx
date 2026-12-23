@@ -1,9 +1,10 @@
+import EmptyState from '@/components/empty-state';
+import { SettingsHeader } from '@/components/settings-section';
 import { Head, router } from '@inertiajs/react';
-import { Pencil, Plus } from 'lucide-react';
+import { KeyRound, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
 import AccessRuleFormDialog from '@/components/access-rules/access-rule-form-dialog';
 import ConfirmDelete from '@/components/confirm-delete';
-import Heading from '@/components/heading';
 import SoftBadge from '@/components/soft-badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -77,8 +78,9 @@ const descriptions: Record<AccessAudience, string> = {
 };
 
 const emptyMessages: Record<AccessAudience, string> = {
-    staff: 'No rules yet, so only the team owner can make changes.',
-    contact: 'No rules yet, so contacts who sign in to the portal see nothing.',
+    staff: 'Only the team owner can make changes until you add one.',
+    contact:
+        'Contacts who sign in to the portal see nothing until you add one.',
 };
 
 export default function AccessRules({
@@ -108,24 +110,22 @@ export default function AccessRules({
         <>
             <Head title="Access rules" />
 
-            <h1 className="sr-only">Access rules</h1>
-
-            <div className="space-y-6">
-                <div className="flex items-start justify-between gap-4">
-                    <Heading
-                        variant="small"
-                        title="Access rules"
-                        description={descriptions[audience]}
-                    />
-                    <Button
-                        size="sm"
-                        className="shrink-0"
-                        onClick={() => setEditing('new')}
-                    >
-                        <Plus />
-                        Add rule
-                    </Button>
-                </div>
+            <div className="space-y-8">
+                <SettingsHeader
+                    icon={KeyRound}
+                    title="Access rules"
+                    description={descriptions[audience]}
+                    action={
+                        <Button
+                            size="sm"
+                            className="shrink-0"
+                            onClick={() => setEditing('new')}
+                        >
+                            <Plus />
+                            Add rule
+                        </Button>
+                    }
+                />
 
                 <ToggleGroup
                     type="single"
@@ -146,16 +146,18 @@ export default function AccessRules({
                 </ToggleGroup>
 
                 {rules.length === 0 ? (
-                    <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                        {emptyMessages[audience]}
-                    </p>
+                    <EmptyState
+                        icon={KeyRound}
+                        title="No rules yet"
+                        description={emptyMessages[audience]}
+                    />
                 ) : (
-                    <ul className="space-y-2">
+                    <ul className="space-y-3">
                         {rules.map((rule) => (
                             <li
                                 key={rule.id}
                                 className={cn(
-                                    'space-y-2 rounded-lg border bg-card p-3 shadow-xs',
+                                    'space-y-3 rounded-xl border bg-card p-4 shadow-xs',
                                     !rule.is_enabled && 'opacity-60',
                                 )}
                             >
@@ -208,7 +210,7 @@ export default function AccessRules({
                                         <Pencil />
                                     </Button>
                                 </div>
-                                <div className="flex items-center justify-between gap-2 border-t pt-2">
+                                <div className="flex items-center justify-between gap-2 border-t pt-3">
                                     <div className="flex items-center gap-2">
                                         <Checkbox
                                             id={`rule-enabled-${rule.id}`}

@@ -1,5 +1,7 @@
+import EmptyState from '@/components/empty-state';
+import { SettingsHeader } from '@/components/settings-section';
 import { Form, Head } from '@inertiajs/react';
-import { Pencil, Plus, Check } from 'lucide-react';
+import { BookOpen, Pencil, Plus, Check } from 'lucide-react';
 import { useState } from 'react';
 import { SubmitButton } from '@/components/submit-button';
 import CategorySelect, {
@@ -7,7 +9,6 @@ import CategorySelect, {
 } from '@/components/articles/category-select';
 import ConfirmDelete from '@/components/confirm-delete';
 import FormField from '@/components/form-field';
-import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -125,38 +126,37 @@ export default function KnowledgeBaseSettings({
         <>
             <Head title="Knowledge base" />
 
-            <h1 className="sr-only">Knowledge base</h1>
-
-            <div className="space-y-6">
-                <div className="flex items-start justify-between gap-4">
-                    <Heading
-                        variant="small"
-                        title="Categories"
-                        description="Where articles are filed. Categories can sit inside each other, such as Networking › Routers."
-                    />
-                    <Button
-                        size="sm"
-                        className="shrink-0"
-                        onClick={() => setEditing('new')}
-                    >
-                        <Plus />
-                        Add category
-                    </Button>
-                </div>
+            <div className="space-y-8">
+                <SettingsHeader
+                    icon={BookOpen}
+                    title="Knowledge base"
+                    description="The categories articles are filed in. Categories can sit inside each other, such as Networking › Routers."
+                    action={
+                        <Button
+                            size="sm"
+                            className="shrink-0"
+                            onClick={() => setEditing('new')}
+                        >
+                            <Plus />
+                            Add category
+                        </Button>
+                    }
+                />
 
                 {categories.length === 0 ? (
-                    <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                        No categories yet. Add a few, such as Networking,
-                        Accounts or Onboarding, so articles are easy to find.
-                    </p>
+                    <EmptyState
+                        icon={BookOpen}
+                        title="No categories yet"
+                        description="Add a few, such as Networking, Accounts or Onboarding, so articles are easy to find."
+                    />
                 ) : (
-                    <ul className="divide-y rounded-lg border bg-card shadow-xs">
+                    <ul className="divide-y rounded-xl border bg-card shadow-xs">
                         {categories.map((category) => (
                             <li
                                 key={category.id}
-                                className="flex items-center gap-2 py-1.5 pr-3"
+                                className="flex items-center gap-2 py-2 pr-4"
                                 style={{
-                                    paddingLeft: `${0.75 + category.depth * 1.25}rem`,
+                                    paddingLeft: `${1 + category.depth * 1.25}rem`,
                                 }}
                             >
                                 <span className="min-w-0 flex-1 truncate text-sm">

@@ -21,7 +21,7 @@ export default function ConfirmEmailChange({
 
     return (
         <div
-            className="space-y-4 rounded-lg border bg-muted/40 p-4"
+            className="space-y-4 rounded-xl border bg-card p-4 shadow-xs"
             data-test="confirm-email-change"
         >
             <div className="space-y-0.5">

@@ -1,3 +1,4 @@
+import { SettingsHeader } from '@/components/settings-section';
 import { Head, Link, router } from '@inertiajs/react';
 import {
     Archive,
@@ -10,10 +11,10 @@ import {
     Plus,
     Star,
     Trash2,
+    Workflow as WorkflowIcon,
 } from 'lucide-react';
 import { createContext, useContext, useState } from 'react';
 import { toast } from 'sonner';
-import Heading from '@/components/heading';
 import { HUE_CHOICES, hueLabel } from '@/components/hue-picker';
 import NativeSelect from '@/components/native-select';
 import SoftBadge from '@/components/soft-badge';
@@ -123,11 +124,9 @@ export default function Workflow({
         <>
             <Head title={list ? `${list.label} · Workflow` : 'Workflow'} />
 
-            <h1 className="sr-only">Workflow</h1>
-
             {list ? (
-                <div className="space-y-6">
-                    <div className="space-y-2">
+                <div className="space-y-8">
+                    <div className="space-y-4">
                         <Link
                             href={edit()}
                             preserveScroll
@@ -136,8 +135,8 @@ export default function Workflow({
                             <ChevronLeft className="size-4" />
                             Workflow
                         </Link>
-                        <Heading
-                            variant="small"
+                        <SettingsHeader
+                            icon={WorkflowIcon}
                             title={list.label}
                             description={list.description}
                         />
@@ -146,14 +145,14 @@ export default function Workflow({
                     <ListEditor key={list.value} list={list} />
                 </div>
             ) : (
-                <div className="space-y-6">
-                    <Heading
-                        variant="small"
+                <div className="space-y-8">
+                    <SettingsHeader
+                        icon={WorkflowIcon}
                         title="Workflow"
                         description="The lists your team's tickets, projects, companies, contacts and more choose from. Changes apply straight away."
                     />
 
-                    <ul className="divide-y rounded-lg border bg-card shadow-xs">
+                    <ul className="divide-y rounded-xl border bg-card shadow-xs">
                         {lists.map((option) => (
                             <ListRow key={option.value} list={option} />
                         ))}
@@ -285,7 +284,7 @@ function ListEditor({ list }: { list: WorkflowList }) {
                     >
                         {group.label && group.category && (
                             <div>
-                                <h2 className="text-sm font-medium">
+                                <h2 className="text-sm font-semibold">
                                     {group.label}
                                 </h2>
                                 <p className="text-xs text-muted-foreground">
@@ -297,7 +296,7 @@ function ListEditor({ list }: { list: WorkflowList }) {
                                 </p>
                             </div>
                         )}
-                        <ul className="divide-y rounded-lg border bg-card shadow-xs">
+                        <ul className="divide-y rounded-xl border bg-card shadow-xs">
                             {group.choices.map((choice, index) => (
                                 <ChoiceRow
                                     key={choice.id}
@@ -319,13 +318,13 @@ function ListEditor({ list }: { list: WorkflowList }) {
                 {archived.length > 0 && (
                     <section className="space-y-2">
                         <div>
-                            <h2 className="text-sm font-medium">Archived</h2>
+                            <h2 className="text-sm font-semibold">Archived</h2>
                             <p className="text-xs text-muted-foreground">
                                 No longer offered. Anything that uses one keeps
                                 it until you change it.
                             </p>
                         </div>
-                        <ul className="divide-y rounded-lg border bg-card shadow-xs">
+                        <ul className="divide-y rounded-xl border bg-card shadow-xs">
                             {archived.map((choice) => (
                                 <ArchivedChoiceRow
                                     key={choice.id}

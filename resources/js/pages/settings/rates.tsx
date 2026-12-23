@@ -1,3 +1,5 @@
+import EmptyState from '@/components/empty-state';
+import { SettingsHeader, SettingsSection } from '@/components/settings-section';
 import { Head, router } from '@inertiajs/react';
 import {
     Archive,
@@ -5,9 +7,9 @@ import {
     CornerDownRight,
     Pencil,
     Plus,
+    Receipt,
 } from 'lucide-react';
 import { useState } from 'react';
-import Heading from '@/components/heading';
 import { billingPeriodLabel } from '@/components/rates/billing-period';
 import RateFormDialog from '@/components/rates/rate-form-dialog';
 import { depthAmong } from '@/components/rates/rate-tree';
@@ -47,8 +49,8 @@ function RateRow({
 }) {
     return (
         <li
-            className="flex items-center gap-2 py-2 pr-3"
-            style={{ paddingLeft: `${0.75 + depth * 1.5}rem` }}
+            className="flex items-center gap-2 py-2.5 pr-4"
+            style={{ paddingLeft: `${1 + depth * 1.5}rem` }}
         >
             {depth > 0 && (
                 <CornerDownRight className="size-3.5 shrink-0 text-subtle-foreground" />
@@ -154,32 +156,31 @@ export default function Rates({
         <>
             <Head title="Rates" />
 
-            <h1 className="sr-only">Rates</h1>
-
-            <div className="space-y-6">
-                <div className="flex items-start justify-between gap-4">
-                    <Heading
-                        variant="small"
-                        title="Rates"
-                        description="Your price list. Each service is priced from a rate in its customer's currency, so changing a rate changes what its services are billed from their next invoice. Put rates under others to group them; a rate with rates under it can still be sold."
-                    />
-                    <Button
-                        size="sm"
-                        className="shrink-0"
-                        onClick={() => setEditing({ parentId: null })}
-                    >
-                        <Plus />
-                        Add rate
-                    </Button>
-                </div>
+            <div className="space-y-8">
+                <SettingsHeader
+                    icon={Receipt}
+                    title="Rates"
+                    description="Your price list. Each service is priced from a rate in its customer's currency, so changing a rate changes what its services are billed from their next invoice. Put rates under others to group them; a rate with rates under it can still be sold."
+                    action={
+                        <Button
+                            size="sm"
+                            className="shrink-0"
+                            onClick={() => setEditing({ parentId: null })}
+                        >
+                            <Plus />
+                            Add rate
+                        </Button>
+                    }
+                />
 
                 {live.length === 0 ? (
-                    <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                        No rates yet. Add one for each thing you sell, such as a
-                        support plan or a domain name.
-                    </p>
+                    <EmptyState
+                        icon={Receipt}
+                        title="No rates yet"
+                        description="Add one for each thing you sell, such as a support plan or a domain name."
+                    />
                 ) : (
-                    <ul className="divide-y rounded-lg border bg-card shadow-xs">
+                    <ul className="divide-y rounded-xl border bg-card shadow-xs">
                         {live.map((rate) => (
                             <RateRow
                                 key={rate.id}
@@ -194,15 +195,11 @@ export default function Rates({
                 )}
 
                 {archived.length > 0 && (
-                    <section className="space-y-2">
-                        <div>
-                            <h2 className="text-sm font-medium">Archived</h2>
-                            <p className="text-xs text-muted-foreground">
-                                Not offered for new services. Services already
-                                on one keep it.
-                            </p>
-                        </div>
-                        <ul className="divide-y rounded-lg border bg-card shadow-xs">
+                    <SettingsSection
+                        title="Archived"
+                        description="Not offered for new services. Services already on one keep it."
+                    >
+                        <ul className="divide-y">
                             {archived.map((rate) => (
                                 <RateRow
                                     key={rate.id}
@@ -218,7 +215,7 @@ export default function Rates({
                                 />
                             ))}
                         </ul>
-                    </section>
+                    </SettingsSection>
                 )}
             </div>
 

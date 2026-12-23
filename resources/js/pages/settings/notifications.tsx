@@ -1,5 +1,6 @@
+import { Bell } from 'lucide-react';
+import { SettingsHeader } from '@/components/settings-section';
 import { Head, router } from '@inertiajs/react';
-import Heading from '@/components/heading';
 import { kindIcons } from '@/components/inbox/notification-line';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -70,23 +71,21 @@ export default function NotificationSettings({
         <>
             <Head title="Notification settings" />
 
-            <h1 className="sr-only">Notification settings</h1>
-
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
+            <div className="space-y-8">
+                <SettingsHeader
+                    icon={Bell}
                     title="Notifications"
                     description="Everything shows in your inbox. Choose what you are also emailed about."
                 />
 
-                <ul className="divide-y rounded-lg border bg-card shadow-xs">
+                <ul className="divide-y rounded-xl border bg-card shadow-xs">
                     {kinds.map((kind) => {
                         const Icon = kindIcons[kind.value];
 
                         return (
                             <li key={kind.value}>
                                 <label className="flex cursor-pointer items-start gap-3 px-4 py-3">
-                                    <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                                    <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
                                         <Icon className="size-3.5" />
                                     </span>
                                     <span className="min-w-0 flex-1">

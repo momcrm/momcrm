@@ -1,7 +1,8 @@
+import EmptyState from '@/components/empty-state';
+import { SettingsHeader, SettingsSection } from '@/components/settings-section';
 import { Head, router } from '@inertiajs/react';
-import { Archive, ArchiveRestore, Pencil, Plus } from 'lucide-react';
+import { Archive, ArchiveRestore, Package, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
-import Heading from '@/components/heading';
 import ProductFormDialog from '@/components/products/product-form-dialog';
 import { Button } from '@/components/ui/button';
 import { formatPrices } from '@/lib/money';
@@ -16,7 +17,7 @@ function ProductRow({
     onEdit: (product: Product) => void;
 }) {
     return (
-        <li className="flex items-center gap-2 py-2 pr-3 pl-3">
+        <li className="flex items-center gap-2 px-4 py-2.5">
             <div className="min-w-0 flex-1">
                 <p
                     className={
@@ -98,32 +99,31 @@ export default function Products({
         <>
             <Head title="Products" />
 
-            <h1 className="sr-only">Products</h1>
-
-            <div className="space-y-6">
-                <div className="flex items-start justify-between gap-4">
-                    <Heading
-                        variant="small"
-                        title="Products"
-                        description="Things you sell once, such as hardware or a call-out. Charge one to a company and it goes on its next invoice. Monthly things are rates."
-                    />
-                    <Button
-                        size="sm"
-                        className="shrink-0"
-                        onClick={() => setEditing('new')}
-                    >
-                        <Plus />
-                        Add product
-                    </Button>
-                </div>
+            <div className="space-y-8">
+                <SettingsHeader
+                    icon={Package}
+                    title="Products"
+                    description="Things you sell once, such as hardware or a call-out. Charge one to a company and it goes on its next invoice. Monthly things are rates."
+                    action={
+                        <Button
+                            size="sm"
+                            className="shrink-0"
+                            onClick={() => setEditing('new')}
+                        >
+                            <Plus />
+                            Add product
+                        </Button>
+                    }
+                />
 
                 {live.length === 0 ? (
-                    <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
-                        No products yet. Add the things you often charge for
-                        once, so a charge can start from their price.
-                    </p>
+                    <EmptyState
+                        icon={Package}
+                        title="No products yet"
+                        description="Add the things you often charge for once, so a charge can start from their price."
+                    />
                 ) : (
-                    <ul className="divide-y rounded-lg border bg-card shadow-xs">
+                    <ul className="divide-y rounded-xl border bg-card shadow-xs">
                         {live.map((product) => (
                             <ProductRow
                                 key={product.id}
@@ -135,14 +135,11 @@ export default function Products({
                 )}
 
                 {archived.length > 0 && (
-                    <section className="space-y-2">
-                        <div>
-                            <h2 className="text-sm font-medium">Archived</h2>
-                            <p className="text-xs text-muted-foreground">
-                                Not offered for new charges.
-                            </p>
-                        </div>
-                        <ul className="divide-y rounded-lg border bg-card shadow-xs">
+                    <SettingsSection
+                        title="Archived"
+                        description="Not offered for new charges."
+                    >
+                        <ul className="divide-y">
                             {archived.map((product) => (
                                 <ProductRow
                                     key={product.id}
@@ -151,7 +148,7 @@ export default function Products({
                                 />
                             ))}
                         </ul>
-                    </section>
+                    </SettingsSection>
                 )}
             </div>
 

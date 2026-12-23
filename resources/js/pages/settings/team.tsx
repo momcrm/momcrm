@@ -1,16 +1,24 @@
-import { Check } from 'lucide-react';
-import { Form, Head, Link } from '@inertiajs/react';
+import { Activity, Check, Mail } from 'lucide-react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import UpdateTeamController from '@/actions/App/Team/Controllers/UpdateTeamController';
 import DeleteTeamInvitationController from '@/actions/App/TeamInvitation/Controllers/DeleteTeamInvitationController';
 import StoreTeamInvitationController from '@/actions/App/TeamInvitation/Controllers/StoreTeamInvitationController';
-import { SubmitButton } from '@/components/submit-button';
-import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
 import InviteForm from '@/components/invite-form';
-import { Badge } from '@/components/ui/badge';
+import { roleLabels } from '@/components/members/member-meta';
+import type { Role } from '@/components/members/member-meta';
+import {
+    SettingsHeader,
+    SettingsRow,
+    SettingsSection,
+} from '@/components/settings-section';
+import SoftBadge from '@/components/soft-badge';
+import StatusPill from '@/components/status-pill';
+import { SubmitButton } from '@/components/submit-button';
+import { AssigneeAvatar, nameHue } from '@/components/tickets/ticket-meta';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { useInitials } from '@/hooks/use-initials';
+import { hueStyle } from '@/lib/colors';
 import { edit } from '@/routes/team';
 import { index as teamActivityIndex } from '@/routes/team-activity';
 import type { Team as TeamType } from '@/types';
@@ -19,7 +27,7 @@ type Member = {
     id: string;
     name: string;
     email: string;
-    role: 'owner' | 'admin' | 'member';
+    role: Role;
 };
 
 type Invitation = {
@@ -29,11 +37,15 @@ type Invitation = {
     expires_at: string;
 };
 
-const roleLabels: Record<Member['role'], string> = {
-    owner: 'Owner',
-    admin: 'Admin',
-    member: 'Member',
-};
+const roleTones = {
+    owner: 'primary',
+    admin: 'info',
+    member: 'neutral',
+} as const;
+
+function count(total: number, noun: string): string {
+    return `${total} ${noun}${total === 1 ? '' : 's'}`;
+}
 
 export default function Team({
     team,
@@ -48,60 +60,81 @@ export default function Team({
     members: Member[];
     invitations: Invitation[];
 }) {
+    const { auth } = usePage().props;
+    const getInitials = useInitials();
+
     return (
         <>
             <Head title="Team settings" />
 
-            <h1 className="sr-only">Team settings</h1>
+            <SettingsHeader
+                tile={
+                    <span
+                        aria-hidden
+                        className="flex size-12 shrink-0 items-center justify-center rounded-xl hue-soft text-base font-semibold"
+                        style={hueStyle(nameHue(team.name))}
+                    >
+                        {getInitials(team.name)}
+                    </span>
+                }
+                title={
+                    <>
+                        <span className="sr-only">Team settings: </span>
+                        {team.name}
+                    </>
+                }
+                description={
+                    <>
+                        {count(members.length, 'member')}
+                        {invitations.length > 0 &&
+                            ` · ${count(invitations.length, 'pending invitation')}`}
+                    </>
+                }
+                action={
+                    canUpdateTeam && (
+                        <Button variant="outline" asChild>
+                            <Link href={teamActivityIndex()} prefetch>
+                                <Activity />
+                                View team activity
+                            </Link>
+                        </Button>
+                    )
+                }
+            />
 
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Your team"
-                    description={
-                        canUpdateTeam
-                            ? 'Everyone in a team shares the same companies, contacts and tickets.'
-                            : 'Only the team owner can change these settings'
-                    }
-                />
-
+            <SettingsSection
+                title="Your team"
+                description={
+                    canUpdateTeam
+                        ? 'Everyone in a team shares the same companies, contacts and tickets.'
+                        : 'Only the team owner can change these settings.'
+                }
+            >
                 <Form
                     {...UpdateTeamController.form()}
-                    options={{
-                        preserveScroll: true,
-                    }}
-                    className="space-y-6"
+                    options={{ preserveScroll: true }}
                 >
                     {({ processing, errors }) => (
-                        <>
-                            <div className="grid gap-2">
-                                <Label htmlFor="name">Team name</Label>
-
+                        <SettingsRow
+                            label="Team name"
+                            htmlFor="name"
+                            description={
+                                canUpdateTeam &&
+                                'Most people use their company name. You can change it any time.'
+                            }
+                            error={errors.name}
+                        >
+                            <div className="flex items-center gap-2">
                                 <Input
                                     id="name"
-                                    className="mt-1 block w-full"
+                                    className="min-w-0 flex-1"
                                     defaultValue={team.name}
                                     name="name"
                                     required
                                     disabled={!canUpdateTeam}
                                     placeholder="Team name"
                                 />
-
                                 {canUpdateTeam && (
-                                    <p className="text-sm text-muted-foreground">
-                                        Most people use their company name. You
-                                        can change it any time.
-                                    </p>
-                                )}
-
-                                <InputError
-                                    className="mt-2"
-                                    message={errors.name}
-                                />
-                            </div>
-
-                            {canUpdateTeam && (
-                                <div className="flex items-center gap-4">
                                     <SubmitButton
                                         icon={Check}
                                         processing={processing}
@@ -109,111 +142,109 @@ export default function Team({
                                     >
                                         Save
                                     </SubmitButton>
-                                </div>
-                            )}
-                        </>
+                                )}
+                            </div>
+                        </SettingsRow>
                     )}
                 </Form>
-            </div>
+            </SettingsSection>
 
-            <div className="space-y-4">
-                <Heading
-                    variant="small"
-                    title="Members"
-                    description="People who can see this team's companies and tickets."
-                />
-
-                <ul className="divide-y rounded-lg border">
+            <SettingsSection
+                title="Members"
+                description="People who can see this team's companies and tickets."
+            >
+                <ul className="divide-y">
                     {members.map((member) => (
                         <li
                             key={member.id}
-                            className="flex items-center justify-between gap-4 px-4 py-3"
+                            className="flex items-center gap-3 px-4 py-3"
                         >
-                            <div className="min-w-0">
+                            <AssigneeAvatar
+                                name={member.name}
+                                className="size-8 text-[11px]"
+                            />
+                            <div className="min-w-0 flex-1">
                                 <p className="truncate text-sm font-medium">
                                     {member.name}
+                                    {member.id === auth.user.id && (
+                                        <span className="font-normal text-muted-foreground">
+                                            {' '}
+                                            (you)
+                                        </span>
+                                    )}
                                 </p>
-                                <p className="truncate text-sm text-muted-foreground">
+                                <p className="truncate text-xs text-muted-foreground">
                                     {member.email}
                                 </p>
                             </div>
-                            <Badge variant="secondary">
+                            <SoftBadge tone={roleTones[member.role]}>
                                 {roleLabels[member.role]}
-                            </Badge>
+                            </SoftBadge>
+                        </li>
+                    ))}
+
+                    {invitations.map((invitation) => (
+                        <li
+                            key={invitation.id}
+                            className="flex items-center gap-3 px-4 py-3"
+                        >
+                            <span
+                                aria-hidden
+                                className="flex size-8 shrink-0 items-center justify-center rounded-full border border-dashed border-border-strong text-subtle-foreground"
+                            >
+                                <Mail className="size-3.5" />
+                            </span>
+                            <div className="min-w-0 flex-1">
+                                <p className="truncate text-sm font-medium">
+                                    {invitation.email}
+                                </p>
+                                <p className="truncate text-xs text-muted-foreground">
+                                    Invited as {roleLabels[invitation.role]} ·
+                                    expires{' '}
+                                    {new Intl.DateTimeFormat(undefined, {
+                                        dateStyle: 'medium',
+                                    }).format(new Date(invitation.expires_at))}
+                                </p>
+                            </div>
+                            <Form
+                                {...DeleteTeamInvitationController.form(
+                                    invitation.id,
+                                )}
+                                options={{ preserveScroll: true }}
+                            >
+                                {({ processing }) => (
+                                    <Button
+                                        type="submit"
+                                        variant="ghost"
+                                        size="sm"
+                                        disabled={processing}
+                                        aria-label={`Revoke the invitation for ${invitation.email}`}
+                                    >
+                                        Revoke
+                                    </Button>
+                                )}
+                            </Form>
+                            <StatusPill
+                                tone="warning"
+                                className="hidden sm:inline-flex"
+                            >
+                                Invited
+                            </StatusPill>
                         </li>
                     ))}
                 </ul>
-
-                {canInvite && invitations.length > 0 && (
-                    <ul className="divide-y rounded-lg border">
-                        {invitations.map((invitation) => (
-                            <li
-                                key={invitation.id}
-                                className="flex items-center justify-between gap-4 px-4 py-3"
-                            >
-                                <div className="min-w-0">
-                                    <p className="truncate text-sm font-medium">
-                                        {invitation.email}
-                                    </p>
-                                    <p className="text-sm text-muted-foreground">
-                                        Invited as {roleLabels[invitation.role]}{' '}
-                                        · expires{' '}
-                                        {new Intl.DateTimeFormat(undefined, {
-                                            dateStyle: 'medium',
-                                        }).format(
-                                            new Date(invitation.expires_at),
-                                        )}
-                                    </p>
-                                </div>
-                                <Form
-                                    {...DeleteTeamInvitationController.form(
-                                        invitation.id,
-                                    )}
-                                    options={{ preserveScroll: true }}
-                                >
-                                    {({ processing }) => (
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            disabled={processing}
-                                        >
-                                            Revoke
-                                        </Button>
-                                    )}
-                                </Form>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </div>
+            </SettingsSection>
 
             {canInvite && (
-                <div className="space-y-4">
-                    <Heading
-                        variant="small"
-                        title="Invite people"
-                        description="They'll get an email with a link to join. Invitations expire after 7 days."
-                    />
+                <SettingsSection
+                    title="Invite people"
+                    description="They'll get an email with a link to join. Invitations expire after 7 days."
+                >
                     <InviteForm
                         action={StoreTeamInvitationController.form()}
                         canInviteAdmins={canUpdateTeam}
                     />
-                </div>
-            )}
-
-            {canUpdateTeam && (
-                <div className="space-y-2">
-                    <Heading
-                        variant="small"
-                        title="Activity"
-                        description="Who changed what in this team, and when."
-                    />
-                    <Button variant="outline" asChild>
-                        <Link href={teamActivityIndex()} prefetch>
-                            View team activity
-                        </Link>
-                    </Button>
-                </div>
+                </SettingsSection>
             )}
         </>
     );

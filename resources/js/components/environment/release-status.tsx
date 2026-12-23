@@ -798,7 +798,7 @@ export default function ReleaseStatusCard({
     return (
         <section
             aria-label="MomCRM version"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 shadow-xs"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 shadow-xs"
         >
             <div className="min-w-0 space-y-0.5">
                 <p className="flex items-center gap-2 text-sm font-medium">

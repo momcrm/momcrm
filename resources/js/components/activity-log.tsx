@@ -1,4 +1,4 @@
-import Heading from '@/components/heading';
+import { SettingsSection } from '@/components/settings-section';
 import Pager from '@/components/pager';
 import { Badge } from '@/components/ui/badge';
 import type { ActivityItem, AuditLogItem, Paginated } from '@/types';
@@ -54,19 +54,13 @@ export function ActivityList({
     description: string;
 }) {
     return (
-        <section className="space-y-4">
-            <Heading
-                variant="small"
-                title="Activity"
-                description={description}
-            />
-
+        <SettingsSection title="Activity" description={description}>
             {activities.data.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className="px-4 py-6 text-center text-sm text-muted-foreground">
                     No activity yet.
                 </p>
             ) : (
-                <ul className="divide-y rounded-lg border">
+                <ul className="divide-y">
                     {activities.data.map((activity) => (
                         <li
                             key={activity.id}
@@ -92,8 +86,12 @@ export function ActivityList({
                 </ul>
             )}
 
-            <Pager page={activities} only="activities" />
-        </section>
+            {activities.last_page > 1 && (
+                <div className="px-4 pt-1 pb-3">
+                    <Pager page={activities} only="activities" />
+                </div>
+            )}
+        </SettingsSection>
     );
 }
 
@@ -112,19 +110,13 @@ export function AuditTrail({
     description: string;
 }) {
     return (
-        <section className="space-y-4">
-            <Heading
-                variant="small"
-                title="Audit trail"
-                description={description}
-            />
-
+        <SettingsSection title="Audit trail" description={description}>
             {auditLogs.data.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
+                <p className="px-4 py-6 text-center text-sm text-muted-foreground">
                     No changes recorded yet.
                 </p>
             ) : (
-                <ul className="divide-y rounded-lg border">
+                <ul className="divide-y">
                     {auditLogs.data.map((auditLog) => (
                         <li
                             key={auditLog.id}
@@ -170,7 +162,11 @@ export function AuditTrail({
                 </ul>
             )}
 
-            <Pager page={auditLogs} only="auditLogs" />
-        </section>
+            {auditLogs.last_page > 1 && (
+                <div className="px-4 pt-1 pb-3">
+                    <Pager page={auditLogs} only="auditLogs" />
+                </div>
+            )}
+        </SettingsSection>
     );
 }
