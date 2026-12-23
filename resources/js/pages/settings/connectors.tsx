@@ -1,7 +1,9 @@
+import { SettingsHeader } from '@/components/settings-section';
 import { Form, Head, Link, setLayoutProps, usePage } from '@inertiajs/react';
 import {
     Mailbox as MailboxIcon,
     MoreHorizontal,
+    Plug,
     RefreshCw,
     Settings2,
     TriangleAlert,
@@ -12,7 +14,6 @@ import { useState } from 'react';
 import { SubmitButton } from '@/components/submit-button';
 import ConnectorLogo from '@/components/connectors/connector-logo';
 import ConnectorFormDialog from '@/components/connectors/connector-form-dialog';
-import Heading from '@/components/heading';
 import SoftBadge from '@/components/soft-badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -84,16 +85,12 @@ export default function Connectors({
         <>
             <Head title="Connectors" />
 
-            <h1 className="sr-only">Connectors</h1>
-
             <div className="space-y-8">
-                <div className="max-w-xl">
-                    <Heading
-                        variant="small"
-                        title="Connectors"
-                        description="Connect the outside accounts MomCRM works through. Each one is used only for what it says, and you can disconnect it at any time."
-                    />
-                </div>
+                <SettingsHeader
+                    icon={Plug}
+                    title="Connectors"
+                    description="Connect the outside accounts MomCRM works through. Each one is used only for what it says, and you can disconnect it at any time."
+                />
 
                 {connectors.length > 0 && (
                     <section className="space-y-3">

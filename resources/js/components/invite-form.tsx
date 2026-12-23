@@ -31,7 +31,10 @@ export default function InviteForm({
     /** Only the team's owner invites admins; for anyone else the choice is left out. */
     canInviteAdmins?: boolean;
     onSuccess?: () => void;
-    /** Put the buttons in a dialog footer, full width on a divider. */
+    /**
+     * Put the buttons in a dialog footer, full width on a divider. Otherwise
+     * the form fills a SettingsSection card, with its own footer.
+     */
     inDialog?: boolean;
 }) {
     const Actions = inDialog ? DialogFooter : 'div';
@@ -44,7 +47,7 @@ export default function InviteForm({
             {...action}
             resetOnSuccess={['emails']}
             onSuccess={onSuccess}
-            className={inDialog ? 'space-y-4' : 'space-y-6'}
+            className={inDialog ? 'space-y-4' : undefined}
         >
             {({ processing, errors }) => {
                 const emailError =
@@ -57,9 +60,13 @@ export default function InviteForm({
                 return (
                     <>
                         <Fields
-                            className={inDialog ? 'space-y-4' : 'space-y-6'}
+                            className={
+                                inDialog
+                                    ? 'space-y-4'
+                                    : 'grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,13rem)]'
+                            }
                         >
-                            <div className="grid gap-2">
+                            <div className="grid content-start gap-2">
                                 <Label htmlFor="emails">Email addresses</Label>
                                 <Textarea
                                     id="emails"
@@ -73,7 +80,8 @@ export default function InviteForm({
                             <div
                                 className={cn(
                                     'grid gap-4',
-                                    hasGroups && 'sm:grid-cols-2',
+                                    'content-start',
+                                    inDialog && hasGroups && 'sm:grid-cols-2',
                                 )}
                             >
                                 <div className="grid content-start gap-2">
@@ -123,7 +131,12 @@ export default function InviteForm({
                             </div>
                         </Fields>
 
-                        <Actions className="flex items-center justify-end gap-2">
+                        <Actions
+                            className={cn(
+                                'flex items-center justify-end gap-2',
+                                !inDialog && 'border-t bg-muted/40 px-4 py-3',
+                            )}
+                        >
                             {secondaryAction}
                             <SubmitButton
                                 icon={Send}

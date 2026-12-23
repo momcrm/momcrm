@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Settings has a new look: each page opens with its name and what it is for, and its settings sit in cards in the middle of the page. Team shows its members and pending invitations in one list.
+
 ## [3.3.1] - 2026-12-22
 
 It holds a security fix for the Docker image: update when you can if you run it. Nothing needs doing by hand. If you run MomCRM on your own PHP, update that to 8.4.29 yourself.

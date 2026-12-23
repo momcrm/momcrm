@@ -1,7 +1,9 @@
+import { SettingsHeader } from '@/components/settings-section';
 import { Form, Head, useHttp } from '@inertiajs/react';
 import {
     Eye,
     EyeOff,
+    FileCog,
     Lock,
     Pencil,
     Plus,
@@ -17,7 +19,6 @@ import ReleaseStatusCard from '@/components/environment/release-status';
 import type { ReleaseStatus } from '@/components/environment/release-status';
 import { SubmitButton } from '@/components/submit-button';
 import FormField from '@/components/form-field';
-import Heading from '@/components/heading';
 import SoftBadge from '@/components/soft-badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -487,62 +488,61 @@ export default function Environment({
         <>
             <Head title="Environment" />
 
-            <h1 className="sr-only">Environment</h1>
-
             <div className="space-y-6">
+                <SettingsHeader
+                    icon={FileCog}
+                    title="Environment"
+                    description={
+                        source.kind === 'file'
+                            ? "This installation's .env, in file order. Changes are written to the file straight away, but only reach the running app once applied."
+                            : `The variables of ${source.name || 'MomCRM'} on ${hostLabels[source.kind]}. Changes are saved there straight away, but only reach the running app once applied, which deploys it again.`
+                    }
+                    action={
+                        !isUnreachable && (
+                            <>
+                                <Button
+                                    size="sm"
+                                    variant={
+                                        meta.has_pending_changes
+                                            ? 'default'
+                                            : 'outline'
+                                    }
+                                    onClick={() => setApplying(true)}
+                                >
+                                    <RotateCw />
+                                    {meta.has_pending_changes
+                                        ? 'Apply changes'
+                                        : 'Apply'}
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    onClick={() => setAdding(true)}
+                                >
+                                    <Plus />
+                                    Add variable
+                                </Button>
+                            </>
+                        )
+                    }
+                >
+                    {meta.has_pending_changes ? (
+                        <SoftBadge tone="warning">
+                            Not applied
+                            {meta.changed_at &&
+                                ` · changed ${timeAgo(meta.changed_at)}`}
+                        </SoftBadge>
+                    ) : (
+                        meta.applied_at && (
+                            <p className="text-xs text-muted-foreground">
+                                Applied {timeAgo(meta.applied_at)}
+                            </p>
+                        )
+                    )}
+                </SettingsHeader>
                 <ReleaseStatusCard release={release} />
 
-                <div className="flex items-start justify-between gap-4">
-                    <div className="space-y-1.5">
-                        <Heading
-                            variant="small"
-                            title="Environment"
-                            description={
-                                source.kind === 'file'
-                                    ? "This installation's .env, in file order. Changes are written to the file straight away, but only reach the running app once applied."
-                                    : `The variables of ${source.name || 'MomCRM'} on ${hostLabels[source.kind]}. Changes are saved there straight away, but only reach the running app once applied, which deploys it again.`
-                            }
-                        />
-                        {meta.has_pending_changes ? (
-                            <SoftBadge tone="warning">
-                                Not applied
-                                {meta.changed_at &&
-                                    ` · changed ${timeAgo(meta.changed_at)}`}
-                            </SoftBadge>
-                        ) : (
-                            meta.applied_at && (
-                                <p className="text-xs text-muted-foreground">
-                                    Applied {timeAgo(meta.applied_at)}
-                                </p>
-                            )
-                        )}
-                    </div>
-                    {!isUnreachable && (
-                        <div className="flex shrink-0 gap-2">
-                            <Button
-                                size="sm"
-                                variant={
-                                    meta.has_pending_changes
-                                        ? 'default'
-                                        : 'outline'
-                                }
-                                onClick={() => setApplying(true)}
-                            >
-                                <RotateCw />
-                                {meta.has_pending_changes
-                                    ? 'Apply changes'
-                                    : 'Apply'}
-                            </Button>
-                            <Button size="sm" onClick={() => setAdding(true)}>
-                                <Plus />
-                                Add variable
-                            </Button>
-                        </div>
-                    )}
-                </div>
-
                 {source.error && source.kind !== 'file' && (
-                    <div className="space-y-3 rounded-lg border border-destructive/40 p-4">
+                    <div className="space-y-3 rounded-xl border border-destructive/40 bg-card p-4">
                         <p className="text-sm text-destructive">
                             {source.error}
                         </p>
@@ -555,7 +555,7 @@ export default function Environment({
                 )}
 
                 {isUnreachable && (
-                    <div className="space-y-3 rounded-lg border p-4">
+                    <div className="space-y-3 rounded-xl border bg-card p-4 shadow-xs">
                         <p className="text-sm">
                             There&apos;s no{' '}
                             <code className="font-mono">.env</code> here, so
@@ -591,14 +591,14 @@ export default function Environment({
                             : 'No variables match your search.'}
                     </p>
                 ) : (
-                    <ul className="divide-y rounded-lg border bg-card shadow-xs">
+                    <ul className="divide-y rounded-xl border bg-card shadow-xs">
                         {shown.map((variable) => (
                             <li
                                 key={variable.key}
-                                className="flex min-h-11 items-center gap-3 px-3 py-1.5"
+                                className="flex min-h-11 items-center gap-3 px-4 py-1.5"
                             >
                                 <span
-                                    className="w-56 shrink-0 truncate font-mono text-xs font-medium"
+                                    className="w-32 shrink-0 truncate font-mono text-xs font-medium sm:w-64"
                                     title={variable.key}
                                 >
                                     {variable.key}

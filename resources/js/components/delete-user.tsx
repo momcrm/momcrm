@@ -1,9 +1,9 @@
+import { SettingsSection } from '@/components/settings-section';
 import { Form } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import CodeInput from '@/components/auth/code-input';
 import SendConfirmationCodeController from '@/actions/App/Auth/Controllers/SendConfirmationCodeController';
 import DeleteProfileController from '@/actions/App/User/Controllers/DeleteProfileController';
-import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
@@ -48,20 +48,15 @@ export default function DeleteUser({
     const [code, setCode] = useState('');
 
     return (
-        <div className="space-y-6">
-            <Heading
-                variant="small"
-                title="Delete account"
-                description="Delete your account and all of its resources"
-            />
-            <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-                <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
-                    <p className="font-medium">Warning</p>
-                    <p className="text-sm">
-                        Please proceed with caution, this cannot be undone.
-                    </p>
-                </div>
-
+        <SettingsSection
+            tone="destructive"
+            title="Delete account"
+            description="Delete your account and all of its resources"
+        >
+            <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5">
+                <p className="text-sm text-muted-foreground">
+                    Please proceed with caution, this cannot be undone.
+                </p>
                 <Dialog>
                     <DialogTrigger asChild>
                         <Button
@@ -163,6 +158,6 @@ export default function DeleteUser({
                     </DialogContent>
                 </Dialog>
             </div>
-        </div>
+        </SettingsSection>
     );
 }

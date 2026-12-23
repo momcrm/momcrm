@@ -1,7 +1,7 @@
+import { SettingsSection } from '@/components/settings-section';
 import { router } from '@inertiajs/react';
 import { KeyRound } from 'lucide-react';
 import { destroy } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyRegistrationController';
-import Heading from '@/components/heading';
 import PasskeyItem from '@/components/passkey-item';
 import PasskeyRegistration from '@/components/passkey-register';
 import type { Passkey } from '@/types/auth';
@@ -44,14 +44,11 @@ export default function ManagePasskeys(props: Props) {
     }
 
     return (
-        <div className="space-y-6">
-            <Heading
-                variant="small"
-                title="Passkeys"
-                description="Manage your passkeys for passwordless sign-in"
-            />
-
-            <div className="overflow-hidden rounded-lg border border-border">
+        <SettingsSection
+            title="Passkeys"
+            description="Manage your passkeys for passwordless sign-in"
+        >
+            <div>
                 {passkeys.length > 0 ? (
                     passkeys.map((passkey) => (
                         <PasskeyItem
@@ -64,8 +61,9 @@ export default function ManagePasskeys(props: Props) {
                     <EmptyState />
                 )}
             </div>
-
-            <PasskeyRegistration onSuccess={handleRegisterSuccess} />
-        </div>
+            <div className="p-4">
+                <PasskeyRegistration onSuccess={handleRegisterSuccess} />
+            </div>
+        </SettingsSection>
     );
 }

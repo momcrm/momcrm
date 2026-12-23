@@ -1,9 +1,19 @@
+import {
+    SettingsFooter,
+    SettingsHeader,
+    SettingsRow,
+    SettingsSection,
+} from '@/components/settings-section';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { Check, Copy, ExternalLink, RefreshCw } from 'lucide-react';
+import {
+    Check,
+    ClipboardList,
+    Copy,
+    ExternalLink,
+    RefreshCw,
+} from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import Heading from '@/components/heading';
-import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
 import { SubmitButton } from '@/components/submit-button';
 import { Button } from '@/components/ui/button';
@@ -16,7 +26,6 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { token as regenerateToken, update } from '@/routes/lead-form-settings';
@@ -94,37 +103,36 @@ export default function LeadFormSettingsPage({
         <>
             <Head title="Lead form" />
 
-            <h1 className="sr-only">Lead form</h1>
-
-            <div className="space-y-10">
-                <form onSubmit={submit} className="space-y-6">
-                    <Heading
-                        variant="small"
-                        title="Lead form"
-                        description="A form anyone can fill in to become one of your leads: link to it, or put it on your own website. Its leads come from the “Web form” source."
-                    />
-
-                    <div className="flex items-start gap-3">
-                        <Checkbox
-                            id="is_enabled"
-                            checked={form.data.is_enabled}
-                            onCheckedChange={(checked) =>
-                                form.setData('is_enabled', checked === true)
-                            }
-                        />
-                        <div className="grid gap-1">
-                            <Label htmlFor="is_enabled">
-                                Take enquiries through the form
-                            </Label>
-                            <p className="text-sm text-muted-foreground">
-                                While it is off, its address shows “not found”
-                                and nothing sent to it is kept.
-                            </p>
+            <SettingsHeader
+                icon={ClipboardList}
+                title="Lead form"
+                description="A form anyone can fill in to become one of your leads: link to it, or put it on your own website. Its leads come from the “Web form” source."
+            />
+            <SettingsSection
+                title="The form"
+                description="What it asks for, and what happens once it is sent."
+            >
+                <form onSubmit={submit} className="divide-y">
+                    <SettingsRow
+                        label="Take enquiries through the form"
+                        htmlFor="is_enabled"
+                        description="While it is off, its address shows “not found” and nothing sent to it is kept."
+                    >
+                        <div className="sm:pt-2">
+                            <Checkbox
+                                id="is_enabled"
+                                checked={form.data.is_enabled}
+                                onCheckedChange={(checked) =>
+                                    form.setData('is_enabled', checked === true)
+                                }
+                            />
                         </div>
-                    </div>
-
-                    <div className="grid gap-2">
-                        <Label>What it asks for</Label>
+                    </SettingsRow>
+                    <SettingsRow
+                        label="What it asks for"
+                        description="Every lead needs a name, so ask for a first name or an organisation. The message becomes the lead’s first comment."
+                        error={form.errors.fields}
+                    >
                         <div className="divide-y rounded-lg border">
                             {fieldOptions.map((option) => (
                                 <div
@@ -167,16 +175,13 @@ export default function LeadFormSettingsPage({
                                 </div>
                             ))}
                         </div>
-                        <p className="text-sm text-muted-foreground">
-                            Every lead needs a name, so ask for a first name or
-                            an organisation. The message becomes the lead’s
-                            first comment.
-                        </p>
-                        <InputError message={form.errors.fields} />
-                    </div>
-
-                    <div className="grid gap-2">
-                        <Label htmlFor="owner_id">Give its leads to</Label>
+                    </SettingsRow>
+                    <SettingsRow
+                        label="Give its leads to"
+                        htmlFor="owner_id"
+                        description="They are told in their inbox of each new lead. With nobody, your team’s owners and admins are told."
+                        error={form.errors.owner_id}
+                    >
                         <NativeSelect
                             id="owner_id"
                             value={form.data.owner_id}
@@ -192,17 +197,13 @@ export default function LeadFormSettingsPage({
                                 </option>
                             ))}
                         </NativeSelect>
-                        <p className="text-sm text-muted-foreground">
-                            They are told in their inbox of each new lead. With
-                            nobody, your team’s owners and admins are told.
-                        </p>
-                        <InputError message={form.errors.owner_id} />
-                    </div>
-
-                    <div className="grid gap-2">
-                        <Label htmlFor="thank_you_message">
-                            Thank-you message
-                        </Label>
+                    </SettingsRow>
+                    <SettingsRow
+                        label="Thank-you message"
+                        htmlFor="thank_you_message"
+                        description="What people read once they have sent the form."
+                        error={form.errors.thank_you_message}
+                    >
                         <Textarea
                             id="thank_you_message"
                             rows={3}
@@ -215,27 +216,24 @@ export default function LeadFormSettingsPage({
                             }
                             placeholder={defaultThankYou}
                         />
-                        <p className="text-sm text-muted-foreground">
-                            What people read once they have sent the form.
-                        </p>
-                        <InputError message={form.errors.thank_you_message} />
-                    </div>
-
-                    <SubmitButton
-                        processing={form.processing}
-                        data-test="save-lead-form-button"
-                    >
-                        Save
-                    </SubmitButton>
+                    </SettingsRow>
+                    <SettingsFooter>
+                        <SubmitButton
+                            icon={Check}
+                            processing={form.processing}
+                            data-test="save-lead-form-button"
+                        >
+                            Save
+                        </SubmitButton>
+                    </SettingsFooter>
                 </form>
-
-                <FormAddress
-                    url={saved.url}
-                    fields={saved.fields}
-                    fieldOptions={fieldOptions}
-                    honeypot={honeypot}
-                />
-            </div>
+            </SettingsSection>
+            <FormAddress
+                url={saved.url}
+                fields={saved.fields}
+                fieldOptions={fieldOptions}
+                honeypot={honeypot}
+            />
         </>
     );
 }
@@ -259,13 +257,11 @@ function FormAddress({
 
     if (url === null) {
         return (
-            <section className="space-y-2">
-                <Heading
-                    variant="small"
-                    title="Address"
-                    description="Save the form to get its address."
-                />
-            </section>
+            <SettingsSection title="Address">
+                <p className="px-4 py-3 text-sm text-muted-foreground">
+                    Save the form to get its address.
+                </p>
+            </SettingsSection>
         );
     }
 
@@ -273,62 +269,64 @@ function FormAddress({
 
     return (
         <>
-            <section className="space-y-3">
-                <Heading
-                    variant="small"
-                    title="Address"
-                    description="Share it, or link to it from your website. Anyone with it can send you a lead."
-                />
-                <div className="flex gap-2">
-                    <Input
-                        readOnly
-                        value={url}
-                        aria-label="Form address"
-                        className="font-mono text-xs"
-                        onFocus={(event) => event.target.select()}
-                    />
-                    <CopyButton text={url} label="Copy address" />
-                    <Button variant="outline" size="icon" asChild>
-                        <Link
-                            href={url}
-                            target="_blank"
-                            aria-label="Open the form"
-                        >
-                            <ExternalLink />
-                        </Link>
+            <SettingsSection
+                title="Address"
+                description="Share it, or link to it from your website. Anyone with it can send you a lead."
+            >
+                <div className="space-y-3 p-4">
+                    <div className="flex gap-2">
+                        <Input
+                            readOnly
+                            value={url}
+                            aria-label="Form address"
+                            className="font-mono text-xs"
+                            onFocus={(event) => event.target.select()}
+                        />
+                        <CopyButton text={url} label="Copy address" />
+                        <Button variant="outline" size="icon" asChild>
+                            <Link
+                                href={url}
+                                target="_blank"
+                                aria-label="Open the form"
+                            >
+                                <ExternalLink />
+                            </Link>
+                        </Button>
+                    </div>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setIsRenewing(true)}
+                    >
+                        <RefreshCw />
+                        New address
                     </Button>
                 </div>
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setIsRenewing(true)}
-                >
-                    <RefreshCw />
-                    New address
-                </Button>
-            </section>
+            </SettingsSection>
 
-            <section className="space-y-3">
-                <Heading
-                    variant="small"
-                    title="On your website"
-                    description="Paste this form into a page of your website and style it as you like. People who send it see your thank-you message here."
-                />
-                <div className="relative">
-                    <pre className="max-h-72 overflow-auto rounded-lg border bg-muted/50 p-3 text-xs">
-                        {snippet}
-                    </pre>
-                    <div className="absolute top-2 right-2">
-                        <CopyButton text={snippet} label="Copy the HTML" />
+            <SettingsSection
+                title="On your website"
+                description="Paste this form into a page of your website and style it as you like. People who send it see your thank-you message here."
+            >
+                <div className="space-y-3 p-4">
+                    <div className="relative">
+                        <pre className="max-h-72 overflow-auto rounded-lg border bg-muted/50 p-3 text-xs">
+                            {snippet}
+                        </pre>
+                        <div className="absolute top-2 right-2">
+                            <CopyButton text={snippet} label="Copy the HTML" />
+                        </div>
                     </div>
+                    <p className="text-sm text-muted-foreground">
+                        Or send the same fields as JSON to the address, with{' '}
+                        <code className="text-xs">
+                            Accept: application/json
+                        </code>
+                        . It answers with the thank-you message, or with what
+                        was wrong.
+                    </p>
                 </div>
-                <p className="text-sm text-muted-foreground">
-                    Or send the same fields as JSON to the address, with{' '}
-                    <code className="text-xs">Accept: application/json</code>.
-                    It answers with the thank-you message, or with what was
-                    wrong.
-                </p>
-            </section>
+            </SettingsSection>
 
             <Dialog open={isRenewing} onOpenChange={setIsRenewing}>
                 <DialogContent className="sm:max-w-md">
