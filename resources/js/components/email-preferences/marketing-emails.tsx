@@ -14,6 +14,8 @@ import { cn } from '@/lib/utils';
 
 export type MarketingStatus = 'subscribed' | 'unsubscribed';
 
+export type MarketingSource = 'person' | 'staff' | 'bounce' | 'complaint';
+
 /**
  * What the person behind a lead's or a contact's email address said about
  * the team's marketing emails. It belongs to the address, so every record
@@ -22,16 +24,24 @@ export type MarketingStatus = 'subscribed' | 'unsubscribed';
 export type EmailPreference = {
     /** Null while they have said nothing either way. */
     status: MarketingStatus | null;
-    /** Who set it: the person, from their own link, or someone in the team. */
-    source: 'person' | 'staff' | null;
+    /** Who set it, or what the mail service reported that did. */
+    source: MarketingSource | null;
     changed_at: string | null;
-    /** They unsubscribed themselves, so only they can subscribe again. */
+    /** They unsubscribed themselves or reported spam, so only they can subscribe again. */
     locked: boolean;
 };
 
 const LABELS: Record<MarketingStatus, string> = {
     subscribed: 'Subscribed',
     unsubscribed: 'Unsubscribed',
+};
+
+/** How a status came about, as it reads after the status. */
+const SOURCES: Record<MarketingSource, string> = {
+    person: 'by them',
+    staff: 'by your team',
+    bounce: 'because an email bounced',
+    complaint: 'because they reported an email as spam',
 };
 
 /** What a list can be narrowed to by marketing emails. */
@@ -175,9 +185,7 @@ export default function MarketingEmails({
                     <>
                         <p className="px-2 py-1.5 text-xs text-muted-foreground">
                             {LABELS[preference.status]}{' '}
-                            {preference.source === 'person'
-                                ? 'by them'
-                                : 'by your team'}
+                            {SOURCES[preference.source ?? 'staff']}
                             {preference.changed_at &&
                                 ` · ${timeAgo(preference.changed_at)}`}
                             {preference.locked &&

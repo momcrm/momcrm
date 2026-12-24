@@ -71,12 +71,13 @@ final class EmailPreference extends AbstractData
     }
 
     /**
-     * Whether the person unsubscribed themselves. Only they can subscribe
+     * Whether the person unsubscribed themselves, or said as much by
+     * reporting an email as spam. Only they can subscribe
      * again then: nobody in the team may undo it for them.
      */
     public function isUnsubscribedByPerson(): bool
     {
-        return $this->isUnsubscribed() && $this->getSource()->toNullableEnum() === EmailPreferenceSourceEnum::Person;
+        return $this->isUnsubscribed() && in_array($this->getSource()->toNullableEnum(), [EmailPreferenceSourceEnum::Person, EmailPreferenceSourceEnum::Complaint], true);
     }
 
     /**
@@ -94,7 +95,7 @@ final class EmailPreference extends AbstractData
 
     /**
      * What a lead's or a contact's page shows about their marketing emails.
-     * `locked` means the person unsubscribed themselves, so the team can't
+     * `locked` means the person unsubscribed themselves or reported spam, so the team can't
      * subscribe them again.
      *
      * @return array{status: ?string, source: ?string, changed_at: ?string, locked: bool}

@@ -43,6 +43,28 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Amazon SES
+    |--------------------------------------------------------------------------
+    |
+    | For marketing emails that go out through Amazon SES. With the name of a
+    | configuration set, each email says which team it is from. With the SNS
+    | topic that set publishes to, bounces and spam complaints unsubscribe
+    | the address. With the ARN of the sending domain and an access key too,
+    | each team sends as an SES tenant of its own, so SES can pause one team
+    | without stopping the others.
+    |
+    */
+
+    'ses' => [
+        'configuration_set' => env('MARKETING_SES_CONFIGURATION_SET') ?: null,
+        'topic_arn' => env('MARKETING_SES_TOPIC_ARN') ?: null,
+        'identity_arn' => env('MARKETING_SES_IDENTITY_ARN') ?: null,
+        'key' => env('MARKETING_SES_KEY') ?: null,
+        'secret' => env('MARKETING_SES_SECRET') ?: null,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Email score
     |--------------------------------------------------------------------------
     |

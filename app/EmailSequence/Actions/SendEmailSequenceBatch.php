@@ -7,6 +7,7 @@ namespace App\EmailSequence\Actions;
 use App\EmailBroadcast\EmailBroadcastContent;
 use App\EmailBroadcast\Mail\EmailBroadcastMail;
 use App\EmailBroadcast\Mail\MarketingMailer;
+use App\EmailBroadcast\Ses\SesTenant;
 use App\EmailPreference\Actions\FindEmailPreference;
 use App\EmailPreference\Actions\SaveEmailPreference;
 use App\EmailPreference\EmailPreference;
@@ -69,6 +70,11 @@ final readonly class SendEmailSequenceBatch
         $sent = 0;
 
         MarkEmailSequenceSend::interruptedAsFailed($sequenceId);
+
+        // Asked before anyone is moved on: while the team may not send, everyone waits.
+        if (! SesTenant::canSend($this->team->getId()->toString())) {
+            return 0;
+        }
 
         while ($sent < $limit && CarbonImmutable::now()->isBefore($until)) {
             $members = FindEmailSequenceMember::due($sequenceId, min(self::CHUNK, $limit - $sent));
@@ -163,6 +169,7 @@ final readonly class SendEmailSequenceBatch
                     $send->getToken()->toString(),
                 ),
                 sender: $this->team->getName()->toString(),
+                teamId: $this->team->getId()->toString(),
                 replyToAddress: $this->sequence->getReplyTo()->toNullableString(),
                 oneClickUrl: route('email-preferences.unsubscribe', $token),
             ));

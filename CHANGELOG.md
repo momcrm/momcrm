@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Marketing emails sent through Amazon SES can report back. With `MARKETING_SES_CONFIGURATION_SET` and `MARKETING_SES_TOPIC_ARN` set, an address that bounces for good or whose owner reports an email as spam is unsubscribed from that team's marketing emails, and the lead or contact says why. With `MARKETING_SES_IDENTITY_ARN`, `MARKETING_SES_KEY` and `MARKETING_SES_SECRET` too, each team sends as an SES tenant of its own, so SES can pause one team without stopping the others; a paused team's emails wait. See [Configuration](docs/configuration.md#amazon-ses).
+
 ## [3.5.0] - 2026-12-24
 
 Nothing needs doing by hand. If you run MomCRM with `docker-compose.yaml`, on Coolify or by itself, and set `MARKETING_BROADCASTS=false` for 3.4.0, it takes effect with this version.

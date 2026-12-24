@@ -53,7 +53,7 @@ it('will not subscribe someone who unsubscribed themselves', function (): void {
 
     actingAs($user)
         ->put(route('leads.email-preference.update', $lead->id), ['status' => 'subscribed'])
-        ->assertSessionHasErrors(['status' => 'They unsubscribed themselves, so only they can subscribe again. Send them their preferences link.']);
+        ->assertSessionHasErrors(['status' => 'They unsubscribed themselves or reported an email as spam, so only they can subscribe again. Send them their preferences link.']);
 
     expect($preference->fresh()->only(['status', 'source']))->toEqual(['status' => 'unsubscribed', 'source' => 'person']);
 });
