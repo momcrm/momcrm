@@ -20,6 +20,7 @@ import {
     Star,
     Palette,
     Receipt,
+    Send,
     Server,
     Settings,
     Ticket,
@@ -42,6 +43,7 @@ import { index as bankFeedsIndex } from '@/routes/bank-feeds';
 import { index as contactsIndex } from '@/routes/contacts';
 import { index as dealsIndex } from '@/routes/deals';
 import { index as leadsIndex } from '@/routes/leads';
+import { index as broadcastsIndex } from '@/routes/broadcasts';
 import { index as customersIndex } from '@/routes/customers';
 import { index as favoritesIndex } from '@/routes/favorites';
 import { index as invoicesIndex } from '@/routes/invoices';
@@ -200,6 +202,12 @@ export function workspaceNavigation(
                     title: 'Segments',
                     href: segmentsIndex(),
                     icon: ListFilter,
+                },
+                {
+                    key: 'broadcasts',
+                    title: 'Broadcasts',
+                    href: broadcastsIndex(),
+                    icon: Send,
                 },
                 {
                     key: 'services',

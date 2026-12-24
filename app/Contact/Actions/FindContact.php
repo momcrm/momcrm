@@ -29,6 +29,7 @@ use App\Shared\Calculations\CalculateColumns;
 use App\Shared\Calculations\CalculatedColumn;
 use App\Shared\Calculations\ColumnCalculationEnum;
 use App\Shared\Table;
+use App\Shared\Types;
 use App\Team\Scopes\CurrentTeamScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -160,6 +161,34 @@ final class FindContact
     public static function countEmailableForTeam(string $teamId, ContactListFilters $filters): int
     {
         return EmailPreferenceQuery::countEmailable(self::filteredBy($teamId, $filters));
+    }
+
+    /**
+     * Hands over, a batch at a time, the contacts the filters match that
+     * can be sent marketing emails, each with what an email to them is
+     * addressed with. Several contacts may share an address.
+     *
+     * @param  callable(list<array{id: string, email: string, first_name: ?string, last_name: ?string, company: ?string}>): void  $each
+     */
+    public static function eachEmailableForTeam(string $teamId, ContactListFilters $filters, callable $each): void
+    {
+        $query = self::filteredBy($teamId, $filters);
+        EmailPreferenceQuery::emailable($query);
+
+        $query->reorder()->chunkById(500, function (Collection $contacts) use ($each): void {
+            $companies = CustomerEloquentModel::query()
+                ->withoutGlobalScopes()
+                ->whereKey($contacts->pluck(CustomerId::getDatabaseTableColumnName())->filter()->unique()->all())
+                ->pluck('name', 'id');
+
+            $each(array_values($contacts->map(fn (ContactEloquentModel $contact): array => [
+                'id' => $contact->id,
+                'email' => (string) $contact->email,
+                'first_name' => $contact->first_name,
+                'last_name' => $contact->last_name,
+                'company' => Types::nullableString($companies->get($contact->customer_id)),
+            ])->all()));
+        });
     }
 
     /**

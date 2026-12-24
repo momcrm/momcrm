@@ -30,6 +30,8 @@ enum Table: string
     case CustomObjects = 'custom_objects';
     case Customers = 'customers';
     case Deals = 'deals';
+    case EmailBroadcastRecipients = 'email_broadcast_recipients';
+    case EmailBroadcasts = 'email_broadcasts';
     case EmailCodes = 'email_codes';
     case EmailPreferences = 'email_preferences';
     case Favorites = 'favorites';

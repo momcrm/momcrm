@@ -74,6 +74,25 @@ final class SegmentAudience
     }
 
     /**
+     * Hands over, a batch at a time, the segment's people who can be sent
+     * marketing emails now: those with an address whose owner has not
+     * unsubscribed. An address shared by several of them comes once for
+     * each, so whoever sends to them sends to an address once.
+     *
+     * @param  callable(list<array{id: string, email: string, first_name: ?string, last_name: ?string, company: ?string}>): void  $each
+     */
+    public static function eachEmailable(Segment $segment, callable $each): void
+    {
+        $teamId = $segment->getTeamId()->toString();
+        $request = Request::create('/', 'GET', $segment->getFilters()->toQuery());
+
+        match ($segment->getTarget()->toEnum()) {
+            SegmentTargetEnum::Lead => FindLead::eachEmailableForTeam($teamId, self::leadFilters($teamId, $request), $each),
+            SegmentTargetEnum::Contact => FindContact::eachEmailableForTeam($teamId, self::contactFilters($teamId, $request), $each),
+        };
+    }
+
+    /**
      * The address of the segment's list with its filters on, which tells
      * the list which segment it is showing.
      */
