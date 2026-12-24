@@ -34,8 +34,20 @@ final class EmailBroadcastContent
      */
     public static function for(EmailBroadcast $broadcast, Team $team, array $person, string $preferencesUrl, ?string $trackingToken = null): EmailBroadcastEmail
     {
-        $subject = self::merge($broadcast->getSubject()->toString(), $person, false);
-        $body = self::merge($broadcast->getBody()->toString(), $person, true);
+        return self::of($broadcast->getSubject()->toString(), $broadcast->getBody()->toString(), $team, $person, $preferencesUrl, $trackingToken);
+    }
+
+    /**
+     * The same for any subject and body, such as a step of a sequence.
+     *
+     * @param  Person  $person
+     * @param  string  $preferencesUrl  where the person stops these emails
+     * @param  ?string  $trackingToken  the email's token; without one, opening and links are not tracked
+     */
+    public static function of(string $subject, string $body, Team $team, array $person, string $preferencesUrl, ?string $trackingToken = null): EmailBroadcastEmail
+    {
+        $subject = self::merge($subject, $person, false);
+        $body = self::merge($body, $person, true);
         $data = [
             'title' => $subject,
             'sender' => $team->getName()->toString(),

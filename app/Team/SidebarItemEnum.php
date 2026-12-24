@@ -34,6 +34,7 @@ enum SidebarItemEnum: string
     case Deals = 'deals';
     case Segments = 'segments';
     case Broadcasts = 'broadcasts';
+    case Sequences = 'sequences';
     case Services = 'services';
     case Invoices = 'invoices';
     case Payments = 'payments';

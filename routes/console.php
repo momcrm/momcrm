@@ -3,6 +3,7 @@
 use App\Activity\ActivityEloquentModel;
 use App\AuditLog\AuditLogEloquentModel;
 use App\EmailBroadcast\Actions\RunEmailBroadcasts;
+use App\EmailSequence\Actions\RunEmailSequences;
 use App\Mailbox\Actions\SyncMailboxes;
 use App\Release\Actions\CheckForUpdates;
 use App\Release\UpdateStatus;
@@ -61,6 +62,16 @@ Artisan::command('broadcasts:run', function (): int {
 })->purpose('Begin due broadcasts and send the next batch of those going out');
 
 Schedule::command('broadcasts:run')->everyMinute()->withoutOverlapping(5);
+
+// Queues a run of each sequence that is on: it sends the emails that are due
+// and, every ten minutes, looks at its segment for people who joined or left.
+Artisan::command('sequences:run', function (): int {
+    $this->components->info(__(':count sequences moved along.', ['count' => RunEmailSequences::run()]));
+
+    return Command::SUCCESS;
+})->purpose('Send the due emails of sequences that are on');
+
+Schedule::command('sequences:run')->everyMinute()->withoutOverlapping(5);
 
 // Warns assignees before a ticket's SLA response or resolution runs out.
 Artisan::command('tickets:warn-sla', function (): int {

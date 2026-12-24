@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientEloquentModel;
+use App\EmailSequenceMember\EmailSequenceMemberEloquentModel;
+use App\EmailSequenceSend\EmailSequenceSendEloquentModel;
+use App\EmailSequenceStep\EmailSequenceStepEloquentModel;
 use Illuminate\Support\Facades\Date;
 
 use function Pest\Laravel\get;
@@ -30,4 +33,17 @@ it('answers with the same picture for a token nobody has', function (): void {
     $response = get(route('email-broadcasts.open', str_repeat('a', 40)))->assertOk();
 
     expect($response->headers->get('Content-Type'))->toBe('image/gif');
+});
+
+it('keeps that an email of a sequence was opened', function (): void {
+    Date::setTestNow('2026-12-24 09:00:00');
+    $member = EmailSequenceMemberEloquentModel::factory()->create();
+    $step = EmailSequenceStepEloquentModel::factory()->create(['email_sequence_id' => $member->email_sequence_id]);
+    $send = EmailSequenceSendEloquentModel::factory()->of($step, $member)->create();
+
+    get(route('email-broadcasts.open', $send->token))->assertOk();
+    get(route('email-broadcasts.open', $send->token))->assertOk();
+
+    expect($send->refresh()->opens)->toBe(2)
+        ->and($send->opened_at?->toDateTimeString())->toBe('2026-12-24 09:00:00');
 });

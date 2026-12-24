@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use App\EmailBroadcast\EmailBroadcastTracking;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientEloquentModel;
+use App\EmailSequenceMember\EmailSequenceMemberEloquentModel;
+use App\EmailSequenceSend\EmailSequenceSendEloquentModel;
+use App\EmailSequenceStep\EmailSequenceStepEloquentModel;
 use Illuminate\Support\Facades\Date;
 
 use function Pest\Laravel\get;
@@ -37,4 +40,17 @@ it('sends nobody on to an address the app did not sign', function (): void {
 
 it('does not know a token nobody has', function (): void {
     get(EmailBroadcastTracking::clickUrl(str_repeat('a', 40), 'https://example.com'))->assertNotFound();
+});
+
+it('keeps that a link in an email of a sequence was followed', function (): void {
+    $member = EmailSequenceMemberEloquentModel::factory()->create();
+    $step = EmailSequenceStepEloquentModel::factory()->create(['email_sequence_id' => $member->email_sequence_id]);
+    $send = EmailSequenceSendEloquentModel::factory()->of($step, $member)->create();
+
+    get(EmailBroadcastTracking::clickUrl($send->token, 'https://example.com/a'))->assertRedirect('https://example.com/a');
+    get(route('email-broadcasts.click', ['token' => $send->token, 'u' => 'https://evil.test', 's' => 'nope']))->assertNotFound();
+
+    expect($send->refresh()->clicks)->toBe(1)
+        ->and($send->clicked_at)->not->toBeNull()
+        ->and($send->opened_at)->not->toBeNull();
 });

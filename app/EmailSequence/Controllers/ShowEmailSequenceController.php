@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\EmailSequence\Controllers;
+
+use App\EmailBroadcast\EmailBroadcastContent;
+use App\EmailBroadcast\EmailBroadcastPage;
+use App\EmailSequence\Actions\RunEmailSequence;
+use App\EmailSequence\EmailSequenceAccess;
+use App\EmailSequence\EmailSequencePage;
+use App\EmailSequence\Exceptions\CouldNotFindEmailSequence;
+use App\EmailSequenceMember\EmailSequenceMemberStatusEnum;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * One sequence: its emails in order with how each has gone, the segments
+ * its people could come from, and the people going through it, a page at
+ * a time, narrowed to a status when `status` is given.
+ */
+final class ShowEmailSequenceController
+{
+    /**
+     * @throws CouldNotFindEmailSequence
+     */
+    public function __invoke(Request $request): Response
+    {
+        $sequence = EmailSequenceAccess::sequence($request);
+        $status = EmailSequenceMemberStatusEnum::tryFrom($request->string('status')->toString());
+
+        return Inertia::render('sequences/show', [
+            'sequence' => EmailSequencePage::one($sequence),
+            'segments' => EmailBroadcastPage::segments($sequence->getTeamId()->toString()),
+            'members' => EmailSequencePage::members($sequence, $status),
+            'memberStatus' => $status?->value,
+            'mergeFields' => EmailBroadcastContent::MERGE_FIELDS,
+            'fromAddress' => config()->string('mail.from.address'),
+            'checkEvery' => RunEmailSequence::CHECK_EVERY,
+            'enabled' => config()->boolean('marketing.broadcasts.enabled'),
+            'can' => ['manage' => EmailSequenceAccess::canManage($request)],
+        ]);
+    }
+}

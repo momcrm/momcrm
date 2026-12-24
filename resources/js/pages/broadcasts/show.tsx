@@ -22,7 +22,7 @@ import {
     DialogDescription,
     DialogTitle,
 } from '@/components/ui/dialog';
-import { cancel, index, show, store } from '@/routes/broadcasts';
+import { cancel, index, preview, show, store } from '@/routes/broadcasts';
 import type { Paginated } from '@/types';
 
 type Broadcast = BroadcastSummary & {
@@ -195,7 +195,7 @@ export default function BroadcastShow({
 
                 {!isWriting && !hasBegun && (
                     <BroadcastPreview
-                        broadcastId={broadcast.id}
+                        url={preview.url(broadcast.id)}
                         className="mx-auto w-full max-w-2xl"
                     />
                 )}
@@ -219,7 +219,7 @@ export default function BroadcastShow({
                         where each recipient&apos;s own were.
                     </DialogDescription>
                     {isViewing && (
-                        <BroadcastPreview broadcastId={broadcast.id} />
+                        <BroadcastPreview url={preview.url(broadcast.id)} />
                     )}
                 </DialogContent>
             </Dialog>

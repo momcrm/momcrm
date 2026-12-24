@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\EmailSequenceSend\Actions;
+
+use App\EmailSequenceSend\EmailSequenceSend;
+use App\EmailSequenceSend\EmailSequenceSendEloquentModel;
+use App\EmailSequenceSend\EmailSequenceSendStatusEnum;
+use App\EmailSequenceSend\Properties\ClickedAt;
+use App\EmailSequenceSend\Properties\Clicks;
+use App\EmailSequenceSend\Properties\Error;
+use App\EmailSequenceSend\Properties\OpenedAt;
+use App\EmailSequenceSend\Properties\Opens;
+use App\EmailSequenceSend\Properties\SentAt;
+use App\EmailSequenceSend\Properties\SequenceId;
+use App\EmailSequenceSend\Properties\Status;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * Keeps what happens to an email of a sequence: its going out or not, and
+ * its being opened or a link in it followed.
+ */
+final class MarkEmailSequenceSend
+{
+    public static function sent(EmailSequenceSend $send): void
+    {
+        self::one($send)->update([
+            Status::getDatabaseTableColumnName() => EmailSequenceSendStatusEnum::Sent->value,
+            SentAt::getDatabaseTableColumnName() => now(),
+            Error::getDatabaseTableColumnName() => null,
+        ]);
+    }
+
+    public static function failed(EmailSequenceSend $send, string $reason): void
+    {
+        self::one($send)->update([
+            Status::getDatabaseTableColumnName() => EmailSequenceSendStatusEnum::Failed->value,
+            Error::getDatabaseTableColumnName() => Str::limit($reason, 250),
+        ]);
+    }
+
+    /**
+     * Emails left as being sent were cut short, by a worker that ran out
+     * of time or was stopped. Whether they went is not known, and they are
+     * not tried again: nobody gets the same email twice.
+     */
+    public static function interruptedAsFailed(string $sequenceId): void
+    {
+        EmailSequenceSendEloquentModel::query()
+            ->where(SequenceId::getDatabaseTableColumnName(), $sequenceId)
+            ->where(Status::getDatabaseTableColumnName(), EmailSequenceSendStatusEnum::Sending->value)
+            ->update([
+                Status::getDatabaseTableColumnName() => EmailSequenceSendStatusEnum::Failed->value,
+                Error::getDatabaseTableColumnName() => __('Sending was interrupted, so it is not known whether this email went.'),
+            ]);
+    }
+
+    public static function opened(EmailSequenceSend $send): void
+    {
+        self::one($send)->update([
+            // The first opening is the one kept; later ones are only counted.
+            OpenedAt::getDatabaseTableColumnName() => $send->getOpenedAt()->toNullableCarbon() ?? now(),
+            Opens::getDatabaseTableColumnName() => DB::raw('opens + 1'),
+        ]);
+    }
+
+    /**
+     * Following a link means the email was opened, even when the picture
+     * that says so was never loaded.
+     */
+    public static function clicked(EmailSequenceSend $send): void
+    {
+        self::one($send)->update([
+            ClickedAt::getDatabaseTableColumnName() => $send->getClickedAt()->toNullableCarbon() ?? now(),
+            Clicks::getDatabaseTableColumnName() => DB::raw('clicks + 1'),
+            OpenedAt::getDatabaseTableColumnName() => $send->getOpenedAt()->toNullableCarbon() ?? now(),
+        ]);
+    }
+
+    /**
+     * @return Builder<EmailSequenceSendEloquentModel>
+     */
+    private static function one(EmailSequenceSend $send): Builder
+    {
+        return EmailSequenceSendEloquentModel::query()->whereKey($send->getId()->toString());
+    }
+}
