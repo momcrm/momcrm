@@ -15,6 +15,7 @@ use App\Deal\Actions\FindDeal;
 use App\Deal\Deal;
 use App\Deal\DealListPage;
 use App\EmailPreference\Actions\FindEmailPreference;
+use App\EmailScore\Actions\FindEmailScore;
 use App\Team\Actions\FindTeam;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -27,7 +28,7 @@ final class OpenedContact
 {
     /**
      * The contact, their company, their deals, what they said about marketing
-     * emails, what links to them and what may be done with them, with the labels of their record-link custom fields.
+     * emails, their email score, what links to them and what may be done with them, with the labels of their record-link custom fields.
      *
      * @return array{opened: array<string, mixed>, customFieldLabels: array<string, string>}
      */
@@ -46,6 +47,7 @@ final class OpenedContact
                 ],
                 'can' => AccessAbilities::for($request->user(), AccessResourceEnum::Contact, $contact),
                 'emailPreference' => FindEmailPreference::forAddress($teamId, $contact->getEmail()->toNullableString())->toSummary(),
+                'emailScore' => FindEmailScore::forAddress($teamId, $contact->getEmail()->toNullableString()),
                 'canViewInPortal' => Gate::allows('viewPortalAsContact', FindTeam::byId($teamId)),
                 'customers' => FindCustomer::optionsForTeam($teamId),
                 'deals' => array_map(

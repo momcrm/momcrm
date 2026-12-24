@@ -46,6 +46,7 @@ final class CalculateContactsController
                 $calculations,
                 $filters->customerId,
                 $filters->marketing,
+                $filters->score,
             ),
         ]);
     }

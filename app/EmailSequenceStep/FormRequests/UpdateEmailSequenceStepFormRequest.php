@@ -9,6 +9,7 @@ use App\EmailSequence\EmailSequenceAccess;
 use App\EmailSequence\Exceptions\CouldNotFindEmailSequence;
 use App\EmailSequenceStep\Actions\UpdateEmailSequenceStep;
 use App\EmailSequenceStep\EmailSequenceStep;
+use App\EmailSequenceStep\EmailSequenceStepCondition;
 use App\EmailSequenceStep\Properties\Body;
 use App\EmailSequenceStep\Properties\DelayMinutes;
 use App\EmailSequenceStep\Properties\Subject;
@@ -16,12 +17,14 @@ use App\Shared\Types;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 /**
- * Changes an email of a sequence: what it says and how long it waits.
- * People who have had it are not sent it again, and a wait that someone is
- * already part-way through is left as it was. Owners and admins only.
+ * Changes an email of a sequence: what it says, how long it waits and who
+ * of the people reaching it are sent it. People who have been through it
+ * do not come to it again, and a wait that someone is already part-way
+ * through is left as it was. Owners and admins only.
  */
 final class UpdateEmailSequenceStepFormRequest extends FormRequest
 {
@@ -59,6 +62,7 @@ final class UpdateEmailSequenceStepFormRequest extends FormRequest
             DelayMinutes::getNameForValidation() => DelayMinutes::getValidationRulesForCreate($this),
             Subject::getNameForValidation() => Subject::getValidationRulesForCreate($this),
             Body::getNameForValidation() => Body::getValidationRulesForCreate($this),
+            ...EmailSequenceStepCondition::rules(),
         ];
     }
 
@@ -71,19 +75,25 @@ final class UpdateEmailSequenceStepFormRequest extends FormRequest
             DelayMinutes::getNameForValidation().'.*' => __('Say how long to wait, up to a year.'),
             Subject::getNameForValidation().'.required' => __('Give the email a subject.'),
             Body::getNameForValidation().'.required' => __('Write the email first.'),
+            ...EmailSequenceStepCondition::messages(),
         ];
     }
 
+    /**
+     * @throws ValidationException
+     */
     public function process(): RedirectResponse
     {
         $validated = Types::stringKeyed($this->validated());
 
-        UpdateEmailSequenceStep::fromEmailSequenceStep(
+        UpdateEmailSequenceStep::fromEmailSequenceStep(EmailSequenceStepCondition::apply(
             $this->step
                 ->setDelayMinutes($validated[DelayMinutes::getNameForValidation()] ?? 0)
                 ->setSubject($validated[Subject::getNameForValidation()] ?? null)
                 ->setBody($validated[Body::getNameForValidation()] ?? null),
-        );
+            $validated,
+            $this->step->getPosition()->toInteger(),
+        ));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Email saved.')]);
 

@@ -21,6 +21,9 @@ use Illuminate\Database\Eloquent\Model;
  * One email of a sequence.
  *
  * @property string $body
+ * @property string|null $condition
+ * @property int|null $condition_score
+ * @property string|null $condition_step_id
  * @property CarbonImmutable|null $created_at
  * @property int $delay_minutes
  * @property string $email_sequence_id
@@ -64,6 +67,7 @@ final class EmailSequenceStepEloquentModel extends Model implements Auditable
         return [
             'position' => 'integer',
             'delay_minutes' => 'integer',
+            'condition_score' => 'integer',
         ];
     }
 

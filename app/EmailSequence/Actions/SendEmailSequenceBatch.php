@@ -17,8 +17,10 @@ use App\EmailSequenceMember\EmailSequenceMember;
 use App\EmailSequenceMember\EmailSequenceStopReasonEnum;
 use App\EmailSequenceSend\Actions\MarkEmailSequenceSend;
 use App\EmailSequenceSend\Actions\StartEmailSequenceSend;
+use App\EmailSequenceSend\EmailSequenceSendStatusEnum;
 use App\EmailSequenceStep\Actions\FindEmailSequenceStep;
 use App\EmailSequenceStep\EmailSequenceStep;
+use App\EmailSequenceStep\EmailSequenceStepCondition;
 use App\Team\Team;
 use Carbon\CarbonImmutable;
 use Illuminate\Mail\Mailables\Address;
@@ -33,7 +35,8 @@ use Throwable;
  * Each person is moved on to the step after before their email is handed
  * to the mail server, and a step is never tried a second time, whatever
  * happens, so nobody gets the same email twice. Someone who has
- * unsubscribed is stopped instead of sent to.
+ * unsubscribed is stopped instead of sent to, and someone a step's
+ * condition does not hold for passes it by.
  */
 final readonly class SendEmailSequenceBatch
 {
@@ -105,7 +108,7 @@ final readonly class SendEmailSequenceBatch
 
     /**
      * Whatever happens here, the person is no longer due: they were sent
-     * to, stopped, finished or moved on. That is what lets the batch ask
+     * to, stopped, finished, passed the step by or were moved on. That is what lets the batch ask
      * for who is due again without meeting them twice.
      *
      * @return bool whether the email was handed to the mail server
@@ -125,6 +128,13 @@ final readonly class SendEmailSequenceBatch
 
         if ($preference->isUnsubscribed()) {
             MarkEmailSequenceMember::stopped($member, EmailSequenceStopReasonEnum::Unsubscribed);
+
+            return false;
+        }
+
+        // The step is not for them: they pass it by and wait for the one after.
+        if (! EmailSequenceStepCondition::holds($step, $member)) {
+            StartEmailSequenceSend::for($member, $step, $next, EmailSequenceSendStatusEnum::Skipped);
 
             return false;
         }

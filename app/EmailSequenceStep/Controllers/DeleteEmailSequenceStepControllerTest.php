@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\EmailSequence\EmailSequenceEloquentModel;
 use App\EmailSequenceMember\EmailSequenceMemberEloquentModel;
 use App\EmailSequenceSend\EmailSequenceSendEloquentModel;
+use App\EmailSequenceStep\EmailSequenceStepConditionEnum;
 use App\EmailSequenceStep\EmailSequenceStepEloquentModel;
 use App\TeamUser\TeamRoleEnum;
 use App\User\UserEloquentModel;
@@ -41,7 +42,7 @@ it('keeps an email that has gone to someone', function (): void {
 
     actingAs($user)
         ->delete(route('sequences.steps.destroy', [$sequence, $step]))
-        ->assertSessionHasErrors(['sequence' => 'This email has already gone to someone, so it stays. You can still change it.']);
+        ->assertSessionHasErrors(['sequence' => 'People have already reached this email, so it stays. You can still change it.']);
 
     expect($step->fresh())->not->toBeNull();
 });
@@ -87,4 +88,33 @@ it('requires authentication', function (): void {
     $step = EmailSequenceStepEloquentModel::factory()->create();
 
     delete(route('sequences.steps.destroy', [$step->email_sequence_id, $step]))->assertRedirect(route('login'));
+});
+
+it('keeps an email a later one depends on', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $sequence = EmailSequenceEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    $first = EmailSequenceStepEloquentModel::factory()->of($sequence, 0)->create();
+    $second = EmailSequenceStepEloquentModel::factory()->of($sequence, 1)->onlyIf(EmailSequenceStepConditionEnum::Opened, $first)->create();
+
+    actingAs($user)
+        ->delete(route('sequences.steps.destroy', [$sequence, $first]))
+        ->assertSessionHasErrors(['sequence' => 'A later email is only sent depending on this one. Change that email first.']);
+
+    expect($first->fresh())->not->toBeNull();
+
+    actingAs($user)->delete(route('sequences.steps.destroy', [$sequence, $second]))->assertSessionHasNoErrors();
+    actingAs($user)->delete(route('sequences.steps.destroy', [$sequence, $first]))->assertSessionHasNoErrors();
+
+    expect(EmailSequenceStepEloquentModel::query()->withoutGlobalScopes()->where('email_sequence_id', $sequence->id)->count())->toBe(0);
+});
+
+it('keeps an email someone passed by', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $sequence = EmailSequenceEloquentModel::factory()->paused()->create(['team_id' => $user->current_team_id]);
+    $step = EmailSequenceStepEloquentModel::factory()->of($sequence)->create();
+    EmailSequenceSendEloquentModel::factory()->of($step, EmailSequenceMemberEloquentModel::factory()->of($sequence)->create(['position' => 1]))->create(['status' => 'skipped', 'sent_at' => null]);
+
+    actingAs($user)->delete(route('sequences.steps.destroy', [$sequence, $step]))->assertSessionHasErrors('sequence');
+
+    expect($step->fresh())->not->toBeNull();
 });

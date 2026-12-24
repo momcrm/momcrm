@@ -94,26 +94,45 @@ final class MarkEmailBroadcastRecipient
             ]);
     }
 
-    public static function opened(EmailBroadcastRecipient $recipient): void
+    /**
+     * The first opening is the one kept; later ones are only counted.
+     *
+     * @return bool whether this was the first
+     */
+    public static function opened(EmailBroadcastRecipient $recipient): bool
     {
-        self::one($recipient)->update([
-            // The first opening is the one kept; later ones are only counted.
-            OpenedAt::getDatabaseTableColumnName() => $recipient->getOpenedAt()->toNullableCarbon() ?? now(),
-            Opens::getDatabaseTableColumnName() => DB::raw('opens + 1'),
-        ]);
+        $first = self::firstTime($recipient, OpenedAt::getDatabaseTableColumnName());
+
+        self::one($recipient)->update([Opens::getDatabaseTableColumnName() => DB::raw('opens + 1')]);
+
+        return $first;
     }
 
     /**
      * Following a link means the email was opened, even when the picture
      * that says so was never loaded.
+     *
+     * @return array{opened: bool, clicked: bool} which of the two this was the first of
      */
-    public static function clicked(EmailBroadcastRecipient $recipient): void
+    public static function clicked(EmailBroadcastRecipient $recipient): array
     {
-        self::one($recipient)->update([
-            ClickedAt::getDatabaseTableColumnName() => $recipient->getClickedAt()->toNullableCarbon() ?? now(),
-            Clicks::getDatabaseTableColumnName() => DB::raw('clicks + 1'),
-            OpenedAt::getDatabaseTableColumnName() => $recipient->getOpenedAt()->toNullableCarbon() ?? now(),
-        ]);
+        $first = [
+            'opened' => self::firstTime($recipient, OpenedAt::getDatabaseTableColumnName()),
+            'clicked' => self::firstTime($recipient, ClickedAt::getDatabaseTableColumnName()),
+        ];
+
+        self::one($recipient)->update([Clicks::getDatabaseTableColumnName() => DB::raw('clicks + 1')]);
+
+        return $first;
+    }
+
+    /**
+     * Sets a time that is not yet set, in one statement, so that of two
+     * requests arriving together only one is the first.
+     */
+    private static function firstTime(EmailBroadcastRecipient $recipient, string $column): bool
+    {
+        return self::one($recipient)->whereNull($column)->update([$column => now()]) === 1;
     }
 
     /**

@@ -6,6 +6,8 @@ namespace App\EmailBroadcast;
 
 use App\EmailBroadcastRecipient\Actions\FindEmailBroadcastRecipient;
 use App\EmailBroadcastRecipient\Actions\MarkEmailBroadcastRecipient;
+use App\EmailScore\Actions\AddEmailScore;
+use App\EmailSequenceMember\Actions\FindEmailSequenceMember;
 use App\EmailSequenceSend\Actions\FindEmailSequenceSend;
 use App\EmailSequenceSend\Actions\MarkEmailSequenceSend;
 
@@ -65,7 +67,8 @@ final class EmailBroadcastTracking
 
     /**
      * Keeps that the email with this token was opened: one of a
-     * broadcast's, or one of a sequence's.
+     * broadcast's, or one of a sequence's. The first opening of an email
+     * earns its address points.
      *
      * @return bool whether any email has the token
      */
@@ -74,7 +77,12 @@ final class EmailBroadcastTracking
         $recipient = FindEmailBroadcastRecipient::byToken($token);
 
         if ($recipient->isNotNull()) {
-            MarkEmailBroadcastRecipient::opened($recipient);
+            AddEmailScore::forEngagement(
+                $recipient->getTeamId()->toNullableString(),
+                $recipient->getEmail()->toNullableString(),
+                opened: MarkEmailBroadcastRecipient::opened($recipient),
+                clicked: false,
+            );
 
             return true;
         }
@@ -82,7 +90,12 @@ final class EmailBroadcastTracking
         $send = FindEmailSequenceSend::byToken($token);
 
         if ($send->isNotNull()) {
-            MarkEmailSequenceSend::opened($send);
+            AddEmailScore::forEngagement(
+                $send->getTeamId()->toNullableString(),
+                FindEmailSequenceMember::emailById($send->getMemberId()->toNullableString()),
+                opened: MarkEmailSequenceSend::opened($send),
+                clicked: false,
+            );
 
             return true;
         }
@@ -91,7 +104,8 @@ final class EmailBroadcastTracking
     }
 
     /**
-     * Keeps that a link in the email with this token was followed.
+     * Keeps that a link in the email with this token was followed. The
+     * first link followed in an email earns its address points.
      *
      * @return bool whether any email has the token
      */
@@ -100,7 +114,7 @@ final class EmailBroadcastTracking
         $recipient = FindEmailBroadcastRecipient::byToken($token);
 
         if ($recipient->isNotNull()) {
-            MarkEmailBroadcastRecipient::clicked($recipient);
+            AddEmailScore::forEngagement($recipient->getTeamId()->toNullableString(), $recipient->getEmail()->toNullableString(), ...MarkEmailBroadcastRecipient::clicked($recipient));
 
             return true;
         }
@@ -108,7 +122,7 @@ final class EmailBroadcastTracking
         $send = FindEmailSequenceSend::byToken($token);
 
         if ($send->isNotNull()) {
-            MarkEmailSequenceSend::clicked($send);
+            AddEmailScore::forEngagement($send->getTeamId()->toNullableString(), FindEmailSequenceMember::emailById($send->getMemberId()->toNullableString()), ...MarkEmailSequenceSend::clicked($send));
 
             return true;
         }

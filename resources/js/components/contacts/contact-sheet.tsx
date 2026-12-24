@@ -12,6 +12,7 @@ import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
+import EmailScore from '@/components/email-preferences/email-score';
 import MarketingEmails from '@/components/email-preferences/marketing-emails';
 import type { EmailPreference } from '@/components/email-preferences/marketing-emails';
 import { SubmitButton } from '@/components/submit-button';
@@ -63,6 +64,8 @@ export type OpenedContact = {
     can: Abilities;
     /** What the person behind the contact's address said about marketing emails. */
     emailPreference: EmailPreference;
+    /** The points the contact's address has earned with marketing emails. */
+    emailScore: number;
     /** Whether they may open the portal as this contact (owners and admins). */
     canViewInPortal: boolean;
     /** The companies the contact may be moved to. */
@@ -250,7 +253,14 @@ function ContactDeals({ deals }: { deals: Deal[] }) {
 }
 
 function ContactOverview({ opened }: { opened: OpenedContact }) {
-    const { contact, customer, linkedRecords, dates, emailPreference } = opened;
+    const {
+        contact,
+        customer,
+        linkedRecords,
+        dates,
+        emailPreference,
+        emailScore,
+    } = opened;
     const customFields = useCustomFields('contact');
     const role = (usePage().props.choices?.contact_role ?? []).find(
         (option) => option.id === contact.contact_role_id,
@@ -292,6 +302,10 @@ function ContactOverview({ opened }: { opened: OpenedContact }) {
                     className="h-6 justify-start px-0 hover:bg-transparent data-[state=open]:bg-transparent"
                 />
             ),
+        },
+        {
+            label: 'Email score',
+            value: <EmailScore score={emailScore} />,
         },
         { label: 'Role', value: role?.name },
         {

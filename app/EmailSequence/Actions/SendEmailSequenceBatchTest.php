@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\EmailBroadcast\Mail\EmailBroadcastMail;
 use App\EmailPreference\EmailPreferenceEloquentModel;
+use App\EmailScore\EmailScoreEloquentModel;
 use App\EmailSequence\Actions\FindEmailSequence;
 use App\EmailSequence\Actions\SendEmailSequenceBatch;
 use App\EmailSequence\EmailSequenceEloquentModel;
@@ -203,4 +204,68 @@ it('sends nothing for people who finished or were stopped', function (): void {
     expect(sendDue($sequence))->toBe(0);
 
     Mail::assertNothingSent();
+});
+
+it('sends a step only to those its condition holds for, and moves the others past it', function (): void {
+    Mail::fake();
+    Date::setTestNow('2026-12-27 09:00:00');
+    [$sequence, $first, $second] = drip();
+    $second->update(['condition' => 'not_opened', 'condition_step_id' => $first->id]);
+    $third = EmailSequenceStepEloquentModel::factory()->of($sequence, 2, 60)->create();
+    $opened = EmailSequenceMemberEloquentModel::factory()->of($sequence)->create(['email' => 'opened@acme.test', 'position' => 1]);
+    $unopened = EmailSequenceMemberEloquentModel::factory()->of($sequence)->create(['email' => 'unopened@acme.test', 'position' => 1]);
+    EmailSequenceSendEloquentModel::factory()->of($first, $opened)->create(['opened_at' => now()->subDay()]);
+    EmailSequenceSendEloquentModel::factory()->of($first, $unopened)->create();
+
+    expect(sendDue($sequence))->toBe(1);
+
+    Mail::assertSentCount(1);
+    Mail::assertSent(EmailBroadcastMail::class, fn (EmailBroadcastMail $mail): bool => $mail->hasTo('unopened@acme.test') && $mail->hasSubject('Still there?'));
+
+    $passed = EmailSequenceSendEloquentModel::query()->where('email_sequence_step_id', $second->id)->where('email_sequence_member_id', $opened->id)->sole();
+
+    expect($passed->only(['status', 'sent_at', 'error']))->toBe(['status' => 'skipped', 'sent_at' => null, 'error' => null])
+        // They wait for the step after, as long as it says, from now.
+        ->and($opened->refresh()->only(['status', 'position']))->toBe(['status' => 'active', 'position' => 2])
+        ->and($opened->next_send_at?->toDateTimeString())->toBe('2026-12-27 10:00:00')
+        ->and($unopened->refresh()->position)->toBe(2)
+        ->and(EmailSequenceSendEloquentModel::query()->where('email_sequence_step_id', $second->id)->where('email_sequence_member_id', $unopened->id)->sole()->status)->toBe('sent');
+
+    // Passing a step by is not left as an email cut short.
+    Date::setTestNow('2026-12-27 10:00:00');
+
+    expect(sendDue($sequence))->toBe(2)
+        ->and($passed->refresh()->status)->toBe('skipped')
+        ->and(EmailSequenceSendEloquentModel::query()->where('email_sequence_step_id', $third->id)->where('status', 'sent')->count())->toBe(2);
+});
+
+it('finishes someone who passes the last step by', function (): void {
+    Mail::fake();
+    [$sequence, , $second] = drip();
+    $second->update(['condition' => 'score_at_least', 'condition_score' => 10]);
+    $cold = EmailSequenceMemberEloquentModel::factory()->of($sequence)->create(['email' => 'cold@acme.test', 'position' => 1]);
+    $hot = EmailSequenceMemberEloquentModel::factory()->of($sequence)->create(['email' => 'hot@acme.test', 'position' => 1]);
+    EmailScoreEloquentModel::factory()->create(['team_id' => $sequence->team_id, 'email' => 'hot@acme.test', 'score' => 10]);
+
+    expect(sendDue($sequence))->toBe(1)
+        ->and($cold->refresh()->only(['status', 'position', 'next_send_at']))->toBe(['status' => 'finished', 'position' => 2, 'next_send_at' => null])
+        ->and($hot->refresh()->status)->toBe('finished');
+
+    Mail::assertSentCount(1);
+    Mail::assertSent(EmailBroadcastMail::class, fn (EmailBroadcastMail $mail): bool => $mail->hasTo('hot@acme.test'));
+});
+
+it('passing steps by does not use up what may be sent in a minute', function (): void {
+    Mail::fake();
+    config(['marketing.broadcasts.per_minute' => 1]);
+    [$sequence, $first] = drip();
+    $first->update(['condition' => 'score_at_least', 'condition_score' => 5]);
+    EmailSequenceMemberEloquentModel::factory()->of($sequence)->count(3)->create(['next_send_at' => now()->subHour()]);
+    EmailSequenceMemberEloquentModel::factory()->of($sequence)->create(['email' => 'hot@acme.test']);
+    EmailScoreEloquentModel::factory()->create(['team_id' => $sequence->team_id, 'email' => 'hot@acme.test', 'score' => 5]);
+
+    expect(sendDue($sequence))->toBe(1)
+        ->and(EmailSequenceSendEloquentModel::query()->where('status', 'skipped')->count())->toBe(3);
+
+    Mail::assertSent(EmailBroadcastMail::class, fn (EmailBroadcastMail $mail): bool => $mail->hasTo('hot@acme.test'));
 });

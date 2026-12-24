@@ -10,6 +10,7 @@ use App\Customer\CustomerEloquentModel;
 use App\Deal\DealEloquentModel;
 use App\EmailPreference\EmailPreferenceEloquentModel;
 use App\EmailPreference\EmailPreferenceSourceEnum;
+use App\EmailScore\EmailScoreEloquentModel;
 use App\Lead\LeadEloquentModel;
 use App\Note\NoteEloquentModel;
 use App\Task\TaskEloquentModel;
@@ -167,4 +168,14 @@ it('requires authentication', function (): void {
     $lead = LeadEloquentModel::factory()->create();
 
     get(route('leads.show', $lead->id))->assertRedirect(route('login'));
+});
+
+it("shows the email score of the lead's address", function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $lead = LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'email' => 'Ada@Example.com']);
+    $unknown = LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'email' => null]);
+    EmailScoreEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'email' => 'ada@example.com', 'score' => 7]);
+
+    actingAs($user)->get(route('leads.show', $lead->id))->assertInertia(fn (Assert $page) => $page->where('emailScore', 7));
+    actingAs($user)->get(route('leads.show', $unknown->id))->assertInertia(fn (Assert $page) => $page->where('emailScore', 0));
 });

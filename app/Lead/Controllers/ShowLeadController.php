@@ -22,6 +22,7 @@ use App\CustomField\CustomFieldRelationLabels;
 use App\CustomField\CustomFieldTargetEnum;
 use App\Deal\Actions\FindDeal;
 use App\EmailPreference\Actions\FindEmailPreference;
+use App\EmailScore\Actions\FindEmailScore;
 use App\Lead\Actions\FindLead;
 use App\Lead\Exceptions\CouldNotFindLead;
 use App\Lead\Lead;
@@ -83,6 +84,7 @@ final class ShowLeadController
             'employeeOptions' => LeadEmployeesEnum::options(),
             'conversion' => self::conversion($found, $teamId),
             'emailPreference' => FindEmailPreference::forAddress($teamId, $found->getEmail()->toNullableString())->toSummary(),
+            'emailScore' => FindEmailScore::forAddress($teamId, $found->getEmail()->toNullableString()),
             'customers' => FindCustomer::optionsForTeam($teamId)->values()->all(),
             'contacts' => FindContact::optionsForTeam($teamId)->all(),
             'currencies' => CurrencyEnum::options(),

@@ -24,4 +24,22 @@ return [
         'per_minute' => (int) env('MARKETING_EMAILS_PER_MINUTE', 60),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Email score
+    |--------------------------------------------------------------------------
+    |
+    | Each address earns points with a team for taking to its marketing
+    | emails: so many the first time it opens one, and so many the first
+    | time it follows a link in one. Lists and segments can be narrowed by
+    | the score, and a step of a sequence can go only to those above or
+    | below a mark.
+    |
+    */
+
+    'scoring' => [
+        'opened' => (int) env('MARKETING_POINTS_OPENED', 1),
+        'clicked' => (int) env('MARKETING_POINTS_CLICKED', 3),
+    ],
+
 ];

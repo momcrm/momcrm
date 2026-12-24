@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientEloquentModel;
+use App\EmailScore\Actions\FindEmailScore;
 use App\EmailSequenceMember\EmailSequenceMemberEloquentModel;
 use App\EmailSequenceSend\EmailSequenceSendEloquentModel;
 use App\EmailSequenceStep\EmailSequenceStepEloquentModel;
@@ -46,4 +47,22 @@ it('keeps that an email of a sequence was opened', function (): void {
 
     expect($send->refresh()->opens)->toBe(2)
         ->and($send->opened_at?->toDateTimeString())->toBe('2026-12-24 09:00:00');
+});
+
+it('gives the address a point the first time each email is opened', function (): void {
+    $recipient = EmailBroadcastRecipientEloquentModel::factory()->create(['email' => 'ada@acme.test']);
+    $member = EmailSequenceMemberEloquentModel::factory()->create(['team_id' => $recipient->team_id, 'email' => 'ada@acme.test']);
+    $step = EmailSequenceStepEloquentModel::factory()->create(['email_sequence_id' => $member->email_sequence_id]);
+    $send = EmailSequenceSendEloquentModel::factory()->of($step, $member)->create(['team_id' => $recipient->team_id]);
+
+    get(route('email-broadcasts.open', $recipient->token));
+    get(route('email-broadcasts.open', $recipient->token));
+
+    expect(FindEmailScore::forAddress($recipient->team_id, 'ada@acme.test'))->toBe(1);
+
+    get(route('email-broadcasts.open', $send->token));
+    get(route('email-broadcasts.open', $send->token));
+    get(route('email-broadcasts.open', 'a-token-nobody-has'));
+
+    expect(FindEmailScore::forAddress($recipient->team_id, 'ada@acme.test'))->toBe(2);
 });
