@@ -10,6 +10,7 @@ import {
     Globe,
     Handshake,
     Mail,
+    MailCheck,
     Phone,
     Radio,
     SlidersHorizontal,
@@ -21,6 +22,10 @@ import {
 import { useMemo, useRef } from 'react';
 import { isFilterableCustomField } from '@/components/custom-fields/custom-field-input';
 import type { DataTableSort } from '@/components/data-table';
+import {
+    MARKETING_FILTER_CHOICES,
+    MarketingStatusBadge,
+} from '@/components/email-preferences/marketing-emails';
 import {
     LeadChoice,
     leadName,
@@ -534,6 +539,17 @@ const builtInColumns = column.columns([
         },
         cell: (info) => <span className="truncate">{info.getValue()}</span>,
     }),
+    column.accessor('marketing_status', {
+        id: 'marketing',
+        header: 'Marketing emails',
+        size: 152,
+        meta: {
+            icon: MailCheck,
+        },
+        cell: (info) => (
+            <MarketingStatusBadge status={info.getValue() ?? null} />
+        ),
+    }),
     column.accessor('created_at', {
         id: 'created_at',
         header: 'Created',
@@ -594,6 +610,8 @@ export type LeadListFilters = {
     owner: string | null;
     /** 'only' for converted leads alone, 'all' for them too; else they are hidden. */
     converted: 'only' | 'all' | null;
+    /** What they said about marketing emails, or 'none' for nothing. */
+    marketing: 'subscribed' | 'unsubscribed' | 'none' | null;
     /** Filters on custom fields, by field id. */
     custom_fields: Record<string, string>;
     sort: string;
@@ -601,7 +619,7 @@ export type LeadListFilters = {
 };
 
 /** What the lead list reloads when its search, filters or sort change. */
-export const LEAD_LIST_RELOAD = ['leads', 'filters'];
+export const LEAD_LIST_RELOAD = ['leads', 'filters', 'segment'];
 
 const YES_NO = [
     { value: '1', label: 'Yes' },
@@ -691,6 +709,14 @@ export function useLeadListView(
             ],
             onChange: (converted) => set({ converted }),
         },
+        {
+            key: 'marketing',
+            label: 'Marketing emails',
+            icon: MailCheck,
+            value: filters.marketing,
+            choices: MARKETING_FILTER_CHOICES,
+            onChange: (marketing) => set({ marketing }),
+        },
         ...customFields.filter(isFilterableCustomField).map((field) => ({
             key: `cf:${field.id}`,
             label: field.name,
@@ -719,6 +745,7 @@ export function useLeadListView(
             source: null,
             owner: null,
             converted: null,
+            marketing: null,
             sort: null,
             direction: null,
             ...Object.fromEntries(
@@ -740,6 +767,7 @@ export function useLeadListView(
             filters.source ||
             filters.owner ||
             filters.converted ||
+            filters.marketing ||
             Object.keys(filters.custom_fields).length > 0,
         ),
     };

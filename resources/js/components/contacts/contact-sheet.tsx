@@ -12,6 +12,8 @@ import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
+import MarketingEmails from '@/components/email-preferences/marketing-emails';
+import type { EmailPreference } from '@/components/email-preferences/marketing-emails';
 import { SubmitButton } from '@/components/submit-button';
 import ConfirmDelete from '@/components/confirm-delete';
 import { ContactFields } from '@/components/contacts/contact-fields';
@@ -36,6 +38,10 @@ import { cn } from '@/lib/utils';
 import DeleteContactController from '@/actions/App/Contact/Controllers/DeleteContactController';
 import UpdateContactController from '@/actions/App/Contact/Controllers/UpdateContactController';
 import { portalInvitation, viewInPortal } from '@/routes/contacts';
+import {
+    link as emailPreferenceLink,
+    update as updateEmailPreference,
+} from '@/routes/contacts/email-preference';
 import { show as showCustomer } from '@/routes/customers';
 import { show as showDeal } from '@/routes/deals';
 import type {
@@ -55,6 +61,8 @@ export type OpenedContact = {
     /** The company the contact is at. */
     customer: CustomerOption;
     can: Abilities;
+    /** What the person behind the contact's address said about marketing emails. */
+    emailPreference: EmailPreference;
     /** Whether they may open the portal as this contact (owners and admins). */
     canViewInPortal: boolean;
     /** The companies the contact may be moved to. */
@@ -242,7 +250,7 @@ function ContactDeals({ deals }: { deals: Deal[] }) {
 }
 
 function ContactOverview({ opened }: { opened: OpenedContact }) {
-    const { contact, customer, linkedRecords, dates } = opened;
+    const { contact, customer, linkedRecords, dates, emailPreference } = opened;
     const customFields = useCustomFields('contact');
     const role = (usePage().props.choices?.contact_role ?? []).find(
         (option) => option.id === contact.contact_role_id,
@@ -268,6 +276,20 @@ function ContactOverview({ opened }: { opened: OpenedContact }) {
                     href={`mailto:${contact.email}`}
                     value={contact.email}
                     what="Email"
+                />
+            ),
+        },
+        {
+            label: 'Marketing emails',
+            value: (
+                <MarketingEmails
+                    preference={emailPreference}
+                    hasEmail={Boolean(contact.email)}
+                    canUpdate={opened.can.update === true}
+                    updateUrl={updateEmailPreference.url(contact.id)}
+                    linkUrl={emailPreferenceLink.url(contact.id)}
+                    only={['opened', 'contacts']}
+                    className="h-6 justify-start px-0 hover:bg-transparent data-[state=open]:bg-transparent"
                 />
             ),
         },

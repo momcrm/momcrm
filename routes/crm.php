@@ -106,6 +106,10 @@ use App\Deal\Controllers\MoveDealController;
 use App\Deal\Controllers\PatchDealController;
 use App\Deal\Controllers\ShowDealController;
 use App\Deal\Controllers\StoreDealController;
+use App\EmailPreference\Controllers\StoreContactEmailPreferenceLinkController;
+use App\EmailPreference\Controllers\StoreLeadEmailPreferenceLinkController;
+use App\EmailPreference\Controllers\UpdateContactEmailPreferenceController;
+use App\EmailPreference\Controllers\UpdateLeadEmailPreferenceController;
 use App\Favorite\Controllers\ListFavoritesController;
 use App\Favorite\Controllers\ToggleFavoriteController;
 use App\Folder\Controllers\DeleteFolderController;
@@ -206,6 +210,11 @@ use App\Secret\Controllers\DeleteSecretController;
 use App\Secret\Controllers\RevealSecretController;
 use App\Secret\Controllers\StoreSecretController;
 use App\Secret\Controllers\UpdateSecretController;
+use App\Segment\Controllers\DeleteSegmentController;
+use App\Segment\Controllers\ListSegmentsController;
+use App\Segment\Controllers\ShowSegmentController;
+use App\Segment\Controllers\StoreSegmentController;
+use App\Segment\Controllers\UpdateSegmentController;
 use App\Service\Controllers\ActivateServiceController;
 use App\Service\Controllers\ArchiveServiceController;
 use App\Service\Controllers\BulkChangeServicesController;
@@ -347,6 +356,8 @@ Route::middleware(StaffOrContact::STAFF_MIDDLEWARE)->group(function () {
     Route::delete('contacts/{contact}', DeleteContactController::class)->whereUuid('contact')->name('contacts.destroy');
     Route::post('contacts/{contact}/portal-invitation', InviteContactToPortalController::class)->whereUuid('contact')->name('contacts.portal-invitation');
     Route::post('contacts/{contact}/view-in-portal', ViewPortalAsContactController::class)->whereUuid('contact')->name('contacts.view-in-portal');
+    Route::put('contacts/{contact}/email-preference', UpdateContactEmailPreferenceController::class)->whereUuid('contact')->name('contacts.email-preference.update');
+    Route::post('contacts/{contact}/email-preference/link', StoreContactEmailPreferenceLinkController::class)->whereUuid('contact')->name('contacts.email-preference.link');
 
     Route::get('customers/{customer}/locations/create', CreateLocationController::class)->whereUuid('customer')->name('locations.create');
     Route::post('customers/{customer}/locations', StoreLocationController::class)->whereUuid('customer')->name('locations.store');
@@ -403,6 +414,13 @@ Route::middleware(StaffOrContact::STAFF_MIDDLEWARE)->group(function () {
     Route::post('leads/{lead}/attachments', StoreLeadAttachmentController::class)->whereUuid('lead')->name('leads.attachments.store');
     Route::post('leads/{lead}/tasks', StoreLeadTaskController::class)->whereUuid('lead')->name('leads.tasks.store');
     Route::post('leads/{lead}/notes', StoreLeadNoteController::class)->whereUuid('lead')->name('leads.notes.store');
+    Route::get('segments', ListSegmentsController::class)->name('segments.index');
+    Route::post('segments', StoreSegmentController::class)->name('segments.store');
+    Route::get('segments/{segment}', ShowSegmentController::class)->whereUuid('segment')->name('segments.show');
+    Route::put('segments/{segment}', UpdateSegmentController::class)->whereUuid('segment')->name('segments.update');
+    Route::delete('segments/{segment}', DeleteSegmentController::class)->whereUuid('segment')->name('segments.destroy');
+    Route::put('leads/{lead}/email-preference', UpdateLeadEmailPreferenceController::class)->whereUuid('lead')->name('leads.email-preference.update');
+    Route::post('leads/{lead}/email-preference/link', StoreLeadEmailPreferenceLinkController::class)->whereUuid('lead')->name('leads.email-preference.link');
 
     Route::get('deals', ListDealsController::class)->name('deals.index');
     Route::get('deals/calculations', CalculateDealsController::class)->name('deals.calculations');

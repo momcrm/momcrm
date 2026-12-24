@@ -23,6 +23,9 @@ import {
 } from '@/components/record-table/record-table';
 import RecordViewBar from '@/components/record-table/record-view-bar';
 import type { RecordView } from '@/components/record-table/record-view-bar';
+import { segmentFilters } from '@/components/segments/save-segment-dialog';
+import type { OpenedSegment } from '@/components/segments/save-segment-dialog';
+import { useSegmentOptions } from '@/components/segments/segment-options';
 import { Button } from '@/components/ui/button';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { useRecordTablePrefs } from '@/hooks/use-record-table-prefs';
@@ -49,6 +52,8 @@ export default function LeadsIndex(props: {
     filters: LeadListFilters;
     members: CustomerOption[];
     employeeOptions: Option[];
+    /** The segment the list was opened from. */
+    segment: OpenedSegment | null;
     can: Abilities;
 }) {
     return (
@@ -63,12 +68,14 @@ function Leads({
     filters,
     members,
     employeeOptions,
+    segment,
     can,
 }: {
     leads: Paginated<LeadListItem>;
     filters: LeadListFilters;
     members: CustomerOption[];
     employeeOptions: Option[];
+    segment: OpenedSegment | null;
     can: Abilities;
 }) {
     const { canManageCustomObjects } = usePage().props;
@@ -88,6 +95,11 @@ function Leads({
     );
     const { recordFilters, sort, onSortChange, reset, isFiltered } =
         useLeadListView(filters, customFields, INITIAL_SORT);
+    const segments = useSegmentOptions({
+        target: 'lead',
+        filters: segmentFilters(filters),
+        segment,
+    });
     const [isCreating, setIsCreating] = useState(false);
     const [createStatusId, setCreateStatusId] = useState<string | null>(null);
     const canCreate = can.create === true;
@@ -119,10 +131,14 @@ function Leads({
             ) : (
                 <div className="flex min-h-0 flex-[1_1_0px] flex-col">
                     <RecordViewBar
-                        title="All leads"
+                        title={segments.title ?? 'All leads'}
                         views={{
                             value: filters.view,
-                            options: VIEWS,
+                            options: VIEWS.map((view) =>
+                                view.kind === 'table' && segments.title
+                                    ? { ...view, label: segments.title }
+                                    : view,
+                            ),
                             onChange: (view) =>
                                 visitWithQuery(
                                     { view: view === 'board' ? view : null },
@@ -147,14 +163,17 @@ function Leads({
                         prefs={prefs}
                         onReset={reset}
                         options={
-                            customizeHref && (
-                                <DropdownMenuItem asChild>
-                                    <Link href={customizeHref}>
-                                        <Settings />
-                                        Customize fields
-                                    </Link>
-                                </DropdownMenuItem>
-                            )
+                            <>
+                                {segments.items}
+                                {customizeHref && (
+                                    <DropdownMenuItem asChild>
+                                        <Link href={customizeHref}>
+                                            <Settings />
+                                            Customize fields
+                                        </Link>
+                                    </DropdownMenuItem>
+                                )}
+                            </>
                         }
                         actions={
                             openCreate && (
@@ -191,6 +210,8 @@ function Leads({
                     )}
                 </div>
             )}
+
+            {segments.dialog}
 
             <CreateLeadDialog
                 open={isCreating}

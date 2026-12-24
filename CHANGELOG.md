@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Leads and contacts say whether they get your marketing emails. Each has a preferences page of their own, reached by a link you can copy, where they unsubscribe or subscribe again. Your team can unsubscribe anyone, but once someone unsubscribes themselves only they can subscribe again. It is kept by email address, so it holds for every lead and contact with that address, and each change is in the audit log. Both lists can be filtered by it and show it in a Marketing emails column.
+- Segments: save the search and filters of your leads or contacts as a named audience from the list's Options menu. A segment shows whoever matches at the time, with how many of them can be sent marketing emails. They are under Segments in the sidebar.
+
 ### Changed
 
 - Settings has a new look: each page opens with its name and what it is for, and its settings sit in cards in the middle of the page. Team shows its members and pending invitations in one list.

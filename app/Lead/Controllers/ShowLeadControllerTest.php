@@ -8,6 +8,8 @@ use App\Comment\CommentEloquentModel;
 use App\Contact\ContactEloquentModel;
 use App\Customer\CustomerEloquentModel;
 use App\Deal\DealEloquentModel;
+use App\EmailPreference\EmailPreferenceEloquentModel;
+use App\EmailPreference\EmailPreferenceSourceEnum;
 use App\Lead\LeadEloquentModel;
 use App\Note\NoteEloquentModel;
 use App\Task\TaskEloquentModel;
@@ -131,6 +133,26 @@ it('lists the lead\'s notes, newest first, with who wrote them', function (): vo
             ->where('notes.0.body', '<p>Signed</p>')
             ->where('notes.0.user_id', $user->id),
         );
+});
+
+it('says what the lead said about marketing emails, by their address', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $lead = LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'email' => 'Ada@Example.com']);
+    $unasked = LeadEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'email' => 'new@example.com']);
+    EmailPreferenceEloquentModel::factory()->unsubscribed(EmailPreferenceSourceEnum::Staff)->create(['team_id' => $user->current_team_id, 'email' => 'ada@example.com']);
+
+    actingAs($user)
+        ->get(route('leads.show', $lead->id))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('emailPreference.status', 'unsubscribed')
+            ->where('emailPreference.source', 'staff')
+            ->where('emailPreference.locked', false)
+            ->has('emailPreference.changed_at'),
+        );
+
+    actingAs($user)
+        ->get(route('leads.show', $unasked->id))
+        ->assertInertia(fn (Assert $page) => $page->where('emailPreference', ['status' => null, 'source' => null, 'changed_at' => null, 'locked' => false]));
 });
 
 it("returns not found for another team's lead", function (): void {

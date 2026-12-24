@@ -7,6 +7,7 @@ use App\Customer\CustomerEloquentModel;
 use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomField\CustomFieldTypeEnum;
+use App\EmailPreference\EmailPreferenceEloquentModel;
 use App\User\UserEloquentModel;
 
 use function Pest\Laravel\actingAs;
@@ -55,6 +56,17 @@ it('works the figures out over the contacts the search and filters leave', funct
     actingAs($user)
         ->getJson(route('contacts.calculations', ['search' => 'acme', 'portal' => '1', 'calc' => ['email' => 'count_empty']]))
         ->assertExactJson(['values' => ['email' => 1]]);
+});
+
+it('works the figures out over the contacts the marketing emails filter leaves', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    ContactEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'email' => 'Out@acme.test', 'is_primary' => true]);
+    ContactEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'email' => 'in@acme.test', 'is_primary' => true]);
+    EmailPreferenceEloquentModel::factory()->unsubscribed()->create(['team_id' => $user->current_team_id, 'email' => 'out@acme.test']);
+
+    actingAs($user)
+        ->getJson(route('contacts.calculations', ['marketing' => 'unsubscribed', 'calc' => ['is_primary' => 'count_true']]))
+        ->assertExactJson(['values' => ['is_primary' => 1]]);
 });
 
 it("works the figures out over one company's contacts for its Contacts tab", function (): void {

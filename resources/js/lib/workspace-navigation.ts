@@ -9,6 +9,7 @@ import {
     Inbox,
     Landmark,
     Handshake,
+    ListFilter,
     Target,
     LayoutDashboard,
     UsersRound,
@@ -47,6 +48,7 @@ import { index as invoicesIndex } from '@/routes/invoices';
 import { index as paymentsIndex } from '@/routes/payments';
 import { edit as profileEdit } from '@/routes/profile';
 import { index as projectsIndex } from '@/routes/projects';
+import { index as segmentsIndex } from '@/routes/segments';
 import { index as servicesIndex } from '@/routes/services';
 import { mine as myTickets, index as ticketsIndex } from '@/routes/tickets';
 import type { NavItem, SidebarLinkKey } from '@/types';
@@ -192,6 +194,12 @@ export function workspaceNavigation(
                     title: 'Deals',
                     href: dealsIndex(),
                     icon: Handshake,
+                },
+                {
+                    key: 'segments',
+                    title: 'Segments',
+                    href: segmentsIndex(),
+                    icon: ListFilter,
                 },
                 {
                     key: 'services',

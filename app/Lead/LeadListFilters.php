@@ -6,6 +6,7 @@ namespace App\Lead;
 
 use App\CustomField\CustomFieldCollection;
 use App\CustomField\CustomFieldQuery;
+use App\EmailPreference\EmailPreferenceQuery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -13,8 +14,9 @@ use Illuminate\Support\Str;
  * What the lead list is showing, read from the query string: the view (the
  * table, or a board with a column per status), a search, a status, a
  * source, an owner (or `none` for leads nobody owns), whether converted
- * leads are shown and custom field values. Converted leads are left out
- * unless asked for. Values that make no sense are ignored.
+ * leads are shown, what the person said about marketing emails and custom
+ * field values. Converted leads are left out unless asked for. Values that
+ * make no sense are ignored.
  */
 final readonly class LeadListFilters
 {
@@ -44,6 +46,7 @@ final readonly class LeadListFilters
         public ?string $converted = null,
         public array $customFields = [],
         public string $view = self::VIEW_TABLE,
+        public ?string $marketing = null,
     ) {}
 
     public static function fromRequest(Request $request, CustomFieldCollection $fields): self
@@ -58,11 +61,12 @@ final readonly class LeadListFilters
             converted: in_array($request->query('converted'), [self::CONVERTED_ONLY, self::CONVERTED_TOO], true) ? $request->string('converted')->toString() : null,
             customFields: CustomFieldQuery::filtersFromRequest($request, $fields),
             view: $request->query('view') === self::VIEW_BOARD ? self::VIEW_BOARD : self::VIEW_TABLE,
+            marketing: EmailPreferenceQuery::accepts($request->query(EmailPreferenceQuery::FILTER)),
         );
     }
 
     /**
-     * @return array{view: string, search: ?string, status: ?string, source: ?string, owner: ?string, converted: ?string, custom_fields: array<string, string>}
+     * @return array{view: string, search: ?string, status: ?string, source: ?string, owner: ?string, converted: ?string, marketing: ?string, custom_fields: array<string, string>}
      */
     public function toArray(): array
     {
@@ -73,8 +77,28 @@ final readonly class LeadListFilters
             'source' => $this->sourceId,
             'owner' => $this->ownerId,
             'converted' => $this->converted,
+            'marketing' => $this->marketing,
             'custom_fields' => $this->customFields,
         ];
+    }
+
+    /**
+     * The filters as the list takes them from a query string, without the
+     * view, for saving as a segment. Filters not in use are left out.
+     *
+     * @return array<string, string|array<string, string>>
+     */
+    public function toQuery(): array
+    {
+        return array_filter([
+            'search' => $this->search,
+            'status' => $this->statusId,
+            'source' => $this->sourceId,
+            'owner' => $this->ownerId,
+            'converted' => $this->converted,
+            EmailPreferenceQuery::FILTER => $this->marketing,
+            CustomFieldQuery::FILTERS => $this->customFields === [] ? null : $this->customFields,
+        ], fn (string|array|null $value): bool => $value !== null);
     }
 
     public function isBoard(): bool

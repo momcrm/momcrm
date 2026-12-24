@@ -7,6 +7,7 @@ namespace App\Contact\Actions;
 use App\Contact\Contact;
 use App\Contact\ContactCollection;
 use App\Contact\ContactEloquentModel;
+use App\Contact\ContactListFilters;
 use App\Contact\ContactRelationship;
 use App\Contact\Properties\ContactRoleId;
 use App\Contact\Properties\CreatedAt;
@@ -23,6 +24,7 @@ use App\CustomField\Actions\FindCustomField;
 use App\CustomField\CustomFieldCollection;
 use App\CustomField\CustomFieldQuery;
 use App\CustomField\CustomFieldTargetEnum;
+use App\EmailPreference\EmailPreferenceQuery;
 use App\Shared\Calculations\CalculateColumns;
 use App\Shared\Calculations\CalculatedColumn;
 use App\Shared\Calculations\ColumnCalculationEnum;
@@ -96,6 +98,7 @@ final class FindContact
      *
      * @param  array<string, string>  $customFields  Filters on custom fields, by field id.
      * @param  'asc'|'desc'  $direction
+     * @param  string|null  $marketing  What they said about marketing emails, as EmailPreferenceQuery takes it.
      * @return LengthAwarePaginator<int, Contact>
      */
     public static function paginateForTeam(
@@ -109,12 +112,13 @@ final class FindContact
         string $sort = 'name',
         string $direction = 'asc',
         ?string $customerId = null,
+        ?string $marketing = null,
     ): LengthAwarePaginator {
         $fields = $customFields === [] && ! str_starts_with($sort, CustomFieldQuery::SORT_PREFIX)
             ? CustomFieldCollection::make()
             : FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Contact);
 
-        return self::filtered($teamId, $search, $roleId, $isPrimary, $hasPortalAccess, $customFields, $fields, $customerId)
+        return self::filtered($teamId, $search, $roleId, $isPrimary, $hasPortalAccess, $customFields, $fields, $customerId, $marketing)
             ->with(ContactRelationship::Customer->value)
             ->tap(function (Builder $query) use ($fields, $sort, $direction): void {
                 $customField = CustomFieldQuery::sortField($sort, $fields);
@@ -142,6 +146,23 @@ final class FindContact
     }
 
     /**
+     * How many of the team's contacts the filters match.
+     */
+    public static function countForTeam(string $teamId, ContactListFilters $filters): int
+    {
+        return self::filteredBy($teamId, $filters)->count();
+    }
+
+    /**
+     * How many different addresses the contacts the filters match can be
+     * sent marketing emails at: those whose owner has not unsubscribed.
+     */
+    public static function countEmailableForTeam(string $teamId, ContactListFilters $filters): int
+    {
+        return EmailPreferenceQuery::countEmailable(self::filteredBy($teamId, $filters));
+    }
+
+    /**
      * Figures for the contact list's footer, worked out over every contact
      * the list's search and filters match. A column the list can't work a
      * figure out for, or a figure that makes no sense for it, is left out.
@@ -159,9 +180,10 @@ final class FindContact
         array $customFields = [],
         array $calculations = [],
         ?string $customerId = null,
+        ?string $marketing = null,
     ): array {
         $fields = FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Contact);
-        $query = self::filtered($teamId, $search, $roleId, $isPrimary, $hasPortalAccess, $customFields, $fields, $customerId);
+        $query = self::filtered($teamId, $search, $roleId, $isPrimary, $hasPortalAccess, $customFields, $fields, $customerId, $marketing);
         $columns = self::calculatedColumns($fields);
         $asked = [];
 
@@ -225,6 +247,7 @@ final class FindContact
         array $customFields,
         CustomFieldCollection $fields,
         ?string $customerId = null,
+        ?string $marketing = null,
     ): Builder {
         return self::query($teamId)
             ->when($customerId, fn (Builder $query, string $customerId) => $query->where(CustomerId::getDatabaseTableColumnName(), $customerId))
@@ -238,6 +261,7 @@ final class FindContact
             ->when($roleId, fn (Builder $query, string $roleId) => $query->where(ContactRoleId::getDatabaseTableColumnName(), $roleId))
             ->when($isPrimary !== null, fn (Builder $query) => $query->where(IsPrimary::getDatabaseTableColumnName(), $isPrimary))
             ->when($hasPortalAccess !== null, fn (Builder $query) => $query->where(PortalAccess::getDatabaseTableColumnName(), $hasPortalAccess))
+            ->when($marketing, fn (Builder $query, string $marketing) => EmailPreferenceQuery::filter($query, $marketing))
             ->tap(function (Builder $query) use ($fields, $customFields): void {
                 foreach ($fields as $field) {
                     $value = $customFields[$field->getId()->toString()] ?? null;
@@ -247,6 +271,26 @@ final class FindContact
                     }
                 }
             });
+    }
+
+    /**
+     * The team's contacts matching the list's filters, in no particular order.
+     *
+     * @return Builder<ContactEloquentModel>
+     */
+    private static function filteredBy(string $teamId, ContactListFilters $filters): Builder
+    {
+        return self::filtered(
+            $teamId,
+            $filters->search,
+            $filters->roleId,
+            $filters->isPrimary,
+            $filters->hasPortalAccess,
+            $filters->customFields,
+            FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Contact),
+            $filters->customerId,
+            $filters->marketing,
+        );
     }
 
     /**

@@ -3,6 +3,9 @@
 use App\Connector\Controllers\ReceiveCloudflareMailController;
 use App\Dashboard\Controllers\ShowDashboardController;
 use App\Dashboard\Controllers\ShowWelcomeController;
+use App\EmailPreference\Controllers\ShowEmailPreferencesController;
+use App\EmailPreference\Controllers\UpdateEmailPreferencesController;
+use App\EmailPreference\Properties\Token as EmailPreferenceToken;
 use App\LeadForm\Controllers\ShowLeadFormController;
 use App\LeadForm\Controllers\ShowLeadFormThanksController;
 use App\LeadForm\Controllers\SubmitLeadFormController;
@@ -50,6 +53,18 @@ Route::post('forms/leads/{token}', SubmitLeadFormController::class)
     ->withoutMiddleware([PreventRequestForgery::class, KeepSuspendedTeamReadOnly::class])
     ->name('lead-forms.submit');
 Route::get('forms/leads/{token}/thanks', ShowLeadFormThanksController::class)->where('token', Token::PATTERN)->name('lead-forms.thanks');
+
+/**
+ * Where someone says whether they want a team's marketing emails, reached
+ * from their own link. An unsubscribe is taken while the team is suspended
+ * too.
+ */
+Route::get('email-preferences/{token}', ShowEmailPreferencesController::class)->where('token', EmailPreferenceToken::PATTERN)->name('email-preferences.show');
+Route::put('email-preferences/{token}', UpdateEmailPreferencesController::class)
+    ->where('token', EmailPreferenceToken::PATTERN)
+    ->middleware('throttle:30,1')
+    ->withoutMiddleware(KeepSuspendedTeamReadOnly::class)
+    ->name('email-preferences.update');
 
 /**
  * Where the Worker in a connected Cloudflare account hands mail over. It

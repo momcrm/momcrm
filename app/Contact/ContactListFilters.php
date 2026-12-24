@@ -6,14 +6,16 @@ namespace App\Contact;
 
 use App\CustomField\CustomFieldCollection;
 use App\CustomField\CustomFieldQuery;
+use App\EmailPreference\EmailPreferenceQuery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 /**
  * What the contact list is narrowed by, read from the query string: a
  * search, a portal role, whether they are their company's primary contact,
- * whether they may sign in to the portal, custom field values, and the
- * company they belong to. Values that make no sense are ignored.
+ * whether they may sign in to the portal, what they said about marketing
+ * emails, custom field values, and the company they belong to. Values that
+ * make no sense are ignored.
  */
 final readonly class ContactListFilters
 {
@@ -27,6 +29,7 @@ final readonly class ContactListFilters
         public ?bool $hasPortalAccess,
         public array $customFields,
         public ?string $customerId = null,
+        public ?string $marketing = null,
     ) {}
 
     public static function fromRequest(Request $request, CustomFieldCollection $fields): self
@@ -38,6 +41,7 @@ final readonly class ContactListFilters
             hasPortalAccess: self::yesOrNo($request->string('portal')->toString()),
             customFields: CustomFieldQuery::filtersFromRequest($request, $fields),
             customerId: Str::isUuid($request->string('customer')->toString()) ? $request->string('customer')->toString() : null,
+            marketing: EmailPreferenceQuery::accepts($request->query(EmailPreferenceQuery::FILTER)),
         );
     }
 
@@ -46,11 +50,11 @@ final readonly class ContactListFilters
      */
     public function forCustomer(string $customerId): self
     {
-        return new self($this->search, $this->roleId, $this->isPrimary, $this->hasPortalAccess, $this->customFields, $customerId);
+        return new self($this->search, $this->roleId, $this->isPrimary, $this->hasPortalAccess, $this->customFields, $customerId, $this->marketing);
     }
 
     /**
-     * @return array{search: ?string, role: ?string, primary: ?string, portal: ?string, custom_fields: array<string, string>}
+     * @return array{search: ?string, role: ?string, primary: ?string, portal: ?string, marketing: ?string, custom_fields: array<string, string>}
      */
     public function toArray(): array
     {
@@ -59,8 +63,30 @@ final readonly class ContactListFilters
             'role' => $this->roleId,
             'primary' => $this->isPrimary === null ? null : ($this->isPrimary ? '1' : '0'),
             'portal' => $this->hasPortalAccess === null ? null : ($this->hasPortalAccess ? '1' : '0'),
+            'marketing' => $this->marketing,
             'custom_fields' => $this->customFields,
         ];
+    }
+
+    /**
+     * The filters as the list takes them from a query string, for saving as
+     * a segment. Filters not in use are left out, and so is the company: a
+     * segment is saved from the Contacts page, not from one company's tab.
+     *
+     * @return array<string, string|array<string, string>>
+     */
+    public function toQuery(): array
+    {
+        $filters = $this->toArray();
+
+        return array_filter([
+            'search' => $filters['search'],
+            'role' => $filters['role'],
+            'primary' => $filters['primary'],
+            'portal' => $filters['portal'],
+            EmailPreferenceQuery::FILTER => $filters['marketing'],
+            CustomFieldQuery::FILTERS => $this->customFields === [] ? null : $this->customFields,
+        ], fn (string|array|null $value): bool => $value !== null);
     }
 
     private static function yesOrNo(string $value): ?bool

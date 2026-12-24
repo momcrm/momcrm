@@ -8,6 +8,7 @@ import {
     DoorOpen,
     History,
     Mail,
+    MailCheck,
     Phone,
     Receipt,
     SlidersHorizontal,
@@ -20,6 +21,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { isFilterableCustomField } from '@/components/custom-fields/custom-field-input';
 import type { DataTableSort } from '@/components/data-table';
+import {
+    MARKETING_FILTER_CHOICES,
+    MarketingStatusBadge,
+} from '@/components/email-preferences/marketing-emails';
 import type { RecordCalculationValues } from '@/components/record-table/record-calculations';
 import {
     RecordChip,
@@ -570,6 +575,17 @@ const builtInColumns = column.columns([
         cell: (info) =>
             info.getValue() ? <span>{timeAgo(info.getValue())}</span> : null,
     }),
+    column.accessor('marketing_status', {
+        id: 'marketing',
+        header: 'Marketing emails',
+        size: 152,
+        meta: {
+            icon: MailCheck,
+        },
+        cell: (info) => (
+            <MarketingStatusBadge status={info.getValue() ?? null} />
+        ),
+    }),
     column.accessor('created_at', {
         id: 'created_at',
         header: 'Created',
@@ -631,6 +647,8 @@ export type ContactListFilters = {
     primary: string | null;
     /** '1' for those who may sign in to the portal, '0' for the others. */
     portal: string | null;
+    /** What they said about marketing emails, or 'none' for nothing. */
+    marketing: 'subscribed' | 'unsubscribed' | 'none' | null;
     /** Filters on custom fields, by field id. */
     custom_fields: Record<string, string>;
     sort: string;
@@ -638,7 +656,7 @@ export type ContactListFilters = {
 };
 
 /** What a contact list reloads when its search, filters or sort change. */
-export const CONTACT_LIST_RELOAD = ['contacts', 'filters'];
+export const CONTACT_LIST_RELOAD = ['contacts', 'filters', 'segment'];
 
 const YES_NO = [
     { value: '1', label: 'Yes' },
@@ -710,6 +728,14 @@ export function useContactListView(
             choices: YES_NO,
             onChange: (portal) => set({ portal }),
         },
+        {
+            key: 'marketing',
+            label: 'Marketing emails',
+            icon: MailCheck,
+            value: filters.marketing,
+            choices: MARKETING_FILTER_CHOICES,
+            onChange: (marketing) => set({ marketing }),
+        },
         ...customFields.filter(isFilterableCustomField).map((field) => ({
             key: `cf:${field.id}`,
             label: field.name,
@@ -737,6 +763,7 @@ export function useContactListView(
             role: null,
             primary: null,
             portal: null,
+            marketing: null,
             sort: null,
             direction: null,
             ...Object.fromEntries(
@@ -757,6 +784,7 @@ export function useContactListView(
             filters.role ||
             filters.primary ||
             filters.portal ||
+            filters.marketing ||
             Object.keys(filters.custom_fields).length > 0,
         ),
     };
