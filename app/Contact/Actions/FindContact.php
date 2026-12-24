@@ -25,6 +25,7 @@ use App\CustomField\CustomFieldCollection;
 use App\CustomField\CustomFieldQuery;
 use App\CustomField\CustomFieldTargetEnum;
 use App\EmailPreference\EmailPreferenceQuery;
+use App\EmailScore\EmailScoreQuery;
 use App\Shared\Calculations\CalculateColumns;
 use App\Shared\Calculations\CalculatedColumn;
 use App\Shared\Calculations\ColumnCalculationEnum;
@@ -100,6 +101,7 @@ final class FindContact
      * @param  array<string, string>  $customFields  Filters on custom fields, by field id.
      * @param  'asc'|'desc'  $direction
      * @param  string|null  $marketing  What they said about marketing emails, as EmailPreferenceQuery takes it.
+     * @param  string|null  $score  Their email score, as EmailScoreQuery takes it.
      * @return LengthAwarePaginator<int, Contact>
      */
     public static function paginateForTeam(
@@ -114,12 +116,13 @@ final class FindContact
         string $direction = 'asc',
         ?string $customerId = null,
         ?string $marketing = null,
+        ?string $score = null,
     ): LengthAwarePaginator {
         $fields = $customFields === [] && ! str_starts_with($sort, CustomFieldQuery::SORT_PREFIX)
             ? CustomFieldCollection::make()
             : FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Contact);
 
-        return self::filtered($teamId, $search, $roleId, $isPrimary, $hasPortalAccess, $customFields, $fields, $customerId, $marketing)
+        return self::filtered($teamId, $search, $roleId, $isPrimary, $hasPortalAccess, $customFields, $fields, $customerId, $marketing, $score)
             ->with(ContactRelationship::Customer->value)
             ->tap(function (Builder $query) use ($fields, $sort, $direction): void {
                 $customField = CustomFieldQuery::sortField($sort, $fields);
@@ -210,9 +213,10 @@ final class FindContact
         array $calculations = [],
         ?string $customerId = null,
         ?string $marketing = null,
+        ?string $score = null,
     ): array {
         $fields = FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Contact);
-        $query = self::filtered($teamId, $search, $roleId, $isPrimary, $hasPortalAccess, $customFields, $fields, $customerId, $marketing);
+        $query = self::filtered($teamId, $search, $roleId, $isPrimary, $hasPortalAccess, $customFields, $fields, $customerId, $marketing, $score);
         $columns = self::calculatedColumns($fields);
         $asked = [];
 
@@ -277,6 +281,7 @@ final class FindContact
         CustomFieldCollection $fields,
         ?string $customerId = null,
         ?string $marketing = null,
+        ?string $score = null,
     ): Builder {
         return self::query($teamId)
             ->when($customerId, fn (Builder $query, string $customerId) => $query->where(CustomerId::getDatabaseTableColumnName(), $customerId))
@@ -291,6 +296,7 @@ final class FindContact
             ->when($isPrimary !== null, fn (Builder $query) => $query->where(IsPrimary::getDatabaseTableColumnName(), $isPrimary))
             ->when($hasPortalAccess !== null, fn (Builder $query) => $query->where(PortalAccess::getDatabaseTableColumnName(), $hasPortalAccess))
             ->when($marketing, fn (Builder $query, string $marketing) => EmailPreferenceQuery::filter($query, $marketing))
+            ->when($score, fn (Builder $query, string $score) => EmailScoreQuery::filter($query, $score))
             ->tap(function (Builder $query) use ($fields, $customFields): void {
                 foreach ($fields as $field) {
                     $value = $customFields[$field->getId()->toString()] ?? null;
@@ -319,6 +325,7 @@ final class FindContact
             FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Contact),
             $filters->customerId,
             $filters->marketing,
+            $filters->score,
         );
     }
 

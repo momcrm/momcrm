@@ -17,6 +17,7 @@ import {
 import { useState } from 'react';
 import type { InputHTMLAttributes } from 'react';
 import Attachments from '@/components/attachments';
+import EmailScore from '@/components/email-preferences/email-score';
 import MarketingEmails from '@/components/email-preferences/marketing-emails';
 import type { EmailPreference } from '@/components/email-preferences/marketing-emails';
 import NotesSection from '@/components/notes/notes-section';
@@ -107,6 +108,8 @@ type Props = {
     conversion: LeadConversion;
     /** What the person behind the lead's address said about marketing emails. */
     emailPreference: EmailPreference;
+    /** The points the lead's address has earned with marketing emails. */
+    emailScore: number;
     customers: CustomerOption[];
     contacts: CustomerOption[];
     currencies: Option[];
@@ -144,6 +147,7 @@ function LeadPage({
     employeeOptions,
     conversion,
     emailPreference,
+    emailScore,
     customers,
     contacts,
     currencies,
@@ -431,6 +435,12 @@ function LeadPage({
                                     )}
                                     linkUrl={emailPreferenceLink.url(lead.id)}
                                     only={['emailPreference']}
+                                />
+                            </PanelRow>
+                            <PanelRow label="Email score">
+                                <EmailScore
+                                    score={emailScore}
+                                    className="flex h-8 items-center px-2 text-sm"
                                 />
                             </PanelRow>
                             <PanelRow label="Mobile">

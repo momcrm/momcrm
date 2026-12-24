@@ -6,6 +6,9 @@ namespace App\EmailSequenceStep;
 
 use App\EmailSequenceStep\Factories\EmailSequenceStepFactory;
 use App\EmailSequenceStep\Properties\Body;
+use App\EmailSequenceStep\Properties\Condition;
+use App\EmailSequenceStep\Properties\ConditionScore;
+use App\EmailSequenceStep\Properties\ConditionStepId;
 use App\EmailSequenceStep\Properties\CreatedAt;
 use App\EmailSequenceStep\Properties\DelayMinutes;
 use App\EmailSequenceStep\Properties\Id;
@@ -19,7 +22,8 @@ use Mom\Data\AbstractData;
 use Mom\Data\AbstractValue;
 
 /**
- * One email of a sequence, and how long it waits after the one before it.
+ * One email of a sequence, how long it waits after the one before it, and
+ * who of the people reaching it are sent it.
  *
  * @extends AbstractData<EmailSequenceStepEloquentModel>
  */
@@ -27,6 +31,9 @@ final class EmailSequenceStep extends AbstractData
 {
     public function __construct(
         public Body $body,
+        public Condition $condition,
+        public ConditionScore $conditionScore,
+        public ConditionStepId $conditionStepId,
         public CreatedAt $createdAt,
         public DelayMinutes $delayMinutes,
         public Id $id,
@@ -67,6 +74,42 @@ final class EmailSequenceStep extends AbstractData
     public function setBody(mixed $body): self
     {
         $this->body = new Body($body instanceof AbstractValue ? $body->toValue() : $body);
+
+        return $this;
+    }
+
+    public function getCondition(): Condition
+    {
+        return $this->condition;
+    }
+
+    public function setCondition(mixed $condition): self
+    {
+        $this->condition = new Condition($condition instanceof AbstractValue ? $condition->toValue() : $condition);
+
+        return $this;
+    }
+
+    public function getConditionScore(): ConditionScore
+    {
+        return $this->conditionScore;
+    }
+
+    public function setConditionScore(mixed $conditionScore): self
+    {
+        $this->conditionScore = new ConditionScore($conditionScore instanceof AbstractValue ? $conditionScore->toValue() : $conditionScore);
+
+        return $this;
+    }
+
+    public function getConditionStepId(): ConditionStepId
+    {
+        return $this->conditionStepId;
+    }
+
+    public function setConditionStepId(mixed $conditionStepId): self
+    {
+        $this->conditionStepId = new ConditionStepId($conditionStepId instanceof AbstractValue ? $conditionStepId->toValue() : $conditionStepId);
 
         return $this;
     }

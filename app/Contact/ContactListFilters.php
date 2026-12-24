@@ -7,6 +7,7 @@ namespace App\Contact;
 use App\CustomField\CustomFieldCollection;
 use App\CustomField\CustomFieldQuery;
 use App\EmailPreference\EmailPreferenceQuery;
+use App\EmailScore\EmailScoreQuery;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -30,6 +31,7 @@ final readonly class ContactListFilters
         public array $customFields,
         public ?string $customerId = null,
         public ?string $marketing = null,
+        public ?string $score = null,
     ) {}
 
     public static function fromRequest(Request $request, CustomFieldCollection $fields): self
@@ -42,6 +44,7 @@ final readonly class ContactListFilters
             customFields: CustomFieldQuery::filtersFromRequest($request, $fields),
             customerId: Str::isUuid($request->string('customer')->toString()) ? $request->string('customer')->toString() : null,
             marketing: EmailPreferenceQuery::accepts($request->query(EmailPreferenceQuery::FILTER)),
+            score: EmailScoreQuery::accepts($request->query(EmailScoreQuery::FILTER)),
         );
     }
 
@@ -50,11 +53,11 @@ final readonly class ContactListFilters
      */
     public function forCustomer(string $customerId): self
     {
-        return new self($this->search, $this->roleId, $this->isPrimary, $this->hasPortalAccess, $this->customFields, $customerId, $this->marketing);
+        return new self($this->search, $this->roleId, $this->isPrimary, $this->hasPortalAccess, $this->customFields, $customerId, $this->marketing, $this->score);
     }
 
     /**
-     * @return array{search: ?string, role: ?string, primary: ?string, portal: ?string, marketing: ?string, custom_fields: array<string, string>}
+     * @return array{search: ?string, role: ?string, primary: ?string, portal: ?string, marketing: ?string, score: ?string, custom_fields: array<string, string>}
      */
     public function toArray(): array
     {
@@ -64,6 +67,7 @@ final readonly class ContactListFilters
             'primary' => $this->isPrimary === null ? null : ($this->isPrimary ? '1' : '0'),
             'portal' => $this->hasPortalAccess === null ? null : ($this->hasPortalAccess ? '1' : '0'),
             'marketing' => $this->marketing,
+            'score' => $this->score,
             'custom_fields' => $this->customFields,
         ];
     }
@@ -85,6 +89,7 @@ final readonly class ContactListFilters
             'primary' => $filters['primary'],
             'portal' => $filters['portal'],
             EmailPreferenceQuery::FILTER => $filters['marketing'],
+            EmailScoreQuery::FILTER => $filters['score'],
             CustomFieldQuery::FILTERS => $this->customFields === [] ? null : $this->customFields,
         ], fn (string|array|null $value): bool => $value !== null);
     }

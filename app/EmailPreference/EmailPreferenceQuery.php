@@ -104,7 +104,7 @@ final class EmailPreferenceQuery
      * @param  Builder<TModel>  $query
      * @return literal-string
      */
-    private static function address(Builder $query): string
+    public static function address(Builder $query): string
     {
         return match ($query->getModel()->getTable()) {
             Table::Leads->value => 'LOWER(TRIM(leads.email))',

@@ -10,6 +10,7 @@ use App\CustomField\CustomFieldCollection;
 use App\CustomField\CustomFieldQuery;
 use App\CustomField\CustomFieldTargetEnum;
 use App\EmailPreference\EmailPreferenceQuery;
+use App\EmailScore\EmailScoreQuery;
 use App\Lead\Lead;
 use App\Lead\LeadEloquentModel;
 use App\Lead\LeadListFilters;
@@ -258,6 +259,7 @@ final class FindLead
             ->when($filters->converted === null, fn (Builder $query) => $query->whereNull(ConvertedAt::getDatabaseTableColumnName()))
             ->when($filters->converted === LeadListFilters::CONVERTED_ONLY, fn (Builder $query) => $query->whereNotNull(ConvertedAt::getDatabaseTableColumnName()))
             ->when($filters->marketing, fn (Builder $query, string $marketing) => EmailPreferenceQuery::filter($query, $marketing))
+            ->when($filters->score, fn (Builder $query, string $score) => EmailScoreQuery::filter($query, $score))
             ->tap(function (Builder $query) use ($fields, $filters): void {
                 foreach ($fields as $field) {
                     $value = $filters->customFields[$field->getId()->toString()] ?? null;

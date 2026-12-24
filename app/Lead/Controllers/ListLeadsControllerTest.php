@@ -9,6 +9,7 @@ use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomField\CustomFieldTypeEnum;
 use App\EmailPreference\EmailPreferenceEloquentModel;
+use App\EmailScore\EmailScoreEloquentModel;
 use App\Lead\LeadEloquentModel;
 use App\Task\TaskEloquentModel;
 use App\User\UserEloquentModel;
@@ -208,4 +209,30 @@ it('says what each lead said about marketing emails, and filters by it', functio
     'unsubscribed' => ['unsubscribed', ['Unsubscribed' => 'unsubscribed']],
     'nothing said' => ['none', ['Unasked' => null, 'Unknown' => null]],
     'a filter that makes no sense' => ['paused', ['Subscribed' => 'subscribed', 'Unsubscribed' => 'unsubscribed', 'Unasked' => null, 'Unknown' => null]],
+]);
+
+it("shows each lead's email score, and filters by it", function (?string $filter, array $found): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = (string) $user->current_team_id;
+    LeadEloquentModel::factory()->create(['team_id' => $teamId, 'first_name' => 'Hot', 'email' => 'Hot@Example.com', 'created_at' => now()->subMinutes(1)]);
+    LeadEloquentModel::factory()->create(['team_id' => $teamId, 'first_name' => 'Warm', 'email' => 'warm@example.com', 'created_at' => now()->subMinutes(2)]);
+    LeadEloquentModel::factory()->create(['team_id' => $teamId, 'first_name' => 'Cold', 'email' => 'cold@example.com', 'created_at' => now()->subMinutes(3)]);
+    LeadEloquentModel::factory()->create(['team_id' => $teamId, 'first_name' => 'Unknown', 'email' => null, 'created_at' => now()->subMinutes(4)]);
+    EmailScoreEloquentModel::factory()->create(['team_id' => $teamId, 'email' => 'hot@example.com', 'score' => 12]);
+    EmailScoreEloquentModel::factory()->create(['team_id' => $teamId, 'email' => 'warm@example.com', 'score' => 5]);
+    // Another team's score for the same address is not this team's.
+    EmailScoreEloquentModel::factory()->create(['email' => 'cold@example.com', 'score' => 40]);
+
+    actingAs($user)
+        ->get(route('leads.index', ['score' => $filter]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.score', in_array($filter, ['5', '10', 'none'], true) ? $filter : null)
+            ->where('leads.data', fn ($leads): bool => collect($leads)->pluck('email_score', 'first_name')->all() === $found),
+        );
+})->with([
+    'no filter' => [null, ['Hot' => 12, 'Warm' => 5, 'Cold' => 0, 'Unknown' => 0]],
+    'at least five' => ['5', ['Hot' => 12, 'Warm' => 5]],
+    'at least ten' => ['10', ['Hot' => 12]],
+    'no score' => ['none', ['Cold' => 0, 'Unknown' => 0]],
+    'a filter that makes no sense' => ['hot', ['Hot' => 12, 'Warm' => 5, 'Cold' => 0, 'Unknown' => 0]],
 ]);

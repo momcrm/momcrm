@@ -12,6 +12,7 @@ use App\CustomField\CustomFieldTargetEnum;
 use App\CustomField\CustomFieldTypeEnum;
 use App\Deal\DealEloquentModel;
 use App\EmailPreference\EmailPreferenceEloquentModel;
+use App\EmailScore\EmailScoreEloquentModel;
 use App\User\UserEloquentModel;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -206,4 +207,41 @@ it('says what the contact open in its sheet said about marketing emails', functi
             ->where('opened.emailPreference.source', 'person')
             ->where('opened.emailPreference.locked', true),
         );
+});
+
+it("shows each contact's email score, and filters by it", function (?string $filter, array $found): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = (string) $user->current_team_id;
+    $customerId = CustomerEloquentModel::factory()->create(['team_id' => $teamId])->id;
+    ContactEloquentModel::factory()->create(['team_id' => $teamId, 'customer_id' => $customerId, 'first_name' => 'A hot', 'email' => 'Hot@Example.com']);
+    ContactEloquentModel::factory()->create(['team_id' => $teamId, 'customer_id' => $customerId, 'first_name' => 'B warm', 'email' => 'warm@example.com']);
+    ContactEloquentModel::factory()->create(['team_id' => $teamId, 'customer_id' => $customerId, 'first_name' => 'C cold', 'email' => 'cold@example.com']);
+    EmailScoreEloquentModel::factory()->create(['team_id' => $teamId, 'email' => 'hot@example.com', 'score' => 12]);
+    EmailScoreEloquentModel::factory()->create(['team_id' => $teamId, 'email' => 'warm@example.com', 'score' => 5]);
+    EmailScoreEloquentModel::factory()->create(['email' => 'cold@example.com', 'score' => 40]);
+
+    actingAs($user)
+        ->get(route('contacts.index', ['score' => $filter]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.score', $filter)
+            ->where('contacts.data', fn ($contacts): bool => collect($contacts)->pluck('email_score', 'first_name')->all() === $found),
+        );
+})->with([
+    'no filter' => [null, ['A hot' => 12, 'B warm' => 5, 'C cold' => 0]],
+    'at least ten' => ['10', ['A hot' => 12]],
+    'no score' => ['none', ['C cold' => 0]],
+]);
+
+it('shows the email score of the contact open in its sheet', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $contact = ContactEloquentModel::factory()->create([
+        'team_id' => $user->current_team_id,
+        'customer_id' => CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id])->id,
+        'email' => 'Hot@example.com',
+    ]);
+    EmailScoreEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'email' => 'hot@example.com', 'score' => 9]);
+
+    actingAs($user)
+        ->get(route('contacts.index', ['contact' => $contact->id]))
+        ->assertInertia(fn (Assert $page) => $page->where('opened.emailScore', 9));
 });

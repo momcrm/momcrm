@@ -65,3 +65,51 @@ it("does not add to another team's sequence", function (): void {
 it('requires authentication', function (): void {
     post(route('sequences.steps.store', EmailSequenceEloquentModel::factory()->create()))->assertRedirect(route('login'));
 });
+
+it('adds an email only for those who did something with an earlier one, or by their score', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $sequence = EmailSequenceEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    $first = EmailSequenceStepEloquentModel::factory()->of($sequence, 0)->create();
+
+    actingAs($user)
+        // What the other kind of condition would need is not kept.
+        ->post(route('sequences.steps.store', $sequence), ['delay_minutes' => 60, 'subject' => 'Nudge', 'body' => 'Hi', 'condition' => 'not_opened', 'condition_step_id' => $first->id, 'condition_score' => 50])
+        ->assertSessionHasNoErrors();
+    actingAs($user)
+        ->post(route('sequences.steps.store', $sequence), ['delay_minutes' => 60, 'subject' => 'Offer', 'body' => 'Hi', 'condition' => 'score_at_least', 'condition_step_id' => $first->id, 'condition_score' => 10])
+        ->assertSessionHasNoErrors();
+
+    $steps = EmailSequenceStepEloquentModel::query()->withoutGlobalScopes()->where('email_sequence_id', $sequence->id)->orderBy('position')->get();
+
+    expect($steps[1]->only(['subject', 'condition', 'condition_step_id', 'condition_score']))->toBe(['subject' => 'Nudge', 'condition' => 'not_opened', 'condition_step_id' => $first->id, 'condition_score' => null])
+        ->and($steps[2]->only(['subject', 'condition', 'condition_step_id', 'condition_score']))->toBe(['subject' => 'Offer', 'condition' => 'score_at_least', 'condition_step_id' => null, 'condition_score' => 10]);
+});
+
+it('refuses a condition that makes no sense', function (Closure $data, string $field, string $message): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $sequence = EmailSequenceEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    $first = EmailSequenceStepEloquentModel::factory()->of($sequence, 0)->create();
+
+    actingAs($user)
+        ->post(route('sequences.steps.store', $sequence), ['delay_minutes' => 0, 'subject' => 'Hello', 'body' => 'Hi', ...$data($first)])
+        ->assertSessionHasErrors([$field => $message]);
+
+    expect(EmailSequenceStepEloquentModel::query()->withoutGlobalScopes()->where('email_sequence_id', $sequence->id)->count())->toBe(1);
+})->with([
+    'one nobody knows' => [fn (): array => ['condition' => 'replied'], 'condition', 'Pick who the email goes to.'],
+    'no earlier email picked' => [fn (): array => ['condition' => 'opened'], 'condition_step_id', 'Pick the earlier email it depends on.'],
+    "another sequence's email" => [fn (): array => ['condition' => 'clicked', 'condition_step_id' => EmailSequenceStepEloquentModel::factory()->create()->id], 'condition_step_id', 'Pick an email that comes before this one.'],
+    'no score given' => [fn (): array => ['condition' => 'score_below'], 'condition_score', 'Give a score from 1 to 100000.'],
+    'a score of nought' => [fn (): array => ['condition' => 'score_at_least', 'condition_score' => 0], 'condition_score', 'Give a score from 1 to 100000.'],
+]);
+
+it('lets the first email depend on a score but not on an earlier email', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $sequence = EmailSequenceEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+
+    actingAs($user)
+        ->post(route('sequences.steps.store', $sequence), ['delay_minutes' => 0, 'subject' => 'Hello', 'body' => 'Hi', 'condition' => 'score_below', 'condition_score' => 3])
+        ->assertSessionHasNoErrors();
+
+    expect(EmailSequenceStepEloquentModel::query()->withoutGlobalScopes()->sole()->only(['condition', 'condition_score']))->toBe(['condition' => 'score_below', 'condition_score' => 3]);
+});

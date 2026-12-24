@@ -35,6 +35,19 @@ final class FindEmailSequenceMember
     }
 
     /**
+     * The address of whoever a sequence's email went to; null when they
+     * are no longer there.
+     */
+    public static function emailById(?string $id): ?string
+    {
+        if ($id === null) {
+            return null;
+        }
+
+        return Types::nullableString(EmailSequenceMemberEloquentModel::query()->whereKey($id)->value(Email::getDatabaseTableColumnName()));
+    }
+
+    /**
      * The people of a sequence whose next email is due, the longest
      * waiting first.
      */

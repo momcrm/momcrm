@@ -11,6 +11,7 @@ use App\CustomField\CustomFieldRelationLabels;
 use App\CustomField\CustomFieldTargetEnum;
 use App\EmailPreference\Actions\FindEmailPreference;
 use App\EmailPreference\Properties\Email as PreferenceEmail;
+use App\EmailScore\Actions\FindEmailScore;
 use App\Lead\Actions\FindLead;
 use App\Shared\MorphMapKeyEnum;
 use App\Task\Actions\FindTask;
@@ -53,7 +54,9 @@ final class LeadListPage
         );
 
         $openTasks = FindTask::openCountsFor(MorphMapKeyEnum::Lead, array_map(fn (Lead $lead): string => $lead->getId()->toString(), $leads->items()));
-        $marketing = FindEmailPreference::statusesForTeam($teamId, array_map(fn (Lead $lead): ?string => $lead->getEmail()->toNullableString(), $leads->items()));
+        $emails = array_map(fn (Lead $lead): ?string => $lead->getEmail()->toNullableString(), $leads->items());
+        $marketing = FindEmailPreference::statusesForTeam($teamId, $emails);
+        $scores = FindEmailScore::forAddresses($teamId, $emails);
 
         return [
             'leads' => $leads->through(fn (Lead $lead): array => [
@@ -61,6 +64,7 @@ final class LeadListPage
                 'custom_field_labels' => CustomFieldRelationLabels::only($labels, $lead->getCustomFields()->toValues()),
                 'open_tasks_count' => $openTasks[$lead->getId()->toString()] ?? 0,
                 'marketing_status' => $marketing[PreferenceEmail::normalise($lead->getEmail()->toNullableString())] ?? null,
+                'email_score' => $scores[PreferenceEmail::normalise($lead->getEmail()->toNullableString())] ?? 0,
                 'can' => AccessAbilities::for($request->user(), AccessResourceEnum::Lead, $lead),
             ]),
             'filters' => [

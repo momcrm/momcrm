@@ -58,26 +58,45 @@ final class MarkEmailSequenceSend
             ]);
     }
 
-    public static function opened(EmailSequenceSend $send): void
+    /**
+     * The first opening is the one kept; later ones are only counted.
+     *
+     * @return bool whether this was the first
+     */
+    public static function opened(EmailSequenceSend $send): bool
     {
-        self::one($send)->update([
-            // The first opening is the one kept; later ones are only counted.
-            OpenedAt::getDatabaseTableColumnName() => $send->getOpenedAt()->toNullableCarbon() ?? now(),
-            Opens::getDatabaseTableColumnName() => DB::raw('opens + 1'),
-        ]);
+        $first = self::firstTime($send, OpenedAt::getDatabaseTableColumnName());
+
+        self::one($send)->update([Opens::getDatabaseTableColumnName() => DB::raw('opens + 1')]);
+
+        return $first;
     }
 
     /**
      * Following a link means the email was opened, even when the picture
      * that says so was never loaded.
+     *
+     * @return array{opened: bool, clicked: bool} which of the two this was the first of
      */
-    public static function clicked(EmailSequenceSend $send): void
+    public static function clicked(EmailSequenceSend $send): array
     {
-        self::one($send)->update([
-            ClickedAt::getDatabaseTableColumnName() => $send->getClickedAt()->toNullableCarbon() ?? now(),
-            Clicks::getDatabaseTableColumnName() => DB::raw('clicks + 1'),
-            OpenedAt::getDatabaseTableColumnName() => $send->getOpenedAt()->toNullableCarbon() ?? now(),
-        ]);
+        $first = [
+            'opened' => self::firstTime($send, OpenedAt::getDatabaseTableColumnName()),
+            'clicked' => self::firstTime($send, ClickedAt::getDatabaseTableColumnName()),
+        ];
+
+        self::one($send)->update([Clicks::getDatabaseTableColumnName() => DB::raw('clicks + 1')]);
+
+        return $first;
+    }
+
+    /**
+     * Sets a time that is not yet set, in one statement, so that of two
+     * requests arriving together only one is the first.
+     */
+    private static function firstTime(EmailSequenceSend $send, string $column): bool
+    {
+        return self::one($send)->whereNull($column)->update([$column => now()]) === 1;
     }
 
     /**

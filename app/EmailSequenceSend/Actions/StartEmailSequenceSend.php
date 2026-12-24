@@ -38,13 +38,14 @@ final class StartEmailSequenceSend
     /**
      * @param  EmailSequenceStep  $step  the step at the member's position
      * @param  EmailSequenceStep  $next  the step after it; empty when there is none
+     * @param  EmailSequenceSendStatusEnum  $as  Skipped when the step is not for them: they are moved on all the same, and it is kept that they passed it by
      * @return EmailSequenceSend the email to send; empty when it was not theirs to take
      */
-    public static function for(EmailSequenceMember $member, EmailSequenceStep $step, EmailSequenceStep $next): EmailSequenceSend
+    public static function for(EmailSequenceMember $member, EmailSequenceStep $step, EmailSequenceStep $next, EmailSequenceSendStatusEnum $as = EmailSequenceSendStatusEnum::Sending): EmailSequenceSend
     {
         $position = $member->getPosition()->toInteger();
 
-        return DB::transaction(function () use ($member, $step, $next, $position): EmailSequenceSend {
+        return DB::transaction(function () use ($member, $step, $next, $position, $as): EmailSequenceSend {
             $taken = EmailSequenceMemberEloquentModel::query()
                 ->whereKey($member->getId()->toString())
                 ->where(MemberStatus::getDatabaseTableColumnName(), EmailSequenceMemberStatusEnum::Active->value)
@@ -69,7 +70,7 @@ final class StartEmailSequenceSend
                 MemberId::getDatabaseTableColumnName() => $member->getId()->toString(),
                 TeamId::getDatabaseTableColumnName() => $step->getTeamId()->toString(),
                 Token::getDatabaseTableColumnName() => Token::generate(),
-                Status::getDatabaseTableColumnName() => EmailSequenceSendStatusEnum::Sending->value,
+                Status::getDatabaseTableColumnName() => $as->value,
             ]));
         });
     }

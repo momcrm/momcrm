@@ -6,6 +6,7 @@ use App\EmailSequence\EmailSequenceEloquentModel;
 use App\EmailSequenceMember\EmailSequenceMemberEloquentModel;
 use App\EmailSequenceMember\EmailSequenceStopReasonEnum;
 use App\EmailSequenceSend\EmailSequenceSendEloquentModel;
+use App\EmailSequenceStep\EmailSequenceStepConditionEnum;
 use App\EmailSequenceStep\EmailSequenceStepEloquentModel;
 use App\Lead\LeadEloquentModel;
 use App\Segment\SegmentEloquentModel;
@@ -44,10 +45,10 @@ it('shows a sequence with its emails in order, how each has gone, and its people
             ->where('sequence.segment_name', 'New leads')
             ->where('sequence.people', ['total' => 2, 'active' => 1, 'finished' => 0, 'stopped' => 1])
             ->has('sequence.steps', 2)
-            ->where('sequence.steps.0', ['id' => $first->id, 'delay_minutes' => 0, 'subject' => 'First', 'body' => 'Hi {{first_name}}', 'stats' => ['sent' => 1, 'failed' => 1, 'opened' => 1, 'clicked' => 1], 'has_gone' => true])
+            ->where('sequence.steps.0', ['id' => $first->id, 'delay_minutes' => 0, 'subject' => 'First', 'body' => 'Hi {{first_name}}', 'condition' => null, 'condition_step_id' => null, 'condition_score' => null, 'stats' => ['sent' => 1, 'failed' => 1, 'skipped' => 0, 'opened' => 1, 'clicked' => 1], 'has_gone' => true])
             ->where('sequence.steps.1.id', $second->id)
             ->where('sequence.steps.1.delay_minutes', 2880)
-            ->where('sequence.steps.1.stats', ['sent' => 0, 'failed' => 0, 'opened' => 0, 'clicked' => 0])
+            ->where('sequence.steps.1.stats', ['sent' => 0, 'failed' => 0, 'skipped' => 0, 'opened' => 0, 'clicked' => 0])
             ->where('sequence.steps.1.has_gone', false)
             ->where('segments', [['id' => $segment->id, 'name' => 'New leads', 'target_label' => 'Leads', 'emailable' => 1]])
             ->where('memberStatus', null)
@@ -108,4 +109,29 @@ it("does not show another team's sequence", function (): void {
 
 it('requires authentication', function (): void {
     get(route('sequences.show', EmailSequenceEloquentModel::factory()->create()))->assertRedirect(route('login'));
+});
+
+it('says who each email is for and how many passed it by', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $sequence = EmailSequenceEloquentModel::factory()->active()->create(['team_id' => $user->current_team_id]);
+    $first = EmailSequenceStepEloquentModel::factory()->of($sequence, 0)->create();
+    $second = EmailSequenceStepEloquentModel::factory()->of($sequence, 1)->onlyIf(EmailSequenceStepConditionEnum::NotOpened, $first)->create();
+    EmailSequenceStepEloquentModel::factory()->of($sequence, 2)->onlyIf(EmailSequenceStepConditionEnum::ScoreAtLeast, score: 10)->create();
+    $member = EmailSequenceMemberEloquentModel::factory()->of($sequence)->create(['position' => 2]);
+    EmailSequenceSendEloquentModel::factory()->of($first, $member)->create();
+    EmailSequenceSendEloquentModel::factory()->of($second, $member)->create(['status' => 'skipped', 'sent_at' => null]);
+
+    actingAs($user)
+        ->get(route('sequences.show', $sequence))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('sequence.steps.1.condition', 'not_opened')
+            ->where('sequence.steps.1.condition_step_id', $first->id)
+            ->where('sequence.steps.1.condition_score', null)
+            ->where('sequence.steps.1.stats', ['sent' => 0, 'failed' => 0, 'skipped' => 1, 'opened' => 0, 'clicked' => 0])
+            ->where('sequence.steps.1.has_gone', true)
+            ->where('sequence.steps.2.condition', 'score_at_least')
+            ->where('sequence.steps.2.condition_step_id', null)
+            ->where('sequence.steps.2.condition_score', 10)
+            ->where('sequence.steps.2.has_gone', false),
+        );
 });

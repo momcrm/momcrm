@@ -65,7 +65,11 @@ final class DeleteEmailSequenceStepFormRequest extends FormRequest
     public function process(): RedirectResponse
     {
         if (FindEmailSequenceSend::existsForStep($this->step->getId()->toString())) {
-            throw ValidationException::withMessages([EmailSequenceReadiness::GENERAL => __('This email has already gone to someone, so it stays. You can still change it.')]);
+            throw ValidationException::withMessages([EmailSequenceReadiness::GENERAL => __('People have already reached this email, so it stays. You can still change it.')]);
+        }
+
+        if (FindEmailSequenceStep::isDependedOn($this->step->getId()->toString())) {
+            throw ValidationException::withMessages([EmailSequenceReadiness::GENERAL => __('A later email is only sent depending on this one. Change that email first.')]);
         }
 
         if ($this->sequence->getStatus()->toEnum() === EmailSequenceStatusEnum::Active && FindEmailSequenceStep::countForSequence($this->sequence->getId()->toString()) === 1) {

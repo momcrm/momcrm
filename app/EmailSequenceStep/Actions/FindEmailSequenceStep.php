@@ -7,6 +7,7 @@ namespace App\EmailSequenceStep\Actions;
 use App\EmailSequenceStep\EmailSequenceStep;
 use App\EmailSequenceStep\EmailSequenceStepCollection;
 use App\EmailSequenceStep\EmailSequenceStepEloquentModel;
+use App\EmailSequenceStep\Properties\ConditionStepId;
 use App\EmailSequenceStep\Properties\Id;
 use App\EmailSequenceStep\Properties\Position;
 use App\EmailSequenceStep\Properties\SequenceId;
@@ -46,6 +47,18 @@ final class FindEmailSequenceStep
     public static function countForSequence(string $sequenceId): int
     {
         return self::ofSequence($sequenceId)->count();
+    }
+
+    /**
+     * Whether another step is only sent to people who opened this one, or
+     * followed a link in it, or did not.
+     */
+    public static function isDependedOn(string $stepId): bool
+    {
+        return EmailSequenceStepEloquentModel::query()
+            ->withoutGlobalScopes()
+            ->where(ConditionStepId::getDatabaseTableColumnName(), $stepId)
+            ->exists();
     }
 
     /**

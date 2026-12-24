@@ -30,6 +30,7 @@ it('saves the filters the leads list has on as a segment, keeping only those the
                 'owner' => 'none',
                 'source' => 'not-an-id',
                 'marketing' => 'subscribed',
+                'score' => '10',
                 'cf' => [$hot->id => '1', 'unknown' => '1'],
                 'view' => 'board',
                 'sort' => 'email',
@@ -43,7 +44,7 @@ it('saves the filters the leads list has on as a segment, keeping only those the
         'team_id' => $teamId,
         'name' => 'Hot and contacted',
         'target' => 'lead',
-        'filters' => ['search' => 'acme', 'status' => $contacted, 'owner' => 'none', 'marketing' => 'subscribed', 'cf' => [$hot->id => '1']],
+        'filters' => ['search' => 'acme', 'status' => $contacted, 'owner' => 'none', 'marketing' => 'subscribed', 'score' => '10', 'cf' => [$hot->id => '1']],
         'created_by' => $user->id,
     ]);
 });

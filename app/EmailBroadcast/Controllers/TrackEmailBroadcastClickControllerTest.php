@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\EmailBroadcast\EmailBroadcastTracking;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientEloquentModel;
+use App\EmailScore\Actions\FindEmailScore;
 use App\EmailSequenceMember\EmailSequenceMemberEloquentModel;
 use App\EmailSequenceSend\EmailSequenceSendEloquentModel;
 use App\EmailSequenceStep\EmailSequenceStepEloquentModel;
@@ -53,4 +54,29 @@ it('keeps that a link in an email of a sequence was followed', function (): void
     expect($send->refresh()->clicks)->toBe(1)
         ->and($send->clicked_at)->not->toBeNull()
         ->and($send->opened_at)->not->toBeNull();
+});
+
+it('gives the address points the first time a link in each email is followed', function (): void {
+    $recipient = EmailBroadcastRecipientEloquentModel::factory()->create(['email' => 'ada@acme.test']);
+    $opened = EmailBroadcastRecipientEloquentModel::factory()->create(['team_id' => $recipient->team_id, 'email' => 'kim@acme.test']);
+    $member = EmailSequenceMemberEloquentModel::factory()->create(['email' => 'zoe@acme.test']);
+    $step = EmailSequenceStepEloquentModel::factory()->create(['email_sequence_id' => $member->email_sequence_id]);
+    $send = EmailSequenceSendEloquentModel::factory()->of($step, $member)->create();
+
+    // A link followed in an email not yet known to be opened is an opening too: three points and one.
+    get(EmailBroadcastTracking::clickUrl($recipient->token, 'https://example.com/a'));
+    get(EmailBroadcastTracking::clickUrl($recipient->token, 'https://example.com/b'));
+    get(route('email-broadcasts.open', $recipient->token));
+
+    // Opened first, then a link followed: one point, then three.
+    get(route('email-broadcasts.open', $opened->token));
+    get(EmailBroadcastTracking::clickUrl($opened->token, 'https://example.com/a'));
+
+    get(EmailBroadcastTracking::clickUrl($send->token, 'https://example.com/a'));
+    // An address nobody signed earns nothing.
+    get(route('email-broadcasts.click', ['token' => $send->token, 'u' => 'https://evil.test', 's' => 'nope']));
+
+    expect(FindEmailScore::forAddress($recipient->team_id, 'ada@acme.test'))->toBe(4)
+        ->and(FindEmailScore::forAddress($recipient->team_id, 'kim@acme.test'))->toBe(4)
+        ->and(FindEmailScore::forAddress($send->team_id, 'zoe@acme.test'))->toBe(4);
 });

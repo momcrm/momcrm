@@ -153,6 +153,8 @@ export type ContactListItem = Contact & {
     updated_at: string | null;
     /** What they said about marketing emails; null when nothing. */
     marketing_status?: 'subscribed' | 'unsubscribed' | null;
+    /** Points their address earned by opening marketing emails and following links. */
+    email_score?: number;
     can: Abilities;
 };
 
@@ -233,6 +235,8 @@ export type LeadListItem = Lead & {
     open_tasks_count?: number;
     /** What they said about marketing emails; null when nothing. */
     marketing_status?: 'subscribed' | 'unsubscribed' | null;
+    /** Points their address earned by opening marketing emails and following links. */
+    email_score?: number;
     can: Abilities;
 };
 

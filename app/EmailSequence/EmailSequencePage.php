@@ -71,8 +71,12 @@ final class EmailSequencePage
                     'delay_minutes' => $step->getDelayMinutes()->toInteger(),
                     'subject' => $step->getSubject()->toString(),
                     'body' => $step->getBody()->toString(),
-                    'stats' => $stats[$step->getId()->toString()] ?? ['sent' => 0, 'failed' => 0, 'opened' => 0, 'clicked' => 0],
-                    // A step someone has been sent stays: people are kept by how many they have had.
+                    // Who of the people reaching it are sent it; null for everyone.
+                    'condition' => $step->getCondition()->toNullableEnum()?->value,
+                    'condition_step_id' => $step->getConditionStepId()->toNullableString(),
+                    'condition_score' => $step->getConditionScore()->toNullableInteger(),
+                    'stats' => $stats[$step->getId()->toString()] ?? ['sent' => 0, 'failed' => 0, 'skipped' => 0, 'opened' => 0, 'clicked' => 0],
+                    // A step that has come to someone stays: people are kept by how many they have been through.
                     'has_gone' => array_key_exists($step->getId()->toString(), $stats),
                 ])
                 ->all()),

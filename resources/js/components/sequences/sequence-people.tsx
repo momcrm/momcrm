@@ -30,7 +30,7 @@ export type SequenceMember = {
     status_label: string;
     /** Why they were stopped before the end. */
     stop_reason: string | null;
-    /** How many of the sequence's emails they have been through. */
+    /** How many of the sequence's emails they have been through: sent or passed by. */
     emails_had: number;
     /** When their next email is due; null once they are not going. */
     next_send_at: string | null;
@@ -115,7 +115,7 @@ function memberColumns({
             ),
         }),
         column.accessor('emails_had', {
-            header: 'Emails',
+            header: 'Steps',
             cell: (info) => (
                 <span className="text-muted-foreground tabular-nums">
                     {Math.min(info.getValue(), steps)} of {steps}

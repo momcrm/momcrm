@@ -64,3 +64,34 @@ it('requires authentication', function (): void {
 
     put(route('sequences.steps.update', [$step->email_sequence_id, $step]))->assertRedirect(route('login'));
 });
+
+it('changes who an email is for', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $sequence = EmailSequenceEloquentModel::factory()->active()->create(['team_id' => $user->current_team_id]);
+    $first = EmailSequenceStepEloquentModel::factory()->of($sequence, 0)->create();
+    $second = EmailSequenceStepEloquentModel::factory()->of($sequence, 1)->create();
+    $third = EmailSequenceStepEloquentModel::factory()->of($sequence, 2)->create();
+    $data = ['delay_minutes' => 0, 'subject' => 'Hello', 'body' => 'Hi'];
+
+    actingAs($user)->put(route('sequences.steps.update', [$sequence, $second]), [...$data, 'condition' => 'clicked', 'condition_step_id' => $first->id])->assertSessionHasNoErrors();
+
+    expect($second->refresh()->only(['condition', 'condition_step_id', 'condition_score']))->toBe(['condition' => 'clicked', 'condition_step_id' => $first->id, 'condition_score' => null]);
+
+    actingAs($user)->put(route('sequences.steps.update', [$sequence, $second]), [...$data, 'condition' => 'score_below', 'condition_score' => 4])->assertSessionHasNoErrors();
+
+    expect($second->refresh()->only(['condition', 'condition_step_id', 'condition_score']))->toBe(['condition' => 'score_below', 'condition_step_id' => null, 'condition_score' => 4]);
+
+    // Left out, it goes to everyone again.
+    actingAs($user)->put(route('sequences.steps.update', [$sequence, $second]), $data)->assertSessionHasNoErrors();
+
+    expect($second->refresh()->only(['condition', 'condition_step_id', 'condition_score']))->toBe(['condition' => null, 'condition_step_id' => null, 'condition_score' => null]);
+
+    // An email cannot depend on itself, or on one that comes after it.
+    foreach ([$second, $third] as $notEarlier) {
+        actingAs($user)
+            ->put(route('sequences.steps.update', [$sequence, $second]), [...$data, 'condition' => 'opened', 'condition_step_id' => $notEarlier->id])
+            ->assertSessionHasErrors(['condition_step_id' => 'Pick an email that comes before this one.']);
+    }
+
+    expect($second->refresh()->condition)->toBeNull();
+});

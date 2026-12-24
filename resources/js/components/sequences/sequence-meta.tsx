@@ -30,6 +30,8 @@ export type SequenceSummary = {
 export type StepStats = {
     sent: number;
     failed: number;
+    /** People the email was not for, who passed it by. */
+    skipped: number;
     opened: number;
     clicked: number;
 };
@@ -41,10 +43,84 @@ export type SequenceStep = {
     delay_minutes: number;
     subject: string;
     body: string;
+    /** Who of the people reaching it are sent it; null for everyone. */
+    condition: StepCondition | null;
+    /** The earlier email a condition about opening or links is about. */
+    condition_step_id: string | null;
+    /** The email score a condition about the score is about. */
+    condition_score: number | null;
     stats: StepStats;
-    /** Whether anyone has been sent it; then it can no longer be taken out. */
+    /** Whether it has come to anyone; then it can no longer be taken out. */
     has_gone: boolean;
 };
+
+export type StepCondition =
+    | 'opened'
+    | 'not_opened'
+    | 'clicked'
+    | 'not_clicked'
+    | 'score_at_least'
+    | 'score_below';
+
+/**
+ * The conditions an email can have, as the start of a sentence the
+ * earlier email or the score ends: "People who opened" … "email 1".
+ */
+export const STEP_CONDITIONS: {
+    value: StepCondition;
+    label: string;
+    about: 'step' | 'score';
+}[] = [
+    { value: 'opened', label: 'People who opened', about: 'step' },
+    { value: 'not_opened', label: 'People who did not open', about: 'step' },
+    {
+        value: 'clicked',
+        label: 'People who followed a link in',
+        about: 'step',
+    },
+    {
+        value: 'not_clicked',
+        label: 'People who followed no link in',
+        about: 'step',
+    },
+    {
+        value: 'score_at_least',
+        label: 'People with an email score of at least',
+        about: 'score',
+    },
+    {
+        value: 'score_below',
+        label: 'People with an email score below',
+        about: 'score',
+    },
+];
+
+/**
+ * Who an email is for, in words: "People who did not open email 1". Null
+ * when it is for everyone who reaches it.
+ */
+export function describeCondition(
+    step: SequenceStep,
+    steps: SequenceStep[],
+): string | null {
+    const condition = STEP_CONDITIONS.find(
+        (item) => item.value === step.condition,
+    );
+
+    if (!condition) {
+        return null;
+    }
+
+    if (condition.about === 'score') {
+        return `${condition.label} ${step.condition_score ?? 0}`;
+    }
+
+    const earlier = steps.findIndex(
+        (item) => item.id === step.condition_step_id,
+    );
+
+    return `${condition.label} ${earlier === -1 ? 'an email no longer here' : `email ${earlier + 1}`}`;
+}
 
 const TONES = {
     draft: 'neutral',

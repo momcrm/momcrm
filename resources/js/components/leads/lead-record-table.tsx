@@ -1,5 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import {
+    BriefcaseBusiness,
     Building2,
     Calendar,
     CalendarClock,
@@ -7,6 +8,7 @@ import {
     CircleUserRound,
     Coins,
     Factory,
+    Flame,
     Globe,
     Handshake,
     Mail,
@@ -15,13 +17,15 @@ import {
     Radio,
     SlidersHorizontal,
     Smartphone,
-    BriefcaseBusiness,
     UserRound,
     UsersRound,
 } from 'lucide-react';
 import { useMemo, useRef } from 'react';
 import { isFilterableCustomField } from '@/components/custom-fields/custom-field-input';
 import type { DataTableSort } from '@/components/data-table';
+import EmailScore, {
+    EMAIL_SCORE_FILTER_CHOICES,
+} from '@/components/email-preferences/email-score';
 import {
     MARKETING_FILTER_CHOICES,
     MarketingStatusBadge,
@@ -550,6 +554,15 @@ const builtInColumns = column.columns([
             <MarketingStatusBadge status={info.getValue() ?? null} />
         ),
     }),
+    column.accessor('email_score', {
+        id: 'email_score',
+        header: 'Email score',
+        size: 120,
+        meta: {
+            icon: Flame,
+        },
+        cell: (info) => <EmailScore score={info.getValue() ?? 0} />,
+    }),
     column.accessor('created_at', {
         id: 'created_at',
         header: 'Created',
@@ -612,6 +625,8 @@ export type LeadListFilters = {
     converted: 'only' | 'all' | null;
     /** What they said about marketing emails, or 'none' for nothing. */
     marketing: 'subscribed' | 'unsubscribed' | 'none' | null;
+    /** An email score of at least so much, or 'none' for no score. */
+    score: string | null;
     /** Filters on custom fields, by field id. */
     custom_fields: Record<string, string>;
     sort: string;
@@ -717,6 +732,14 @@ export function useLeadListView(
             choices: MARKETING_FILTER_CHOICES,
             onChange: (marketing) => set({ marketing }),
         },
+        {
+            key: 'score',
+            label: 'Email score',
+            icon: Flame,
+            value: filters.score,
+            choices: EMAIL_SCORE_FILTER_CHOICES,
+            onChange: (score) => set({ score }),
+        },
         ...customFields.filter(isFilterableCustomField).map((field) => ({
             key: `cf:${field.id}`,
             label: field.name,
@@ -746,6 +769,7 @@ export function useLeadListView(
             owner: null,
             converted: null,
             marketing: null,
+            score: null,
             sort: null,
             direction: null,
             ...Object.fromEntries(
@@ -768,6 +792,7 @@ export function useLeadListView(
             filters.owner ||
             filters.converted ||
             filters.marketing ||
+            filters.score ||
             Object.keys(filters.custom_fields).length > 0,
         ),
     };

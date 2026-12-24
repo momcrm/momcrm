@@ -5,17 +5,20 @@ import { toast } from 'sonner';
 import DeleteEmailSequenceStepController from '@/actions/App/EmailSequenceStep/Controllers/DeleteEmailSequenceStepController';
 import { shareOfSent } from '@/components/broadcasts/broadcast-meta';
 import ConfirmDelete from '@/components/confirm-delete';
-import { describeWait } from '@/components/sequences/sequence-meta';
+import {
+    describeCondition,
+    describeWait,
+} from '@/components/sequences/sequence-meta';
 import type { SequenceStep } from '@/components/sequences/sequence-meta';
 import SequenceStepDialog from '@/components/sequences/sequence-step-dialog';
 import { Button } from '@/components/ui/button';
 import { test } from '@/routes/sequences/steps';
 
 /**
- * A sequence's emails in the order people get them, each with how long it
- * waits and how it has gone. Those who may send marketing emails add an
- * email to the end, change any of them, send themselves a test and take
- * out one that has gone to nobody.
+ * A sequence's emails in the order people come to them, each with how long
+ * it waits, who it is for and how it has gone. Those who may send
+ * marketing emails add an email to the end, change any of them, send
+ * themselves a test and take out one nobody has reached.
  */
 export default function SequenceSteps({
     sequenceId,
@@ -70,78 +73,91 @@ export default function SequenceSteps({
                 </p>
             ) : (
                 <ol className="space-y-2">
-                    {steps.map((step, position) => (
-                        <li
-                            key={step.id}
-                            className="flex gap-3 rounded-lg border bg-card px-3.5 py-3"
-                        >
-                            <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold tabular-nums">
-                                {position + 1}
-                            </span>
-                            <div className="min-w-0 flex-1">
-                                <div className="text-xs text-muted-foreground">
-                                    {describeWait(
-                                        step.delay_minutes,
-                                        position === 0,
-                                    )}
+                    {steps.map((step, position) => {
+                        const condition = describeCondition(step, steps);
+
+                        return (
+                            <li
+                                key={step.id}
+                                className="flex gap-3 rounded-lg border bg-card px-3.5 py-3"
+                            >
+                                <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold tabular-nums">
+                                    {position + 1}
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                    <div className="text-xs text-muted-foreground">
+                                        {describeWait(
+                                            step.delay_minutes,
+                                            position === 0,
+                                        )}
+                                        {condition && (
+                                            <span className="text-foreground">
+                                                {'  ·  '}
+                                                {condition}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="truncate text-sm font-medium">
+                                        {step.subject}
+                                    </div>
+                                    <div className="mt-1 text-xs text-muted-foreground tabular-nums">
+                                        {step.has_gone
+                                            ? [
+                                                  `Sent ${step.stats.sent}`,
+                                                  `Opened ${shareOfSent(step.stats.opened, step.stats.sent)}`,
+                                                  `Clicked ${shareOfSent(step.stats.clicked, step.stats.sent)}`,
+                                                  step.stats.failed > 0
+                                                      ? `Not sent ${step.stats.failed}`
+                                                      : null,
+                                                  step.stats.skipped > 0
+                                                      ? `Passed by ${step.stats.skipped}`
+                                                      : null,
+                                              ]
+                                                  .filter(Boolean)
+                                                  .join('  ·  ')
+                                            : 'Nobody has reached it yet'}
+                                    </div>
                                 </div>
-                                <div className="truncate text-sm font-medium">
-                                    {step.subject}
-                                </div>
-                                <div className="mt-1 text-xs text-muted-foreground tabular-nums">
-                                    {step.has_gone
-                                        ? [
-                                              `Sent ${step.stats.sent}`,
-                                              `Opened ${shareOfSent(step.stats.opened, step.stats.sent)}`,
-                                              `Clicked ${shareOfSent(step.stats.clicked, step.stats.sent)}`,
-                                              step.stats.failed > 0
-                                                  ? `Not sent ${step.stats.failed}`
-                                                  : null,
-                                          ]
-                                              .filter(Boolean)
-                                              .join('  ·  ')
-                                        : 'Not sent to anyone yet'}
-                                </div>
-                            </div>
-                            {canManage && (
-                                <div className="flex shrink-0 items-start gap-0.5">
-                                    <Button
-                                        variant="ghost"
-                                        size="icon-sm"
-                                        aria-label={`Send me a test of email ${position + 1}`}
-                                        title="Send me a test"
-                                        disabled={!enabled}
-                                        onClick={() => sendTest(step)}
-                                    >
-                                        <FlaskConical className="size-4" />
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon-sm"
-                                        aria-label={`Change email ${position + 1}`}
-                                        title="Change"
-                                        onClick={() => setEditing(step)}
-                                    >
-                                        <Pencil className="size-4" />
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon-sm"
-                                        aria-label={`Remove email ${position + 1}`}
-                                        title={
-                                            step.has_gone
-                                                ? 'It has gone to someone, so it stays'
-                                                : 'Remove'
-                                        }
-                                        disabled={step.has_gone}
-                                        onClick={() => setDeleting(step)}
-                                    >
-                                        <Trash2 className="size-4" />
-                                    </Button>
-                                </div>
-                            )}
-                        </li>
-                    ))}
+                                {canManage && (
+                                    <div className="flex shrink-0 items-start gap-0.5">
+                                        <Button
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            aria-label={`Send me a test of email ${position + 1}`}
+                                            title="Send me a test"
+                                            disabled={!enabled}
+                                            onClick={() => sendTest(step)}
+                                        >
+                                            <FlaskConical className="size-4" />
+                                        </Button>
+                                        <Button
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            aria-label={`Change email ${position + 1}`}
+                                            title="Change"
+                                            onClick={() => setEditing(step)}
+                                        >
+                                            <Pencil className="size-4" />
+                                        </Button>
+                                        <Button
+                                            variant="ghost"
+                                            size="icon-sm"
+                                            aria-label={`Remove email ${position + 1}`}
+                                            title={
+                                                step.has_gone
+                                                    ? 'People have reached it, so it stays'
+                                                    : 'Remove'
+                                            }
+                                            disabled={step.has_gone}
+                                            onClick={() => setDeleting(step)}
+                                        >
+                                            <Trash2 className="size-4" />
+                                        </Button>
+                                    </div>
+                                )}
+                            </li>
+                        );
+                    })}
                 </ol>
             )}
 
@@ -149,10 +165,15 @@ export default function SequenceSteps({
                 <SequenceStepDialog
                     sequenceId={sequenceId}
                     step={editing === 'new' ? null : editing}
-                    isFirst={
+                    earlier={
                         editing === 'new'
-                            ? steps.length === 0
-                            : steps[0]?.id === editing.id
+                            ? steps
+                            : steps.slice(
+                                  0,
+                                  steps.findIndex(
+                                      (step) => step.id === editing.id,
+                                  ),
+                              )
                     }
                     mergeFields={mergeFields}
                     onClose={() => setEditing(null)}
