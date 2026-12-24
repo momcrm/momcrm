@@ -11,10 +11,10 @@ use App\EmailBroadcast\EmailBroadcastEmail;
 use App\EmailBroadcast\EmailBroadcastReadiness;
 use App\EmailBroadcast\Exceptions\CouldNotFindEmailBroadcast;
 use App\EmailBroadcast\Mail\EmailBroadcastMail;
+use App\EmailBroadcast\Mail\MarketingMailer;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -66,7 +66,7 @@ final class SendTestEmailBroadcastFormRequest extends FormRequest
         $team = EmailBroadcastAccess::team($this);
         $email = EmailBroadcastContent::for($this->broadcast, $team, EmailBroadcastContent::samplePerson($to), route('broadcasts.show', $this->broadcast->getId()->toString()));
 
-        Mail::to($to)->send(new EmailBroadcastMail(
+        MarketingMailer::get()->to($to)->send(new EmailBroadcastMail(
             email: new EmailBroadcastEmail(__('[Test] :subject', ['subject' => $email->subject]), $email->html, $email->text),
             sender: $team->getName()->toString(),
             replyToAddress: $this->broadcast->getReplyTo()->toNullableString(),

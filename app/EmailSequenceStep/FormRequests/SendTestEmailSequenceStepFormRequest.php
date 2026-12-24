@@ -8,6 +8,7 @@ use App\EmailBroadcast\EmailBroadcastAccess;
 use App\EmailBroadcast\EmailBroadcastContent;
 use App\EmailBroadcast\EmailBroadcastEmail;
 use App\EmailBroadcast\Mail\EmailBroadcastMail;
+use App\EmailBroadcast\Mail\MarketingMailer;
 use App\EmailSequence\EmailSequence;
 use App\EmailSequence\EmailSequenceAccess;
 use App\EmailSequence\EmailSequenceReadiness;
@@ -16,7 +17,6 @@ use App\EmailSequenceStep\EmailSequenceStep;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -78,7 +78,7 @@ final class SendTestEmailSequenceStepFormRequest extends FormRequest
             route('sequences.show', $this->sequence->getId()->toString()),
         );
 
-        Mail::to($to)->send(new EmailBroadcastMail(
+        MarketingMailer::get()->to($to)->send(new EmailBroadcastMail(
             email: new EmailBroadcastEmail(__('[Test] :subject', ['subject' => $email->subject]), $email->html, $email->text),
             sender: $team->getName()->toString(),
             replyToAddress: $this->sequence->getReplyTo()->toNullableString(),

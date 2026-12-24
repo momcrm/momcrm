@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-24
+
+Nothing needs doing by hand. If you run MomCRM with `docker-compose.yaml`, on Coolify or by itself, and set `MARKETING_BROADCASTS=false` for 3.4.0, it takes effect with this version.
+
+### Added
+
+- Marketing emails can have a mail server of their own: set `MARKETING_MAILER=marketing` and the `MARKETING_MAIL_*` settings, and broadcasts and sequences go through it while sign-in codes, ticket replies and invoices stay on the app's own. `MARKETING_FROM_ADDRESS` sets the address they come from. Without these settings they go out as before. See [Configuration](docs/configuration.md#marketing-emails).
+
+### Fixed
+
+- `docker-compose.yaml` passes the `MARKETING_*` settings to MomCRM. Before, setting `MARKETING_BROADCASTS=false` on Coolify or with Docker Compose did nothing, and marketing emails stayed on.
+
 ## [3.4.0] - 2026-12-24
 
 Nothing needs doing by hand: the migrations run by themselves. Marketing emails go out through the app's own mailer, so set `MARKETING_BROADCASTS=false` if yours should not carry them.
@@ -304,7 +316,8 @@ The first release of MomCRM, an open-source CRM for service businesses built wit
 - **Installing and running.** `php artisan momcrm:install` sets up `.env`, the database and the first account, with or without questions. Deploy with the Railway template, on Coolify or with Docker Compose. Platform admins edit the `.env` from Settings. `TRUSTED_PROXIES` for running behind a proxy, uploads on any filesystem disk such as S3, structured JSON logs with a request id, and audit and activity retention pruned daily.
 - **Extending.** Packages can add pages to the Settings menu, suspend teams (a suspended team is read-only and scheduled work skips it) and link the suspended banner to what to do about it.
 
-[Unreleased]: https://github.com/momcrm/momcrm/compare/v3.4.0...HEAD
+[Unreleased]: https://github.com/momcrm/momcrm/compare/v3.5.0...HEAD
+[3.5.0]: https://github.com/momcrm/momcrm/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/momcrm/momcrm/compare/v3.3.1...v3.4.0
 [3.3.1]: https://github.com/momcrm/momcrm/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/momcrm/momcrm/compare/v3.2.0...v3.3.0

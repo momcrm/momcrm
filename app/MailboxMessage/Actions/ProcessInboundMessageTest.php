@@ -183,6 +183,14 @@ it('keeps the mail without opening a ticket', function (Closure $mailbox, array 
         },
         ['from' => ['emailAddress' => ['address' => 'hello@momcrm.test']], 'subject' => 'Sam Lee raised a ticket: [#1] Printer offline'],
     ],
+    'when it is a marketing email this app sent' => [
+        function () {
+            config(['marketing.mail.from' => 'News@mail.momcrm.test']);
+
+            return MailboxEloquentModel::factory()->create();
+        },
+        ['from' => ['emailAddress' => ['address' => 'news@mail.momcrm.test']], 'subject' => 'Our summer offers'],
+    ],
 ]);
 
 it('fits the subject and text into the ticket', function (): void {

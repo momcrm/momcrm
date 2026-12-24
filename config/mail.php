@@ -49,6 +49,18 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
+        // A second SMTP server, for marketing emails when MARKETING_MAILER is "marketing".
+        'marketing' => [
+            'transport' => 'smtp',
+            'scheme' => env('MARKETING_MAIL_SCHEME') ?: null,
+            'host' => env('MARKETING_MAIL_HOST'),
+            'port' => env('MARKETING_MAIL_PORT', 587),
+            'username' => env('MARKETING_MAIL_USERNAME') ?: null,
+            'password' => env('MARKETING_MAIL_PASSWORD') ?: null,
+            'timeout' => null,
+            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

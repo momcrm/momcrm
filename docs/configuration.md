@@ -66,6 +66,26 @@ People sign in with codes sent by email, and invitations go out by email, so a l
 
 The site sends sign-in codes itself, and the queue worker sends most notifications and emailed invoices, so both need these settings.
 
+### Marketing emails
+
+Broadcasts and sequences go out through the mail server above unless you give them one of their own. If your mail service is only for transactional email, or you don't want marketing emails to affect how your sign-in codes and invoices are delivered, set `MARKETING_MAILER` to `marketing`, fill in the SMTP server of a service that allows marketing email, and send from an address on a subdomain set up for it, such as `news@mail.example.com`.
+
+| Variable                      | Default             | What it is                                                                                                                |
+| ----------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `MARKETING_BROADCASTS`        | `true`              | `false` turns broadcasts and sequences off. What exists stays readable, and nothing is sent.                              |
+| `MARKETING_MAILER`            | `MAIL_MAILER`       | `marketing` to send marketing emails through the SMTP server below. It can also name another mailer in `config/mail.php`. |
+| `MARKETING_FROM_ADDRESS`      | `MAIL_FROM_ADDRESS` | The address marketing emails come from, in the team's name. Replies go there too unless the team gives another address.   |
+| `MARKETING_MAIL_HOST`         |                     | The SMTP server for marketing emails.                                                                                     |
+| `MARKETING_MAIL_PORT`         | `587`               | Its port.                                                                                                                 |
+| `MARKETING_MAIL_USERNAME`     |                     | Who to sign in to it as.                                                                                                  |
+| `MARKETING_MAIL_PASSWORD`     |                     | Their password.                                                                                                           |
+| `MARKETING_MAIL_SCHEME`       |                     | `smtps` for a server that expects TLS from the start (usually port 465). Leave it empty otherwise.                        |
+| `MARKETING_EMAILS_PER_MINUTE` | `60`                | How many emails one broadcast, or one sequence, sends a minute.                                                           |
+| `MARKETING_POINTS_OPENED`     | `1`                 | The points an address's email score gets the first time it opens a marketing email.                                       |
+| `MARKETING_POINTS_CLICKED`    | `3`                 | The points it gets the first time it follows a link in one.                                                               |
+
+The site sends the tests and the queue worker sends the rest, so give both the same values, and the scheduler too. Send yourself a test after changing them: an email the server refuses is not tried again.
+
 Connected mailboxes, which MomCRM reads and replies from, are set up in the app, not here. See [Email and connectors](connectors.md).
 
 ## Files

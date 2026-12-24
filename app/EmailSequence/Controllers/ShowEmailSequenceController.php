@@ -6,6 +6,7 @@ namespace App\EmailSequence\Controllers;
 
 use App\EmailBroadcast\EmailBroadcastContent;
 use App\EmailBroadcast\EmailBroadcastPage;
+use App\EmailBroadcast\Mail\MarketingMailer;
 use App\EmailSequence\Actions\RunEmailSequence;
 use App\EmailSequence\EmailSequenceAccess;
 use App\EmailSequence\EmailSequencePage;
@@ -36,7 +37,7 @@ final class ShowEmailSequenceController
             'members' => EmailSequencePage::members($sequence, $status),
             'memberStatus' => $status?->value,
             'mergeFields' => EmailBroadcastContent::MERGE_FIELDS,
-            'fromAddress' => config()->string('mail.from.address'),
+            'fromAddress' => MarketingMailer::fromAddress(),
             'checkEvery' => RunEmailSequence::CHECK_EVERY,
             'enabled' => config()->boolean('marketing.broadcasts.enabled'),
             'can' => ['manage' => EmailSequenceAccess::canManage($request)],

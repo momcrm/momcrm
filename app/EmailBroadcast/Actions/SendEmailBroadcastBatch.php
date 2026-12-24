@@ -8,6 +8,7 @@ use App\EmailBroadcast\EmailBroadcast;
 use App\EmailBroadcast\EmailBroadcastContent;
 use App\EmailBroadcast\EmailBroadcastStatusEnum;
 use App\EmailBroadcast\Mail\EmailBroadcastMail;
+use App\EmailBroadcast\Mail\MarketingMailer;
 use App\EmailBroadcastRecipient\Actions\FindEmailBroadcastRecipient;
 use App\EmailBroadcastRecipient\Actions\MarkEmailBroadcastRecipient;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipient;
@@ -18,7 +19,6 @@ use App\Team\Actions\FindTeam;
 use App\Team\Team;
 use Carbon\CarbonImmutable;
 use Illuminate\Mail\Mailables\Address;
-use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 /**
@@ -139,7 +139,7 @@ final readonly class SendEmailBroadcastBatch
 
             $token = $preference->getToken()->toString();
 
-            Mail::to(new Address($email, $recipient->name()))->send(new EmailBroadcastMail(
+            MarketingMailer::get()->to(new Address($email, $recipient->name()))->send(new EmailBroadcastMail(
                 email: EmailBroadcastContent::for(
                     $broadcast,
                     $team,
