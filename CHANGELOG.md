@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-24
+
+Nothing needs doing by hand: the migrations run by themselves. Marketing emails go out through the app's own mailer, so set `MARKETING_BROADCASTS=false` if yours should not carry them.
+
 ### Added
 
 - Leads and contacts say whether they get your marketing emails. Each has a preferences page of their own, reached by a link you can copy, where they unsubscribe or subscribe again. Your team can unsubscribe anyone, but once someone unsubscribes themselves only they can subscribe again. It is kept by email address, so it holds for every lead and contact with that address, and each change is in the audit log. Both lists can be filtered by it and show it in a Marketing emails column.
@@ -300,7 +304,8 @@ The first release of MomCRM, an open-source CRM for service businesses built wit
 - **Installing and running.** `php artisan momcrm:install` sets up `.env`, the database and the first account, with or without questions. Deploy with the Railway template, on Coolify or with Docker Compose. Platform admins edit the `.env` from Settings. `TRUSTED_PROXIES` for running behind a proxy, uploads on any filesystem disk such as S3, structured JSON logs with a request id, and audit and activity retention pruned daily.
 - **Extending.** Packages can add pages to the Settings menu, suspend teams (a suspended team is read-only and scheduled work skips it) and link the suspended banner to what to do about it.
 
-[Unreleased]: https://github.com/momcrm/momcrm/compare/v3.3.1...HEAD
+[Unreleased]: https://github.com/momcrm/momcrm/compare/v3.4.0...HEAD
+[3.4.0]: https://github.com/momcrm/momcrm/compare/v3.3.1...v3.4.0
 [3.3.1]: https://github.com/momcrm/momcrm/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/momcrm/momcrm/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/momcrm/momcrm/compare/v3.1.0...v3.2.0
