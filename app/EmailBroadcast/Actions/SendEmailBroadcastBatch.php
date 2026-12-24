@@ -9,6 +9,7 @@ use App\EmailBroadcast\EmailBroadcastContent;
 use App\EmailBroadcast\EmailBroadcastStatusEnum;
 use App\EmailBroadcast\Mail\EmailBroadcastMail;
 use App\EmailBroadcast\Mail\MarketingMailer;
+use App\EmailBroadcast\Ses\SesTenant;
 use App\EmailBroadcastRecipient\Actions\FindEmailBroadcastRecipient;
 use App\EmailBroadcastRecipient\Actions\MarkEmailBroadcastRecipient;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipient;
@@ -30,7 +31,8 @@ use Throwable;
  * and is never tried a second time, whatever happens, so nobody gets the
  * same email twice. Someone who unsubscribed after the recipients were
  * picked is skipped. Nothing is sent while the team is suspended or
- * broadcasts are turned off; the broadcast waits.
+ * broadcasts are turned off, or while Amazon SES has the team paused; the
+ * broadcast waits.
  */
 final readonly class SendEmailBroadcastBatch
 {
@@ -62,6 +64,11 @@ final readonly class SendEmailBroadcastBatch
         }
 
         MarkEmailBroadcastRecipient::interruptedAsFailed($this->broadcastId);
+
+        // Asked before anyone is taken: while the team may not send, everyone waits.
+        if (! SesTenant::canSend($team->getId()->toString())) {
+            return 0;
+        }
 
         $limit = max(1, config()->integer('marketing.broadcasts.per_minute'));
         $until = CarbonImmutable::now()->addSeconds(self::SECONDS);
@@ -148,6 +155,7 @@ final readonly class SendEmailBroadcastBatch
                     $recipient->getToken()->toString(),
                 ),
                 sender: $team->getName()->toString(),
+                teamId: $team->getId()->toString(),
                 replyToAddress: $broadcast->getReplyTo()->toNullableString(),
                 oneClickUrl: route('email-preferences.unsubscribe', $token),
             ));

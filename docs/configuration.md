@@ -86,6 +86,22 @@ Broadcasts and sequences go out through the mail server above unless you give th
 
 The site sends the tests and the queue worker sends the rest, so give both the same values, and the scheduler too. Send yourself a test after changing them: an email the server refuses is not tried again.
 
+#### Amazon SES
+
+MomCRM can work more closely with Amazon SES when marketing emails go out through it. All of these are optional.
+
+| Variable                          | What it is                                                                                                                |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `MARKETING_SES_CONFIGURATION_SET` | The name of an SES configuration set. Each marketing email is sent with it and says which team it is from.                |
+| `MARKETING_SES_TOPIC_ARN`         | The ARN of the SNS topic that configuration set publishes to. Bounces and spam complaints are taken from it and no other. |
+| `MARKETING_SES_IDENTITY_ARN`      | The ARN of the verified domain in SES, such as `arn:aws:ses:us-east-1:123456789012:identity/mail.example.com`.            |
+| `MARKETING_SES_KEY`               | An IAM access key that may call `ses:CreateTenant`, `ses:CreateTenantResourceAssociation` and `ses:GetTenant`.            |
+| `MARKETING_SES_SECRET`            | Its secret. This is not the SMTP password, which SES gives you separately.                                                |
+
+**Bounces and complaints.** Set the first two. In SES, give the configuration set an event destination that publishes hard bounces and complaints to the SNS topic, then subscribe `https://your-domain/webhooks/ses` to the topic over HTTPS, with raw message delivery off. MomCRM confirms the subscription itself, so set the variables first. An address that bounces for good, or whose owner reports an email as spam, is then unsubscribed from the marketing emails of the team that sent it. Your team can subscribe a bounced address again once it is fixed; after a spam report only the person can. SES may still hold the address on its own suppression list, where you remove it in the SES console.
+
+**A tenant for each team.** Set the other three as well. Each team then sends as an SES tenant of its own, made the first time it sends, so SES can pause one team without stopping the rest. While a team is paused, or SES can't be reached, its emails wait and go out afterwards. All teams still share your SES account's overall standing.
+
 Connected mailboxes, which MomCRM reads and replies from, are set up in the app, not here. See [Email and connectors](connectors.md).
 
 ## Files

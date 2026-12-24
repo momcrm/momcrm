@@ -31,6 +31,7 @@ use App\Customer\Customer;
 use App\Customer\CustomerPolicy;
 use App\Deal\Deal;
 use App\Deal\DealPolicy;
+use App\EmailBroadcast\Ses\SesMarketing;
 use App\Environment\EnvironmentFile;
 use App\Environment\EnvironmentPolicy;
 use App\Environment\EnvironmentStore;
@@ -75,6 +76,7 @@ use App\Ticket\TicketPolicy;
 use App\User\Listeners\SendWelcomeNotification;
 use App\User\Properties\IsPlatformAdmin;
 use App\User\UserEloquentModel;
+use Aws\SesV2\SesV2Client;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Auth\Events\Verified;
@@ -129,6 +131,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(SettingsNavigation::class);
         $this->app->singleton(SuspendedTeamAction::class);
         $this->app->singleton(BeforeTeamIsDeleted::class);
+        $this->app->bind(SesV2Client::class, fn (): SesV2Client => new SesV2Client([
+            'version' => 'latest',
+            'region' => SesMarketing::region(),
+            'credentials' => ['key' => config()->string('marketing.ses.key'), 'secret' => config()->string('marketing.ses.secret')],
+            'http' => ['connect_timeout' => 3, 'timeout' => 5],
+            'retries' => 1,
+        ]));
         $this->app->bind(EnvironmentFile::class, fn (): EnvironmentFile => new EnvironmentFile(
             path: $this->app->environmentFilePath(),
             backupDirectory: storage_path('app/private/environment-backups'),

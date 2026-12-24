@@ -3,6 +3,7 @@
 use App\Connector\Controllers\ReceiveCloudflareMailController;
 use App\Dashboard\Controllers\ShowDashboardController;
 use App\Dashboard\Controllers\ShowWelcomeController;
+use App\EmailBroadcast\Controllers\ReceiveSesFeedbackController;
 use App\EmailBroadcast\Controllers\TrackEmailBroadcastClickController;
 use App\EmailBroadcast\Controllers\TrackEmailBroadcastOpenController;
 use App\EmailBroadcastRecipient\Properties\Token as EmailBroadcastRecipientToken;
@@ -106,6 +107,14 @@ Route::get('e/c/{token}', TrackEmailBroadcastClickController::class)
 Route::post('connectors/cloudflare/mail', ReceiveCloudflareMailController::class)
     ->withoutMiddleware('web')
     ->name('connectors.cloudflare.mail');
+
+/**
+ * Where Amazon SNS posts the bounces and spam complaints of marketing
+ * emails sent through SES. Each message is signed by Amazon.
+ */
+Route::post('webhooks/ses', ReceiveSesFeedbackController::class)
+    ->withoutMiddleware('web')
+    ->name('email-broadcasts.ses-feedback');
 
 require __DIR__.'/auth.php';
 require __DIR__.'/crm.php';

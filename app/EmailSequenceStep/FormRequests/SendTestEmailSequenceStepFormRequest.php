@@ -9,6 +9,7 @@ use App\EmailBroadcast\EmailBroadcastContent;
 use App\EmailBroadcast\EmailBroadcastEmail;
 use App\EmailBroadcast\Mail\EmailBroadcastMail;
 use App\EmailBroadcast\Mail\MarketingMailer;
+use App\EmailBroadcast\Ses\SesTenant;
 use App\EmailSequence\EmailSequence;
 use App\EmailSequence\EmailSequenceAccess;
 use App\EmailSequence\EmailSequenceReadiness;
@@ -78,9 +79,14 @@ final class SendTestEmailSequenceStepFormRequest extends FormRequest
             route('sequences.show', $this->sequence->getId()->toString()),
         );
 
+        if (! SesTenant::canSend($team->getId()->toString())) {
+            throw ValidationException::withMessages(['email' => __('Amazon SES is not taking marketing emails from your team right now. Try again in a few minutes.')]);
+        }
+
         MarketingMailer::get()->to($to)->send(new EmailBroadcastMail(
             email: new EmailBroadcastEmail(__('[Test] :subject', ['subject' => $email->subject]), $email->html, $email->text),
             sender: $team->getName()->toString(),
+            teamId: $team->getId()->toString(),
             replyToAddress: $this->sequence->getReplyTo()->toNullableString(),
         ));
 

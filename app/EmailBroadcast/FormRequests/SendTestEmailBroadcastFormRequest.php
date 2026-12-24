@@ -12,6 +12,7 @@ use App\EmailBroadcast\EmailBroadcastReadiness;
 use App\EmailBroadcast\Exceptions\CouldNotFindEmailBroadcast;
 use App\EmailBroadcast\Mail\EmailBroadcastMail;
 use App\EmailBroadcast\Mail\MarketingMailer;
+use App\EmailBroadcast\Ses\SesTenant;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
@@ -66,9 +67,14 @@ final class SendTestEmailBroadcastFormRequest extends FormRequest
         $team = EmailBroadcastAccess::team($this);
         $email = EmailBroadcastContent::for($this->broadcast, $team, EmailBroadcastContent::samplePerson($to), route('broadcasts.show', $this->broadcast->getId()->toString()));
 
+        if (! SesTenant::canSend($team->getId()->toString())) {
+            throw ValidationException::withMessages(['broadcast' => __('Amazon SES is not taking marketing emails from your team right now. Try again in a few minutes.')]);
+        }
+
         MarketingMailer::get()->to($to)->send(new EmailBroadcastMail(
             email: new EmailBroadcastEmail(__('[Test] :subject', ['subject' => $email->subject]), $email->html, $email->text),
             sender: $team->getName()->toString(),
+            teamId: $team->getId()->toString(),
             replyToAddress: $this->broadcast->getReplyTo()->toNullableString(),
         ));
 

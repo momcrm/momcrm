@@ -39,7 +39,7 @@ final class StaffEmailPreference
 
         if ($status === EmailPreferenceStatusEnum::Subscribed && $preference->isUnsubscribedByPerson()) {
             throw ValidationException::withMessages([
-                Status::getNameForValidation() => __('They unsubscribed themselves, so only they can subscribe again. Send them their preferences link.'),
+                Status::getNameForValidation() => __('They unsubscribed themselves or reported an email as spam, so only they can subscribe again. Send them their preferences link.'),
             ]);
         }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\EmailBroadcast\Mail;
 
 use App\EmailBroadcast\EmailBroadcastEmail;
+use App\EmailBroadcast\Ses\SesMarketing;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
@@ -25,6 +26,7 @@ final class EmailBroadcastMail extends Mailable
     public function __construct(
         public readonly EmailBroadcastEmail $email,
         public readonly string $sender,
+        public readonly string $teamId,
         public readonly ?string $replyToAddress = null,
         public readonly ?string $oneClickUrl = null,
     ) {}
@@ -49,9 +51,12 @@ final class EmailBroadcastMail extends Mailable
 
     public function headers(): Headers
     {
-        return new Headers(text: $this->oneClickUrl === null ? [] : [
-            'List-Unsubscribe' => "<{$this->oneClickUrl}>",
-            'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
+        return new Headers(text: [
+            ...SesMarketing::headers($this->teamId),
+            ...$this->oneClickUrl === null ? [] : [
+                'List-Unsubscribe' => "<{$this->oneClickUrl}>",
+                'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
+            ],
         ]);
     }
 }
