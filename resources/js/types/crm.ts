@@ -151,6 +151,8 @@ export type ContactListItem = Contact & {
     custom_field_labels?: Record<string, string>;
     created_at: string | null;
     updated_at: string | null;
+    /** What they said about marketing emails; null when nothing. */
+    marketing_status?: 'subscribed' | 'unsubscribed' | null;
     can: Abilities;
 };
 
@@ -229,6 +231,8 @@ export type LeadListItem = Lead & {
     custom_field_labels?: Record<string, string>;
     /** How many of its tasks are still open. */
     open_tasks_count?: number;
+    /** What they said about marketing emails; null when nothing. */
+    marketing_status?: 'subscribed' | 'unsubscribed' | null;
     can: Abilities;
 };
 

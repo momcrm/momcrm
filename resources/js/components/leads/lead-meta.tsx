@@ -39,7 +39,12 @@ export type LeadChanges = Partial<
 > & { custom_fields?: CustomFieldValues };
 
 /** What a lead's page reloads after a change. */
-const LEAD_PAGE_RELOAD = ['lead', 'activity', 'customFieldLabels'];
+const LEAD_PAGE_RELOAD = [
+    'lead',
+    'activity',
+    'customFieldLabels',
+    'emailPreference',
+];
 
 /**
  * Saves a change to a lead. A page holding `leads` (the list) or `lead`

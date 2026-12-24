@@ -29,6 +29,7 @@ use App\CustomField\CustomFieldEloquentModel;
 use App\CustomObject\CustomObjectEloquentModel;
 use App\Deal\DealEloquentModel;
 use App\EmailCode\EmailCodeEloquentModel;
+use App\EmailPreference\EmailPreferenceEloquentModel;
 use App\Favorite\FavoriteEloquentModel;
 use App\Folder\FolderEloquentModel;
 use App\Group\GroupEloquentModel;
@@ -52,6 +53,7 @@ use App\Project\ProjectEloquentModel;
 use App\Rate\RateEloquentModel;
 use App\Record\RecordEloquentModel;
 use App\Secret\SecretEloquentModel;
+use App\Segment\SegmentEloquentModel;
 use App\Service\ServiceEloquentModel;
 use App\Shared\Traits\Enum;
 use App\Shift\ShiftEloquentModel;
@@ -106,6 +108,7 @@ enum MorphMapKeyEnum: string
     case CustomObject = 'custom_object';
     case Deal = 'deal';
     case EmailCode = 'email_code';
+    case EmailPreference = 'email_preference';
     case Favorite = 'favorite';
     case Folder = 'folder';
     case Group = 'group';
@@ -129,6 +132,7 @@ enum MorphMapKeyEnum: string
     case Rate = 'rate';
     case Record = 'record';
     case Secret = 'secret';
+    case Segment = 'segment';
     case Service = 'service';
     case Shift = 'shift';
     case ShiftBreak = 'shift_break';
@@ -196,6 +200,7 @@ enum MorphMapKeyEnum: string
             self::CustomObject => CustomObjectEloquentModel::class,
             self::Deal => DealEloquentModel::class,
             self::EmailCode => EmailCodeEloquentModel::class,
+            self::EmailPreference => EmailPreferenceEloquentModel::class,
             self::Favorite => FavoriteEloquentModel::class,
             self::Folder => FolderEloquentModel::class,
             self::Group => GroupEloquentModel::class,
@@ -219,6 +224,7 @@ enum MorphMapKeyEnum: string
             self::Rate => RateEloquentModel::class,
             self::Record => RecordEloquentModel::class,
             self::Secret => SecretEloquentModel::class,
+            self::Segment => SegmentEloquentModel::class,
             self::Service => ServiceEloquentModel::class,
             self::Shift => ShiftEloquentModel::class,
             self::ShiftBreak => ShiftBreakEloquentModel::class,

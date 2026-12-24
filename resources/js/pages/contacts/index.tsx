@@ -22,6 +22,9 @@ import {
     RecordTablePager,
 } from '@/components/record-table/record-table';
 import RecordViewBar from '@/components/record-table/record-view-bar';
+import { segmentFilters } from '@/components/segments/save-segment-dialog';
+import type { OpenedSegment } from '@/components/segments/save-segment-dialog';
+import { useSegmentOptions } from '@/components/segments/segment-options';
 import { Button } from '@/components/ui/button';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { useRecordTablePrefs } from '@/hooks/use-record-table-prefs';
@@ -36,9 +39,12 @@ export default function ContactsIndex({
     contacts,
     filters,
     opened,
+    segment,
 }: {
     contacts: Paginated<ContactListItem>;
     filters: ContactListFilters;
+    /** The segment the list was opened from. */
+    segment: OpenedSegment | null;
     /** The contact open in its sheet, from `?contact=`. */
     opened: OpenedContact | null;
 }) {
@@ -62,6 +68,11 @@ export default function ContactsIndex({
     const customizeHref = canManageCustomObjects
         ? objectFields.url('contact')
         : undefined;
+    const segments = useSegmentOptions({
+        target: 'contact',
+        filters: segmentFilters(filters),
+        segment,
+    });
 
     return (
         <>
@@ -82,7 +93,7 @@ export default function ContactsIndex({
             ) : (
                 <div className="flex min-h-0 flex-[1_1_0px] flex-col">
                     <RecordViewBar
-                        title="All contacts"
+                        title={segments.title ?? 'All contacts'}
                         count={contacts.total}
                         search={{
                             value: filters.search,
@@ -100,14 +111,17 @@ export default function ContactsIndex({
                         prefs={prefs}
                         onReset={reset}
                         options={
-                            customizeHref && (
-                                <DropdownMenuItem asChild>
-                                    <Link href={customizeHref}>
-                                        <Settings />
-                                        Customize fields
-                                    </Link>
-                                </DropdownMenuItem>
-                            )
+                            <>
+                                {segments.items}
+                                {customizeHref && (
+                                    <DropdownMenuItem asChild>
+                                        <Link href={customizeHref}>
+                                            <Settings />
+                                            Customize fields
+                                        </Link>
+                                    </DropdownMenuItem>
+                                )}
+                            </>
                         }
                         actions={
                             <Button
@@ -135,6 +149,7 @@ export default function ContactsIndex({
                     <RecordTablePager page={contacts} only="contacts" />
                 </div>
             )}
+            {segments.dialog}
             {opened && (
                 <ContactSheet
                     key={opened.contact.id}

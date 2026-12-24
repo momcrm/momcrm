@@ -9,6 +9,7 @@ use App\CustomField\Actions\FindCustomField;
 use App\CustomField\CustomFieldCollection;
 use App\CustomField\CustomFieldQuery;
 use App\CustomField\CustomFieldTargetEnum;
+use App\EmailPreference\EmailPreferenceQuery;
 use App\Lead\Lead;
 use App\Lead\LeadEloquentModel;
 use App\Lead\LeadListFilters;
@@ -133,6 +134,25 @@ final class FindLead
     }
 
     /**
+     * How many of the team's leads the filters match.
+     */
+    public static function countForTeam(string $teamId, LeadListFilters $filters): int
+    {
+        return self::filtered($teamId, $filters, FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Lead))->count();
+    }
+
+    /**
+     * How many different addresses the leads the filters match can be sent
+     * marketing emails at: those whose owner has not unsubscribed.
+     */
+    public static function countEmailableForTeam(string $teamId, LeadListFilters $filters): int
+    {
+        return EmailPreferenceQuery::countEmailable(
+            self::filtered($teamId, $filters, FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Lead)),
+        );
+    }
+
+    /**
      * Figures for the lead list's footer, worked out over every lead the
      * list's search and filters match. A column the list can't work a figure
      * out for, or a figure that makes no sense for it, is left out.
@@ -213,6 +233,7 @@ final class FindLead
             ->when($filters->ownerId !== null && $filters->ownerId !== LeadListFilters::NOBODY, fn (Builder $query) => $query->where(OwnerId::getDatabaseTableColumnName(), $filters->ownerId))
             ->when($filters->converted === null, fn (Builder $query) => $query->whereNull(ConvertedAt::getDatabaseTableColumnName()))
             ->when($filters->converted === LeadListFilters::CONVERTED_ONLY, fn (Builder $query) => $query->whereNotNull(ConvertedAt::getDatabaseTableColumnName()))
+            ->when($filters->marketing, fn (Builder $query, string $marketing) => EmailPreferenceQuery::filter($query, $marketing))
             ->tap(function (Builder $query) use ($fields, $filters): void {
                 foreach ($fields as $field) {
                     $value = $filters->customFields[$field->getId()->toString()] ?? null;

@@ -8,6 +8,7 @@ use App\Choice\ChoiceListEnum;
 use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomField\CustomFieldTypeEnum;
+use App\EmailPreference\EmailPreferenceEloquentModel;
 use App\Lead\LeadEloquentModel;
 use App\Task\TaskEloquentModel;
 use App\User\UserEloquentModel;
@@ -182,3 +183,29 @@ it('says for each lead whether the viewer may change it', function (): void {
 it('requires authentication', function (): void {
     get(route('leads.index'))->assertRedirect(route('login'));
 });
+
+it('says what each lead said about marketing emails, and filters by it', function (?string $filter, array $found): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = (string) $user->current_team_id;
+    LeadEloquentModel::factory()->create(['team_id' => $teamId, 'first_name' => 'Subscribed', 'email' => 'Sub@Example.com', 'created_at' => now()->subMinutes(1)]);
+    LeadEloquentModel::factory()->create(['team_id' => $teamId, 'first_name' => 'Unsubscribed', 'email' => 'out@example.com', 'created_at' => now()->subMinutes(2)]);
+    LeadEloquentModel::factory()->create(['team_id' => $teamId, 'first_name' => 'Unasked', 'email' => 'link@example.com', 'created_at' => now()->subMinutes(3)]);
+    LeadEloquentModel::factory()->create(['team_id' => $teamId, 'first_name' => 'Unknown', 'email' => null, 'created_at' => now()->subMinutes(4)]);
+    EmailPreferenceEloquentModel::factory()->subscribed()->create(['team_id' => $teamId, 'email' => 'sub@example.com']);
+    EmailPreferenceEloquentModel::factory()->unsubscribed()->create(['team_id' => $teamId, 'email' => 'out@example.com']);
+    EmailPreferenceEloquentModel::factory()->create(['team_id' => $teamId, 'email' => 'link@example.com']);
+    EmailPreferenceEloquentModel::factory()->unsubscribed()->create(['email' => 'sub@example.com']);
+
+    actingAs($user)
+        ->get(route('leads.index', ['marketing' => $filter]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.marketing', in_array($filter, ['subscribed', 'unsubscribed', 'none'], true) ? $filter : null)
+            ->where('leads.data', fn ($leads): bool => collect($leads)->pluck('marketing_status', 'first_name')->all() === $found),
+        );
+})->with([
+    'no filter' => [null, ['Subscribed' => 'subscribed', 'Unsubscribed' => 'unsubscribed', 'Unasked' => null, 'Unknown' => null]],
+    'subscribed' => ['subscribed', ['Subscribed' => 'subscribed']],
+    'unsubscribed' => ['unsubscribed', ['Unsubscribed' => 'unsubscribed']],
+    'nothing said' => ['none', ['Unasked' => null, 'Unknown' => null]],
+    'a filter that makes no sense' => ['paused', ['Subscribed' => 'subscribed', 'Unsubscribed' => 'unsubscribed', 'Unasked' => null, 'Unknown' => null]],
+]);

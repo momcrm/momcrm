@@ -31,6 +31,7 @@ enum Table: string
     case Customers = 'customers';
     case Deals = 'deals';
     case EmailCodes = 'email_codes';
+    case EmailPreferences = 'email_preferences';
     case Favorites = 'favorites';
     case Folders = 'folders';
     case GroupUser = 'group_user';
@@ -61,6 +62,7 @@ enum Table: string
     case Rates = 'rates';
     case Records = 'records';
     case Secrets = 'secrets';
+    case Segments = 'segments';
     case Services = 'services';
     case SlaPolicies = 'sla_policies';
     case ShiftBreaks = 'shift_breaks';

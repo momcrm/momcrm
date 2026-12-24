@@ -11,6 +11,7 @@ use App\CustomField\CustomFieldEloquentModel;
 use App\CustomField\CustomFieldTargetEnum;
 use App\CustomField\CustomFieldTypeEnum;
 use App\Deal\DealEloquentModel;
+use App\EmailPreference\EmailPreferenceEloquentModel;
 use App\User\UserEloquentModel;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -163,4 +164,46 @@ it("returns not found when opening another team's contact", function (): void {
     actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->get(route('contacts.index', ['contact' => ContactEloquentModel::factory()->create()->id]))
         ->assertNotFound();
+});
+
+it('says what each contact said about marketing emails, and filters by it', function (?string $filter, array $found): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $teamId = (string) $user->current_team_id;
+    $customerId = CustomerEloquentModel::factory()->create(['team_id' => $teamId])->id;
+    ContactEloquentModel::factory()->create(['team_id' => $teamId, 'customer_id' => $customerId, 'first_name' => 'A subscribed', 'email' => 'Sub@Example.com']);
+    ContactEloquentModel::factory()->create(['team_id' => $teamId, 'customer_id' => $customerId, 'first_name' => 'B unsubscribed', 'email' => 'out@example.com']);
+    ContactEloquentModel::factory()->create(['team_id' => $teamId, 'customer_id' => $customerId, 'first_name' => 'C unasked', 'email' => 'new@example.com']);
+    EmailPreferenceEloquentModel::factory()->subscribed()->create(['team_id' => $teamId, 'email' => 'sub@example.com']);
+    EmailPreferenceEloquentModel::factory()->unsubscribed()->create(['team_id' => $teamId, 'email' => 'out@example.com']);
+    EmailPreferenceEloquentModel::factory()->unsubscribed()->create(['email' => 'new@example.com']);
+
+    actingAs($user)
+        ->get(route('contacts.index', ['marketing' => $filter]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.marketing', $filter)
+            ->where('contacts.data', fn ($contacts): bool => collect($contacts)->pluck('marketing_status', 'first_name')->all() === $found),
+        );
+})->with([
+    'no filter' => [null, ['A subscribed' => 'subscribed', 'B unsubscribed' => 'unsubscribed', 'C unasked' => null]],
+    'subscribed' => ['subscribed', ['A subscribed' => 'subscribed']],
+    'unsubscribed' => ['unsubscribed', ['B unsubscribed' => 'unsubscribed']],
+    'nothing said' => ['none', ['C unasked' => null]],
+]);
+
+it('says what the contact open in its sheet said about marketing emails', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $contact = ContactEloquentModel::factory()->create([
+        'team_id' => $user->current_team_id,
+        'customer_id' => CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id])->id,
+        'email' => 'Out@example.com',
+    ]);
+    EmailPreferenceEloquentModel::factory()->unsubscribed()->create(['team_id' => $user->current_team_id, 'email' => 'out@example.com']);
+
+    actingAs($user)
+        ->get(route('contacts.index', ['contact' => $contact->id]))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('opened.emailPreference.status', 'unsubscribed')
+            ->where('opened.emailPreference.source', 'person')
+            ->where('opened.emailPreference.locked', true),
+        );
 });

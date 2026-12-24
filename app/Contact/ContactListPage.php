@@ -11,6 +11,8 @@ use App\CustomField\Actions\FindCustomField;
 use App\CustomField\CustomFieldQuery;
 use App\CustomField\CustomFieldRelationLabels;
 use App\CustomField\CustomFieldTargetEnum;
+use App\EmailPreference\Actions\FindEmailPreference;
+use App\EmailPreference\Properties\Email as PreferenceEmail;
 use Illuminate\Http\Request;
 
 /**
@@ -54,18 +56,21 @@ final class ContactListPage
             sort: $sort,
             direction: $direction,
             customerId: $filters->customerId,
+            marketing: $filters->marketing,
         );
         $labels = CustomFieldRelationLabels::for(
             $teamId,
             CustomFieldTargetEnum::Contact,
             ...array_map(fn (Contact $contact): array => $contact->getCustomFields()->toValues(), $contacts->items()),
         );
+        $marketing = FindEmailPreference::statusesForTeam($teamId, array_map(fn (Contact $contact): ?string => $contact->getEmail()->toNullableString(), $contacts->items()));
 
         return [
             'contacts' => $contacts->through(fn (Contact $contact): array => [
                 ...$contact->toSummary(),
                 'customer_name' => $contact->getCustomer()->toNullableData()?->getName()->toString(),
                 'custom_field_labels' => CustomFieldRelationLabels::only($labels, $contact->getCustomFields()->toValues()),
+                'marketing_status' => $marketing[PreferenceEmail::normalise($contact->getEmail()->toNullableString())] ?? null,
                 'created_at' => $contact->getCreatedAt()->toNullableCarbon()?->toIso8601String(),
                 'updated_at' => $contact->getUpdatedAt()->toNullableCarbon()?->toIso8601String(),
                 'can' => AccessAbilities::for($request->user(), AccessResourceEnum::Contact, $contact),

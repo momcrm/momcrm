@@ -45,6 +45,7 @@ final class CalculateContactsController
                 $filters->customFields,
                 $calculations,
                 $filters->customerId,
+                $filters->marketing,
             ),
         ]);
     }

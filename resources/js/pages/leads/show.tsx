@@ -17,6 +17,8 @@ import {
 import { useState } from 'react';
 import type { InputHTMLAttributes } from 'react';
 import Attachments from '@/components/attachments';
+import MarketingEmails from '@/components/email-preferences/marketing-emails';
+import type { EmailPreference } from '@/components/email-preferences/marketing-emails';
 import NotesSection from '@/components/notes/notes-section';
 import TasksSection from '@/components/tasks/tasks-section';
 import ConfirmDelete from '@/components/confirm-delete';
@@ -70,6 +72,10 @@ import { formatCents } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import { show as showDeal } from '@/routes/deals';
 import { destroy, index, show } from '@/routes/leads';
+import {
+    link as emailPreferenceLink,
+    update as updateEmailPreference,
+} from '@/routes/leads/email-preference';
 import { store as storeAttachment } from '@/routes/leads/attachments';
 import { store as storeNote } from '@/routes/leads/notes';
 import { store as storeTask } from '@/routes/leads/tasks';
@@ -99,6 +105,8 @@ type Props = {
     employeeOptions: Option[];
     /** The deal it became, or what converting it would pick to start with. */
     conversion: LeadConversion;
+    /** What the person behind the lead's address said about marketing emails. */
+    emailPreference: EmailPreference;
     customers: CustomerOption[];
     contacts: CustomerOption[];
     currencies: Option[];
@@ -135,6 +143,7 @@ function LeadPage({
     members,
     employeeOptions,
     conversion,
+    emailPreference,
     customers,
     contacts,
     currencies,
@@ -410,6 +419,18 @@ function LeadPage({
                                     field="email"
                                     type="email"
                                     canUpdate={canUpdate}
+                                />
+                            </PanelRow>
+                            <PanelRow label="Marketing">
+                                <MarketingEmails
+                                    preference={emailPreference}
+                                    hasEmail={Boolean(lead.email)}
+                                    canUpdate={canUpdate}
+                                    updateUrl={updateEmailPreference.url(
+                                        lead.id,
+                                    )}
+                                    linkUrl={emailPreferenceLink.url(lead.id)}
+                                    only={['emailPreference']}
                                 />
                             </PanelRow>
                             <PanelRow label="Mobile">
