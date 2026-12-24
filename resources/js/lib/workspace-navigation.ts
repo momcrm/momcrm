@@ -3,28 +3,29 @@ import {
     Archive,
     Banknote,
     BookOpen,
+    Building2,
     CalendarDays,
+    CircleUser,
     Clock,
+    FolderKanban,
     GanttChart,
+    Handshake,
+    Home,
     Inbox,
     Landmark,
-    Handshake,
-    ListFilter,
-    Target,
     LayoutDashboard,
-    UsersRound,
-    Building2,
-    CircleUser,
-    FolderKanban,
-    Home,
-    Star,
+    ListFilter,
     Palette,
     Receipt,
     Send,
     Server,
     Settings,
+    Star,
+    Target,
     Ticket,
     Users,
+    UsersRound,
+    Workflow,
 } from 'lucide-react';
 import { index as attendanceIndex } from '@/routes/attendance';
 import {
@@ -44,6 +45,7 @@ import { index as contactsIndex } from '@/routes/contacts';
 import { index as dealsIndex } from '@/routes/deals';
 import { index as leadsIndex } from '@/routes/leads';
 import { index as broadcastsIndex } from '@/routes/broadcasts';
+import { index as sequencesIndex } from '@/routes/sequences';
 import { index as customersIndex } from '@/routes/customers';
 import { index as favoritesIndex } from '@/routes/favorites';
 import { index as invoicesIndex } from '@/routes/invoices';
@@ -208,6 +210,12 @@ export function workspaceNavigation(
                     title: 'Broadcasts',
                     href: broadcastsIndex(),
                     icon: Send,
+                },
+                {
+                    key: 'sequences',
+                    title: 'Sequences',
+                    href: sequencesIndex(),
+                    icon: Workflow,
                 },
                 {
                     key: 'services',

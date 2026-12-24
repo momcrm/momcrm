@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\EmailSequenceSend;
+
+use App\Shared\Traits\Enum;
+use App\Shared\Traits\EnumOptions;
+
+/**
+ * Whether an email of a sequence went. One that is "sending" was taken to
+ * be sent; if it stays so, whatever was sending it stopped part-way.
+ */
+enum EmailSequenceSendStatusEnum: string
+{
+    use Enum;
+    use EnumOptions;
+
+    case Sending = 'sending';
+    case Sent = 'sent';
+    case Failed = 'failed';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Sending => 'Sending',
+            self::Sent => 'Sent',
+            self::Failed => 'Not sent',
+        };
+    }
+}

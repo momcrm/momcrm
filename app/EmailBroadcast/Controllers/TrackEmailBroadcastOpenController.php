@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace App\EmailBroadcast\Controllers;
 
-use App\EmailBroadcastRecipient\Actions\FindEmailBroadcastRecipient;
-use App\EmailBroadcastRecipient\Actions\MarkEmailBroadcastRecipient;
+use App\EmailBroadcast\EmailBroadcastTracking;
 use Illuminate\Http\Response;
 
 /**
- * The picture at the end of a broadcast's email. A mail program loading it
+ * The picture at the end of a marketing email. A mail program loading it
  * says the recipient opened the email, which is kept; the picture itself
  * is one see-through dot. It answers the same whoever asks, so it tells
  * nobody whether a token is a real one.
@@ -23,11 +22,7 @@ final class TrackEmailBroadcastOpenController
 
     public function __invoke(string $token): Response
     {
-        $recipient = FindEmailBroadcastRecipient::byToken($token);
-
-        if ($recipient->isNotNull()) {
-            MarkEmailBroadcastRecipient::opened($recipient);
-        }
+        EmailBroadcastTracking::opened($token);
 
         return response((string) base64_decode(self::PICTURE, true), 200, [
             'Content-Type' => 'image/gif',

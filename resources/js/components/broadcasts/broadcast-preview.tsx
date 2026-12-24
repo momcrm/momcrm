@@ -2,27 +2,28 @@ import { useHttp } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
-import { preview } from '@/routes/broadcasts';
 
 type Preview = { subject: string; html: string };
 
 /**
- * A broadcast as its email will look, with a made-up person's details in
- * its merge fields. Given a subject and body it shows those in place of the
- * saved ones, a moment after they stop changing, so a draft is seen as it
- * is written.
+ * A marketing email as it will look, with a made-up person's details in
+ * its merge fields. It asks the address given, which draws it. Given a
+ * subject and body it shows those, a moment after they stop changing, so
+ * an email is seen as it is written; without them the address shows what
+ * is saved.
  *
  * The email is drawn in a frame of its own that runs nothing and can reach
  * nothing of the app's: it is the team's own writing, but it is shown as
  * any email is.
  */
 export default function BroadcastPreview({
-    broadcastId,
+    url,
     subject,
     body,
     className,
 }: {
-    broadcastId: string;
+    /** Where the email is drawn: a broadcast's or a sequence's preview. */
+    url: string;
     /** What is being written; the saved subject and body when left out. */
     subject?: string;
     body?: string;
@@ -41,7 +42,7 @@ export default function BroadcastPreview({
                 }));
 
                 void http
-                    .post(preview.url(broadcastId))
+                    .post(url)
                     .then((response) => {
                         setShown(response);
                         setFailed(false);
@@ -56,7 +57,7 @@ export default function BroadcastPreview({
             http.cancel();
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [broadcastId, subject, body]);
+    }, [url, subject, body]);
 
     return (
         <div

@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { send, test, update } from '@/routes/broadcasts';
+import { preview, send, test, update } from '@/routes/broadcasts';
 import { index as segmentsIndex } from '@/routes/segments';
 
 /** A segment a broadcast can go to. */
@@ -321,7 +321,7 @@ export default function BroadcastEditor({
                 </form>
 
                 <BroadcastPreview
-                    broadcastId={broadcast.id}
+                    url={preview.url(broadcast.id)}
                     subject={form.data.subject}
                     body={form.data.body}
                 />

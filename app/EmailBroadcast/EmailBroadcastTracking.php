@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace App\EmailBroadcast;
 
+use App\EmailBroadcastRecipient\Actions\FindEmailBroadcastRecipient;
+use App\EmailBroadcastRecipient\Actions\MarkEmailBroadcastRecipient;
+use App\EmailSequenceSend\Actions\FindEmailSequenceSend;
+use App\EmailSequenceSend\Actions\MarkEmailSequenceSend;
+
 /**
- * How a broadcast finds out that a recipient opened its email or followed
- * a link in it. Opening loads a picture too small to see; a link goes by
+ * How a marketing email, of a broadcast or of a sequence, tells that it
+ * was opened or a link in it followed. Opening loads a picture too small to see; a link goes by
  * way of the app, which sends the reader on to where it pointed.
  *
  * A link's destination travels in the link, signed with the app's key, so
@@ -56,6 +61,59 @@ final class EmailBroadcastTracking
         return str_contains($html, '</body>')
             ? str_replace('</body>', $picture.'</body>', $html)
             : $html.$picture;
+    }
+
+    /**
+     * Keeps that the email with this token was opened: one of a
+     * broadcast's, or one of a sequence's.
+     *
+     * @return bool whether any email has the token
+     */
+    public static function opened(string $token): bool
+    {
+        $recipient = FindEmailBroadcastRecipient::byToken($token);
+
+        if ($recipient->isNotNull()) {
+            MarkEmailBroadcastRecipient::opened($recipient);
+
+            return true;
+        }
+
+        $send = FindEmailSequenceSend::byToken($token);
+
+        if ($send->isNotNull()) {
+            MarkEmailSequenceSend::opened($send);
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Keeps that a link in the email with this token was followed.
+     *
+     * @return bool whether any email has the token
+     */
+    public static function clicked(string $token): bool
+    {
+        $recipient = FindEmailBroadcastRecipient::byToken($token);
+
+        if ($recipient->isNotNull()) {
+            MarkEmailBroadcastRecipient::clicked($recipient);
+
+            return true;
+        }
+
+        $send = FindEmailSequenceSend::byToken($token);
+
+        if ($send->isNotNull()) {
+            MarkEmailSequenceSend::clicked($send);
+
+            return true;
+        }
+
+        return false;
     }
 
     private static function signature(string $token, string $url): string

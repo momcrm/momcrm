@@ -34,6 +34,10 @@ enum Table: string
     case EmailBroadcasts = 'email_broadcasts';
     case EmailCodes = 'email_codes';
     case EmailPreferences = 'email_preferences';
+    case EmailSequenceMembers = 'email_sequence_members';
+    case EmailSequenceSends = 'email_sequence_sends';
+    case EmailSequenceSteps = 'email_sequence_steps';
+    case EmailSequences = 'email_sequences';
     case Favorites = 'favorites';
     case Folders = 'folders';
     case GroupUser = 'group_user';

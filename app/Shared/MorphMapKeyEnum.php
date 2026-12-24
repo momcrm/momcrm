@@ -32,6 +32,10 @@ use App\EmailBroadcast\EmailBroadcastEloquentModel;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientEloquentModel;
 use App\EmailCode\EmailCodeEloquentModel;
 use App\EmailPreference\EmailPreferenceEloquentModel;
+use App\EmailSequence\EmailSequenceEloquentModel;
+use App\EmailSequenceMember\EmailSequenceMemberEloquentModel;
+use App\EmailSequenceSend\EmailSequenceSendEloquentModel;
+use App\EmailSequenceStep\EmailSequenceStepEloquentModel;
 use App\Favorite\FavoriteEloquentModel;
 use App\Folder\FolderEloquentModel;
 use App\Group\GroupEloquentModel;
@@ -113,6 +117,10 @@ enum MorphMapKeyEnum: string
     case EmailBroadcastRecipient = 'email_broadcast_recipient';
     case EmailCode = 'email_code';
     case EmailPreference = 'email_preference';
+    case EmailSequence = 'email_sequence';
+    case EmailSequenceMember = 'email_sequence_member';
+    case EmailSequenceSend = 'email_sequence_send';
+    case EmailSequenceStep = 'email_sequence_step';
     case Favorite = 'favorite';
     case Folder = 'folder';
     case Group = 'group';
@@ -207,6 +215,10 @@ enum MorphMapKeyEnum: string
             self::EmailBroadcast => EmailBroadcastEloquentModel::class,
             self::EmailBroadcastRecipient => EmailBroadcastRecipientEloquentModel::class,
             self::EmailPreference => EmailPreferenceEloquentModel::class,
+            self::EmailSequence => EmailSequenceEloquentModel::class,
+            self::EmailSequenceMember => EmailSequenceMemberEloquentModel::class,
+            self::EmailSequenceSend => EmailSequenceSendEloquentModel::class,
+            self::EmailSequenceStep => EmailSequenceStepEloquentModel::class,
             self::Favorite => FavoriteEloquentModel::class,
             self::Folder => FolderEloquentModel::class,
             self::Group => GroupEloquentModel::class,
