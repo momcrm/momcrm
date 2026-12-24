@@ -77,7 +77,7 @@ final readonly class ProcessInboundMessage
             // Mail with no sender cannot be answered, and mail the mailbox or
             // this app sent would open a ticket for every message it sends,
             // and the app's notification about that ticket would open another.
-            if ($from === null || $from === $this->mailbox->getAddress()->toString() || $from === self::appAddress()) {
+            if ($from === null || $from === $this->mailbox->getAddress()->toString() || in_array($from, self::appAddresses(), true)) {
                 return CreateMailboxMessage::fromMessage($this->message);
             }
 
@@ -215,13 +215,17 @@ final readonly class ProcessInboundMessage
     }
 
     /**
-     * The address this app sends its own email from, such as notifications.
+     * The addresses this app sends its own email from, such as notifications
+     * and marketing emails.
+     *
+     * @return list<string>
      */
-    private static function appAddress(): ?string
+    private static function appAddresses(): array
     {
-        $address = Types::nullableString(config('mail.from.address'));
-
-        return $address === null ? null : mb_strtolower($address);
+        return array_values(array_map(mb_strtolower(...), array_filter([
+            Types::nullableString(config('mail.from.address')),
+            Types::nullableString(config('marketing.mail.from')),
+        ])));
     }
 
     private static function description(?string $text): ?string

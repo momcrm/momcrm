@@ -12,9 +12,9 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Headers;
 
 /**
- * A broadcast on its way to one person. It comes from the app's own
- * address under the team's name, and answers go to the address the team
- * gave. Mail programs are told where to unsubscribe the person in one
+ * A broadcast on its way to one person. It comes from the
+ * installation's address for marketing emails under the team's name, and
+ * answers go to the address the team gave. Mail programs are told where to unsubscribe the person in one
  * click, which the large mail services ask of anyone who sends in bulk.
  */
 final class EmailBroadcastMail extends Mailable
@@ -32,7 +32,7 @@ final class EmailBroadcastMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            from: new Address(config()->string('mail.from.address'), $this->sender),
+            from: new Address(MarketingMailer::fromAddress(), $this->sender),
             replyTo: $this->replyToAddress === null ? [] : [new Address($this->replyToAddress, $this->sender)],
             subject: $this->email->subject,
         );

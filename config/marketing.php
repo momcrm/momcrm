@@ -7,10 +7,9 @@ return [
     | Broadcasts
     |--------------------------------------------------------------------------
     |
-    | Broadcasts are marketing emails a team sends to a segment. They go out
-    | through the app's own mailer, from MAIL_FROM_ADDRESS, in the team's
-    | name. An installation whose mailer should not carry marketing mail
-    | can turn them off: what exists stays readable, and nothing is sent.
+    | Broadcasts are marketing emails a team sends to a segment, in the
+    | team's name. An installation that should not send marketing emails can
+    | turn them off: what exists stays readable, and nothing is sent.
     | Sequences, which send a segment's people a series of emails, go by
     | the same two settings.
     |
@@ -22,6 +21,24 @@ return [
     'broadcasts' => [
         'enabled' => (bool) env('MARKETING_BROADCASTS', true),
         'per_minute' => (int) env('MARKETING_EMAILS_PER_MINUTE', 60),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Mailer
+    |--------------------------------------------------------------------------
+    |
+    | Which mailer of config/mail.php marketing emails go through, and the
+    | address they come from. Left empty, they are the app's own. "marketing"
+    | is an SMTP server of their own (MARKETING_MAIL_*): with an address on a
+    | subdomain of its own too, marketing emails do not wear down the standing
+    | that sign-in codes, ticket replies and invoices depend on.
+    |
+    */
+
+    'mail' => [
+        'mailer' => env('MARKETING_MAILER') ?: null,
+        'from' => env('MARKETING_FROM_ADDRESS') ?: null,
     ],
 
     /*

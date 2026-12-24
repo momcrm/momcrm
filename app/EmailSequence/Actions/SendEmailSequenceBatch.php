@@ -6,6 +6,7 @@ namespace App\EmailSequence\Actions;
 
 use App\EmailBroadcast\EmailBroadcastContent;
 use App\EmailBroadcast\Mail\EmailBroadcastMail;
+use App\EmailBroadcast\Mail\MarketingMailer;
 use App\EmailPreference\Actions\FindEmailPreference;
 use App\EmailPreference\Actions\SaveEmailPreference;
 use App\EmailPreference\EmailPreference;
@@ -24,7 +25,6 @@ use App\EmailSequenceStep\EmailSequenceStepCondition;
 use App\Team\Team;
 use Carbon\CarbonImmutable;
 use Illuminate\Mail\Mailables\Address;
-use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 /**
@@ -153,7 +153,7 @@ final readonly class SendEmailSequenceBatch
 
             $token = $preference->getToken()->toString();
 
-            Mail::to(new Address($email, $member->name()))->send(new EmailBroadcastMail(
+            MarketingMailer::get()->to(new Address($email, $member->name()))->send(new EmailBroadcastMail(
                 email: EmailBroadcastContent::of(
                     $step->getSubject()->toString(),
                     $step->getBody()->toString(),

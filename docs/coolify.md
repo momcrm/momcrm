@@ -29,15 +29,16 @@ Coolify fills in most values itself:
 
 You can also set:
 
-| Variable                                                                                         | Default         | What it is                                                                              |
-| ------------------------------------------------------------------------------------------------ | --------------- | --------------------------------------------------------------------------------------- |
-| `APP_NAME`                                                                                       | `MomCRM`        | The app's name, used in emails.                                                         |
-| `ADMIN_FIRST_NAME`, `ADMIN_LAST_NAME`                                                            | `Admin`, `User` | The first account's name.                                                               |
-| `POSTGRES_DB`                                                                                    | `momcrm`        | The database's name.                                                                    |
-| `MAIL_MAILER`                                                                                    | `log`           | Set to `smtp` to send email.                                                            |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`                  | Port `587`      | The SMTP server and the address to send from.                                           |
-| `FILESYSTEM_DISK`                                                                                | `local`         | Set to `s3` to keep uploads in a bucket.                                                |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_BUCKET`, `AWS_ENDPOINT` |                 | The bucket, for `s3`. `AWS_ENDPOINT` is for an S3-compatible service other than Amazon. |
+| Variable                                                                                         | Default         | What it is                                                                                                                    |
+| ------------------------------------------------------------------------------------------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `APP_NAME`                                                                                       | `MomCRM`        | The app's name, used in emails.                                                                                               |
+| `ADMIN_FIRST_NAME`, `ADMIN_LAST_NAME`                                                            | `Admin`, `User` | The first account's name.                                                                                                     |
+| `POSTGRES_DB`                                                                                    | `momcrm`        | The database's name.                                                                                                          |
+| `MAIL_MAILER`                                                                                    | `log`           | Set to `smtp` to send email.                                                                                                  |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`                  | Port `587`      | The SMTP server and the address to send from.                                                                                 |
+| `MARKETING_*`                                                                                    |                 | Whether marketing emails are sent, and a mail server of their own. See [Marketing emails](configuration.md#marketing-emails). |
+| `FILESYSTEM_DISK`                                                                                | `local`         | Set to `s3` to keep uploads in a bucket.                                                                                      |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_BUCKET`, `AWS_ENDPOINT` |                 | The bucket, for `s3`. `AWS_ENDPOINT` is for an S3-compatible service other than Amazon.                                       |
 
 The compose file passes the mail and bucket settings to all three MomCRM services. Each service gets only the variables listed under its `environment` in `docker-compose.yaml`. See [Configuration](configuration.md) for what each one does.
 

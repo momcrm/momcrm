@@ -9,6 +9,7 @@ use App\EmailBroadcast\EmailBroadcastContent;
 use App\EmailBroadcast\EmailBroadcastPage;
 use App\EmailBroadcast\EmailBroadcastStatusEnum;
 use App\EmailBroadcast\Exceptions\CouldNotFindEmailBroadcast;
+use App\EmailBroadcast\Mail\MarketingMailer;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientStatusEnum;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -37,7 +38,7 @@ final class ShowEmailBroadcastController
             'recipients' => $hasBegun ? EmailBroadcastPage::recipients($broadcast, $status) : null,
             'recipientStatus' => $status?->value,
             'mergeFields' => EmailBroadcastContent::MERGE_FIELDS,
-            'fromAddress' => config()->string('mail.from.address'),
+            'fromAddress' => MarketingMailer::fromAddress(),
             'enabled' => config()->boolean('marketing.broadcasts.enabled'),
             'can' => ['manage' => EmailBroadcastAccess::canManage($request)],
         ]);

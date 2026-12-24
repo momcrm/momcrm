@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Marketing emails can have a mail server of their own: set `MARKETING_MAILER=marketing` and the `MARKETING_MAIL_*` settings, and broadcasts and sequences go through it while sign-in codes, ticket replies and invoices stay on the app's own. `MARKETING_FROM_ADDRESS` sets the address they come from. Without these settings they go out as before. See [Configuration](docs/configuration.md#marketing-emails).
+
+### Fixed
+
+- `docker-compose.yaml` passes the `MARKETING_*` settings to MomCRM. Before, setting `MARKETING_BROADCASTS=false` on Coolify or with Docker Compose did nothing, and marketing emails stayed on.
+
 ## [3.4.0] - 2026-12-24
 
 Nothing needs doing by hand: the migrations run by themselves. Marketing emails go out through the app's own mailer, so set `MARKETING_BROADCASTS=false` if yours should not carry them.
