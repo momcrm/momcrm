@@ -88,3 +88,19 @@ it('lets owners and admins arrange the sidebar, but not members or outsiders', f
     'member' => [TeamRoleEnum::Member, false],
     'not in the team' => [null, false],
 ]);
+
+it('lets owners and admins write and send broadcasts, but not members or outsiders', function (?TeamRoleEnum $role, bool $allowed): void {
+    $team = TeamEloquentModel::factory()->create();
+    $user = UserEloquentModel::factory()->create();
+
+    if ($role !== null) {
+        CreateTeamUser::fromIds(teamId: $team->id, userId: $user->id, role: $role);
+    }
+
+    expect(Gate::forUser($user)->allows('sendBroadcasts', Team::fromEloquentModel($team)))->toBe($allowed);
+})->with([
+    'owner' => [TeamRoleEnum::Owner, true],
+    'admin' => [TeamRoleEnum::Admin, true],
+    'member' => [TeamRoleEnum::Member, false],
+    'not in the team' => [null, false],
+]);

@@ -28,6 +28,8 @@ use App\Customer\CustomerEloquentModel;
 use App\CustomField\CustomFieldEloquentModel;
 use App\CustomObject\CustomObjectEloquentModel;
 use App\Deal\DealEloquentModel;
+use App\EmailBroadcast\EmailBroadcastEloquentModel;
+use App\EmailBroadcastRecipient\EmailBroadcastRecipientEloquentModel;
 use App\EmailCode\EmailCodeEloquentModel;
 use App\EmailPreference\EmailPreferenceEloquentModel;
 use App\Favorite\FavoriteEloquentModel;
@@ -107,6 +109,8 @@ enum MorphMapKeyEnum: string
     case CustomField = 'custom_field';
     case CustomObject = 'custom_object';
     case Deal = 'deal';
+    case EmailBroadcast = 'email_broadcast';
+    case EmailBroadcastRecipient = 'email_broadcast_recipient';
     case EmailCode = 'email_code';
     case EmailPreference = 'email_preference';
     case Favorite = 'favorite';
@@ -200,6 +204,8 @@ enum MorphMapKeyEnum: string
             self::CustomObject => CustomObjectEloquentModel::class,
             self::Deal => DealEloquentModel::class,
             self::EmailCode => EmailCodeEloquentModel::class,
+            self::EmailBroadcast => EmailBroadcastEloquentModel::class,
+            self::EmailBroadcastRecipient => EmailBroadcastRecipientEloquentModel::class,
             self::EmailPreference => EmailPreferenceEloquentModel::class,
             self::Favorite => FavoriteEloquentModel::class,
             self::Folder => FolderEloquentModel::class,

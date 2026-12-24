@@ -31,6 +31,7 @@ use App\Shared\Calculations\ColumnCalculationEnum;
 use App\Shared\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 final class FindLead
 {
@@ -150,6 +151,29 @@ final class FindLead
         return EmailPreferenceQuery::countEmailable(
             self::filtered($teamId, $filters, FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Lead)),
         );
+    }
+
+    /**
+     * Hands over, a batch at a time, the leads the filters match that can
+     * be sent marketing emails, each with what an email to them is
+     * addressed with. Several leads may share an address.
+     *
+     * @param  callable(list<array{id: string, email: string, first_name: ?string, last_name: ?string, company: ?string}>): void  $each
+     */
+    public static function eachEmailableForTeam(string $teamId, LeadListFilters $filters, callable $each): void
+    {
+        $query = self::filtered($teamId, $filters, FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Lead));
+        EmailPreferenceQuery::emailable($query);
+
+        $query->reorder()->chunkById(500, function (Collection $leads) use ($each): void {
+            $each(array_values($leads->map(fn (LeadEloquentModel $lead): array => [
+                'id' => $lead->id,
+                'email' => (string) $lead->email,
+                'first_name' => $lead->first_name,
+                'last_name' => $lead->last_name,
+                'company' => $lead->organization,
+            ])->all()));
+        });
     }
 
     /**

@@ -2,6 +2,7 @@
 
 use App\Activity\ActivityEloquentModel;
 use App\AuditLog\AuditLogEloquentModel;
+use App\EmailBroadcast\Actions\RunEmailBroadcasts;
 use App\Mailbox\Actions\SyncMailboxes;
 use App\Release\Actions\CheckForUpdates;
 use App\Release\UpdateStatus;
@@ -49,6 +50,17 @@ Artisan::command('tickets:remind-due', function (): int {
 })->purpose('Notify assignees of open tickets due tomorrow');
 
 Schedule::command('tickets:remind-due')->dailyAt('07:00');
+
+// Begins scheduled broadcasts whose time has come, and queues the next batch of
+// each one that is going out: a batch a minute keeps a broadcast to the rate in
+// config/marketing.php.
+Artisan::command('broadcasts:run', function (): int {
+    $this->components->info(__(':count broadcasts moved along.', ['count' => RunEmailBroadcasts::run()]));
+
+    return Command::SUCCESS;
+})->purpose('Begin due broadcasts and send the next batch of those going out');
+
+Schedule::command('broadcasts:run')->everyMinute()->withoutOverlapping(5);
 
 // Warns assignees before a ticket's SLA response or resolution runs out.
 Artisan::command('tickets:warn-sla', function (): int {

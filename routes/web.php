@@ -3,7 +3,11 @@
 use App\Connector\Controllers\ReceiveCloudflareMailController;
 use App\Dashboard\Controllers\ShowDashboardController;
 use App\Dashboard\Controllers\ShowWelcomeController;
+use App\EmailBroadcast\Controllers\TrackEmailBroadcastClickController;
+use App\EmailBroadcast\Controllers\TrackEmailBroadcastOpenController;
+use App\EmailBroadcastRecipient\Properties\Token as EmailBroadcastRecipientToken;
 use App\EmailPreference\Controllers\ShowEmailPreferencesController;
+use App\EmailPreference\Controllers\UnsubscribeEmailPreferencesController;
 use App\EmailPreference\Controllers\UpdateEmailPreferencesController;
 use App\EmailPreference\Properties\Token as EmailPreferenceToken;
 use App\LeadForm\Controllers\ShowLeadFormController;
@@ -65,6 +69,34 @@ Route::put('email-preferences/{token}', UpdateEmailPreferencesController::class)
     ->middleware('throttle:30,1')
     ->withoutMiddleware(KeepSuspendedTeamReadOnly::class)
     ->name('email-preferences.update');
+
+/**
+ * Where a mail program unsubscribes someone when they press its own
+ * Unsubscribe button: the address a marketing email names in its
+ * List-Unsubscribe header. It is posted to by the mail service, not from a
+ * page of ours, so it has no session to keep and no form token to send.
+ */
+Route::post('email-preferences/{token}/unsubscribe', UnsubscribeEmailPreferencesController::class)
+    ->where('token', EmailPreferenceToken::PATTERN)
+    ->withoutMiddleware('web')
+    ->middleware('throttle:30,1')
+    ->name('email-preferences.unsubscribe');
+
+/**
+ * What a broadcast's emails point at to say they were opened, and to send
+ * a reader on to a link's destination. Reached by whoever got the email,
+ * or by their mail service, with the recipient's token in the address:
+ * there is no session to keep.
+ */
+Route::get('e/o/{token}', TrackEmailBroadcastOpenController::class)
+    ->where('token', EmailBroadcastRecipientToken::PATTERN)
+    ->withoutMiddleware('web')
+    ->name('email-broadcasts.open');
+Route::get('e/c/{token}', TrackEmailBroadcastClickController::class)
+    ->where('token', EmailBroadcastRecipientToken::PATTERN)
+    ->withoutMiddleware('web')
+    ->middleware('throttle:120,1')
+    ->name('email-broadcasts.click');
 
 /**
  * Where the Worker in a connected Cloudflare account hands mail over. It

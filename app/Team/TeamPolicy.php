@@ -118,6 +118,17 @@ final class TeamPolicy
     }
 
     /**
+     * Owners and admins write and send broadcasts: one goes out in the
+     * team's name to everyone in a segment at once.
+     */
+    public function sendBroadcasts(UserEloquentModel $user, Team $team): Response
+    {
+        return $this->isOwnerOrAdmin($user, $team)
+            ? Response::allow()
+            : Response::deny('Only team owners and admins can write and send broadcasts.');
+    }
+
+    /**
      * Owners and admins arrange the sidebar everyone in the team sees.
      */
     public function manageSidebar(UserEloquentModel $user, Team $team): Response
