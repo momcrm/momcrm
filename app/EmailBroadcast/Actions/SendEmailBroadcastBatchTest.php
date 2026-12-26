@@ -164,3 +164,19 @@ it('sends nothing for a broadcast that is not going out, a suspended team, or wi
         ->and(EmailBroadcastRecipientEloquentModel::query()->where('status', 'pending')->count())->toBe(3);
     Mail::assertNothingSent();
 });
+
+it('waits while the team has no postal address, and carries on once it has one', function (): void {
+    Mail::fake();
+    $broadcast = goingOut();
+    EmailBroadcastRecipientEloquentModel::factory()->of($broadcast)->create();
+    $team = TeamEloquentModel::query()->whereKey($broadcast->team_id);
+    $team->update(['billing_address' => ' ']);
+
+    expect(SendEmailBroadcastBatch::forBroadcast($broadcast->id))->toBe(0)
+        ->and($broadcast->refresh()->status)->toBe('sending');
+    Mail::assertNothingSent();
+
+    $team->update(['billing_address' => '1 High St, Perth WA']);
+
+    expect(SendEmailBroadcastBatch::forBroadcast($broadcast->id))->toBe(1);
+});

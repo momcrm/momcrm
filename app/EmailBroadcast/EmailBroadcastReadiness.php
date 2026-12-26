@@ -9,6 +9,7 @@ use App\EmailBroadcast\Properties\SegmentId;
 use App\EmailBroadcast\Properties\Subject;
 use App\Segment\Actions\FindSegment;
 use App\Segment\SegmentAudience;
+use App\Team\Actions\FindTeam;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -49,8 +50,8 @@ final class EmailBroadcastReadiness
     }
 
     /**
-     * What a broadcast needs to be sent or scheduled: all of the above and
-     * a segment. To go out now the segment must also have someone in it
+     * What a broadcast needs to be sent or scheduled: all of the above,
+     * a segment and the team's postal address. To go out now the segment must also have someone in it
      * who can be emailed; a scheduled one is looked at when its time comes.
      *
      * @throws ValidationException
@@ -64,6 +65,8 @@ final class EmailBroadcastReadiness
         if ($segment->isNull()) {
             throw ValidationException::withMessages([SegmentId::getNameForValidation() => __('Pick the segment it goes to.')]);
         }
+
+        MarketingSender::assertHasPostalAddress(FindTeam::byId($broadcast->getTeamId()->toString()), self::GENERAL);
 
         if ($now && SegmentAudience::counts($segment)['emailable'] === 0) {
             throw ValidationException::withMessages([SegmentId::getNameForValidation() => __('Nobody in this segment can be sent marketing emails.')]);

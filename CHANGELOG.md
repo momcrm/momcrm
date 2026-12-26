@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+Marketing emails now need your team's postal address. Until an owner or admin adds one in Settings → Billing, scheduled broadcasts and sequences that are on wait, and carry on once it is there.
+
+### Changed
+
+- Sending or scheduling a broadcast, and turning on a sequence, asks you to confirm that everyone in the segment agreed to get marketing emails from you.
+- Marketing emails always show your team's postal address, and their footer says people get them because they agreed to hear from you.
+
 ## [3.6.0] - 2026-12-24
 
 Nothing needs doing by hand, and nothing changes unless you fill in the new `MARKETING_SES_*` settings.

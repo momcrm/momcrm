@@ -10,7 +10,7 @@
 <x-slot:footer>
 <x-mail::footer>
 {{-- The footer is read as Markdown, so the team's name and address are escaped. --}}
-{{ __('You are getting this email because :sender has your address.', ['sender' => \App\Inbox\InboxMail::plain($sender)]) }} [{{ __('Unsubscribe') }}]({{ $preferencesUrl }})
+{{ __('You are getting this marketing email because you agreed to hear from :sender.', ['sender' => \App\Inbox\InboxMail::plain($sender)]) }} [{{ __('Unsubscribe') }}]({{ $preferencesUrl }})
 @if ($address)
 
 {{ \App\Inbox\InboxMail::plain(preg_replace('/\s*\R\s*/', ', ', trim($address))) }}

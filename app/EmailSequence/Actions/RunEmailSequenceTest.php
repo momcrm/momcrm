@@ -179,3 +179,14 @@ it('moves a sequence along when its job runs', function (): void {
     expect(EmailSequenceMemberEloquentModel::query()->count())->toBe(1)
         ->and(new RunEmailSequenceJob($sequence->id)->uniqueId())->toBe($sequence->id);
 });
+
+it('waits while the team has no postal address', function (): void {
+    Mail::fake();
+    $sequence = running();
+    TeamEloquentModel::query()->whereKey($sequence->team_id)->update(['billing_address' => null]);
+
+    expect(RunEmailSequence::forSequence($sequence->id))->toBe(0)
+        ->and($sequence->refresh()->status)->toBe('active')
+        ->and(EmailSequenceMemberEloquentModel::query()->count())->toBe(0);
+    Mail::assertNothingSent();
+});

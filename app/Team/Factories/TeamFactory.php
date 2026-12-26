@@ -6,6 +6,7 @@ namespace App\Team\Factories;
 
 use App\AccessRule\Actions\SeedDefaultAccessRules;
 use App\Choice\Actions\SeedDefaultChoices;
+use App\Team\Properties\BillingAddress;
 use App\Team\Properties\IsPersonal;
 use App\Team\Properties\Name;
 use App\Team\Properties\OwnerId;
@@ -33,6 +34,7 @@ final class TeamFactory extends Factory
             OwnerId::getDatabaseTableColumnName() => UserEloquentModel::factory(),
             Name::getDatabaseTableColumnName() => fake()->company(),
             IsPersonal::getDatabaseTableColumnName() => false,
+            BillingAddress::getDatabaseTableColumnName() => '1 High St, Perth WA',
         ];
     }
 

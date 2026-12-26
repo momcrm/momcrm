@@ -70,6 +70,8 @@ The site sends sign-in codes itself, and the queue worker sends most notificatio
 
 Broadcasts and sequences go out through the mail server above unless you give them one of their own. If your mail service is only for transactional email, or you don't want marketing emails to affect how your sign-in codes and invoices are delivered, set `MARKETING_MAILER` to `marketing`, fill in the SMTP server of a service that allows marketing email, and send from an address on a subdomain set up for it, such as `news@mail.example.com`.
 
+A team needs a postal address in **Settings → Billing** before its marketing emails go out, as every one of them shows it. Whoever sends a broadcast or turns on a sequence also confirms that everyone in the segment agreed to be emailed.
+
 | Variable                      | Default             | What it is                                                                                                                |
 | ----------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `MARKETING_BROADCASTS`        | `true`              | `false` turns broadcasts and sequences off. What exists stays readable, and nothing is sent.                              |

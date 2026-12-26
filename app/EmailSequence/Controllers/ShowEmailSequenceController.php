@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\EmailSequence\Controllers;
 
+use App\EmailBroadcast\EmailBroadcastAccess;
 use App\EmailBroadcast\EmailBroadcastContent;
 use App\EmailBroadcast\EmailBroadcastPage;
 use App\EmailBroadcast\Mail\MarketingMailer;
+use App\EmailBroadcast\MarketingSender;
 use App\EmailSequence\Actions\RunEmailSequence;
 use App\EmailSequence\EmailSequenceAccess;
 use App\EmailSequence\EmailSequencePage;
@@ -40,6 +42,7 @@ final class ShowEmailSequenceController
             'fromAddress' => MarketingMailer::fromAddress(),
             'checkEvery' => RunEmailSequence::CHECK_EVERY,
             'enabled' => config()->boolean('marketing.broadcasts.enabled'),
+            'hasPostalAddress' => MarketingSender::hasPostalAddress(EmailBroadcastAccess::team($request)),
             'can' => ['manage' => EmailSequenceAccess::canManage($request)],
         ]);
     }
