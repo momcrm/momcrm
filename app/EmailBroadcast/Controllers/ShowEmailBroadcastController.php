@@ -10,6 +10,7 @@ use App\EmailBroadcast\EmailBroadcastPage;
 use App\EmailBroadcast\EmailBroadcastStatusEnum;
 use App\EmailBroadcast\Exceptions\CouldNotFindEmailBroadcast;
 use App\EmailBroadcast\Mail\MarketingMailer;
+use App\EmailBroadcast\MarketingSender;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientStatusEnum;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -40,6 +41,7 @@ final class ShowEmailBroadcastController
             'mergeFields' => EmailBroadcastContent::MERGE_FIELDS,
             'fromAddress' => MarketingMailer::fromAddress(),
             'enabled' => config()->boolean('marketing.broadcasts.enabled'),
+            'hasPostalAddress' => MarketingSender::hasPostalAddress(EmailBroadcastAccess::team($request)),
             'can' => ['manage' => EmailBroadcastAccess::canManage($request)],
         ]);
     }

@@ -13,6 +13,7 @@ import type { BroadcastSummary } from '@/components/broadcasts/broadcast-meta';
 import BroadcastPreview from '@/components/broadcasts/broadcast-preview';
 import BroadcastResults from '@/components/broadcasts/broadcast-results';
 import type { BroadcastRecipient } from '@/components/broadcasts/broadcast-results';
+import { MissingPostalAddress } from '@/components/broadcasts/marketing-sender';
 import ConfirmDelete from '@/components/confirm-delete';
 import PageHeader from '@/components/page-header';
 import { Button } from '@/components/ui/button';
@@ -63,6 +64,7 @@ export default function BroadcastShow({
     mergeFields,
     fromAddress,
     enabled,
+    hasPostalAddress,
     can,
 }: {
     broadcast: Broadcast;
@@ -75,6 +77,8 @@ export default function BroadcastShow({
     fromAddress: string;
     /** Whether this installation sends broadcasts at all. */
     enabled: boolean;
+    /** Whether the team has the postal address its emails must show. */
+    hasPostalAddress: boolean;
     can: { manage: boolean };
 }) {
     const title = broadcastTitle(broadcast.subject);
@@ -181,6 +185,12 @@ export default function BroadcastShow({
                         nothing can be sent.
                     </p>
                 )}
+
+                {enabled &&
+                    !hasPostalAddress &&
+                    ['draft', 'scheduled', 'sending'].includes(
+                        broadcast.status,
+                    ) && <MissingPostalAddress canManage={can.manage} />}
 
                 {isWriting && (
                     <BroadcastEditor

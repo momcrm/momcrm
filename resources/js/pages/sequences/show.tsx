@@ -5,6 +5,10 @@ import { toast } from 'sonner';
 import DeleteEmailSequenceController from '@/actions/App/EmailSequence/Controllers/DeleteEmailSequenceController';
 import type { BroadcastSegment } from '@/components/broadcasts/broadcast-editor';
 import { formatDateTime } from '@/components/broadcasts/broadcast-meta';
+import {
+    MarketingConsent,
+    MissingPostalAddress,
+} from '@/components/broadcasts/marketing-sender';
 import ConfirmDelete from '@/components/confirm-delete';
 import PageHeader from '@/components/page-header';
 import { SequenceStatusBadge } from '@/components/sequences/sequence-meta';
@@ -17,6 +21,14 @@ import type { SequenceMember } from '@/components/sequences/sequence-people';
 import SequenceSettings from '@/components/sequences/sequence-settings';
 import SequenceSteps from '@/components/sequences/sequence-steps';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogBody,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { activate, index, pause, show } from '@/routes/sequences';
 import type { Paginated } from '@/types';
 
@@ -65,6 +77,7 @@ export default function SequenceShow({
     fromAddress,
     checkEvery,
     enabled,
+    hasPostalAddress,
     can,
 }: {
     sequence: Sequence;
@@ -78,6 +91,8 @@ export default function SequenceShow({
     checkEvery: number;
     /** Whether this installation sends marketing emails at all. */
     enabled: boolean;
+    /** Whether the team has the postal address its emails must show. */
+    hasPostalAddress: boolean;
     can: { manage: boolean };
 }) {
     setLayoutProps({
@@ -88,6 +103,8 @@ export default function SequenceShow({
     });
 
     const [isDeleting, setIsDeleting] = useState(false);
+    const [isTurningOn, setIsTurningOn] = useState(false);
+    const [hasConsent, setHasConsent] = useState(false);
     const [segmentError, setSegmentError] = useState<string>();
     const isOn = sequence.status === 'active';
 
@@ -108,21 +125,16 @@ export default function SequenceShow({
         return stop;
     }, [isOn, start, stop]);
 
-    const turn = (url: string) =>
-        router.post(
-            url,
-            {},
-            {
-                preserveScroll: true,
-                onSuccess: () => setSegmentError(undefined),
-                onError: (errors) => {
-                    setSegmentError(errors.segment_id);
-                    toast.error(
-                        Object.values(errors)[0] ?? 'That did not work.',
-                    );
-                },
+    const turn = (url: string, data: Record<string, boolean> = {}) =>
+        router.post(url, data, {
+            preserveScroll: true,
+            onSuccess: () => setSegmentError(undefined),
+            onError: (errors) => {
+                setSegmentError(errors.segment_id);
+                toast.error(Object.values(errors)[0] ?? 'That did not work.');
             },
-        );
+            onFinish: () => setIsTurningOn(false),
+        });
 
     return (
         <>
@@ -156,9 +168,10 @@ export default function SequenceShow({
                                 ) : (
                                     <Button
                                         disabled={!enabled}
-                                        onClick={() =>
-                                            turn(activate.url(sequence.id))
-                                        }
+                                        onClick={() => {
+                                            setHasConsent(false);
+                                            setIsTurningOn(true);
+                                        }}
                                         data-test="turn-on-sequence-button"
                                     >
                                         <Play />
@@ -187,6 +200,10 @@ export default function SequenceShow({
                         Marketing emails are turned off on this installation, so
                         nothing is sent.
                     </p>
+                )}
+
+                {enabled && !hasPostalAddress && (
+                    <MissingPostalAddress canManage={can.manage} />
                 )}
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -239,6 +256,45 @@ export default function SequenceShow({
                     canManage={can.manage}
                 />
             </div>
+
+            <Dialog open={isTurningOn} onOpenChange={setIsTurningOn}>
+                <DialogContent className="sm:max-w-md">
+                    <DialogTitle>Turn on this sequence?</DialogTitle>
+                    <DialogDescription>
+                        Everyone in its segment who can be emailed starts, and
+                        so does anyone who comes into it later.
+                    </DialogDescription>
+                    <DialogBody>
+                        <MarketingConsent
+                            id="sequence-consent"
+                            checked={hasConsent}
+                            onChange={setHasConsent}
+                        />
+                    </DialogBody>
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={() => setIsTurningOn(false)}
+                        >
+                            Cancel
+                        </Button>
+                        <Button
+                            type="button"
+                            disabled={!hasConsent}
+                            onClick={() =>
+                                turn(activate.url(sequence.id), {
+                                    consent: hasConsent,
+                                })
+                            }
+                            data-test="confirm-turn-on-sequence-button"
+                        >
+                            <Play />
+                            Turn on
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
 
             {isDeleting && (
                 <ConfirmDelete

@@ -9,6 +9,7 @@ use App\EmailBroadcast\EmailBroadcastContent;
 use App\EmailBroadcast\EmailBroadcastStatusEnum;
 use App\EmailBroadcast\Mail\EmailBroadcastMail;
 use App\EmailBroadcast\Mail\MarketingMailer;
+use App\EmailBroadcast\MarketingSender;
 use App\EmailBroadcast\Ses\SesTenant;
 use App\EmailBroadcastRecipient\Actions\FindEmailBroadcastRecipient;
 use App\EmailBroadcastRecipient\Actions\MarkEmailBroadcastRecipient;
@@ -31,7 +32,7 @@ use Throwable;
  * and is never tried a second time, whatever happens, so nobody gets the
  * same email twice. Someone who unsubscribed after the recipients were
  * picked is skipped. Nothing is sent while the team is suspended or
- * broadcasts are turned off, or while Amazon SES has the team paused; the
+ * has no postal address, broadcasts are turned off, or while Amazon SES has the team paused; the
  * broadcast waits.
  */
 final readonly class SendEmailBroadcastBatch
@@ -59,7 +60,7 @@ final readonly class SendEmailBroadcastBatch
         $broadcast = FindEmailBroadcast::byId($this->broadcastId);
         $team = FindTeam::byId($broadcast->getTeamId()->toNullableString());
 
-        if (! self::isGoingOut($broadcast) || $team->isNull() || $team->isSuspended() || ! config()->boolean('marketing.broadcasts.enabled')) {
+        if (! self::isGoingOut($broadcast) || $team->isNull() || $team->isSuspended() || ! MarketingSender::hasPostalAddress($team) || ! config()->boolean('marketing.broadcasts.enabled')) {
             return 0;
         }
 

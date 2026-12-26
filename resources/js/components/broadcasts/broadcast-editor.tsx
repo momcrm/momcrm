@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { toast } from 'sonner';
 import BroadcastPreview from '@/components/broadcasts/broadcast-preview';
+import { MarketingConsent } from '@/components/broadcasts/marketing-sender';
 import FormField from '@/components/form-field';
 import NativeSelect from '@/components/native-select';
 import { Button } from '@/components/ui/button';
@@ -44,6 +45,7 @@ type Errors = Partial<
         | 'reply_to'
         | 'segment_id'
         | 'scheduled_at'
+        | 'consent'
         | 'broadcast',
         string
     >
@@ -91,6 +93,7 @@ export default function BroadcastEditor({
     const [isConfirming, setIsConfirming] = useState(false);
     const [isScheduling, setIsScheduling] = useState(false);
     const [scheduledAt, setScheduledAt] = useState(inAnHour);
+    const [hasConsent, setHasConsent] = useState(false);
     const [isBusy, setIsBusy] = useState(false);
     const errors: Errors = { ...sendErrors, ...form.errors };
     const segment = segments.find((item) => item.id === form.data.segment_id);
@@ -123,7 +126,7 @@ export default function BroadcastEditor({
         });
     };
 
-    const post = (url: string, data: Record<string, string> = {}) =>
+    const post = (url: string, data: Record<string, string | boolean> = {}) =>
         router.post(url, data, {
             preserveScroll: true,
             onStart: () => setIsBusy(true),
@@ -134,18 +137,28 @@ export default function BroadcastEditor({
             },
             onError: (failed) => {
                 setSendErrors(failed);
-                setIsConfirming(false);
+
+                // What is missing in the dialog is said in the dialog.
+                if (!failed.consent) {
+                    setIsConfirming(false);
+                }
 
                 if (failed.broadcast) {
                     toast.error(failed.broadcast);
                 }
 
-                // What is wrong with the time is said in the dialog that asks for it.
-                if (!failed.scheduled_at) {
+                if (!failed.scheduled_at && !failed.consent) {
                     setIsScheduling(false);
                 }
             },
         });
+
+    /** Opens a dialog that asks for consent, each time anew. */
+    const ask = (open: (isOpen: boolean) => void) => {
+        setHasConsent(false);
+        setSendErrors({});
+        open(true);
+    };
 
     const save = (event: FormEvent) => {
         event.preventDefault();
@@ -157,6 +170,7 @@ export default function BroadcastEditor({
         saveThen(() =>
             post(send.url(broadcast.id), {
                 scheduled_at: new Date(scheduledAt).toISOString(),
+                consent: hasConsent,
             }),
         );
     };
@@ -303,7 +317,7 @@ export default function BroadcastEditor({
                             type="button"
                             variant="outline"
                             disabled={isWorking || !enabled}
-                            onClick={() => setIsScheduling(true)}
+                            onClick={() => ask(setIsScheduling)}
                         >
                             <CalendarClock />
                             Schedule
@@ -311,7 +325,7 @@ export default function BroadcastEditor({
                         <Button
                             type="button"
                             disabled={isWorking || !enabled}
-                            onClick={() => setIsConfirming(true)}
+                            onClick={() => ask(setIsConfirming)}
                             data-test="send-broadcast-button"
                         >
                             <Send />
@@ -335,6 +349,16 @@ export default function BroadcastEditor({
                             ? `It goes to everyone in ${segment.name} who can be emailed: ${segment.emailable} ${segment.emailable === 1 ? 'address' : 'addresses'} at the moment. An email that has gone cannot be taken back.`
                             : 'Pick the segment it goes to first.'}
                     </DialogDescription>
+                    {segment && (
+                        <DialogBody>
+                            <MarketingConsent
+                                id="send-consent"
+                                checked={hasConsent}
+                                onChange={setHasConsent}
+                                error={errors.consent}
+                            />
+                        </DialogBody>
+                    )}
                     <DialogFooter>
                         <Button
                             type="button"
@@ -345,9 +369,13 @@ export default function BroadcastEditor({
                         </Button>
                         <Button
                             type="button"
-                            disabled={isWorking || !segment}
+                            disabled={isWorking || !segment || !hasConsent}
                             onClick={() =>
-                                saveThen(() => post(send.url(broadcast.id)))
+                                saveThen(() =>
+                                    post(send.url(broadcast.id), {
+                                        consent: hasConsent,
+                                    }),
+                                )
                             }
                             data-test="confirm-send-broadcast-button"
                         >
@@ -383,6 +411,12 @@ export default function BroadcastEditor({
                                     required
                                 />
                             </FormField>
+                            <MarketingConsent
+                                id="schedule-consent"
+                                checked={hasConsent}
+                                onChange={setHasConsent}
+                                error={errors.consent}
+                            />
                         </DialogBody>
                         <DialogFooter>
                             <Button
@@ -392,7 +426,10 @@ export default function BroadcastEditor({
                             >
                                 Cancel
                             </Button>
-                            <Button type="submit" disabled={isWorking}>
+                            <Button
+                                type="submit"
+                                disabled={isWorking || !hasConsent}
+                            >
                                 <CalendarClock />
                                 Schedule
                             </Button>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\EmailSequence\Actions;
 
+use App\EmailBroadcast\MarketingSender;
 use App\EmailSequence\EmailSequenceStatusEnum;
 use App\Segment\Actions\FindSegment;
 use App\Team\Actions\FindTeam;
@@ -33,7 +34,7 @@ final class RunEmailSequence
         $sequence = FindEmailSequence::byId($sequenceId);
         $team = FindTeam::byId($sequence->getTeamId()->toNullableString());
 
-        if ($sequence->getStatus()->toEnum() !== EmailSequenceStatusEnum::Active || $team->isNull() || $team->isSuspended() || ! config()->boolean('marketing.broadcasts.enabled')) {
+        if ($sequence->getStatus()->toEnum() !== EmailSequenceStatusEnum::Active || $team->isNull() || $team->isSuspended() || ! MarketingSender::hasPostalAddress($team) || ! config()->boolean('marketing.broadcasts.enabled')) {
             return 0;
         }
 

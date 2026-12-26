@@ -6,6 +6,7 @@ use App\EmailSequence\EmailSequenceEloquentModel;
 use App\EmailSequence\Jobs\RunEmailSequenceJob;
 use App\EmailSequenceStep\EmailSequenceStepEloquentModel;
 use App\Segment\SegmentEloquentModel;
+use App\Team\TeamEloquentModel;
 use App\TeamUser\TeamRoleEnum;
 use App\User\UserEloquentModel;
 use Illuminate\Support\Facades\Queue;
@@ -18,6 +19,7 @@ use function Pest\Laravel\post;
  */
 function readyToTurnOn(UserEloquentModel $user): EmailSequenceEloquentModel
 {
+    TeamEloquentModel::query()->whereKey($user->current_team_id)->update(['billing_address' => '1 High St, Perth WA']);
     $sequence = EmailSequenceEloquentModel::factory()->to(SegmentEloquentModel::factory()->create(['team_id' => $user->current_team_id]))->create();
     EmailSequenceStepEloquentModel::factory()->of($sequence)->create();
 
@@ -31,7 +33,7 @@ it('turns a sequence on and queues its first run', function (): void {
 
     actingAs($user)
         ->from(route('sequences.show', $sequence))
-        ->post(route('sequences.activate', $sequence))
+        ->post(route('sequences.activate', $sequence), ['consent' => true])
         ->assertRedirect(route('sequences.show', $sequence))
         ->assertSessionHasNoErrors();
 
@@ -46,7 +48,7 @@ it('does not turn on a sequence that is not ready', function (Closure $sequence,
     $user = UserEloquentModel::factory()->withPersonalTeam()->create();
     $sequence = $sequence($user);
 
-    actingAs($user)->post(route('sequences.activate', $sequence))->assertSessionHasErrors([$field => $message]);
+    actingAs($user)->post(route('sequences.activate', $sequence), ['consent' => true])->assertSessionHasErrors([$field => $message]);
 
     expect($sequence->refresh()->status)->toBe('draft');
 
@@ -61,6 +63,25 @@ it('does not turn on a sequence that is not ready', function (Closure $sequence,
     'no emails' => [fn (UserEloquentModel $user) => EmailSequenceEloquentModel::factory()->to(SegmentEloquentModel::factory()->create(['team_id' => $user->current_team_id]))->create(), 'sequence', 'Add at least one email first.'],
 ]);
 
+it('is not turned on until its segment is said to have agreed, or without a postal address', function (): void {
+    Queue::fake();
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $sequence = readyToTurnOn($user);
+
+    actingAs($user)
+        ->post(route('sequences.activate', $sequence))
+        ->assertSessionHasErrors(['consent' => 'Confirm that everyone in the segment agreed to get marketing emails from you.']);
+
+    TeamEloquentModel::query()->whereKey($user->current_team_id)->update(['billing_address' => null]);
+
+    actingAs($user)
+        ->post(route('sequences.activate', $sequence), ['consent' => true])
+        ->assertSessionHasErrors(['sequence' => 'Add your postal address in Settings → Billing first. Every marketing email has to show it.']);
+
+    expect($sequence->refresh()->status)->toBe('draft');
+    Queue::assertNothingPushed();
+});
+
 it('turns nothing on when marketing emails are turned off', function (): void {
     Queue::fake();
     config(['marketing.broadcasts.enabled' => false]);
@@ -68,7 +89,7 @@ it('turns nothing on when marketing emails are turned off', function (): void {
     $sequence = readyToTurnOn($user);
 
     actingAs($user)
-        ->post(route('sequences.activate', $sequence))
+        ->post(route('sequences.activate', $sequence), ['consent' => true])
         ->assertSessionHasErrors(['sequence' => 'Marketing emails are turned off on this installation.']);
 
     expect($sequence->refresh()->status)->toBe('draft');
@@ -80,7 +101,7 @@ it('is for owners and admins', function (): void {
     $member = UserEloquentModel::factory()->inTeam((string) $owner->current_team_id, TeamRoleEnum::Member)->create();
     $sequence = readyToTurnOn($owner);
 
-    actingAs($member)->post(route('sequences.activate', $sequence))->assertForbidden();
+    actingAs($member)->post(route('sequences.activate', $sequence), ['consent' => true])->assertForbidden();
 
     expect($sequence->refresh()->status)->toBe('draft');
 });
@@ -89,7 +110,7 @@ it("does not turn on another team's sequence", function (): void {
     Queue::fake();
     $sequence = readyToTurnOn(UserEloquentModel::factory()->withPersonalTeam()->create());
 
-    actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())->post(route('sequences.activate', $sequence))->assertNotFound();
+    actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())->post(route('sequences.activate', $sequence), ['consent' => true])->assertNotFound();
 
     expect($sequence->refresh()->status)->toBe('draft');
 });

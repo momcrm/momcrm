@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+Marketing emails now need your team's postal address. Until an owner or admin adds one in Settings → Billing, scheduled broadcasts and sequences that are on wait, and carry on once it is there.
+
+### Changed
+
+- Sending or scheduling a broadcast, and turning on a sequence, asks you to confirm that everyone in the segment agreed to get marketing emails from you.
+- Marketing emails always show your team's postal address, and their footer says people get them because they agreed to hear from you.
+
 ### Fixed
 
 - A ticket opened by an email that asks for answers at another address (its Reply-To), such as one a website's contact form sends, is from that address, so replies reach the person who wrote. Before, they went to the address the form sends from. This covers mailboxes through Cloudflare, Google and IMAP/SMTP, not yet Microsoft 365.

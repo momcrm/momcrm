@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\EmailSequence;
 
+use App\EmailBroadcast\MarketingSender;
 use App\EmailSequence\Properties\SegmentId;
 use App\EmailSequenceStep\Actions\FindEmailSequenceStep;
 use App\Segment\Actions\FindSegment;
+use App\Team\Actions\FindTeam;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -33,7 +35,8 @@ final class EmailSequenceReadiness
 
     /**
      * A sequence can be turned on when marketing emails are on, it has a
-     * segment for people to come from and at least one email to send them.
+     * segment for people to come from and at least one email to send them,
+     * and the team has a postal address to put in it.
      *
      * @throws ValidationException
      */
@@ -48,5 +51,7 @@ final class EmailSequenceReadiness
         if (FindEmailSequenceStep::countForSequence($sequence->getId()->toString()) === 0) {
             throw ValidationException::withMessages([self::GENERAL => __('Add at least one email first.')]);
         }
+
+        MarketingSender::assertHasPostalAddress(FindTeam::byId($sequence->getTeamId()->toString()), self::GENERAL);
     }
 }

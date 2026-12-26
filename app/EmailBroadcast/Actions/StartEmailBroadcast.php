@@ -8,6 +8,7 @@ use App\EmailBroadcast\EmailBroadcast;
 use App\EmailBroadcast\EmailBroadcastEloquentModel;
 use App\EmailBroadcast\EmailBroadcastStatusEnum;
 use App\EmailBroadcast\Jobs\SendEmailBroadcastBatchJob;
+use App\EmailBroadcast\MarketingSender;
 use App\EmailBroadcast\Properties\Status;
 use App\EmailBroadcastRecipient\Actions\AddEmailBroadcastRecipients;
 use App\EmailBroadcastRecipient\Actions\FindEmailBroadcastRecipient;
@@ -41,8 +42,10 @@ final readonly class StartEmailBroadcast
             return $this->broadcast;
         }
 
-        // A suspended team's scheduled broadcast waits until the team is back.
-        if (FindTeam::byId($this->broadcast->getTeamId()->toString())->isSuspended()) {
+        $team = FindTeam::byId($this->broadcast->getTeamId()->toString());
+
+        // A scheduled broadcast waits while the team is suspended or has no postal address.
+        if ($team->isSuspended() || ! MarketingSender::hasPostalAddress($team)) {
             return $this->broadcast;
         }
 
