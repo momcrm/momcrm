@@ -106,8 +106,8 @@ If it finds one, the email is added to the ticket as a reply from the customer, 
 Otherwise, if the mailbox opens tickets, a new ticket is opened:
 
 - The subject is its title and the email's text its description.
-- The sender is its requester.
-- If the sender's address belongs to one of your contacts, the ticket gets that contact and their company.
+- The sender is its requester. If the email asks for answers at another address (its Reply-To), as the emails a website's contact form sends do, that address is the requester instead, and replies go there. Mail read from Microsoft 365 always goes by its sender.
+- If the requester's address belongs to one of your contacts, the ticket gets that contact and their company.
 - It goes in the mailbox's group.
 
 The ticket's watchers are told it arrived. While nobody is assigned, so are the members of its group and anyone who starred its company, or everyone in the team when that is nobody. See [Inbox and messages](inbox-and-messages.md).

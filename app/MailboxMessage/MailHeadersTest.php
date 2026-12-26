@@ -40,3 +40,14 @@ it('reads the thread, every recipient, and what was written apart from the quote
         ->and($mail->bodyText)->toContain('Original Message')
         ->and($mail->hasAttachments)->toBeTrue();
 });
+
+it('reads who an email asks to be answered at, the first when there are several', function (?string $header, ?array $replyTo): void {
+    expect(MailHeaders::replyTo($header === null ? [] : ['reply-to' => $header]))->toBe($replyTo);
+})->with([
+    'a name and an address' => ['Kim Lee <Kim@Acme.test>', ['name' => 'Kim Lee', 'address' => 'kim@acme.test']],
+    'a quoted name with a comma' => ['"Lee, Kim" <kim@acme.test>', ['name' => 'Lee, Kim', 'address' => 'kim@acme.test']],
+    'only an address' => ['kim@acme.test', ['name' => null, 'address' => 'kim@acme.test']],
+    'several' => ['Kim Lee <kim@acme.test>, Sam <sam@acme.test>', ['name' => 'Kim Lee', 'address' => 'kim@acme.test']],
+    'an address nobody can write to' => ['Kim <kim@acme..test>', null],
+    'no header' => [null, null],
+]);

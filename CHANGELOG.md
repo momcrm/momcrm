@@ -13,6 +13,10 @@ Marketing emails now need your team's postal address. Until an owner or admin ad
 - Sending or scheduling a broadcast, and turning on a sequence, asks you to confirm that everyone in the segment agreed to get marketing emails from you.
 - Marketing emails always show your team's postal address, and their footer says people get them because they agreed to hear from you.
 
+### Fixed
+
+- A ticket opened by an email that asks for answers at another address (its Reply-To), such as one a website's contact form sends, is from that address, so replies reach the person who wrote. Before, they went to the address the form sends from. This covers mailboxes through Cloudflare, Google and IMAP/SMTP, not yet Microsoft 365.
+
 ## [3.6.0] - 2026-12-24
 
 Nothing needs doing by hand, and nothing changes unless you fill in the new `MARKETING_SES_*` settings.

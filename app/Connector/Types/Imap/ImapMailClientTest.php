@@ -93,6 +93,14 @@ it('reads a message from its headers and text, once', function (): void {
         ->and($this->servers->fetched)->toBe([5]);
 });
 
+it('says who a message asks to be answered at, and nobody for one that has gone', function (): void {
+    $this->servers->deliver(5, '2026-11-18 01:00:00', ['reply-to' => 'Jo Park <jo@visitor.test>']);
+    $client = ResolveMailClient::forMailbox(imapMailbox());
+
+    expect($client->replyTo('7:5'))->toBe(['name' => 'Jo Park', 'address' => 'jo@visitor.test'])
+        ->and($client->replyTo('7:6'))->toBeNull();
+});
+
 it('turns a message with only HTML into text, and keeps it as its sender laid it out', function (): void {
     $this->servers->deliver(5, '2026-11-18 01:00:00', text: null, html: '<p>The printer is <b>offline</b>.</p>');
 

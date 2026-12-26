@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Connector\Types\Google;
 
+use App\Mailbox\Contracts\ReadsReplyTo;
 use App\MailboxMessage\HtmlToText;
 use App\MailboxMessage\MailHeaders;
 use App\MailboxMessage\Properties\InternetMessageId;
@@ -28,7 +29,7 @@ use Throwable;
  * always the connected account's own: Google has no shared mailboxes to open
  * through someone else's sign-in.
  */
-final class GoogleMailClient implements MailClient
+final class GoogleMailClient implements MailClient, ReadsReplyTo
 {
     private const string BASE_URL = 'https://gmail.googleapis.com/gmail/v1/users/me';
 
@@ -132,6 +133,11 @@ final class GoogleMailClient implements MailClient
             self::fileParts($payload) !== [],
             $body['html'],
         );
+    }
+
+    public function replyTo(string $messageId): ?array
+    {
+        return MailHeaders::replyTo(self::headers(self::map(($this->raw($messageId) ?? [])['payload'] ?? [])));
     }
 
     public function attachments(string $messageId): array

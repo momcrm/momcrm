@@ -11,6 +11,7 @@ use App\Comment\Comment;
 use App\Comment\CommentVisibilityEnum;
 use App\Contact\Actions\FindContact;
 use App\Inbox\Actions\NotifyTicketWatchers;
+use App\Mailbox\Actions\FindMailbox;
 use App\Mailbox\Mailbox;
 use App\MailboxMessage\MailboxMessage;
 use App\MailboxMessage\MailboxMessageDirectionEnum;
@@ -35,6 +36,11 @@ use Illuminate\Support\Facades\DB;
  * A message that answers one the team has on a ticket becomes a reply on that
  * ticket, and reopens it if it was closed. Anything else opens a new ticket,
  * when the mailbox opens tickets.
+ *
+ * A new ticket is from whoever the message asks to be answered at, when it
+ * names someone, as a website's contact form does. That is only who to write
+ * back to: whether a message is our own, or from someone already on a ticket,
+ * goes by who sent it, since anyone can ask for answers at any address.
  */
 final readonly class ProcessInboundMessage
 {
@@ -46,9 +52,13 @@ final readonly class ProcessInboundMessage
 
     private const int TEXT_MAX_BYTES = 60000;
 
+    /**
+     * @param  array{name: ?string, address: string}|null  $replyTo  who the message asks to be answered at
+     */
     public function __construct(
         private Mailbox $mailbox,
         private MailboxMessage $message,
+        private ?array $replyTo = null,
     ) {}
 
     /**
@@ -97,9 +107,12 @@ final readonly class ProcessInboundMessage
         });
     }
 
-    public static function fromMessage(Mailbox $mailbox, MailboxMessage $message): MailboxMessage
+    /**
+     * @param  array{name: ?string, address: string}|null  $replyTo  who the message asks to be answered at
+     */
+    public static function fromMessage(Mailbox $mailbox, MailboxMessage $message, ?array $replyTo = null): MailboxMessage
     {
-        return new self($mailbox, $message)->handle();
+        return new self($mailbox, $message, $replyTo)->handle();
     }
 
     public function handle(): MailboxMessage
@@ -187,13 +200,14 @@ final readonly class ProcessInboundMessage
 
     /**
      * A ticket from the message: its subject as the title, its text as the
-     * description and its sender as the requester. A sender who is one of the
+     * description and whoever to answer as the requester. One who is among the
      * team's contacts also gives the ticket its contact and customer. The
      * people who should pick it up are told it arrived.
      */
     private function openTicket(string $teamId, string $from): Ticket
     {
-        $contact = FindContact::byEmailForTeam($from, $teamId);
+        $requester = $this->requester($from);
+        $contact = FindContact::byEmailForTeam($requester['address'], $teamId);
 
         $ticket = CreateTicket::fromTicket(
             Ticket::new()
@@ -202,16 +216,35 @@ final readonly class ProcessInboundMessage
                 ->setDescription(self::description($this->message->getBodyText()->toNullableString()))
                 ->setMailboxId($this->mailbox->getId())
                 ->setGroupId($this->mailbox->getGroupId())
-                ->setRequesterEmail($from)
-                ->setRequesterName($this->message->getFromName())
+                ->setRequesterEmail($requester['address'])
+                ->setRequesterName($requester['name'])
                 ->setContactId($contact->getId())
                 ->setCustomerId($contact->getCustomerId()),
         );
 
         $model = TicketEloquentModel::query()->withoutGlobalScopes()->findOrFail($ticket->getId()->toString());
-        NotifyTicketWatchers::sendFromCustomer($model, new TicketRaisedNotification($model, $ticket->getRequesterName()->toNullableString() ?? $from));
+        NotifyTicketWatchers::sendFromCustomer($model, new TicketRaisedNotification($model, $ticket->getRequesterName()->toNullableString() ?? $requester['address']));
 
         return $ticket;
+    }
+
+    /**
+     * Who a new ticket is from: whoever the message asks to be answered at,
+     * or else its sender. An address of ours is passed over, because a reply
+     * sent there would come back as another ticket.
+     *
+     * @return array{name: ?string, address: string}
+     */
+    private function requester(string $from): array
+    {
+        $name = $this->message->getFromName()->toNullableString();
+        $address = $this->replyTo['address'] ?? $from;
+
+        if ($address === $from || in_array($address, self::appAddresses(), true) || FindMailbox::byAddress($address)->isNotNull()) {
+            return ['name' => $name, 'address' => $from];
+        }
+
+        return ['name' => $this->replyTo['name'] ?? $name, 'address' => $address];
     }
 
     /**
