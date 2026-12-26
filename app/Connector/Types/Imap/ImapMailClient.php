@@ -6,6 +6,7 @@ namespace App\Connector\Types\Imap;
 
 use App\Connector\Actions\MarkConnectorAsNeedingReconnect;
 use App\Connector\Connector;
+use App\Mailbox\Contracts\ReadsReplyTo;
 use App\MailboxMessage\HtmlToText;
 use App\MailboxMessage\MailHeaders;
 use App\MailboxMessage\Properties\InternetMessageId;
@@ -26,7 +27,7 @@ use Symfony\Component\Mime\Address;
  * the inbox. A reply is sent as a new email and is not copied to the
  * mailbox's Sent folder.
  */
-final class ImapMailClient implements MailClient
+final class ImapMailClient implements MailClient, ReadsReplyTo
 {
     private ?ImapInbox $inbox = null;
 
@@ -83,6 +84,11 @@ final class ImapMailClient implements MailClient
         $text = $message['text'] ?? ($message['html'] === null ? null : HtmlToText::convert($message['html']));
 
         return MailHeaders::toInboundMail($message['headers'], $id, $text, $message['received_at'], $message['attachments'] !== [], $message['html']);
+    }
+
+    public function replyTo(string $messageId): ?array
+    {
+        return MailHeaders::replyTo(($this->raw($messageId) ?? ['headers' => []])['headers']);
     }
 
     /**

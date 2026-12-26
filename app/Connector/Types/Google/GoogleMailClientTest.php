@@ -197,6 +197,15 @@ it('reads a message that came as text and HTML as each', function (): void {
         ->bodyHtml->toBe('<p><a href="https://acme.test/in">Sign in</a></p>');
 });
 
+it('says who a message asks to be answered at, without fetching it again', function (): void {
+    Http::fake([GMAIL.'/messages/gmail-1?format=full' => Http::response(gmailMessage(headers: ['Reply-To' => 'Jo Park <jo@visitor.test>']))]);
+    $client = googleMailClient();
+    $client->message('gmail-1');
+
+    expect($client->replyTo('gmail-1'))->toBe(['name' => 'Jo Park', 'address' => 'jo@visitor.test']);
+    Http::assertSentCount(1);
+});
+
 it('turns an HTML-only message into text, whatever its character set, and keeps it as its sender laid it out', function (): void {
     Http::fake([GMAIL.'/messages/gmail-1?format=full' => Http::response(gmailMessage(parts: [
         gmailPart('0', 'text/html', mb_convert_encoding('<p>Caf&eacute; printer is <b>offline</b>.<br>Señor Kim</p>', 'ISO-8859-1', 'UTF-8'), 'ISO-8859-1'),

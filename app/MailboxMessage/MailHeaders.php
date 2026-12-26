@@ -43,6 +43,24 @@ final class MailHeaders
     }
 
     /**
+     * The first name and address in the Reply-To header, when it has one that
+     * can be written to.
+     *
+     * @param  array<string, string>  $headers  by lower-cased name
+     * @return array{name: ?string, address: string}|null
+     */
+    public static function replyTo(array $headers): ?array
+    {
+        $header = self::decode($headers['reply-to'] ?? '');
+        $first = preg_match('/^.*?<[^<>\s]+@[^<>\s]+>/', $header, $matches) === 1 ? $matches[0] : $header;
+        $replyTo = self::sender($first);
+
+        return $replyTo['address'] === null || filter_var($replyTo['address'], FILTER_VALIDATE_EMAIL) === false
+            ? null
+            : ['name' => $replyTo['name'], 'address' => $replyTo['address']];
+    }
+
+    /**
      * A header as people read it: mail programs encode anything that is not
      * plain ASCII, such as "=?UTF-8?B?…?=".
      */

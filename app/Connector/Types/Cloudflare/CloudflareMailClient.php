@@ -6,6 +6,7 @@ namespace App\Connector\Types\Cloudflare;
 
 use App\Connector\Actions\MarkConnectorAsNeedingReconnect;
 use App\Connector\Connector;
+use App\Mailbox\Contracts\ReadsReplyTo;
 use App\MailboxMessage\MailHeaders;
 use App\MailboxMessage\Properties\InternetMessageId;
 use App\MailboxMessage\RawMail;
@@ -24,7 +25,7 @@ use Mom\Connectors\Mail\SentMail;
  * has been handed over and kept, not anything at Cloudflare. Replies go out
  * through Email Sending.
  */
-final class CloudflareMailClient implements MailClient
+final class CloudflareMailClient implements MailClient, ReadsReplyTo
 {
     /**
      * How long an email is left to the job that takes it in as it arrives
@@ -140,6 +141,11 @@ final class CloudflareMailClient implements MailClient
         return $mail === null
             ? null
             : MailHeaders::toInboundMail($mail->headers, $id, $mail->bodyText(), DeliveredMail::receivedAt($id), $mail->attachments !== [], $mail->html);
+    }
+
+    public function replyTo(string $messageId): ?array
+    {
+        return MailHeaders::replyTo($this->raw($messageId)->headers ?? []);
     }
 
     /**

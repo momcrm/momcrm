@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mailbox\Actions;
 
+use App\Mailbox\Contracts\ReadsReplyTo;
 use App\Mailbox\Mailbox;
 use App\MailboxMessage\Actions\ProcessInboundMessage;
 use App\MailboxMessage\Actions\SaveMessageAttachments;
@@ -35,7 +36,11 @@ final readonly class TakeInMail
     public function __invoke(): bool
     {
         try {
-            $kept = ProcessInboundMessage::fromMessage($this->mailbox, MailboxMessage::fromInboundMail($this->mail));
+            $kept = ProcessInboundMessage::fromMessage(
+                $this->mailbox,
+                MailboxMessage::fromInboundMail($this->mail),
+                $this->client instanceof ReadsReplyTo && $this->mail->externalId !== null ? $this->client->replyTo($this->mail->externalId) : null,
+            );
         } catch (Throwable $exception) {
             report($exception);
 
