@@ -118,3 +118,15 @@ it('does not begin a broadcast that has begun, or one of a suspended team', func
         ->and(EmailBroadcastRecipientEloquentModel::query()->count())->toBe(0);
     Queue::assertNothingPushed();
 });
+
+it('leaves a scheduled broadcast waiting while the team has no postal address', function (): void {
+    Queue::fake([SendEmailBroadcastBatchJob::class]);
+    $segment = SegmentEloquentModel::factory()->create();
+    LeadEloquentModel::factory()->create(['team_id' => $segment->team_id, 'email' => 'ada@acme.test']);
+    $scheduled = EmailBroadcastEloquentModel::factory()->to($segment)->scheduled()->create();
+    TeamEloquentModel::query()->whereKey($segment->team_id)->update(['billing_address' => null]);
+
+    expect(startBroadcast($scheduled)->status)->toBe('scheduled')
+        ->and(EmailBroadcastRecipientEloquentModel::query()->count())->toBe(0);
+    Queue::assertNothingPushed();
+});

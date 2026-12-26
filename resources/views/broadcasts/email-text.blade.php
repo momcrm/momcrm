@@ -8,7 +8,7 @@
 
 <x-slot:footer>
 <x-mail::footer>
-{{ __('You are getting this email because :sender has your address.', ['sender' => $sender]) }}
+{{ __('You are getting this marketing email because you agreed to hear from :sender.', ['sender' => $sender]) }}
 {{ __('Unsubscribe') }}: {{ $preferencesUrl }}
 @if ($address)
 

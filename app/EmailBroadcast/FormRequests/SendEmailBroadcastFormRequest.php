@@ -11,6 +11,7 @@ use App\EmailBroadcast\EmailBroadcastAccess;
 use App\EmailBroadcast\EmailBroadcastReadiness;
 use App\EmailBroadcast\EmailBroadcastStatusEnum;
 use App\EmailBroadcast\Exceptions\CouldNotFindEmailBroadcast;
+use App\EmailBroadcast\MarketingSender;
 use App\EmailBroadcast\Properties\ScheduledAt;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -22,8 +23,9 @@ use Inertia\Inertia;
 /**
  * Sends a draft to its segment: at once, or at `scheduled_at` when a time
  * to come is given. It must have a subject, a body and a segment, and to
- * go at once someone in the segment who can be emailed. Owners and admins
- * only.
+ * go at once someone in the segment who can be emailed. The team must have
+ * a postal address, and whoever sends confirms that the segment agreed to
+ * be emailed. Owners and admins only.
  */
 final class SendEmailBroadcastFormRequest extends FormRequest
 {
@@ -55,6 +57,7 @@ final class SendEmailBroadcastFormRequest extends FormRequest
     {
         return [
             ScheduledAt::getNameForValidation() => ['nullable', 'date', 'after:now'],
+            ...MarketingSender::consentRules(),
         ];
     }
 
@@ -65,6 +68,7 @@ final class SendEmailBroadcastFormRequest extends FormRequest
     {
         return [
             ScheduledAt::getNameForValidation().'.*' => __('Pick a time that is still to come.'),
+            ...MarketingSender::consentMessages(),
         ];
     }
 

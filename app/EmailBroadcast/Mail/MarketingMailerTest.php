@@ -6,6 +6,7 @@ use App\EmailBroadcast\Actions\SendEmailBroadcastBatch;
 use App\EmailBroadcast\EmailBroadcastEloquentModel;
 use App\EmailBroadcast\Mail\MarketingMailer;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientEloquentModel;
+use App\Team\TeamEloquentModel;
 use App\User\UserEloquentModel;
 use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Mail;
@@ -33,6 +34,7 @@ beforeEach(function (): void {
 it('sends a broadcast and its test through the mailer and from the address set for marketing emails', function (): void {
     config(['marketing.mail' => ['mailer' => 'marketing', 'from' => 'news@mail.crm.test']]);
     $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    TeamEloquentModel::query()->whereKey($user->current_team_id)->update(['billing_address' => '1 High St, Perth WA']);
     $draft = EmailBroadcastEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'subject' => 'Offers', 'body' => 'Hello']);
     $broadcast = EmailBroadcastEloquentModel::factory()->sending()->create(['team_id' => $user->current_team_id, 'subject' => 'Offers', 'body' => 'Hello']);
     EmailBroadcastRecipientEloquentModel::factory()->of($broadcast)->create();
