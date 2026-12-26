@@ -395,7 +395,7 @@ export default function BroadcastEditor({
                         it.
                     </DialogDescription>
                     <form onSubmit={schedule} className="space-y-5">
-                        <DialogBody>
+                        <DialogBody className="space-y-5">
                             <FormField
                                 id="broadcast-scheduled_at"
                                 label="Send at"
