@@ -1,8 +1,8 @@
-@props(['sender' => null])
+@props(['sender' => null, 'logoUrl' => null])
 <x-mail::layout>
 {{-- Header --}}
 <x-slot:header>
-<x-mail::header :url="config('app.url')" :sender="$sender" />
+<x-mail::header :url="config('app.url')" :sender="$sender" :logo-url="$logoUrl" />
 </x-slot:header>
 
 {{-- Body --}}

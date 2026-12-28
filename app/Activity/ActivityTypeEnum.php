@@ -62,6 +62,8 @@ enum ActivityTypeEnum: string
     case SignedIn = 'signed_in';
     case SignedOut = 'signed_out';
     case StatementSent = 'statement_sent';
+    case TeamLogoChanged = 'team_logo_changed';
+    case TeamLogoRemoved = 'team_logo_removed';
     case TeamRenamed = 'team_renamed';
     case TeamSwitched = 'team_switched';
     case TicketArchived = 'ticket_archived';
@@ -155,6 +157,8 @@ enum ActivityTypeEnum: string
             self::SignedIn => 'Signed in',
             self::SignedOut => 'Signed out',
             self::StatementSent => 'Emailed a statement',
+            self::TeamLogoChanged => 'Changed the team\'s logo',
+            self::TeamLogoRemoved => 'Removed the team\'s logo',
             self::TeamRenamed => 'Renamed the team',
             self::TeamSwitched => 'Switched to this team',
             self::TicketArchived => 'Archived a ticket',

@@ -41,6 +41,7 @@ final class EditTeamController
 
         return Inertia::render('settings/team', [
             'team' => $team->toSummary(),
+            'logoUrl' => $team->getLogoUrl(),
             'canUpdateTeam' => Gate::allows('update', $team),
             'canInvite' => $canInvite,
             'members' => UserEloquentModel::query()

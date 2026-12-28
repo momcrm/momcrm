@@ -1,4 +1,4 @@
-<x-mail::message :sender="$sender ?? null">
+<x-mail::message :sender="$sender ?? null" :logo-url="$logoUrl ?? null">
 {{-- Greeting --}}
 @if (! empty($greeting))
 # {{ $greeting }}

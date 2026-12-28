@@ -40,7 +40,7 @@ final class InvoiceNotification extends Notification
         $dueOn = $invoice->getDueOn()->toCarbon()->format('j M Y');
 
         $message = new BrandedMailMessage()
-            ->sentBy($team->getNameOnInvoices())
+            ->sentBy($team->getNameOnInvoices(), $team->getLogoUrl())
             ->subject(__('Invoice :reference from :team', ['reference' => $invoice->getReference(), 'team' => $team->getNameOnInvoices()]))
             ->highlight(
                 $owing > 0 ? __('Amount due') : __('Paid in full'),

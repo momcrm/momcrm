@@ -3,6 +3,7 @@ import { Form, Head, Link, usePage } from '@inertiajs/react';
 import UpdateTeamController from '@/actions/App/Team/Controllers/UpdateTeamController';
 import DeleteTeamInvitationController from '@/actions/App/TeamInvitation/Controllers/DeleteTeamInvitationController';
 import StoreTeamInvitationController from '@/actions/App/TeamInvitation/Controllers/StoreTeamInvitationController';
+import TeamLogoForm from '@/components/team-logo-form';
 import InviteForm from '@/components/invite-form';
 import { roleLabels } from '@/components/members/member-meta';
 import type { Role } from '@/components/members/member-meta';
@@ -49,12 +50,15 @@ function count(total: number, noun: string): string {
 
 export default function Team({
     team,
+    logoUrl,
     canUpdateTeam,
     canInvite,
     members,
     invitations,
 }: {
     team: TeamType;
+    /** Where the team's logo is, or null when it has none. */
+    logoUrl: string | null;
     canUpdateTeam: boolean;
     canInvite: boolean;
     members: Member[];
@@ -147,6 +151,11 @@ export default function Team({
                         </SettingsRow>
                     )}
                 </Form>
+                <TeamLogoForm
+                    teamName={team.name}
+                    logoUrl={logoUrl}
+                    canUpdate={canUpdateTeam}
+                />
             </SettingsSection>
 
             <SettingsSection

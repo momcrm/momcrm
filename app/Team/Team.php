@@ -16,6 +16,7 @@ use App\Team\Properties\DaysToPay;
 use App\Team\Properties\Id;
 use App\Team\Properties\InvoicePrefix;
 use App\Team\Properties\IsPersonal;
+use App\Team\Properties\LogoPath;
 use App\Team\Properties\Name;
 use App\Team\Properties\OwnerId;
 use App\Team\Properties\PaymentDetails;
@@ -51,6 +52,7 @@ final class Team extends AbstractData
         public CreatedAt $createdAt,
         public Id $id,
         public IsPersonal $isPersonal,
+        public LogoPath $logoPath,
         public Name $name,
         public OwnerId $ownerId,
         public SidebarLayout $sidebarLayout,
@@ -147,6 +149,32 @@ final class Team extends AbstractData
         $this->isPersonal = IsPersonal::fromNullableBoolean($isPersonal->toNullableBoolean());
 
         return $this;
+    }
+
+    public function getLogoPath(): LogoPath
+    {
+        return $this->logoPath;
+    }
+
+    public function setLogoPath(mixed $logoPath): self
+    {
+        $this->logoPath = new LogoPath($logoPath instanceof AbstractValue ? $logoPath->toValue() : $logoPath);
+
+        return $this;
+    }
+
+    /**
+     * The address of the team's logo, or null for a team without one. It
+     * names the file, so a new logo has a new address and is fetched anew.
+     */
+    public function getLogoUrl(): ?string
+    {
+        $path = $this->getLogoPath()->toNullableString();
+
+        return $path === null ? null : route('team-logos.show', [
+            'team' => $this->getId()->toString(),
+            'v' => pathinfo($path, PATHINFO_FILENAME),
+        ]);
     }
 
     public function getName(): Name

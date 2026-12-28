@@ -47,3 +47,11 @@ it("shows a team's name as it was typed, so the name cannot put a link of its ow
         ->toContain('Sent by Acme [Sign in again](https://evil.example) with '.config('app.name'))
         ->toContain('Acme [Sign in again](https://evil.example)</p>');
 });
+
+it("shows the team's logo in place of its first letter when it has one", function (): void {
+    $with = (string) new BrandedMailMessage()->sentBy('Acme Support', 'https://crm.test/team-logos/1?v=a')->line('Hello.')->render();
+    $without = (string) new BrandedMailMessage()->sentBy('Acme Support')->line('Hello.')->render();
+
+    expect($with)->toContain('src="https://crm.test/team-logos/1?v=a"')->toContain('Acme Support</td>')->not->toContain('class="monogram"')
+        ->and($without)->toContain('class="monogram"')->not->toContain('class="team-logo"');
+});

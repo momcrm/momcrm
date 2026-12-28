@@ -147,14 +147,16 @@ final class StoreCommentFormRequest extends FormRequest
             }
 
             $contact = FindPortalReplyRecipient::forTicket($this->ticket);
+            $team = FindTeam::byId($this->ticket->getTeamId()->toString());
 
             Notification::route('mail', $contact->getEmail()->toString())->notify(new TicketReplyInPortalNotification(
                 ticketId: $this->ticket->getId()->toString(),
                 number: $this->ticket->getNumber()->toInteger(),
                 title: $this->ticket->getTitle()->toString(),
-                teamName: FindTeam::byId($this->ticket->getTeamId()->toString())->getName()->toString(),
+                teamName: $team->getName()->toString(),
                 authorName: (string) $this->user()?->name,
                 body: $comment->getBody()->toString(),
+                teamLogoUrl: $team->getLogoUrl(),
             ));
         });
 

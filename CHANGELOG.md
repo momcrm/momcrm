@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Marketing emails now need your team's postal address. Until an owner or admin adds one in Settings → Billing, scheduled broadcasts and sequences that are on wait, and carry on once it is there.
 
+### Added
+
+- Your team can have a logo. The team owner uploads a PNG or JPG in Settings → Team, and emails the team sends its customers show it beside the team's name: broadcasts, sequences, invoices, receipts, statements, portal invitations and portal ticket replies. A team without one keeps the first letter of its name.
+
 ### Changed
 
 - Sending or scheduling a broadcast, and turning on a sequence, asks you to confirm that everyone in the segment agreed to get marketing emails from you.
