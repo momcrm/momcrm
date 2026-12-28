@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string $id
  * @property string $owner_id
  * @property string $name
+ * @property string|null $logo_path
  * @property string $timesheet_period
  * @property string|null $timesheet_starts_on
  * @property string|null $billing_name

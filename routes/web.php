@@ -20,6 +20,7 @@ use App\Onboarding\Middleware\EnsureOnboarded;
 use App\Portal\Controllers\ShowPortalDashboardController;
 use App\Portal\StaffOrContact;
 use App\Search\Controllers\SearchWorkspaceController;
+use App\Team\Controllers\ShowTeamLogoController;
 use App\Team\Controllers\SwitchCurrentTeamController;
 use App\Team\Middleware\KeepSuspendedTeamReadOnly;
 use App\TeamInvitation\Controllers\AcceptTeamInvitationController;
@@ -82,6 +83,14 @@ Route::post('email-preferences/{token}/unsubscribe', UnsubscribeEmailPreferences
     ->withoutMiddleware('web')
     ->middleware('throttle:30,1')
     ->name('email-preferences.unsubscribe');
+
+/**
+ * A team's logo in the emails it sends, loaded by whoever got one.
+ */
+Route::get('team-logos/{team}', ShowTeamLogoController::class)
+    ->whereUuid('team')
+    ->withoutMiddleware('web')
+    ->name('team-logos.show');
 
 /**
  * What a broadcast's emails point at to say they were opened, and to send

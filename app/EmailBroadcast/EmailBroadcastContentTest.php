@@ -74,3 +74,12 @@ it('tracks nothing without a recipient to track', function (): void {
 
     expect($email->html)->toContain('href="https://example.com/offer"')->not->toContain('/e/o/')->not->toContain('/e/c/');
 });
+
+it("shows the team's logo in the email", function (): void {
+    $team = TeamEloquentModel::factory()->create();
+    $team->update(['logo_path' => "team-logos/{$team->id}/one.png"]);
+
+    $email = EmailBroadcastContent::of('News', 'Hello', Team::fromEloquentModel($team), EmailBroadcastContent::samplePerson('ada@acme.test'), 'https://crm.test/email-preferences/abc');
+
+    expect($email->html)->toContain('src="'.route('team-logos.show', ['team' => $team->id, 'v' => 'one']).'"');
+});

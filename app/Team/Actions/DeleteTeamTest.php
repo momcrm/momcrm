@@ -20,6 +20,7 @@ it('deletes the team with everything in it, and leaves other teams alone', funct
     CustomerEloquentModel::factory()->create(['team_id' => $team->id]);
     TicketEloquentModel::factory()->create(['team_id' => $team->id]);
     Storage::disk('local')->put("attachments/{$team->id}/quote.pdf", 'quote');
+    Storage::disk('local')->put("team-logos/{$team->id}/one.png", 'logo');
     $otherTeam = TeamEloquentModel::factory()->create();
     $otherCustomer = CustomerEloquentModel::factory()->create(['team_id' => $otherTeam->id]);
     Storage::disk('local')->put("attachments/{$otherTeam->id}/invoice.pdf", 'invoice');
@@ -33,6 +34,7 @@ it('deletes the team with everything in it, and leaves other teams alone', funct
         ->and(CustomerEloquentModel::query()->withoutGlobalScopes()->find($otherCustomer->id))->not->toBeNull();
 
     Storage::disk('local')->assertMissing("attachments/{$team->id}/quote.pdf");
+    Storage::disk('local')->assertMissing("team-logos/{$team->id}/one.png");
     Storage::disk('local')->assertExists("attachments/{$otherTeam->id}/invoice.pdf");
 });
 

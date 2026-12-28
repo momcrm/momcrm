@@ -51,6 +51,7 @@ final class EmailBroadcastContent
         $data = [
             'title' => $subject,
             'sender' => $team->getName()->toString(),
+            'logoUrl' => $team->getLogoUrl(),
             'address' => $team->getBillingAddress()->toNullableString(),
             'body' => $body,
             'bodyHtml' => self::html($body),

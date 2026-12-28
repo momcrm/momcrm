@@ -83,6 +83,7 @@ use App\SlaPolicy\Controllers\DeleteSlaPolicyController;
 use App\SlaPolicy\Controllers\ListSlaPoliciesController;
 use App\SlaPolicy\Controllers\StoreSlaPolicyController;
 use App\SlaPolicy\Controllers\UpdateSlaPolicyController;
+use App\Team\Controllers\DeleteTeamLogoController;
 use App\Team\Controllers\EditBillingDetailsController;
 use App\Team\Controllers\EditSidebarController;
 use App\Team\Controllers\EditTeamController;
@@ -90,6 +91,7 @@ use App\Team\Controllers\ResetSidebarController;
 use App\Team\Controllers\UpdateBillingDetailsController;
 use App\Team\Controllers\UpdateSidebarController;
 use App\Team\Controllers\UpdateTeamController;
+use App\Team\Controllers\UpdateTeamLogoController;
 use App\TeamInvitation\Controllers\DeleteTeamInvitationController;
 use App\TeamInvitation\Controllers\ResendTeamInvitationController;
 use App\TeamInvitation\Controllers\StoreTeamInvitationController;
@@ -142,6 +144,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('settings/team', EditTeamController::class)->name('team.edit');
     Route::patch('settings/team', UpdateTeamController::class)->name('team.update');
+    Route::post('settings/team/logo', UpdateTeamLogoController::class)->name('team.logo.update');
+    Route::delete('settings/team/logo', DeleteTeamLogoController::class)->name('team.logo.destroy');
     // Invitations email whoever the team names, so each person only sends so many an hour.
     Route::post('settings/team/invitations', StoreTeamInvitationController::class)
         ->middleware('throttle:10,60')

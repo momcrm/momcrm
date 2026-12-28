@@ -27,6 +27,7 @@ final class TicketReplyInPortalNotification extends Notification implements Shou
         public readonly string $teamName,
         public readonly string $authorName,
         public readonly string $body,
+        public readonly ?string $teamLogoUrl = null,
     ) {}
 
     /**
@@ -40,7 +41,8 @@ final class TicketReplyInPortalNotification extends Notification implements Shou
     public function toMail(object $notifiable): MailMessage
     {
         return new BrandedMailMessage()
-            ->sentBy($this->teamName)
+            // One queued before teams had logos was stored without this property.
+            ->sentBy($this->teamName, $this->teamLogoUrl ?? null)
             ->subject(__('Re: [#:number] :title', ['number' => $this->number, 'title' => $this->title]))
             ->greeting(__(':name replied to your ticket', ['name' => InboxMail::plain($this->authorName)]))
             ->line(InboxMail::plain($this->body))

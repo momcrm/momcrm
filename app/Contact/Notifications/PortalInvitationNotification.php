@@ -23,6 +23,7 @@ final class PortalInvitationNotification extends Notification
         public readonly string $customerName,
         public readonly string $email,
         public readonly ?string $invitedByName = null,
+        public readonly ?string $teamLogoUrl = null,
     ) {}
 
     /**
@@ -36,7 +37,7 @@ final class PortalInvitationNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return new BrandedMailMessage()
-            ->sentBy($this->teamName)
+            ->sentBy($this->teamName, $this->teamLogoUrl)
             ->subject(__(':team has invited you to their company portal', ['team' => $this->teamName]))
             ->greeting(__('Hi,'))
             ->line($this->invitedByName === null

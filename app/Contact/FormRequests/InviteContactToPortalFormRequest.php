@@ -75,14 +75,16 @@ final class InviteContactToPortalFormRequest extends FormRequest
     {
         $email = $this->contact->getEmail()->toString();
         $teamId = $this->contact->getTeamId()->toString();
+        $team = FindTeam::byId($teamId);
 
         UpdateContact::fromContact($this->contact->setPortalAccess(true)->setPortalInvitedAt(CarbonImmutable::now()));
 
         Notification::route('mail', $email)->notify(new PortalInvitationNotification(
-            teamName: FindTeam::byId($teamId)->getName()->toString(),
+            teamName: $team->getName()->toString(),
             customerName: FindCustomer::byIdForTeam($this->contact->getCustomerId()->toString(), $teamId)->getName()->toString(),
             email: $email,
             invitedByName: $this->user()?->name,
+            teamLogoUrl: $team->getLogoUrl(),
         ));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Invitation sent to :email.', ['email' => $email])]);

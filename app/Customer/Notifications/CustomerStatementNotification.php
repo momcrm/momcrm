@@ -37,7 +37,7 @@ final class CustomerStatementNotification extends Notification
         $closing = $this->statement->closingBalanceInCents;
 
         $message = new BrandedMailMessage()
-            ->sentBy($team->getNameOnInvoices())
+            ->sentBy($team->getNameOnInvoices(), $team->getLogoUrl())
             ->subject(__('Statement from :team, :from to :to', [
                 'team' => $team->getNameOnInvoices(),
                 'from' => $this->statement->from->format('j M Y'),

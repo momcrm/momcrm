@@ -9,6 +9,7 @@ use App\Team\BeforeTeamIsDeleted;
 use App\Team\Properties\Id;
 use App\Team\Team;
 use App\Team\TeamEloquentModel;
+use App\Team\TeamLogo;
 use App\TeamUser\Properties\TeamId;
 use App\TeamUser\Properties\UserId;
 use App\TeamUser\TeamUserEloquentModel;
@@ -65,6 +66,7 @@ final readonly class DeleteTeam
         });
 
         Storage::disk(CreateAttachment::disk())->deleteDirectory("attachments/{$teamId}");
+        Storage::disk(CreateAttachment::disk())->deleteDirectory(TeamLogo::folder($teamId));
     }
 
     /**

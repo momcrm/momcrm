@@ -1,4 +1,4 @@
-@props(['sender' => null])
+@props(['sender' => null, 'logoUrl' => null])
 <x-mail::layout>
 {{-- Header --}}
 <x-slot:header>

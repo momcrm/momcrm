@@ -1,7 +1,7 @@
 {{-- A broadcast as HTML: what the team wrote, in the frame of the app's other emails. --}}
 <x-mail::layout>
 <x-slot:header>
-<x-mail::header :url="config('app.url')" :sender="$sender" />
+<x-mail::header :url="config('app.url')" :sender="$sender" :logo-url="$logoUrl" />
 </x-slot:header>
 
 {{-- Already HTML, made from the team's Markdown with any HTML of theirs escaped. --}}

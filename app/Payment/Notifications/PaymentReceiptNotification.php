@@ -38,7 +38,7 @@ final class PaymentReceiptNotification extends Notification
         $team = $this->document->team;
 
         $message = new BrandedMailMessage()
-            ->sentBy($team->getNameOnInvoices())
+            ->sentBy($team->getNameOnInvoices(), $team->getLogoUrl())
             ->subject(__('Receipt :reference from :team', ['reference' => $payment->getReferenceNumber(), 'team' => $team->getNameOnInvoices()]))
             ->greeting(__('Thank you for your payment'))
             ->highlight(
