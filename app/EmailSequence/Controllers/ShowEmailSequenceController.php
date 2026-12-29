@@ -7,8 +7,10 @@ namespace App\EmailSequence\Controllers;
 use App\EmailBroadcast\EmailBroadcastAccess;
 use App\EmailBroadcast\EmailBroadcastContent;
 use App\EmailBroadcast\EmailBroadcastPage;
+use App\EmailBroadcast\EmailFeedbackEnum;
 use App\EmailBroadcast\Mail\MarketingMailer;
 use App\EmailBroadcast\MarketingSender;
+use App\EmailBroadcast\Ses\SesMarketing;
 use App\EmailSequence\Actions\RunEmailSequence;
 use App\EmailSequence\EmailSequenceAccess;
 use App\EmailSequence\EmailSequencePage;
@@ -21,7 +23,8 @@ use Inertia\Response;
 /**
  * One sequence: its emails in order with how each has gone, the segments
  * its people could come from, and the people going through it, a page at
- * a time, narrowed to a status when `status` is given.
+ * a time, narrowed when `status` is given: to a status, or to those with an
+ * email that bounced or was reported as spam.
  */
 final class ShowEmailSequenceController
 {
@@ -31,13 +34,15 @@ final class ShowEmailSequenceController
     public function __invoke(Request $request): Response
     {
         $sequence = EmailSequenceAccess::sequence($request);
-        $status = EmailSequenceMemberStatusEnum::tryFrom($request->string('status')->toString());
+        $narrowTo = $request->string('status')->toString();
+        $status = EmailSequenceMemberStatusEnum::tryFrom($narrowTo) ?? EmailFeedbackEnum::tryFrom($narrowTo);
 
         return Inertia::render('sequences/show', [
             'sequence' => EmailSequencePage::one($sequence),
             'segments' => EmailBroadcastPage::segments($sequence->getTeamId()->toString()),
             'members' => EmailSequencePage::members($sequence, $status),
             'memberStatus' => $status?->value,
+            'reportsFeedback' => SesMarketing::reportsFeedback(),
             'mergeFields' => EmailBroadcastContent::MERGE_FIELDS,
             'fromAddress' => MarketingMailer::fromAddress(),
             'checkEvery' => RunEmailSequence::CHECK_EVERY,

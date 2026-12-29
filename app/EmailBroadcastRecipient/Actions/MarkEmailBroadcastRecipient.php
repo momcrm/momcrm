@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\EmailBroadcastRecipient\Actions;
 
+use App\EmailBroadcast\EmailFeedbackEnum;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipient;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientEloquentModel;
-use App\EmailBroadcastRecipient\EmailBroadcastRecipientFeedbackEnum;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientStatusEnum;
 use App\EmailBroadcastRecipient\Properties\BroadcastId;
 use App\EmailBroadcastRecipient\Properties\ClickedAt;
@@ -134,12 +134,12 @@ final class MarkEmailBroadcastRecipient
      * Keeps that a team's email to this recipient bounced or was reported
      * as spam. A spam report is kept over a bounce, whichever comes first.
      */
-    public static function feedback(string $id, string $teamId, EmailBroadcastRecipientFeedbackEnum $feedback): void
+    public static function feedback(string $id, string $teamId, EmailFeedbackEnum $feedback): void
     {
         EmailBroadcastRecipientEloquentModel::query()
             ->whereKey($id)
             ->where(TeamId::getDatabaseTableColumnName(), $teamId)
-            ->when($feedback === EmailBroadcastRecipientFeedbackEnum::Bounced, fn (Builder $query) => $query->whereNull(Feedback::getDatabaseTableColumnName()))
+            ->when($feedback === EmailFeedbackEnum::Bounced, fn (Builder $query) => $query->whereNull(Feedback::getDatabaseTableColumnName()))
             ->update([Feedback::getDatabaseTableColumnName() => $feedback->value]);
     }
 

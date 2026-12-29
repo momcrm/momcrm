@@ -9,6 +9,7 @@ use App\EmailSequenceSend\Properties\ClickedAt;
 use App\EmailSequenceSend\Properties\Clicks;
 use App\EmailSequenceSend\Properties\CreatedAt;
 use App\EmailSequenceSend\Properties\Error;
+use App\EmailSequenceSend\Properties\Feedback;
 use App\EmailSequenceSend\Properties\Id;
 use App\EmailSequenceSend\Properties\MemberId;
 use App\EmailSequenceSend\Properties\OpenedAt;
@@ -26,7 +27,8 @@ use Mom\Data\AbstractValue;
 
 /**
  * One email of a sequence that went to someone, or was to: whether it went,
- * and whether it was opened or a link in it followed.
+ * what came back about it, and whether it was opened or a link in it
+ * followed.
  *
  * @extends AbstractData<EmailSequenceSendEloquentModel>
  */
@@ -37,6 +39,7 @@ final class EmailSequenceSend extends AbstractData
         public Clicks $clicks,
         public CreatedAt $createdAt,
         public Error $error,
+        public Feedback $feedback,
         public Id $id,
         public MemberId $memberId,
         public OpenedAt $openedAt,
@@ -109,6 +112,18 @@ final class EmailSequenceSend extends AbstractData
     public function setError(mixed $error): self
     {
         $this->error = new Error($error instanceof AbstractValue ? $error->toValue() : $error);
+
+        return $this;
+    }
+
+    public function getFeedback(): Feedback
+    {
+        return $this->feedback;
+    }
+
+    public function setFeedback(mixed $feedback): self
+    {
+        $this->feedback = new Feedback($feedback instanceof AbstractValue ? $feedback->toValue() : $feedback);
 
         return $this;
     }

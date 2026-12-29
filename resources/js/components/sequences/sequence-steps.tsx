@@ -112,6 +112,12 @@ export default function SequenceSteps({
                                                   step.stats.skipped > 0
                                                       ? `Passed by ${step.stats.skipped}`
                                                       : null,
+                                                  step.stats.bounced > 0
+                                                      ? `Bounced ${shareOfSent(step.stats.bounced, step.stats.sent)}`
+                                                      : null,
+                                                  step.stats.complained > 0
+                                                      ? `Reported as spam ${shareOfSent(step.stats.complained, step.stats.sent)}`
+                                                      : null,
                                               ]
                                                   .filter(Boolean)
                                                   .join('  ·  ')

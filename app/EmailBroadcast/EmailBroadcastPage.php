@@ -6,7 +6,6 @@ namespace App\EmailBroadcast;
 
 use App\EmailBroadcastRecipient\Actions\FindEmailBroadcastRecipient;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipient;
-use App\EmailBroadcastRecipient\EmailBroadcastRecipientFeedbackEnum;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientStatusEnum;
 use App\Segment\Actions\FindSegment;
 use App\Segment\Segment;
@@ -95,7 +94,7 @@ final class EmailBroadcastPage
      *
      * @return LengthAwarePaginator<int, array<string, mixed>>
      */
-    public static function recipients(EmailBroadcast $broadcast, EmailBroadcastRecipientStatusEnum|EmailBroadcastRecipientFeedbackEnum|null $status): LengthAwarePaginator
+    public static function recipients(EmailBroadcast $broadcast, EmailBroadcastRecipientStatusEnum|EmailFeedbackEnum|null $status): LengthAwarePaginator
     {
         return FindEmailBroadcastRecipient::paginateForBroadcast($broadcast->getId()->toString(), $status)->through(self::recipient(...));
     }

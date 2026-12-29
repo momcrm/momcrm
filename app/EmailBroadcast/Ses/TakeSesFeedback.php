@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\EmailBroadcast\Ses;
 
+use App\EmailBroadcast\EmailFeedbackEnum;
 use App\EmailBroadcastRecipient\Actions\MarkEmailBroadcastRecipient;
-use App\EmailBroadcastRecipient\EmailBroadcastRecipientFeedbackEnum;
 use App\EmailPreference\Actions\FindEmailPreference;
 use App\EmailPreference\Actions\SaveEmailPreference;
 use App\EmailPreference\EmailPreference;
 use App\EmailPreference\EmailPreferenceSourceEnum;
 use App\EmailPreference\EmailPreferenceStatusEnum;
+use App\EmailSequenceSend\Actions\MarkEmailSequenceSend;
 use App\Shared\Types;
 use App\Team\Actions\FindTeam;
 use Illuminate\Support\Str;
@@ -18,8 +19,8 @@ use Illuminate\Support\Str;
 /**
  * Takes what Amazon SES reports about a marketing email. An address that
  * does not exist, or whose owner reported the email as spam, gets no more
- * marketing emails from the team that sent it, and the broadcast it was
- * part of shows what became of it.
+ * marketing emails from the team that sent it, and the broadcast or
+ * sequence it was part of shows what became of it.
  */
 final class TakeSesFeedback
 {
@@ -53,9 +54,11 @@ final class TakeSesFeedback
         $recipientId = data_get($event, 'mail.tags.'.SesMarketing::RECIPIENT_TAG.'.0');
 
         if (is_string($recipientId) && Str::isUuid($recipientId)) {
-            MarkEmailBroadcastRecipient::feedback($recipientId, $teamId, $source === EmailPreferenceSourceEnum::Complaint
-                ? EmailBroadcastRecipientFeedbackEnum::Complained
-                : EmailBroadcastRecipientFeedbackEnum::Bounced);
+            $feedback = $source === EmailPreferenceSourceEnum::Complaint ? EmailFeedbackEnum::Complained : EmailFeedbackEnum::Bounced;
+
+            // It is one or the other: no id is both.
+            MarkEmailBroadcastRecipient::feedback($recipientId, $teamId, $feedback);
+            MarkEmailSequenceSend::feedback($recipientId, $teamId, $feedback);
         }
 
         foreach ($addresses as $address) {

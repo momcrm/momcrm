@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\EmailSequenceMember\Actions;
 
+use App\EmailBroadcast\EmailFeedbackEnum;
 use App\EmailSequenceMember\EmailSequenceMember;
 use App\EmailSequenceMember\EmailSequenceMemberCollection;
 use App\EmailSequenceMember\EmailSequenceMemberEloquentModel;
@@ -13,6 +14,10 @@ use App\EmailSequenceMember\Properties\Id;
 use App\EmailSequenceMember\Properties\NextSendAt;
 use App\EmailSequenceMember\Properties\SequenceId;
 use App\EmailSequenceMember\Properties\Status;
+use App\EmailSequenceSend\EmailSequenceSendEloquentModel;
+use App\EmailSequenceSend\Properties\Feedback;
+use App\EmailSequenceSend\Properties\MemberId;
+use App\EmailSequenceSend\Properties\SequenceId as SendSequenceId;
 use App\Shared\Types;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -67,15 +72,21 @@ final class FindEmailSequenceMember
     }
 
     /**
-     * A page of a sequence's people by address, narrowed to a status when
-     * one is given.
+     * A page of a sequence's people by address, narrowed when asked to: to
+     * a status, or to those with an email that bounced or was reported as
+     * spam.
      *
      * @return LengthAwarePaginator<int, EmailSequenceMember>
      */
-    public static function paginateForSequence(string $sequenceId, ?EmailSequenceMemberStatusEnum $status = null): LengthAwarePaginator
+    public static function paginateForSequence(string $sequenceId, EmailSequenceMemberStatusEnum|EmailFeedbackEnum|null $status = null): LengthAwarePaginator
     {
         return self::ofSequence($sequenceId)
-            ->when($status, fn (Builder $query, EmailSequenceMemberStatusEnum $status) => $query->where(Status::getDatabaseTableColumnName(), $status->value))
+            ->when($status, fn (Builder $query, EmailSequenceMemberStatusEnum|EmailFeedbackEnum $status) => $status instanceof EmailFeedbackEnum
+                ? $query->whereIn(Id::getDatabaseTableColumnName(), EmailSequenceSendEloquentModel::query()
+                    ->select(MemberId::getDatabaseTableColumnName())
+                    ->where(SendSequenceId::getDatabaseTableColumnName(), $sequenceId)
+                    ->where(Feedback::getDatabaseTableColumnName(), $status->value))
+                : $query->where(Status::getDatabaseTableColumnName(), $status->value))
             ->orderBy(Email::getDatabaseTableColumnName())
             ->paginate(self::PER_PAGE)
             ->withQueryString()

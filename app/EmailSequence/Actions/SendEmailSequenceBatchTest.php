@@ -63,6 +63,7 @@ it('sends each person whose email is due their next step, and sets when the one 
         && $mail->hasFrom('hello@crm.test', 'Bright Spark')
         && $mail->hasReplyTo('sales@brightspark.test')
         && $mail->hasSubject('Welcome Ada')
+        && $mail->recipientId === $send->id
         && $mail->oneClickUrl === route('email-preferences.unsubscribe', $preference->token)
         && str_contains($mail->email->html, 'Hi Ada, see')
         && str_contains($mail->email->html, e(route('email-broadcasts.open', $send->token)))

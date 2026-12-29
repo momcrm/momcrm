@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\EmailSequenceSend\Actions;
 
+use App\EmailBroadcast\EmailFeedbackEnum;
 use App\EmailSequenceSend\EmailSequenceSend;
 use App\EmailSequenceSend\EmailSequenceSendEloquentModel;
+use App\EmailSequenceSend\Properties\Feedback;
+use App\EmailSequenceSend\Properties\Id;
 use App\EmailSequenceSend\Properties\MemberId;
 use App\EmailSequenceSend\Properties\SequenceId;
 use App\EmailSequenceSend\Properties\StepId;
@@ -53,11 +56,40 @@ final class FindEmailSequenceSend
     }
 
     /**
-     * How each step of a sequence has gone: how many people it went to, did
-     * not go to or was not for, and how many opened it or followed a link
-     * in it. A step that has come to nobody is left out.
+     * The email that bounced or was reported as spam, for each of these
+     * people who has one: the latest, but a spam report over a bounce.
      *
-     * @return array<string, array{sent: int, failed: int, skipped: int, opened: int, clicked: int}>
+     * @param  list<string>  $memberIds
+     * @return array<string, EmailSequenceSend>
+     */
+    public static function withFeedbackForMembers(array $memberIds): array
+    {
+        $found = [];
+        $sends = EmailSequenceSendEloquentModel::query()
+            ->whereIn(MemberId::getDatabaseTableColumnName(), $memberIds)
+            ->whereNotNull(Feedback::getDatabaseTableColumnName())
+            ->orderBy(Id::getDatabaseTableColumnName())
+            ->get();
+
+        foreach ($sends as $model) {
+            $send = EmailSequenceSend::fromEloquentModel($model);
+            $memberId = $send->getMemberId()->toString();
+
+            if ($send->getFeedback()->toFeedbackEnum() === EmailFeedbackEnum::Complained || ($found[$memberId] ?? null)?->getFeedback()->toFeedbackEnum() !== EmailFeedbackEnum::Complained) {
+                $found[$memberId] = $send;
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * How each step of a sequence has gone: how many people it went to, did
+     * not go to or was not for, how many opened it or followed a link in
+     * it, and how many of the emails bounced or were reported as spam. A
+     * step that has come to nobody is left out.
+     *
+     * @return array<string, array{sent: int, failed: int, skipped: int, opened: int, clicked: int, bounced: int, complained: int}>
      */
     public static function statsForSequence(string $sequenceId): array
     {
@@ -73,6 +105,8 @@ final class FindEmailSequenceSend
             ->selectRaw("SUM(CASE WHEN status = 'skipped' THEN 1 ELSE 0 END) AS skipped")
             ->selectRaw('COUNT(opened_at) AS opened')
             ->selectRaw('COUNT(clicked_at) AS clicked')
+            ->selectRaw("SUM(CASE WHEN feedback = 'bounced' THEN 1 ELSE 0 END) AS bounced")
+            ->selectRaw("SUM(CASE WHEN feedback = 'complained' THEN 1 ELSE 0 END) AS complained")
             ->get();
 
         foreach ($rows as $row) {
@@ -83,6 +117,8 @@ final class FindEmailSequenceSend
                 'skipped' => Types::intOrZero($row['skipped']),
                 'opened' => Types::intOrZero($row['opened']),
                 'clicked' => Types::intOrZero($row['clicked']),
+                'bounced' => Types::intOrZero($row['bounced']),
+                'complained' => Types::intOrZero($row['complained']),
             ];
         }
 

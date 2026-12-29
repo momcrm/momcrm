@@ -2,14 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\EmailBroadcastRecipient;
+namespace App\EmailBroadcast;
 
 /**
- * What came back about an email after the mail server took it. It is kept
+ * What came back about a marketing email, of a broadcast or of a sequence,
+ * after the mail server took it. It is kept
  * apart from whether the email was sent, as it can arrive before that is
  * written down.
  */
-enum EmailBroadcastRecipientFeedbackEnum: string
+enum EmailFeedbackEnum: string
 {
     case Bounced = 'bounced';
     case Complained = 'complained';

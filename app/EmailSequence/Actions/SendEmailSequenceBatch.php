@@ -172,6 +172,7 @@ final readonly class SendEmailSequenceBatch
                 teamId: $this->team->getId()->toString(),
                 replyToAddress: $this->sequence->getReplyTo()->toNullableString(),
                 oneClickUrl: route('email-preferences.unsubscribe', $token),
+                recipientId: $send->getId()->toString(),
             ));
         } catch (Throwable $exception) {
             report($exception);

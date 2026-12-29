@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\EmailSequence;
 
+use App\EmailBroadcast\EmailFeedbackEnum;
 use App\EmailSequenceMember\Actions\FindEmailSequenceMember;
 use App\EmailSequenceMember\EmailSequenceMember;
 use App\EmailSequenceMember\EmailSequenceMemberStatusEnum;
 use App\EmailSequenceSend\Actions\FindEmailSequenceSend;
+use App\EmailSequenceSend\EmailSequenceSend;
 use App\EmailSequenceStep\Actions\FindEmailSequenceStep;
 use App\EmailSequenceStep\EmailSequenceStep;
 use App\Segment\Actions\FindSegment;
@@ -75,7 +77,7 @@ final class EmailSequencePage
                     'condition' => $step->getCondition()->toNullableEnum()?->value,
                     'condition_step_id' => $step->getConditionStepId()->toNullableString(),
                     'condition_score' => $step->getConditionScore()->toNullableInteger(),
-                    'stats' => $stats[$step->getId()->toString()] ?? ['sent' => 0, 'failed' => 0, 'skipped' => 0, 'opened' => 0, 'clicked' => 0],
+                    'stats' => $stats[$step->getId()->toString()] ?? ['sent' => 0, 'failed' => 0, 'skipped' => 0, 'opened' => 0, 'clicked' => 0, 'bounced' => 0, 'complained' => 0],
                     // A step that has come to someone stays: people are kept by how many they have been through.
                     'has_gone' => array_key_exists($step->getId()->toString(), $stats),
                 ])
@@ -84,20 +86,49 @@ final class EmailSequencePage
     }
 
     /**
-     * A page of a sequence's people by address, narrowed to a status when
-     * one is given.
+     * A page of a sequence's people by address, narrowed when asked to: to
+     * a status, or to those with an email that bounced or was reported as
+     * spam.
      *
      * @return LengthAwarePaginator<int, array<string, mixed>>
      */
-    public static function members(EmailSequence $sequence, ?EmailSequenceMemberStatusEnum $status): LengthAwarePaginator
+    public static function members(EmailSequence $sequence, EmailSequenceMemberStatusEnum|EmailFeedbackEnum|null $status): LengthAwarePaginator
     {
-        return FindEmailSequenceMember::paginateForSequence($sequence->getId()->toString(), $status)->through(self::member(...));
+        $sequenceId = $sequence->getId()->toString();
+        $members = FindEmailSequenceMember::paginateForSequence($sequenceId, $status);
+        $sends = FindEmailSequenceSend::withFeedbackForMembers(array_values(array_map(fn (EmailSequenceMember $member): string => $member->getId()->toString(), $members->items())));
+        $steps = $sends === [] ? [] : array_values(FindEmailSequenceStep::listForSequence($sequenceId)->map(fn (EmailSequenceStep $step): string => $step->getId()->toString())->all());
+
+        return $members->through(fn (EmailSequenceMember $member): array => self::member(
+            $member,
+            self::feedback($sends[$member->getId()->toString()] ?? EmailSequenceSend::new(), $steps),
+        ));
     }
 
     /**
+     * What came back about an email, and which of the sequence's emails it
+     * is, counted from one; null when nothing did.
+     *
+     * @param  list<string>  $steps  the ids of the sequence's steps in order
+     * @return array{value: string, label: string, explanation: string, email: int}|null
+     */
+    private static function feedback(EmailSequenceSend $send, array $steps): ?array
+    {
+        $feedback = $send->getFeedback()->toFeedbackEnum();
+
+        return $feedback === null ? null : [
+            'value' => $feedback->value,
+            'label' => $feedback->label(),
+            'explanation' => $feedback->explanation(),
+            'email' => (int) array_search($send->getStepId()->toString(), $steps, true) + 1,
+        ];
+    }
+
+    /**
+     * @param  array{value: string, label: string, explanation: string, email: int}|null  $feedback
      * @return array<string, mixed>
      */
-    private static function member(EmailSequenceMember $member): array
+    private static function member(EmailSequenceMember $member, ?array $feedback): array
     {
         return [
             'id' => $member->getId()->toString(),
@@ -109,6 +140,7 @@ final class EmailSequencePage
             'status' => $member->getStatus()->toEnum()->value,
             'status_label' => $member->getStatus()->toEnum()->label(),
             'stop_reason' => $member->getStatus()->toEnum() === EmailSequenceMemberStatusEnum::Stopped ? $member->getStopReason()->toNullableEnum()?->label() : null,
+            'feedback' => $feedback,
             'emails_had' => $member->getPosition()->toInteger(),
             'next_send_at' => $member->getStatus()->toEnum() === EmailSequenceMemberStatusEnum::Active ? $member->getNextSendAt()->toNullableCarbon()?->toIso8601String() : null,
             'joined_at' => $member->getCreatedAt()->toNullableCarbon()?->toIso8601String(),

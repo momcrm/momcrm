@@ -8,11 +8,11 @@ use App\EmailBroadcast\EmailBroadcastAccess;
 use App\EmailBroadcast\EmailBroadcastContent;
 use App\EmailBroadcast\EmailBroadcastPage;
 use App\EmailBroadcast\EmailBroadcastStatusEnum;
+use App\EmailBroadcast\EmailFeedbackEnum;
 use App\EmailBroadcast\Exceptions\CouldNotFindEmailBroadcast;
 use App\EmailBroadcast\Mail\MarketingMailer;
 use App\EmailBroadcast\MarketingSender;
 use App\EmailBroadcast\Ses\SesMarketing;
-use App\EmailBroadcastRecipient\EmailBroadcastRecipientFeedbackEnum;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientStatusEnum;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -34,7 +34,7 @@ final class ShowEmailBroadcastController
     {
         $broadcast = EmailBroadcastAccess::broadcast($request);
         $narrowTo = $request->string('status')->toString();
-        $status = EmailBroadcastRecipientStatusEnum::tryFrom($narrowTo) ?? EmailBroadcastRecipientFeedbackEnum::tryFrom($narrowTo);
+        $status = EmailBroadcastRecipientStatusEnum::tryFrom($narrowTo) ?? EmailFeedbackEnum::tryFrom($narrowTo);
         $hasBegun = ! in_array($broadcast->getStatus()->toEnum(), [EmailBroadcastStatusEnum::Draft, EmailBroadcastStatusEnum::Scheduled], true);
 
         return Inertia::render('broadcasts/show', [
