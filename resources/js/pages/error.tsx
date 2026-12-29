@@ -28,6 +28,15 @@ const messages: Record<number, { title: string; description: string }> = {
 };
 
 /**
+ * What a customer's contact is told instead, where the words above are about
+ * being in a team.
+ */
+const portalDescriptions: Record<number, string> = {
+    403: 'Your access to the portal does not include this page. Ask us if you think it should.',
+    404: 'It may have been moved or deleted, or your access to the portal does not include it.',
+};
+
+/**
  * The page shown for not-found, forbidden and server errors: inside the app
  * when someone is signed in, inside the portal for a customer's contact, and
  * on its own otherwise.
@@ -62,7 +71,7 @@ export default function ErrorPage({ status }: { status: number }) {
                         {title}
                     </h1>
                     <p className="mt-3 text-sm text-balance text-muted-foreground">
-                        {description}
+                        {(portal && portalDescriptions[status]) ?? description}
                     </p>
                     <div className="mt-8 flex items-center gap-2">
                         <Button
