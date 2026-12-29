@@ -46,7 +46,7 @@ On a phone, the list fills the screen; opening a ticket shows its conversation, 
 
 ### Replying from the inbox
 
-The right side shows the ticket's number, its project or company, its title, status and due date, and its description. **Open ticket** opens it on the Tickets page, with all its details. Below is the conversation, with two tabs: **Comments**, and **Activity** for the history of changes.
+The right side shows the ticket's number, its project or company, its title, status and due date, and its description. A ticket opened by an email shows the email as it was sent, with **Email** and **Text** to switch to its text. **Open ticket** opens it on the Tickets page, with all its details. Below is the conversation, with two tabs: **Comments**, and **Activity** for the history of changes.
 
 Write in the box at the bottom. Type @ and a name to mention a teammate; pick them from the list with the arrow keys and ↵ or Tab. Choose **Comment**, or press ⌘ Enter (Ctrl Enter on Windows and Linux), to send.
 

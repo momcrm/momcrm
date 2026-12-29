@@ -46,6 +46,8 @@ import {
     Picker,
 } from '@/components/tickets/property-editors';
 import EmailFrame from '@/components/tickets/email-frame';
+import EmailViewToggle from '@/components/tickets/email-view-toggle';
+import type { EmailView } from '@/components/tickets/email-view-toggle';
 import TicketConversation from '@/components/tickets/ticket-conversation';
 import TicketTimeSection from '@/components/tickets/ticket-time';
 import SoftBadge from '@/components/soft-badge';
@@ -58,7 +60,6 @@ import {
     SheetTitle,
 } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
     Tooltip,
     TooltipContent,
@@ -704,7 +705,7 @@ function DescriptionSection({
     emailId: string | null;
     onSave: (description: string | null) => void;
 }) {
-    const [view, setView] = useState<'email' | 'text'>('email');
+    const [view, setView] = useState<EmailView>('email');
 
     return (
         <section className="space-y-2">
@@ -712,20 +713,7 @@ function DescriptionSection({
                 <h3 className="text-xs font-medium tracking-wide text-subtle-foreground uppercase">
                     Description
                 </h3>
-                {emailId && (
-                    <ToggleGroup
-                        type="single"
-                        variant="segmented"
-                        value={view}
-                        onValueChange={(value) =>
-                            value && setView(value as 'email' | 'text')
-                        }
-                        aria-label="How the description is shown"
-                    >
-                        <ToggleGroupItem value="email">Email</ToggleGroupItem>
-                        <ToggleGroupItem value="text">Text</ToggleGroupItem>
-                    </ToggleGroup>
-                )}
+                {emailId && <EmailViewToggle value={view} onChange={setView} />}
             </div>
             {emailId && view === 'email' ? (
                 <EmailFrame messageId={emailId} canFold />

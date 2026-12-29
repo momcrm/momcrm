@@ -7,10 +7,14 @@ import {
     Maximize2,
     Trash2,
 } from 'lucide-react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import EmptyState from '@/components/empty-state';
 import InboxViews from '@/components/inbox/inbox-views';
 import NotificationLine from '@/components/inbox/notification-line';
+import LinkedText from '@/components/linked-text';
+import EmailFrame from '@/components/tickets/email-frame';
+import EmailViewToggle from '@/components/tickets/email-view-toggle';
 import TicketConversation from '@/components/tickets/ticket-conversation';
 import {
     DueChip,
@@ -101,6 +105,10 @@ export default function Inbox({
     selected: TicketDrawerData | null;
 }) {
     const isClosed = useIsClosedStatus();
+    // The ticket whose email is shown as text; any other opens as it was sent.
+    const [textTicketId, setTextTicketId] = useState<string | null>(null);
+    const emailId = selected?.original_email_id ?? null;
+    const showsEmail = emailId !== null && textTicketId !== selected?.id;
     const open = (notification: NotificationItem) => {
         const go = () =>
             notification.subject_type === 'ticket'
@@ -330,11 +338,37 @@ export default function Inbox({
                                         dueOn={selected.due_on}
                                         isClosed={isClosed(selected.status_id)}
                                     />
+                                    {emailId && (
+                                        <EmailViewToggle
+                                            value={
+                                                showsEmail ? 'email' : 'text'
+                                            }
+                                            onChange={(view) =>
+                                                setTextTicketId(
+                                                    view === 'text'
+                                                        ? selected.id
+                                                        : null,
+                                                )
+                                            }
+                                            className="ml-auto"
+                                        />
+                                    )}
                                 </div>
-                                {selected.description && (
-                                    <p className="pt-1 text-sm whitespace-pre-line text-muted-foreground">
-                                        {selected.description}
-                                    </p>
+                                {showsEmail ? (
+                                    <EmailFrame
+                                        key={emailId}
+                                        messageId={emailId}
+                                        canFold
+                                        className="pt-1"
+                                    />
+                                ) : (
+                                    selected.description && (
+                                        <p className="pt-1 text-sm break-words whitespace-pre-line text-muted-foreground">
+                                            <LinkedText
+                                                text={selected.description}
+                                            />
+                                        </p>
+                                    )
                                 )}
                             </header>
                             <TicketConversation
