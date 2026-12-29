@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-29
+
+Nothing needs doing by hand.
+
 ### Changed
 
 - The inbox shows a ticket opened by an email as the email was sent, as the ticket itself does, with **Email** and **Text** to switch to its text.
@@ -350,7 +354,8 @@ The first release of MomCRM, an open-source CRM for service businesses built wit
 - **Installing and running.** `php artisan momcrm:install` sets up `.env`, the database and the first account, with or without questions. Deploy with the Railway template, on Coolify or with Docker Compose. Platform admins edit the `.env` from Settings. `TRUSTED_PROXIES` for running behind a proxy, uploads on any filesystem disk such as S3, structured JSON logs with a request id, and audit and activity retention pruned daily.
 - **Extending.** Packages can add pages to the Settings menu, suspend teams (a suspended team is read-only and scheduled work skips it) and link the suspended banner to what to do about it.
 
-[Unreleased]: https://github.com/momcrm/momcrm/compare/v4.0.0...HEAD
+[Unreleased]: https://github.com/momcrm/momcrm/compare/v4.1.0...HEAD
+[4.1.0]: https://github.com/momcrm/momcrm/compare/v4.0.0...v4.1.0
 [4.0.0]: https://github.com/momcrm/momcrm/compare/v3.6.0...v4.0.0
 [3.6.0]: https://github.com/momcrm/momcrm/compare/v3.5.0...v3.6.0
 [3.5.0]: https://github.com/momcrm/momcrm/compare/v3.4.0...v3.5.0
