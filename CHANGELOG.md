@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The inbox shows a ticket opened by an email as the email was sent, as the ticket itself does, with **Email** and **Text** to switch to its text.
+
+### Fixed
+
+- A long web address in a ticket's description no longer runs off the side of the inbox, and web addresses there are links.
+
 ## [4.0.0] - 2026-12-29
 
 This is a new major version because teams that send marketing emails have a step of their own: they now need a postal address. An owner or admin of each such team adds it in Settings → Billing, before or after updating. Until then, scheduled broadcasts and sequences that are on wait, and carry on once it is there. Teams that send no marketing emails need nothing by hand, and the migrations run by themselves.
