@@ -55,3 +55,18 @@ it("shows the team's logo in place of its first letter when it has one", functio
     expect($with)->toContain('src="https://crm.test/team-logos/1?v=a"')->toContain('Acme Support</td>')->not->toContain('class="monogram"')
         ->and($without)->toContain('class="monogram"')->not->toContain('class="team-logo"');
 });
+
+it("comes from the team by name, at the app's own address, when a team sends it", function (): void {
+    config(['mail.from' => ['address' => 'hello@crm.test', 'name' => 'MomCRM']]);
+
+    expect(new BrandedMailMessage()->sentBy('Acme Support')->from)->toBe(['hello@crm.test', 'Acme Support'])
+        ->and(new BrandedMailMessage()->line('Welcome.')->from)->toBe([]);
+});
+
+it("puts the team's logo on white, so a dark one shows in a dark mail program", function (): void {
+    $html = (string) new BrandedMailMessage()->sentBy('Acme Support', 'https://crm.test/team-logos/1?v=a')->line('Hello.')->render();
+
+    expect($html)
+        ->toMatch('/<img src="https:\/\/crm\.test\/team-logos\/1\?v=a"[^>]*style="[^"]*background-color: #ffffff/')
+        ->toMatch('/prefers-color-scheme: dark.*\.team-logo \{\s*background-color: #ffffff !important;/s');
+});

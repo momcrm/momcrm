@@ -66,6 +66,11 @@ p,
 color: #d6d3cd !important;
 }
 
+.team-logo {
+background-color: #ffffff !important;
+padding: 4px !important;
+}
+
 .highlight-content,
 .panel-content {
 background-color: #2b2a27 !important;

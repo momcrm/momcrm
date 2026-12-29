@@ -21,6 +21,8 @@
             text-transform: uppercase;
             color: #8b877f;
         }
+        .from-logo { margin-bottom: 14px; }
+        .from-logo img { height: 44px; }
         .from-name { font-size: 17pt; font-weight: bold; letter-spacing: -0.3px; }
         .from-details { margin-top: 4px; font-size: 8.5pt; color: #77736c; }
         .tax-id { margin-top: 4px; font-size: 8.5pt; font-weight: bold; color: #1f1d1a; }

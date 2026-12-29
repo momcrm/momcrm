@@ -11,11 +11,21 @@ import PortalLayout from '@/layouts/portal-layout';
 import ServiceLayout from '@/layouts/service/layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { liveUpdates } from '@/lib/live';
+import type { PortalShared } from '@/types';
 
 const appName = import.meta.env.VITE_APP_NAME || 'MomCRM';
 
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    title: (title, page) => {
+        // A portal page is the provider's, not the app's. "Where to?" can list several providers.
+        const portal = page.props.portal as PortalShared | null | undefined;
+        const siteName =
+            portal && !page.component.startsWith('portal/auth/')
+                ? portal.team.name
+                : appName;
+
+        return title ? `${title} - ${siteName}` : siteName;
+    },
     layout: (name, page) => {
         switch (true) {
             case name === 'welcome':
@@ -23,6 +33,10 @@ void createInertiaApp({
             case name.startsWith('email-preferences/'):
                 return null;
             case name === 'error':
+                if (page.props.portal) {
+                    return PortalLayout;
+                }
+
                 return (page.props as { auth?: { user?: unknown } }).auth?.user
                     ? AppLayout
                     : null;

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * What a team's logo can be, and where its file is kept. It is shown in the
- * emails the team sends, so only the picture types every mail program shows
+ * emails and PDFs the team sends and in its customer portal, so only the picture types every mail program shows
  * are taken: Gmail and Outlook leave SVG out.
  */
 final class TeamLogo
@@ -28,6 +28,12 @@ final class TeamLogo
      * high beside the team's name.
      */
     private const int MAX_RATIO = 5;
+
+    /**
+     * How many pixels high the logo is in a PDF's file. It is shown a
+     * quarter of that, so it is still sharp in print.
+     */
+    private const int PDF_HEIGHT = 176;
 
     /**
      * @return array<string, array<int, string|Closure>>
@@ -59,6 +65,53 @@ final class TeamLogo
     public static function folder(string $teamId): string
     {
         return "team-logos/{$teamId}";
+    }
+
+    /**
+     * A team's logo as an address that holds the picture itself, for a PDF,
+     * which fetches nothing. Null for a team without one, or whose file is
+     * gone or cannot be opened: an invoice goes out without its logo rather
+     * than not at all.
+     *
+     * It is made as small as a PDF needs and put on white, as the page is.
+     * The PDF library goes through a see-through picture pixel by pixel,
+     * which takes far too long for a large one.
+     */
+    public static function forPdf(Team $team): ?string
+    {
+        $path = $team->getLogoPath()->toNullableString();
+        $contents = $path === null ? null : Storage::disk(CreateAttachment::disk())->get($path);
+        $picture = $contents === null || ! self::fitsInMemory($contents) ? false : @imagecreatefromstring($contents);
+
+        if ($picture === false) {
+            return null;
+        }
+
+        $height = min(self::PDF_HEIGHT, imagesy($picture));
+        $width = max(1, (int) round(imagesx($picture) * $height / imagesy($picture)));
+        $page = imagecreatetruecolor($width, $height);
+
+        imagefill($page, 0, 0, (int) imagecolorallocate($page, 255, 255, 255));
+        imagecopyresampled($page, $picture, 0, 0, 0, 0, $width, $height, imagesx($picture), imagesy($picture));
+
+        ob_start();
+        imagepng($page);
+
+        return 'data:image/png;base64,'.base64_encode((string) ob_get_clean());
+    }
+
+    /**
+     * Whether there is memory to open a picture, which takes up to eight
+     * bytes a pixel however small its file is. Running out cannot be caught,
+     * and would stop the invoice the logo is for. PHP's limit is on the
+     * memory it has set aside, not only on what is in use.
+     */
+    private static function fitsInMemory(string $contents): bool
+    {
+        $size = @getimagesizefromstring($contents);
+        $limit = ini_parse_quantity((string) ini_get('memory_limit'));
+
+        return $size !== false && ($limit <= 0 || $limit - memory_get_usage(true) > $size[0] * $size[1] * 8);
     }
 
     public static function delete(?string $path): void

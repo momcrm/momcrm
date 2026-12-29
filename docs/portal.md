@@ -32,7 +32,7 @@ On your own server, invitations and sign-in codes are emailed, so outgoing mail 
 
 ## What contacts see
 
-The portal's top bar shows your team's name, the sections the contact may see, and their name and company. The menu under their name has **Sign out**.
+The portal's top bar shows your team's logo, if it has one, and name, the sections the contact may see, and their name and company. The menu under their name has **Sign out**.
 
 The sections are **Home**, **Tickets**, **Invoices**, **Receipts**, **Statement**, **Services**, **Assets** and **Knowledge base**. A section shows only when the access rules let the contact see something in it.
 

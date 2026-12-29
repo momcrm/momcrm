@@ -7,7 +7,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { destroy, update } from '@/routes/team/logo';
 
 /**
- * The team's logo as its emails show it, and where its owner uploads,
+ * The team's logo as its customers see it, and where its owner uploads,
  * replaces or removes it. A picture is saved as soon as it is picked.
  */
 export default function TeamLogoForm({
@@ -48,7 +48,7 @@ export default function TeamLogoForm({
             label="Logo"
             description={
                 canUpdate &&
-                'Shown beside your team name in the emails you send customers. PNG or JPG, up to 1 MB.'
+                'Shown in the emails, invoices and other PDFs you send customers, and in their portal. PNG or JPG, up to 1 MB.'
             }
             error={error}
         >

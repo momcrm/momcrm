@@ -16,7 +16,7 @@ export type PortalShared = {
     contact: { id: string; name: string; email: string | null };
     customer: { id: string; name: string };
     /** The provider whose portal this is. */
-    team: { name: string };
+    team: { name: string; logoUrl: string | null };
     sections: Record<PortalSection, boolean>;
     /** Whether their email can also sign in as staff, or at other customers. */
     canSwitch: boolean;
