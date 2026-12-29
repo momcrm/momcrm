@@ -103,14 +103,15 @@ final class TeamLogo
     /**
      * Whether there is memory to open a picture, which takes up to eight
      * bytes a pixel however small its file is. Running out cannot be caught,
-     * and would stop the invoice the logo is for.
+     * and would stop the invoice the logo is for. PHP's limit is on the
+     * memory it has set aside, not only on what is in use.
      */
     private static function fitsInMemory(string $contents): bool
     {
         $size = @getimagesizefromstring($contents);
         $limit = ini_parse_quantity((string) ini_get('memory_limit'));
 
-        return $size !== false && ($limit <= 0 || $limit - memory_get_usage() > $size[0] * $size[1] * 8);
+        return $size !== false && ($limit <= 0 || $limit - memory_get_usage(true) > $size[0] * $size[1] * 8);
     }
 
     public static function delete(?string $path): void

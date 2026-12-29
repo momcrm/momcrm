@@ -81,7 +81,7 @@ it('leaves out a logo there is not the memory to open', function (): void {
     $limit = (string) ini_get('memory_limit');
 
     try {
-        ini_set('memory_limit', (string) (memory_get_usage(true) + 100 * 1024 * 1024));
+        ini_set('memory_limit', (string) (memory_get_usage(true) + 64 * 1024 * 1024));
 
         expect(TeamLogo::forPdf($team))->toBeNull();
     } finally {
