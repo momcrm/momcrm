@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $email
  * @property string $email_broadcast_id
  * @property string|null $error
+ * @property string|null $feedback
  * @property string|null $first_name
  * @property string $id
  * @property string|null $last_name

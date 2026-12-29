@@ -6,22 +6,26 @@ namespace App\EmailBroadcastRecipient\Actions;
 
 use App\EmailBroadcastRecipient\EmailBroadcastRecipient;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientEloquentModel;
+use App\EmailBroadcastRecipient\EmailBroadcastRecipientFeedbackEnum;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientStatusEnum;
 use App\EmailBroadcastRecipient\Properties\BroadcastId;
 use App\EmailBroadcastRecipient\Properties\ClickedAt;
 use App\EmailBroadcastRecipient\Properties\Clicks;
 use App\EmailBroadcastRecipient\Properties\Error;
+use App\EmailBroadcastRecipient\Properties\Feedback;
 use App\EmailBroadcastRecipient\Properties\OpenedAt;
 use App\EmailBroadcastRecipient\Properties\Opens;
 use App\EmailBroadcastRecipient\Properties\SentAt;
 use App\EmailBroadcastRecipient\Properties\Status;
+use App\EmailBroadcastRecipient\Properties\TeamId;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
  * Keeps what happens to a broadcast's recipients: their email going out or
- * not, and their opening it or following a link in it. Each is one update
+ * not, what came back about it, and their opening it or following a link
+ * in it. Each is one update
  * in the database, so two happening at once cannot undo one another.
  */
 final class MarkEmailBroadcastRecipient
@@ -124,6 +128,19 @@ final class MarkEmailBroadcastRecipient
         self::one($recipient)->update([Clicks::getDatabaseTableColumnName() => DB::raw('clicks + 1')]);
 
         return $first;
+    }
+
+    /**
+     * Keeps that a team's email to this recipient bounced or was reported
+     * as spam. A spam report is kept over a bounce, whichever comes first.
+     */
+    public static function feedback(string $id, string $teamId, EmailBroadcastRecipientFeedbackEnum $feedback): void
+    {
+        EmailBroadcastRecipientEloquentModel::query()
+            ->whereKey($id)
+            ->where(TeamId::getDatabaseTableColumnName(), $teamId)
+            ->when($feedback === EmailBroadcastRecipientFeedbackEnum::Bounced, fn (Builder $query) => $query->whereNull(Feedback::getDatabaseTableColumnName()))
+            ->update([Feedback::getDatabaseTableColumnName() => $feedback->value]);
     }
 
     /**

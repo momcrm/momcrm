@@ -1,6 +1,7 @@
 import { Head, router, setLayoutProps } from '@inertiajs/react';
 import { Ban, Copy, Eye, Trash2, Undo2 } from 'lucide-react';
 import { useState } from 'react';
+import type { ComponentProps } from 'react';
 import DeleteEmailBroadcastController from '@/actions/App/EmailBroadcast/Controllers/DeleteEmailBroadcastController';
 import BroadcastEditor from '@/components/broadcasts/broadcast-editor';
 import type { BroadcastSegment } from '@/components/broadcasts/broadcast-editor';
@@ -61,6 +62,7 @@ export default function BroadcastShow({
     segments,
     recipients,
     recipientStatus,
+    reportsFeedback,
     mergeFields,
     fromAddress,
     enabled,
@@ -72,7 +74,9 @@ export default function BroadcastShow({
     segments: BroadcastSegment[];
     /** The people it went to; null until sending has begun. */
     recipients: Paginated<BroadcastRecipient> | null;
-    recipientStatus: BroadcastRecipient['status'] | null;
+    recipientStatus: ComponentProps<typeof BroadcastResults>['recipientStatus'];
+    /** Whether bounces and spam reports are heard of on this installation. */
+    reportsFeedback: boolean;
     mergeFields: string[];
     fromAddress: string;
     /** Whether this installation sends broadcasts at all. */
@@ -217,6 +221,8 @@ export default function BroadcastShow({
                         recipients={recipients}
                         recipientStatus={recipientStatus}
                         isGoingOut={broadcast.status === 'sending'}
+                        finishedAt={broadcast.finished_at}
+                        reportsFeedback={reportsFeedback}
                     />
                 )}
             </div>

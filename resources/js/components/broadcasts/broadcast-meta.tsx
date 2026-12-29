@@ -17,6 +17,10 @@ export type BroadcastStats = {
     skipped: number;
     opened: number;
     clicked: number;
+    /** The recipient's mail server turned it away for good. */
+    bounced: number;
+    /** Reported as spam. */
+    complained: number;
 };
 
 /** A broadcast as the list shows it. */

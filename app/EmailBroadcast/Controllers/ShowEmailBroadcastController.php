@@ -11,6 +11,8 @@ use App\EmailBroadcast\EmailBroadcastStatusEnum;
 use App\EmailBroadcast\Exceptions\CouldNotFindEmailBroadcast;
 use App\EmailBroadcast\Mail\MarketingMailer;
 use App\EmailBroadcast\MarketingSender;
+use App\EmailBroadcast\Ses\SesMarketing;
+use App\EmailBroadcastRecipient\EmailBroadcastRecipientFeedbackEnum;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientStatusEnum;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -19,8 +21,9 @@ use Inertia\Response;
 /**
  * One broadcast. A draft is shown to be written, with the segments it
  * could go to. Once sending has begun it is shown with how it went and
- * the people it went to, a page at a time, narrowed to a status when
- * `status` is given.
+ * the people it went to, a page at a time, narrowed when `status` is
+ * given: to a status, or to those whose email bounced or was reported as
+ * spam.
  */
 final class ShowEmailBroadcastController
 {
@@ -30,7 +33,8 @@ final class ShowEmailBroadcastController
     public function __invoke(Request $request): Response
     {
         $broadcast = EmailBroadcastAccess::broadcast($request);
-        $status = EmailBroadcastRecipientStatusEnum::tryFrom($request->string('status')->toString());
+        $narrowTo = $request->string('status')->toString();
+        $status = EmailBroadcastRecipientStatusEnum::tryFrom($narrowTo) ?? EmailBroadcastRecipientFeedbackEnum::tryFrom($narrowTo);
         $hasBegun = ! in_array($broadcast->getStatus()->toEnum(), [EmailBroadcastStatusEnum::Draft, EmailBroadcastStatusEnum::Scheduled], true);
 
         return Inertia::render('broadcasts/show', [
@@ -38,6 +42,7 @@ final class ShowEmailBroadcastController
             'segments' => $hasBegun ? [] : EmailBroadcastPage::segments($broadcast->getTeamId()->toString()),
             'recipients' => $hasBegun ? EmailBroadcastPage::recipients($broadcast, $status) : null,
             'recipientStatus' => $status?->value,
+            'reportsFeedback' => SesMarketing::reportsFeedback(),
             'mergeFields' => EmailBroadcastContent::MERGE_FIELDS,
             'fromAddress' => MarketingMailer::fromAddress(),
             'enabled' => config()->boolean('marketing.broadcasts.enabled'),

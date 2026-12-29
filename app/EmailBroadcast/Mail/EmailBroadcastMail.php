@@ -22,6 +22,7 @@ final class EmailBroadcastMail extends Mailable
 {
     /**
      * @param  ?string  $oneClickUrl  where a mail program unsubscribes the person; none for a test
+     * @param  ?string  $recipientId  which of a broadcast's recipients it is to, so a bounce can be put to them
      */
     public function __construct(
         public readonly EmailBroadcastEmail $email,
@@ -29,6 +30,7 @@ final class EmailBroadcastMail extends Mailable
         public readonly string $teamId,
         public readonly ?string $replyToAddress = null,
         public readonly ?string $oneClickUrl = null,
+        public readonly ?string $recipientId = null,
     ) {}
 
     public function envelope(): Envelope
@@ -52,7 +54,7 @@ final class EmailBroadcastMail extends Mailable
     public function headers(): Headers
     {
         return new Headers(text: [
-            ...SesMarketing::headers($this->teamId),
+            ...SesMarketing::headers($this->teamId, $this->recipientId),
             ...$this->oneClickUrl === null ? [] : [
                 'List-Unsubscribe' => "<{$this->oneClickUrl}>",
                 'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',

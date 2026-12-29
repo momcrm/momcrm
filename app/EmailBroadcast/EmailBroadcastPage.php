@@ -6,6 +6,7 @@ namespace App\EmailBroadcast;
 
 use App\EmailBroadcastRecipient\Actions\FindEmailBroadcastRecipient;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipient;
+use App\EmailBroadcastRecipient\EmailBroadcastRecipientFeedbackEnum;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientStatusEnum;
 use App\Segment\Actions\FindSegment;
 use App\Segment\Segment;
@@ -18,14 +19,14 @@ use Illuminate\Pagination\LengthAwarePaginator;
  * and one broadcast with the segments it could go to or the people it
  * went to.
  *
- * @phpstan-type Stats array{recipients: int, sent: int, failed: int, skipped: int, opened: int, clicked: int}
+ * @phpstan-type Stats array{recipients: int, sent: int, failed: int, skipped: int, opened: int, clicked: int, bounced: int, complained: int}
  */
 final class EmailBroadcastPage
 {
     /**
      * How a broadcast with no recipients yet has gone.
      */
-    private const array NO_STATS = ['recipients' => 0, 'sent' => 0, 'failed' => 0, 'skipped' => 0, 'opened' => 0, 'clicked' => 0];
+    private const array NO_STATS = ['recipients' => 0, 'sent' => 0, 'failed' => 0, 'skipped' => 0, 'opened' => 0, 'clicked' => 0, 'bounced' => 0, 'complained' => 0];
 
     /**
      * The team's broadcasts, the newest first, each with how it went.
@@ -94,7 +95,7 @@ final class EmailBroadcastPage
      *
      * @return LengthAwarePaginator<int, array<string, mixed>>
      */
-    public static function recipients(EmailBroadcast $broadcast, ?EmailBroadcastRecipientStatusEnum $status): LengthAwarePaginator
+    public static function recipients(EmailBroadcast $broadcast, EmailBroadcastRecipientStatusEnum|EmailBroadcastRecipientFeedbackEnum|null $status): LengthAwarePaginator
     {
         return FindEmailBroadcastRecipient::paginateForBroadcast($broadcast->getId()->toString(), $status)->through(self::recipient(...));
     }
@@ -104,6 +105,8 @@ final class EmailBroadcastPage
      */
     private static function recipient(EmailBroadcastRecipient $recipient): array
     {
+        $feedback = $recipient->getFeedback()->toFeedbackEnum();
+
         return [
             'id' => $recipient->getId()->toString(),
             'email' => $recipient->getEmail()->toString(),
@@ -113,6 +116,7 @@ final class EmailBroadcastPage
             'record_id' => $recipient->getRecordId()->toNullableString(),
             'status' => $recipient->getStatus()->toEnum()->value,
             'status_label' => $recipient->getStatus()->toEnum()->label(),
+            'feedback' => $feedback === null ? null : ['value' => $feedback->value, 'label' => $feedback->label(), 'explanation' => $feedback->explanation()],
             'error' => $recipient->getError()->toNullableString(),
             'sent_at' => $recipient->getSentAt()->toNullableCarbon()?->toIso8601String(),
             'opened_at' => $recipient->getOpenedAt()->toNullableCarbon()?->toIso8601String(),

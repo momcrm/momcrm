@@ -12,6 +12,7 @@ use App\EmailBroadcastRecipient\Properties\Company;
 use App\EmailBroadcastRecipient\Properties\CreatedAt;
 use App\EmailBroadcastRecipient\Properties\Email;
 use App\EmailBroadcastRecipient\Properties\Error;
+use App\EmailBroadcastRecipient\Properties\Feedback;
 use App\EmailBroadcastRecipient\Properties\FirstName;
 use App\EmailBroadcastRecipient\Properties\Id;
 use App\EmailBroadcastRecipient\Properties\LastName;
@@ -45,6 +46,7 @@ final class EmailBroadcastRecipient extends AbstractData
         public CreatedAt $createdAt,
         public Email $email,
         public Error $error,
+        public Feedback $feedback,
         public FirstName $firstName,
         public Id $id,
         public LastName $lastName,
@@ -177,6 +179,18 @@ final class EmailBroadcastRecipient extends AbstractData
     public function setError(mixed $error): self
     {
         $this->error = new Error($error instanceof AbstractValue ? $error->toValue() : $error);
+
+        return $this;
+    }
+
+    public function getFeedback(): Feedback
+    {
+        return $this->feedback;
+    }
+
+    public function setFeedback(mixed $feedback): self
+    {
+        $this->feedback = new Feedback($feedback instanceof AbstractValue ? $feedback->toValue() : $feedback);
 
         return $this;
     }
