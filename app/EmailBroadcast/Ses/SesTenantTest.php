@@ -64,17 +64,17 @@ beforeEach(function (): void {
 
 it("makes a team's tenant before its first emails go, and only looks at it after that", function (): void {
     $broadcast = EmailBroadcastEloquentModel::factory()->sending()->create();
-    EmailBroadcastRecipientEloquentModel::factory()->of($broadcast)->create();
+    $recipient = EmailBroadcastRecipientEloquentModel::factory()->of($broadcast)->create();
     $name = "team-{$broadcast->team_id}";
     $asked = fakeSes(new Result, 'AlreadyExistsException', new Result, tenantIs('ENABLED'), tenantIs('REINSTATED'));
 
     expect(SendEmailBroadcastBatch::forBroadcast($broadcast->id))->toBe(1);
 
-    Mail::assertSent(EmailBroadcastMail::class, function (EmailBroadcastMail $mail) use ($broadcast, $name): bool {
+    Mail::assertSent(EmailBroadcastMail::class, function (EmailBroadcastMail $mail) use ($broadcast, $recipient, $name): bool {
         $headers = $mail->headers()->text;
 
         return $headers['X-SES-CONFIGURATION-SET'] === 'marketing'
-            && $headers['X-SES-MESSAGE-TAGS'] === "team={$broadcast->team_id}"
+            && $headers['X-SES-MESSAGE-TAGS'] === "team={$broadcast->team_id}, recipient={$recipient->id}"
             && $headers['X-SES-TENANT'] === $name
             && isset($headers['List-Unsubscribe'], $headers['List-Unsubscribe-Post']);
     });

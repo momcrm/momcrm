@@ -18,6 +18,11 @@ final class SesMarketing
      */
     public const string TEAM_TAG = 'team';
 
+    /**
+     * The tag that says which of a broadcast's recipients an email is to.
+     */
+    public const string RECIPIENT_TAG = 'recipient';
+
     public static function configurationSet(): ?string
     {
         return Types::nullableString(config('marketing.ses.configuration_set'));
@@ -29,6 +34,15 @@ final class SesMarketing
     public static function topicArn(): ?string
     {
         return Types::nullableString(config('marketing.ses.topic_arn'));
+    }
+
+    /**
+     * Whether bounces and complaints are heard of at all, so that a
+     * broadcast with none can say so.
+     */
+    public static function reportsFeedback(): bool
+    {
+        return self::configurationSet() !== null && self::topicArn() !== null;
     }
 
     /**
@@ -75,9 +89,10 @@ final class SesMarketing
     /**
      * What a team's marketing email tells SES about itself.
      *
+     * @param  ?string  $recipientId  which of a broadcast's recipients it is to; none for other emails
      * @return array<string, string>
      */
-    public static function headers(string $teamId): array
+    public static function headers(string $teamId, ?string $recipientId = null): array
     {
         $configurationSet = self::configurationSet();
 
@@ -87,7 +102,7 @@ final class SesMarketing
 
         return [
             'X-SES-CONFIGURATION-SET' => $configurationSet,
-            'X-SES-MESSAGE-TAGS' => self::TEAM_TAG."={$teamId}",
+            'X-SES-MESSAGE-TAGS' => self::TEAM_TAG."={$teamId}".($recipientId === null ? '' : ', '.self::RECIPIENT_TAG."={$recipientId}"),
             ...self::hasTenants() ? ['X-SES-TENANT' => self::tenantName($teamId)] : [],
         ];
     }

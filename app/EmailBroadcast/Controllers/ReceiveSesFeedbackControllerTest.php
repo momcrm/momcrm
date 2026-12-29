@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\EmailBroadcastRecipient\EmailBroadcastRecipientEloquentModel;
 use App\EmailPreference\EmailPreferenceEloquentModel;
 use App\EmailPreference\EmailPreferenceSourceEnum;
 use App\Team\TeamEloquentModel;
@@ -52,18 +53,18 @@ function postFromSns(array $fields, array $forged = [], int $version = 2): TestR
 /**
  * @param  array<string, mixed>  $details
  */
-function sesEvent(string $type, array $details, ?string $teamId): string
+function sesEvent(string $type, array $details, ?string $teamId, ?string $recipientId = null): string
 {
     return (string) json_encode([
         'eventType' => $type,
-        'mail' => ['messageId' => 'x', 'tags' => ['ses:configuration-set' => ['marketing'], ...$teamId === null ? [] : ['team' => [$teamId]]]],
+        'mail' => ['messageId' => 'x', 'tags' => ['ses:configuration-set' => ['marketing'], ...$teamId === null ? [] : ['team' => [$teamId]], ...$recipientId === null ? [] : ['recipient' => [$recipientId]]]],
         mb_strtolower($type) => $details,
     ]);
 }
 
-function hardBounce(string $email, ?string $teamId, string $type = 'Permanent'): string
+function hardBounce(string $email, ?string $teamId, string $type = 'Permanent', ?string $recipientId = null): string
 {
-    return sesEvent('Bounce', ['bounceType' => $type, 'bouncedRecipients' => [['emailAddress' => $email]]], $teamId);
+    return sesEvent('Bounce', ['bounceType' => $type, 'bouncedRecipients' => [['emailAddress' => $email]]], $teamId, $recipientId);
 }
 
 beforeEach(function (): void {
@@ -122,6 +123,33 @@ it('changes nothing for a report that is no reason to stop', function (Closure $
     'a team that is not an id' => [fn (string $teamId): string => hardBounce('ada@acme.test', 'nope')],
     'a team that is gone' => [fn (string $teamId): string => hardBounce('ada@acme.test', '019b0000-0000-7000-8000-000000000000')],
     'the text SES sends to try the topic' => [fn (string $teamId): string => 'Successfully validated SNS topic for Amazon SES event publishing.'],
+]);
+
+it('shows on the broadcast which email bounced or was reported as spam', function (): void {
+    [$gone, $other] = EmailBroadcastRecipientEloquentModel::factory()->sent()->count(2)->create();
+    $complaint = sesEvent('Complaint', ['complainedRecipients' => [['emailAddress' => $gone->email]]], $gone->team_id, $gone->id);
+
+    postFromSns(['Message' => hardBounce($gone->email, $gone->team_id, recipientId: $gone->id)])->assertNoContent();
+
+    expect($gone->refresh()->only(['status', 'feedback']))->toBe(['status' => 'sent', 'feedback' => 'bounced'])
+        ->and($other->refresh()->feedback)->toBeNull();
+
+    postFromSns(['Message' => $complaint])->assertNoContent();
+    postFromSns(['Message' => hardBounce($gone->email, $gone->team_id, recipientId: $gone->id)])->assertNoContent();
+
+    expect($gone->refresh()->feedback)->toBe('complained');
+});
+
+it('leaves a broadcast as it is for a passing bounce, or a recipient that is not the team\'s', function (Closure $message): void {
+    $recipient = EmailBroadcastRecipientEloquentModel::factory()->sent()->create();
+
+    postFromSns(['Message' => $message($recipient)])->assertNoContent();
+
+    expect($recipient->refresh()->feedback)->toBeNull();
+})->with([
+    'a full mailbox' => [fn (EmailBroadcastRecipientEloquentModel $recipient): string => hardBounce($recipient->email, $recipient->team_id, 'Transient', $recipient->id)],
+    'another team' => [fn (EmailBroadcastRecipientEloquentModel $recipient): string => hardBounce($recipient->email, TeamEloquentModel::factory()->create()->id, recipientId: $recipient->id)],
+    'a recipient that is not an id' => [fn (EmailBroadcastRecipientEloquentModel $recipient): string => hardBounce($recipient->email, $recipient->team_id, recipientId: 'nope')],
 ]);
 
 it('believes nothing that Amazon did not sign or that is about another topic', function (array $fields, array $forged): void {

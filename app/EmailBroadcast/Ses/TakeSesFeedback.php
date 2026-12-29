@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\EmailBroadcast\Ses;
 
+use App\EmailBroadcastRecipient\Actions\MarkEmailBroadcastRecipient;
+use App\EmailBroadcastRecipient\EmailBroadcastRecipientFeedbackEnum;
 use App\EmailPreference\Actions\FindEmailPreference;
 use App\EmailPreference\Actions\SaveEmailPreference;
 use App\EmailPreference\EmailPreference;
@@ -16,7 +18,8 @@ use Illuminate\Support\Str;
 /**
  * Takes what Amazon SES reports about a marketing email. An address that
  * does not exist, or whose owner reported the email as spam, gets no more
- * marketing emails from the team that sent it.
+ * marketing emails from the team that sent it, and the broadcast it was
+ * part of shows what became of it.
  */
 final class TakeSesFeedback
 {
@@ -45,6 +48,14 @@ final class TakeSesFeedback
 
         if ($source === null || ! is_array($addresses)) {
             return;
+        }
+
+        $recipientId = data_get($event, 'mail.tags.'.SesMarketing::RECIPIENT_TAG.'.0');
+
+        if (is_string($recipientId) && Str::isUuid($recipientId)) {
+            MarkEmailBroadcastRecipient::feedback($recipientId, $teamId, $source === EmailPreferenceSourceEnum::Complaint
+                ? EmailBroadcastRecipientFeedbackEnum::Complained
+                : EmailBroadcastRecipientFeedbackEnum::Bounced);
         }
 
         foreach ($addresses as $address) {

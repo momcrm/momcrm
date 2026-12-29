@@ -39,12 +39,12 @@ it("lists the team's broadcasts, the newest first, with how each went", function
             ->where('broadcasts.0.status_label', 'Draft')
             ->where('broadcasts.0.segment_name', 'Newsletter')
             ->where('broadcasts.0.created_by_name', null)
-            ->where('broadcasts.0.stats', ['recipients' => 0, 'sent' => 0, 'failed' => 0, 'skipped' => 0, 'opened' => 0, 'clicked' => 0])
+            ->where('broadcasts.0.stats', ['recipients' => 0, 'sent' => 0, 'failed' => 0, 'skipped' => 0, 'opened' => 0, 'clicked' => 0, 'bounced' => 0, 'complained' => 0])
             ->where('broadcasts.1.id', $sent->id)
             ->where('broadcasts.1.status', 'sent')
             ->where('broadcasts.1.segment_name', 'Old name')
             ->where('broadcasts.1.created_by_name', 'Ada Byrne')
-            ->where('broadcasts.1.stats', ['recipients' => 5, 'sent' => 3, 'failed' => 1, 'skipped' => 1, 'opened' => 2, 'clicked' => 1])
+            ->where('broadcasts.1.stats', ['recipients' => 5, 'sent' => 3, 'failed' => 1, 'skipped' => 1, 'opened' => 2, 'clicked' => 1, 'bounced' => 0, 'complained' => 0])
             ->where('enabled', true)
             ->where('can.manage', true),
         );

@@ -54,7 +54,7 @@ it('shows how a broadcast went and who it went to, by address', function (): voi
     actingAs($user)
         ->get(route('broadcasts.show', $broadcast))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('broadcast.stats', ['recipients' => 2, 'sent' => 1, 'failed' => 1, 'skipped' => 0, 'opened' => 1, 'clicked' => 0])
+            ->where('broadcast.stats', ['recipients' => 2, 'sent' => 1, 'failed' => 1, 'skipped' => 0, 'opened' => 1, 'clicked' => 0, 'bounced' => 0, 'complained' => 0])
             ->where('segments', [])
             ->where('recipientStatus', null)
             ->has('recipients.data', 2)
@@ -84,6 +84,26 @@ it('narrows the recipients to a status', function (): void {
             ->where('recipientStatus', 'skipped')
             ->has('recipients.data', 1)
             ->where('recipients.data.0.email', 'ada@acme.test'),
+        );
+});
+
+it('shows which emails bounced or were reported as spam, and narrows to them', function (): void {
+    config(['marketing.ses.configuration_set' => 'marketing', 'marketing.ses.topic_arn' => 'arn:aws:sns:us-east-1:123456789012:marketing']);
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $broadcast = EmailBroadcastEloquentModel::factory()->sent()->create(['team_id' => $user->current_team_id]);
+    EmailBroadcastRecipientEloquentModel::factory()->of($broadcast)->sent()->create();
+    EmailBroadcastRecipientEloquentModel::factory()->of($broadcast)->sent()->create(['email' => 'gone@acme.test', 'feedback' => 'bounced']);
+    EmailBroadcastRecipientEloquentModel::factory()->of($broadcast)->sent()->create(['feedback' => 'complained']);
+
+    actingAs($user)
+        ->get(route('broadcasts.show', [$broadcast, 'status' => 'bounced']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('reportsFeedback', true)
+            ->where('broadcast.stats', ['recipients' => 3, 'sent' => 3, 'failed' => 0, 'skipped' => 0, 'opened' => 0, 'clicked' => 0, 'bounced' => 1, 'complained' => 1])
+            ->where('recipientStatus', 'bounced')
+            ->has('recipients.data', 1)
+            ->where('recipients.data.0.email', 'gone@acme.test')
+            ->where('recipients.data.0.feedback', ['value' => 'bounced', 'label' => 'Bounced', 'explanation' => 'Their mail server turned it away for good.']),
         );
 });
 

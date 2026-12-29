@@ -159,6 +159,7 @@ final readonly class SendEmailBroadcastBatch
                 teamId: $team->getId()->toString(),
                 replyToAddress: $broadcast->getReplyTo()->toNullableString(),
                 oneClickUrl: route('email-preferences.unsubscribe', $token),
+                recipientId: $recipient->getId()->toString(),
             ));
         } catch (Throwable $exception) {
             report($exception);
