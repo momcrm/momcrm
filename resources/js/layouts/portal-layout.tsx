@@ -61,7 +61,7 @@ export const portalNavItems: PortalNavItem[] = [
 ];
 
 /**
- * The customer portal: the provider's name, the sections the contact may
+ * The customer portal: the provider's logo and name, the sections the contact may
  * see, and who they are signed in as, above a centred page.
  */
 export default function PortalLayout({ children }: { children: ReactNode }) {
@@ -94,9 +94,26 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
                 <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-4 px-4">
                     <Link
                         href={home()}
-                        className="min-w-0 shrink-0 truncate font-semibold"
+                        className="flex min-w-0 shrink-0 items-center gap-2 font-semibold"
                     >
-                        {portal.team.name}
+                        {/* On white in the dark theme, as in an email: a logo is often dark and see-through. */}
+                        {portal.team.logoUrl && (
+                            <img
+                                src={portal.team.logoUrl}
+                                alt=""
+                                className="h-7 w-auto rounded dark:bg-white dark:p-0.5"
+                            />
+                        )}
+                        {/* A phone has room for the logo or the name, not both. */}
+                        <span
+                            className={cn(
+                                'truncate',
+                                portal.team.logoUrl &&
+                                    'sr-only sm:not-sr-only sm:truncate',
+                            )}
+                        >
+                            {portal.team.name}
+                        </span>
                     </Link>
 
                     <nav className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto">

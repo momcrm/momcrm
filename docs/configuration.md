@@ -62,7 +62,7 @@ People sign in with codes sent by email, and invitations go out by email, so a l
 | `MAIL_URL`          |                     | The SMTP settings in one URL, in place of the ones above.                                                                     |
 | `MAIL_EHLO_DOMAIN`  | `APP_URL`'s host    | The name MomCRM gives the SMTP server when it connects.                                                                       |
 | `MAIL_FROM_ADDRESS` | `hello@example.com` | The address emails come from. `.env.example` sets `hello@momcrm.app`; change it to an address your mail server may send from. |
-| `MAIL_FROM_NAME`    | `APP_NAME`          | The name emails come from.                                                                                                    |
+| `MAIL_FROM_NAME`    | `APP_NAME`          | The name emails come from. Emails a team sends its customers, such as invoices, come from the team's name instead.            |
 
 The site sends sign-in codes itself, and the queue worker sends most notifications and emailed invoices, so both need these settings.
 

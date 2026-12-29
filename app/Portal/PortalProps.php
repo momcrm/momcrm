@@ -35,7 +35,7 @@ final class PortalProps
     ];
 
     /**
-     * @return array{contact: array{id: string, name: string, email: ?string}, customer: array{id: string, name: string}, team: array{name: string}, sections: array<string, bool>, canSwitch: bool, viewingAs: bool}|null
+     * @return array{contact: array{id: string, name: string, email: ?string}, customer: array{id: string, name: string}, team: array{name: string, logoUrl: ?string}, sections: array<string, bool>, canSwitch: bool, viewingAs: bool}|null
      */
     public static function forSignedIn(): ?array
     {
@@ -47,6 +47,7 @@ final class PortalProps
 
         $contact = Contact::fromEloquentModel($model);
         $customer = FindCustomer::byIdForTeam($model->customer_id, $model->team_id);
+        $team = FindTeam::byId($model->team_id);
 
         return [
             'contact' => [
@@ -59,7 +60,8 @@ final class PortalProps
                 'name' => $customer->getName()->toString(),
             ],
             'team' => [
-                'name' => FindTeam::byId($model->team_id)->getName()->toString(),
+                'name' => $team->getName()->toString(),
+                'logoUrl' => $team->getLogoUrl(),
             ],
             'sections' => array_map(
                 fn (AccessResourceEnum $resource): bool => AccessEvaluator::contactMayOnSome($model->id, $resource, AccessActionEnum::View),

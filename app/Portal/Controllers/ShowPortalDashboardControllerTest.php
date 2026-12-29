@@ -5,7 +5,9 @@ declare(strict_types=1);
 use App\AccessRule\AccessRuleEloquentModel;
 use App\Invoice\InvoiceEloquentModel;
 use App\InvoiceItem\InvoiceItemEloquentModel;
+use App\Team\TeamEloquentModel;
 use App\User\UserEloquentModel;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
 use function Pest\Laravel\actingAs;
@@ -83,4 +85,32 @@ it('shows no sections once the team has no contact rules', function (): void {
     actingAs($contact, 'portal')
         ->get(route('home'))
         ->assertInertia(fn (Assert $page) => $page->where('portal.sections', fn ($sections): bool => collect($sections)->every(fn (bool $shown): bool => ! $shown)));
+});
+
+it("shows the provider's name, and its logo once it has one", function (): void {
+    $contact = portalContact();
+    $team = TeamEloquentModel::query()->findOrFail($contact->team_id);
+
+    actingAs($contact, 'portal')
+        ->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('portal.team.name', $team->name)
+            ->where('portal.team.logoUrl', null));
+
+    $team->update(['logo_path' => "team-logos/{$team->id}/one.png"]);
+
+    actingAs($contact, 'portal')
+        ->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('portal.team.logoUrl', route('team-logos.show', ['team' => $team->id, 'v' => 'one'])));
+});
+
+it("shows a contact's errors inside the portal", function (): void {
+    actingAs(portalContact(), 'portal')
+        ->get(route('tickets.show', (string) Str::uuid()))
+        ->assertNotFound()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('error')
+            ->has('portal.team.name')
+            ->missing('auth'));
 });

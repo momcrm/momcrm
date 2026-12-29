@@ -29,10 +29,13 @@ const messages: Record<number, { title: string; description: string }> = {
 
 /**
  * The page shown for not-found, forbidden and server errors: inside the app
- * when someone is signed in, on its own otherwise.
+ * when someone is signed in, inside the portal for a customer's contact, and
+ * on its own otherwise.
  */
 export default function ErrorPage({ status }: { status: number }) {
-    const isSignedIn = Boolean(usePage().props.auth?.user);
+    const { auth, portal } = usePage().props;
+    const isSignedIn = Boolean(auth?.user);
+    const isFramed = isSignedIn || Boolean(portal);
     const { title, description } = messages[status] ?? messages[500];
 
     return (
@@ -41,13 +44,13 @@ export default function ErrorPage({ status }: { status: number }) {
 
             <main
                 className={
-                    isSignedIn
+                    isFramed
                         ? 'flex flex-1 items-center justify-center px-4 py-16'
                         : 'flex min-h-svh items-center justify-center bg-background px-4 py-16'
                 }
             >
                 <div className="flex max-w-md flex-col items-center text-center">
-                    {!isSignedIn && (
+                    {!isFramed && (
                         <Link href={home()} aria-label="Home" className="mb-10">
                             <AppLogoIcon className="size-9 fill-current text-foreground" />
                         </Link>

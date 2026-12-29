@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Your team's logo is on its invoice, receipt and statement PDFs, and beside its name in the customer portal.
+
+### Changed
+
+- Invoices, receipts, statements, portal invitations and portal ticket replies come from your team by name, not from MomCRM. The address they come from is the same.
+- In the customer portal, the browser tab shows your team's name instead of MomCRM's, and error pages stay inside the portal.
+
+### Fixed
+
+- A dark logo with a see-through background can be seen in emails read in dark mode.
+
 ## [4.1.0] - 2026-12-29
 
 Nothing needs doing by hand.

@@ -17,14 +17,15 @@ final class BrandedMailMessage extends MailMessage
     /**
      * Puts the team's name in the header, footer and default sign-off, for
      * emails a team sends its customers, with its logo in the header if it
-     * has one.
+     * has one. The email comes from the team by name too, at the app's own
+     * address, which is the one its mail server may send from.
      */
     public function sentBy(string $name, ?string $logoUrl = null): static
     {
         $this->viewData['sender'] = $name;
         $this->viewData['logoUrl'] = $logoUrl;
 
-        return $this;
+        return $this->from(config()->string('mail.from.address'), $name);
     }
 
     /**
