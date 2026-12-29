@@ -94,14 +94,22 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
                 <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-4 px-4">
                     <Link
                         href={home()}
-                        className="flex min-w-0 shrink-0 items-center gap-2 font-semibold"
+                        title={portal.team.name}
+                        className={cn(
+                            'flex items-center gap-2 font-semibold',
+                            // With a logo to know the team by, its name gives up
+                            // room to the menu first, down to a few letters.
+                            portal.team.logoUrl
+                                ? 'shrink-[99999] sm:grid sm:grid-cols-[auto_minmax(3.5rem,max-content)]'
+                                : 'min-w-0 shrink-0',
+                        )}
                     >
                         {/* On white in the dark theme, as in an email: a logo is often dark and see-through. */}
                         {portal.team.logoUrl && (
                             <img
                                 src={portal.team.logoUrl}
                                 alt=""
-                                className="h-7 w-auto rounded dark:bg-white dark:p-0.5"
+                                className="h-7 w-auto max-w-30 rounded object-contain dark:bg-white dark:p-0.5"
                             />
                         )}
                         {/* A phone has room for the logo or the name, not both. */}
@@ -116,7 +124,7 @@ export default function PortalLayout({ children }: { children: ReactNode }) {
                         </span>
                     </Link>
 
-                    <nav className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto">
+                    <nav className="-mx-1 flex min-w-0 flex-auto gap-1 overflow-x-auto">
                         {items.map((item) => {
                             const isActive =
                                 item.href === home.url()

@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Invoices, receipts, statements, portal invitations and portal ticket replies come from your team by name, not from MomCRM. The address they come from is the same.
-- In the customer portal, the browser tab shows your team's name instead of MomCRM's, and error pages stay inside the portal.
+- In the customer portal, the browser tab shows your team's name instead of MomCRM's, and error pages stay inside the portal, in words meant for customers.
 
 ### Fixed
 
