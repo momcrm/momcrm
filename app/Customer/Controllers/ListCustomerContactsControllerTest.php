@@ -38,11 +38,11 @@ it("lists the customer's contacts, main contact first", function (): void {
 
 it("searches and sorts only the customer's contacts", function (): void {
     $user = UserEloquentModel::factory()->withPersonalTeam()->create();
-    $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+    $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'name' => 'Acme']);
     $ours = ['team_id' => $user->current_team_id, 'customer_id' => $customer->id];
     ContactEloquentModel::factory()->create([...$ours, 'first_name' => 'Sam', 'last_name' => 'Able']);
     ContactEloquentModel::factory()->create([...$ours, 'first_name' => 'Sam', 'last_name' => 'Zane', 'is_primary' => true]);
-    ContactEloquentModel::factory()->create([...$ours, 'first_name' => 'Kim']);
+    ContactEloquentModel::factory()->create([...$ours, 'first_name' => 'Kim', 'last_name' => 'Moss', 'email' => 'kim@acme.test']);
     ContactEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'first_name' => 'Sam']);
 
     actingAs($user)
