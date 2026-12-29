@@ -5,6 +5,10 @@ declare(strict_types=1);
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientEloquentModel;
 use App\EmailPreference\EmailPreferenceEloquentModel;
 use App\EmailPreference\EmailPreferenceSourceEnum;
+use App\EmailSequence\EmailSequenceEloquentModel;
+use App\EmailSequenceMember\EmailSequenceMemberEloquentModel;
+use App\EmailSequenceSend\EmailSequenceSendEloquentModel;
+use App\EmailSequenceStep\EmailSequenceStepEloquentModel;
 use App\Team\TeamEloquentModel;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
@@ -136,6 +140,30 @@ it('shows on the broadcast which email bounced or was reported as spam', functio
 
     postFromSns(['Message' => $complaint])->assertNoContent();
     postFromSns(['Message' => hardBounce($gone->email, $gone->team_id, recipientId: $gone->id)])->assertNoContent();
+
+    expect($gone->refresh()->feedback)->toBe('complained');
+});
+
+it('shows on the sequence which email bounced or was reported as spam', function (): void {
+    $sequence = EmailSequenceEloquentModel::factory()->active()->create();
+    $step = EmailSequenceStepEloquentModel::factory()->of($sequence, 0)->create();
+    [$gone, $other] = array_map(
+        fn () => EmailSequenceSendEloquentModel::factory()->of($step, EmailSequenceMemberEloquentModel::factory()->of($sequence)->create())->create(),
+        [1, 2],
+    );
+    $complaint = sesEvent('Complaint', ['complainedRecipients' => [['emailAddress' => 'ada@acme.test']]], $gone->team_id, $gone->id);
+
+    postFromSns(['Message' => hardBounce('ada@acme.test', TeamEloquentModel::factory()->create()->id, recipientId: $gone->id)])->assertNoContent();
+
+    expect($gone->refresh()->feedback)->toBeNull();
+
+    postFromSns(['Message' => hardBounce('ada@acme.test', $gone->team_id, recipientId: $gone->id)])->assertNoContent();
+
+    expect($gone->refresh()->only(['status', 'feedback']))->toBe(['status' => 'sent', 'feedback' => 'bounced'])
+        ->and($other->refresh()->feedback)->toBeNull();
+
+    postFromSns(['Message' => $complaint])->assertNoContent();
+    postFromSns(['Message' => hardBounce('ada@acme.test', $gone->team_id, recipientId: $gone->id)])->assertNoContent();
 
     expect($gone->refresh()->feedback)->toBe('complained');
 });

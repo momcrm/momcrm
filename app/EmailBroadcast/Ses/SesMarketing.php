@@ -19,7 +19,8 @@ final class SesMarketing
     public const string TEAM_TAG = 'team';
 
     /**
-     * The tag that says which of a broadcast's recipients an email is to.
+     * The tag that says which of a broadcast's recipients an email is to,
+     * or which of a sequence's emails it is.
      */
     public const string RECIPIENT_TAG = 'recipient';
 
@@ -89,7 +90,7 @@ final class SesMarketing
     /**
      * What a team's marketing email tells SES about itself.
      *
-     * @param  ?string  $recipientId  which of a broadcast's recipients it is to; none for other emails
+     * @param  ?string  $recipientId  which of a broadcast's recipients, or of a sequence's emails, it is; none for a test
      * @return array<string, string>
      */
     public static function headers(string $teamId, ?string $recipientId = null): array

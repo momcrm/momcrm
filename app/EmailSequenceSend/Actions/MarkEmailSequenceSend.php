@@ -4,24 +4,27 @@ declare(strict_types=1);
 
 namespace App\EmailSequenceSend\Actions;
 
+use App\EmailBroadcast\EmailFeedbackEnum;
 use App\EmailSequenceSend\EmailSequenceSend;
 use App\EmailSequenceSend\EmailSequenceSendEloquentModel;
 use App\EmailSequenceSend\EmailSequenceSendStatusEnum;
 use App\EmailSequenceSend\Properties\ClickedAt;
 use App\EmailSequenceSend\Properties\Clicks;
 use App\EmailSequenceSend\Properties\Error;
+use App\EmailSequenceSend\Properties\Feedback;
 use App\EmailSequenceSend\Properties\OpenedAt;
 use App\EmailSequenceSend\Properties\Opens;
 use App\EmailSequenceSend\Properties\SentAt;
 use App\EmailSequenceSend\Properties\SequenceId;
 use App\EmailSequenceSend\Properties\Status;
+use App\EmailSequenceSend\Properties\TeamId;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Keeps what happens to an email of a sequence: its going out or not, and
- * its being opened or a link in it followed.
+ * Keeps what happens to an email of a sequence: its going out or not,
+ * what came back about it, and its being opened or a link in it followed.
  */
 final class MarkEmailSequenceSend
 {
@@ -88,6 +91,19 @@ final class MarkEmailSequenceSend
         self::one($send)->update([Clicks::getDatabaseTableColumnName() => DB::raw('clicks + 1')]);
 
         return $first;
+    }
+
+    /**
+     * Keeps that a team's email bounced or was reported as spam. A spam
+     * report is kept over a bounce, whichever comes first.
+     */
+    public static function feedback(string $id, string $teamId, EmailFeedbackEnum $feedback): void
+    {
+        EmailSequenceSendEloquentModel::query()
+            ->whereKey($id)
+            ->where(TeamId::getDatabaseTableColumnName(), $teamId)
+            ->when($feedback === EmailFeedbackEnum::Bounced, fn (Builder $query) => $query->whereNull(Feedback::getDatabaseTableColumnName()))
+            ->update([Feedback::getDatabaseTableColumnName() => $feedback->value]);
     }
 
     /**

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\EmailBroadcastRecipient\Actions;
 
+use App\EmailBroadcast\EmailFeedbackEnum;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipient;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientCollection;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientEloquentModel;
-use App\EmailBroadcastRecipient\EmailBroadcastRecipientFeedbackEnum;
 use App\EmailBroadcastRecipient\EmailBroadcastRecipientStatusEnum;
 use App\EmailBroadcastRecipient\Properties\BroadcastId;
 use App\EmailBroadcastRecipient\Properties\Email;
@@ -64,11 +64,11 @@ final class FindEmailBroadcastRecipient
      *
      * @return LengthAwarePaginator<int, EmailBroadcastRecipient>
      */
-    public static function paginateForBroadcast(string $broadcastId, EmailBroadcastRecipientStatusEnum|EmailBroadcastRecipientFeedbackEnum|null $status = null): LengthAwarePaginator
+    public static function paginateForBroadcast(string $broadcastId, EmailBroadcastRecipientStatusEnum|EmailFeedbackEnum|null $status = null): LengthAwarePaginator
     {
         return self::ofBroadcast($broadcastId)
-            ->when($status, fn (Builder $query, EmailBroadcastRecipientStatusEnum|EmailBroadcastRecipientFeedbackEnum $status) => $query->where(
-                $status instanceof EmailBroadcastRecipientFeedbackEnum ? Feedback::getDatabaseTableColumnName() : Status::getDatabaseTableColumnName(),
+            ->when($status, fn (Builder $query, EmailBroadcastRecipientStatusEnum|EmailFeedbackEnum $status) => $query->where(
+                $status instanceof EmailFeedbackEnum ? Feedback::getDatabaseTableColumnName() : Status::getDatabaseTableColumnName(),
                 $status->value,
             ))
             ->orderBy(Email::getDatabaseTableColumnName())

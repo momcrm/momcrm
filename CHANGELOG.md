@@ -11,7 +11,7 @@ Marketing emails now need your team's postal address. Until an owner or admin ad
 ### Added
 
 - Your team can have a logo. The team owner uploads a PNG or JPG in Settings → Team, and emails the team sends its customers show it beside the team's name: broadcasts, sequences, invoices, receipts, statements, portal invitations and portal ticket replies. A team without one keeps the first letter of its name.
-- A broadcast shows which of its emails bounced or were reported as spam, with how many of each, once Amazon SES reports back to MomCRM. This is for broadcasts sent from this version on. See [Configuration](docs/configuration.md#amazon-ses).
+- Broadcasts and sequences show which of their emails bounced or were reported as spam, with how many of each, once Amazon SES reports back to MomCRM. This is for emails sent from this version on. See [Configuration](docs/configuration.md#amazon-ses).
 
 ### Changed
 

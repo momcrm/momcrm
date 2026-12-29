@@ -34,6 +34,10 @@ export type StepStats = {
     skipped: number;
     opened: number;
     clicked: number;
+    /** The recipient's mail server turned it away for good. */
+    bounced: number;
+    /** Reported as spam. */
+    complained: number;
 };
 
 /** One email of a sequence. */

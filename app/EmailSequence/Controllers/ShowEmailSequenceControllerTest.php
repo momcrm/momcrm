@@ -45,10 +45,10 @@ it('shows a sequence with its emails in order, how each has gone, and its people
             ->where('sequence.segment_name', 'New leads')
             ->where('sequence.people', ['total' => 2, 'active' => 1, 'finished' => 0, 'stopped' => 1])
             ->has('sequence.steps', 2)
-            ->where('sequence.steps.0', ['id' => $first->id, 'delay_minutes' => 0, 'subject' => 'First', 'body' => 'Hi {{first_name}}', 'condition' => null, 'condition_step_id' => null, 'condition_score' => null, 'stats' => ['sent' => 1, 'failed' => 1, 'skipped' => 0, 'opened' => 1, 'clicked' => 1], 'has_gone' => true])
+            ->where('sequence.steps.0', ['id' => $first->id, 'delay_minutes' => 0, 'subject' => 'First', 'body' => 'Hi {{first_name}}', 'condition' => null, 'condition_step_id' => null, 'condition_score' => null, 'stats' => ['sent' => 1, 'failed' => 1, 'skipped' => 0, 'opened' => 1, 'clicked' => 1, 'bounced' => 0, 'complained' => 0], 'has_gone' => true])
             ->where('sequence.steps.1.id', $second->id)
             ->where('sequence.steps.1.delay_minutes', 2880)
-            ->where('sequence.steps.1.stats', ['sent' => 0, 'failed' => 0, 'skipped' => 0, 'opened' => 0, 'clicked' => 0])
+            ->where('sequence.steps.1.stats', ['sent' => 0, 'failed' => 0, 'skipped' => 0, 'opened' => 0, 'clicked' => 0, 'bounced' => 0, 'complained' => 0])
             ->where('sequence.steps.1.has_gone', false)
             ->where('segments', [['id' => $segment->id, 'name' => 'New leads', 'target_label' => 'Leads', 'emailable' => 1]])
             ->where('memberStatus', null)
@@ -127,11 +127,47 @@ it('says who each email is for and how many passed it by', function (): void {
             ->where('sequence.steps.1.condition', 'not_opened')
             ->where('sequence.steps.1.condition_step_id', $first->id)
             ->where('sequence.steps.1.condition_score', null)
-            ->where('sequence.steps.1.stats', ['sent' => 0, 'failed' => 0, 'skipped' => 1, 'opened' => 0, 'clicked' => 0])
+            ->where('sequence.steps.1.stats', ['sent' => 0, 'failed' => 0, 'skipped' => 1, 'opened' => 0, 'clicked' => 0, 'bounced' => 0, 'complained' => 0])
             ->where('sequence.steps.1.has_gone', true)
             ->where('sequence.steps.2.condition', 'score_at_least')
             ->where('sequence.steps.2.condition_step_id', null)
             ->where('sequence.steps.2.condition_score', 10)
             ->where('sequence.steps.2.has_gone', false),
+        );
+});
+
+it('shows whose emails bounced or were reported as spam, and which email it was', function (): void {
+    config(['marketing.ses.configuration_set' => 'marketing', 'marketing.ses.topic_arn' => 'arn:aws:sns:us-east-1:123456789012:marketing']);
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $sequence = EmailSequenceEloquentModel::factory()->active()->create(['team_id' => $user->current_team_id]);
+    $first = EmailSequenceStepEloquentModel::factory()->of($sequence, 0)->create();
+    $second = EmailSequenceStepEloquentModel::factory()->of($sequence, 1)->create();
+    [$ada, $ben, $cleo] = array_map(
+        fn (string $name) => EmailSequenceMemberEloquentModel::factory()->of($sequence)->create(['email' => "{$name}@acme.test", 'position' => 2]),
+        ['ada', 'ben', 'cleo'],
+    );
+    EmailSequenceSendEloquentModel::factory()->of($first, $ada)->create();
+    EmailSequenceSendEloquentModel::factory()->of($first, $ben)->create();
+    EmailSequenceSendEloquentModel::factory()->of($second, $ben)->create(['feedback' => 'bounced']);
+    EmailSequenceSendEloquentModel::factory()->of($first, $cleo)->create(['feedback' => 'complained']);
+    EmailSequenceSendEloquentModel::factory()->of($second, $cleo)->create(['feedback' => 'bounced']);
+
+    actingAs($user)
+        ->get(route('sequences.show', $sequence))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('reportsFeedback', true)
+            ->where('sequence.steps.0.stats', ['sent' => 3, 'failed' => 0, 'skipped' => 0, 'opened' => 0, 'clicked' => 0, 'bounced' => 0, 'complained' => 1])
+            ->where('sequence.steps.1.stats', ['sent' => 2, 'failed' => 0, 'skipped' => 0, 'opened' => 0, 'clicked' => 0, 'bounced' => 2, 'complained' => 0])
+            ->where('members.data.0.feedback', null)
+            ->where('members.data.1.feedback', ['value' => 'bounced', 'label' => 'Bounced', 'explanation' => 'Their mail server turned it away for good.', 'email' => 2])
+            ->where('members.data.2.feedback', ['value' => 'complained', 'label' => 'Reported as spam', 'explanation' => 'They marked this email as spam.', 'email' => 1]),
+        );
+
+    actingAs($user)
+        ->get(route('sequences.show', [$sequence, 'status' => 'complained']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('memberStatus', 'complained')
+            ->has('members.data', 1)
+            ->where('members.data.0.email', 'cleo@acme.test'),
         );
 });

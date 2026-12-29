@@ -1,6 +1,7 @@
 import { Head, router, setLayoutProps, usePoll } from '@inertiajs/react';
 import { Pause, Play, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import type { ComponentProps } from 'react';
 import { toast } from 'sonner';
 import DeleteEmailSequenceController from '@/actions/App/EmailSequence/Controllers/DeleteEmailSequenceController';
 import type { BroadcastSegment } from '@/components/broadcasts/broadcast-editor';
@@ -73,6 +74,7 @@ export default function SequenceShow({
     segments,
     members,
     memberStatus,
+    reportsFeedback,
     mergeFields,
     fromAddress,
     checkEvery,
@@ -84,7 +86,9 @@ export default function SequenceShow({
     /** The segments its people could come from. */
     segments: BroadcastSegment[];
     members: Paginated<SequenceMember>;
-    memberStatus: SequenceMember['status'] | null;
+    memberStatus: ComponentProps<typeof SequencePeople>['memberStatus'];
+    /** Whether bounces and spam reports are heard of on this installation. */
+    reportsFeedback: boolean;
     mergeFields: string[];
     fromAddress: string;
     /** How often, in minutes, a sequence that is on looks at its segment. */
@@ -253,6 +257,13 @@ export default function SequenceShow({
                     steps={sequence.steps.length}
                     members={members}
                     memberStatus={memberStatus}
+                    showsFeedback={
+                        reportsFeedback ||
+                        sequence.steps.some(
+                            ({ stats }) =>
+                                stats.bounced > 0 || stats.complained > 0,
+                        )
+                    }
                     canManage={can.manage}
                 />
             </div>

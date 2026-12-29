@@ -22,7 +22,7 @@ final class EmailBroadcastMail extends Mailable
 {
     /**
      * @param  ?string  $oneClickUrl  where a mail program unsubscribes the person; none for a test
-     * @param  ?string  $recipientId  which of a broadcast's recipients it is to, so a bounce can be put to them
+     * @param  ?string  $recipientId  which of a broadcast's recipients, or of a sequence's emails, it is, so a bounce can be put to it
      */
     public function __construct(
         public readonly EmailBroadcastEmail $email,

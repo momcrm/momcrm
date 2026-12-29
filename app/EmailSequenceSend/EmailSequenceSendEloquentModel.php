@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $email_sequence_member_id
  * @property string $email_sequence_step_id
  * @property string|null $error
+ * @property string|null $feedback
  * @property string $id
  * @property CarbonImmutable|null $opened_at
  * @property int $opens

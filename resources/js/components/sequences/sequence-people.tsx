@@ -16,6 +16,11 @@ import type { Paginated } from '@/types';
 
 type MemberStatus = 'active' | 'finished' | 'stopped';
 
+type Feedback = 'bounced' | 'complained';
+
+/** What people can be narrowed to. */
+type MemberFilter = MemberStatus | Feedback;
+
 /** Someone going through a sequence, or who has. */
 export type SequenceMember = {
     id: string;
@@ -30,6 +35,13 @@ export type SequenceMember = {
     status_label: string;
     /** Why they were stopped before the end. */
     stop_reason: string | null;
+    /** What came back about one of their emails, and which it was, from one. */
+    feedback: {
+        value: Feedback;
+        label: string;
+        explanation: string;
+        email: number;
+    } | null;
     /** How many of the sequence's emails they have been through: sent or passed by. */
     emails_had: number;
     /** When their next email is due; null once they are not going. */
@@ -43,11 +55,16 @@ const TONES = {
     stopped: 'warning',
 } as const;
 
-const FILTERS: { value: MemberStatus | null; label: string }[] = [
+const FILTERS: { value: MemberFilter | null; label: string }[] = [
     { value: null, label: 'Everyone' },
     { value: 'active', label: 'Going' },
     { value: 'finished', label: 'Finished' },
     { value: 'stopped', label: 'Stopped' },
+];
+
+const FEEDBACK_FILTERS: typeof FILTERS = [
+    { value: 'bounced', label: 'Bounced' },
+    { value: 'complained', label: 'Reported as spam' },
 ];
 
 const column = dataTableColumns<SequenceMember>();
@@ -101,18 +118,35 @@ function memberColumns({
         }),
         column.accessor('status', {
             header: 'Status',
-            cell: (info) => (
-                <div>
-                    <SoftBadge tone={TONES[info.getValue()]}>
-                        {info.row.original.status_label}
-                    </SoftBadge>
-                    {info.row.original.stop_reason && (
-                        <div className="mt-1 text-xs text-muted-foreground">
-                            {info.row.original.stop_reason}
+            cell: (info) => {
+                const { status_label, stop_reason, feedback } =
+                    info.row.original;
+
+                return (
+                    <div>
+                        <div className="flex flex-wrap gap-1">
+                            <SoftBadge tone={TONES[info.getValue()]}>
+                                {status_label}
+                            </SoftBadge>
+                            {feedback && (
+                                <SoftBadge tone="destructive">
+                                    {feedback.label}
+                                </SoftBadge>
+                            )}
                         </div>
-                    )}
-                </div>
-            ),
+                        {stop_reason && (
+                            <div className="mt-1 text-xs text-muted-foreground">
+                                {stop_reason}
+                            </div>
+                        )}
+                        {feedback && (
+                            <div className="mt-1 text-xs text-muted-foreground">
+                                Email {feedback.email}: {feedback.explanation}
+                            </div>
+                        )}
+                    </div>
+                );
+            },
         }),
         column.accessor('emails_had', {
             header: 'Steps',
@@ -171,14 +205,17 @@ export default function SequencePeople({
     steps,
     members,
     memberStatus,
+    showsFeedback,
     canManage,
 }: {
     sequenceId: string;
     /** How many emails the sequence has. */
     steps: number;
     members: Paginated<SequenceMember>;
-    /** The status the people are narrowed to. */
-    memberStatus: MemberStatus | null;
+    /** What the people are narrowed to. */
+    memberStatus: MemberFilter | null;
+    /** Whether people can be narrowed to bounces and spam reports. */
+    showsFeedback: boolean;
     canManage: boolean;
 }) {
     const [removing, setRemoving] = useState<SequenceMember | null>(null);
@@ -195,9 +232,12 @@ export default function SequencePeople({
                 <div
                     role="group"
                     aria-label="Narrow people"
-                    className="flex w-fit gap-0.5 rounded-md bg-muted p-0.5"
+                    className="flex w-fit max-w-full flex-wrap gap-0.5 rounded-md bg-muted p-0.5"
                 >
-                    {FILTERS.map((filter) => (
+                    {(showsFeedback
+                        ? [...FILTERS, ...FEEDBACK_FILTERS]
+                        : FILTERS
+                    ).map((filter) => (
                         <button
                             key={filter.value ?? 'all'}
                             type="button"

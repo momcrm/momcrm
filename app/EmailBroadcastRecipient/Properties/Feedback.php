@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\EmailBroadcastRecipient\Properties;
 
-use App\EmailBroadcastRecipient\EmailBroadcastRecipientFeedbackEnum;
+use App\EmailBroadcast\EmailFeedbackEnum;
 use Mom\Data\AbstractString;
 
 /**
@@ -19,8 +19,8 @@ final class Feedback extends AbstractString
         return 'feedback';
     }
 
-    public function toFeedbackEnum(): ?EmailBroadcastRecipientFeedbackEnum
+    public function toFeedbackEnum(): ?EmailFeedbackEnum
     {
-        return EmailBroadcastRecipientFeedbackEnum::tryFrom((string) $this->toNullableString());
+        return EmailFeedbackEnum::tryFrom((string) $this->toNullableString());
     }
 }
