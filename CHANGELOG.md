@@ -6,7 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Marketing emails now need your team's postal address. Until an owner or admin adds one in Settings → Billing, scheduled broadcasts and sequences that are on wait, and carry on once it is there.
+## [4.0.0] - 2026-12-29
+
+This is a new major version because teams that send marketing emails have a step of their own: they now need a postal address. An owner or admin of each such team adds it in Settings → Billing, before or after updating. Until then, scheduled broadcasts and sequences that are on wait, and carry on once it is there. Teams that send no marketing emails need nothing by hand, and the migrations run by themselves.
 
 ### Added
 
@@ -340,7 +342,8 @@ The first release of MomCRM, an open-source CRM for service businesses built wit
 - **Installing and running.** `php artisan momcrm:install` sets up `.env`, the database and the first account, with or without questions. Deploy with the Railway template, on Coolify or with Docker Compose. Platform admins edit the `.env` from Settings. `TRUSTED_PROXIES` for running behind a proxy, uploads on any filesystem disk such as S3, structured JSON logs with a request id, and audit and activity retention pruned daily.
 - **Extending.** Packages can add pages to the Settings menu, suspend teams (a suspended team is read-only and scheduled work skips it) and link the suspended banner to what to do about it.
 
-[Unreleased]: https://github.com/momcrm/momcrm/compare/v3.6.0...HEAD
+[Unreleased]: https://github.com/momcrm/momcrm/compare/v4.0.0...HEAD
+[4.0.0]: https://github.com/momcrm/momcrm/compare/v3.6.0...v4.0.0
 [3.6.0]: https://github.com/momcrm/momcrm/compare/v3.5.0...v3.6.0
 [3.5.0]: https://github.com/momcrm/momcrm/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/momcrm/momcrm/compare/v3.3.1...v3.4.0
