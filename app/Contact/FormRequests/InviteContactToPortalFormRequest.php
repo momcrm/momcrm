@@ -85,6 +85,7 @@ final class InviteContactToPortalFormRequest extends FormRequest
             email: $email,
             invitedByName: $this->user()?->name,
             teamLogoUrl: $team->getLogoUrl(),
+            teamId: $teamId,
         ));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Invitation sent to :email.', ['email' => $email])]);

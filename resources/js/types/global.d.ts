@@ -14,6 +14,8 @@ declare module '@inertiajs/core' {
             auth: Auth;
             /** Whether a guest may make an account without an invitation. */
             canSignUp?: boolean;
+            /** On the pages for signing in, when a link to them named a team. */
+            signInBrand?: import('./portal').SignInBrand | null;
             sidebarOpen: boolean;
             hasSampleData?: boolean;
             /** What to do about the current team being suspended, if anything. */

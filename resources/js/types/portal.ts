@@ -24,6 +24,13 @@ export type PortalShared = {
     viewingAs: boolean;
 };
 
+/** The team whose portal someone is signing in to, when a link said which. */
+export type SignInBrand = {
+    id: string;
+    name: string;
+    logoUrl: string | null;
+};
+
 /** One customer someone can sign in to the portal as. */
 export type PortalChoice = {
     id: string;

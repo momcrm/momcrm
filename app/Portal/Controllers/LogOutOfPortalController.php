@@ -11,6 +11,7 @@ use App\Contact\Contact;
 use App\Portal\PortalAccess;
 use App\Portal\PortalAuth;
 use App\Portal\PortalSession;
+use App\Portal\PortalSignIn;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,9 +25,12 @@ final class LogOutOfPortalController
     public function __invoke(Request $request): RedirectResponse
     {
         $contact = PortalAuth::contact();
+        $teamId = null;
 
         // A staff member who stops viewing the portal as a contact is not the contact signing out.
         if ($contact !== null && ! PortalAccess::isViewingAs()) {
+            $teamId = $contact->team_id;
+
             RecordActivity::for(
                 type: ActivityTypeEnum::PortalSignedOut,
                 userId: null,
@@ -40,6 +44,6 @@ final class LogOutOfPortalController
         $request->session()->forget([AuthSession::PROVEN_EMAIL, PortalSession::VIEWING_AS]);
         $request->session()->regenerateToken();
 
-        return to_route('login');
+        return redirect(PortalSignIn::urlFor($teamId));
     }
 }

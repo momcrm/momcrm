@@ -72,7 +72,7 @@ it('signs out a contact whose portal access was turned off', function (): void {
 
     actingAs($contact, 'portal')
         ->get(route('home'))
-        ->assertRedirectToRoute('login')
+        ->assertRedirectToRoute('login', ['portal' => $contact->team_id])
         ->assertSessionHasErrors('email');
 
     expect(auth('portal')->check())->toBeFalse();

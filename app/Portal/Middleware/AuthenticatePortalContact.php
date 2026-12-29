@@ -8,6 +8,7 @@ use App\Contact\ContactEloquentModel;
 use App\Portal\PortalAccess;
 use App\Portal\PortalAuth;
 use App\Portal\PortalSession;
+use App\Portal\PortalSignIn;
 use App\Team\Actions\FindTeam;
 use App\User\UserEloquentModel;
 use Carbon\CarbonImmutable;
@@ -50,7 +51,7 @@ final class AuthenticatePortalContact
             Auth::guard(PortalAuth::GUARD)->logout();
             $request->session()->regenerateToken();
 
-            return to_route('login')->withErrors(['email' => __('Your company portal access has been turned off.')]);
+            return redirect(PortalSignIn::urlFor($contact->team_id))->withErrors(['email' => __('Your company portal access has been turned off.')]);
         }
 
         if (PortalAccess::isViewingAs()) {
@@ -64,7 +65,7 @@ final class AuthenticatePortalContact
             Auth::guard(PortalAuth::GUARD)->logout();
             $request->session()->regenerateToken();
 
-            return to_route('login')->withErrors(['email' => __('Sign in again to keep using the company portal.')]);
+            return redirect(PortalSignIn::urlFor($contact->team_id))->withErrors(['email' => __('Sign in again to keep using the company portal.')]);
         }
 
         Auth::shouldUse(PortalAuth::GUARD);

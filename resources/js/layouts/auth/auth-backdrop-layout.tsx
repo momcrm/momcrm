@@ -1,7 +1,8 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { home } from '@/routes';
+import type { SignInBrand } from '@/types';
 
 /**
  * A faint, blurred sketch of the MomCRM app behind the sign-in card, the way
@@ -44,6 +45,27 @@ function WorkspaceBackdrop() {
     );
 }
 
+/**
+ * The logo of the team whose portal is being signed in to, or the first
+ * letter of its name, as in the emails it sends.
+ */
+function TeamMark({ team }: { team: SignInBrand }) {
+    return team.logoUrl ? (
+        <img
+            src={team.logoUrl}
+            alt={team.name}
+            className="h-10 w-auto max-w-48 rounded object-contain dark:bg-white dark:p-1"
+        />
+    ) : (
+        <span
+            aria-hidden
+            className="flex size-9 items-center justify-center rounded-lg bg-primary font-semibold text-primary-foreground"
+        >
+            {Array.from(team.name.trim())[0]?.toUpperCase()}
+        </span>
+    );
+}
+
 export default function AuthBackdropLayout({
     children,
     title,
@@ -53,6 +75,8 @@ export default function AuthBackdropLayout({
     title?: string;
     description?: string;
 }) {
+    const { signInBrand } = usePage().props;
+
     return (
         <div className="relative flex min-h-svh items-center justify-center bg-background p-4">
             <WorkspaceBackdrop />
@@ -60,9 +84,13 @@ export default function AuthBackdropLayout({
             <main className="relative w-full max-w-sm rounded-xl border bg-background p-8 shadow-xl">
                 <div className="flex flex-col gap-6">
                     <div className="flex flex-col items-center gap-3 text-center">
-                        <Link href={home()} aria-label="MomCRM home">
-                            <AppLogoIcon className="size-9 fill-current text-[var(--foreground)] dark:text-white" />
-                        </Link>
+                        {signInBrand ? (
+                            <TeamMark team={signInBrand} />
+                        ) : (
+                            <Link href={home()} aria-label="MomCRM home">
+                                <AppLogoIcon className="size-9 fill-current text-[var(--foreground)] dark:text-white" />
+                            </Link>
+                        )}
                         {title && (
                             <h1 className="text-lg leading-snug font-semibold">
                                 {title}
@@ -75,6 +103,11 @@ export default function AuthBackdropLayout({
                         )}
                     </div>
                     {children}
+                    {signInBrand && (
+                        <p className="text-center text-xs text-subtle-foreground">
+                            Powered by MomCRM
+                        </p>
+                    )}
                 </div>
             </main>
         </div>

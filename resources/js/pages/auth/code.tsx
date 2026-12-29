@@ -21,9 +21,11 @@ type Props = {
 
 /**
  * "Check your email": the 6-digit code, or a password for people who set one.
+ * A team's customers have no password, so on their way to its portal they are
+ * not offered one.
  */
 export default function Code({ email, minutesValid, canResetPassword }: Props) {
-    const { canSignUp = false } = usePage().props;
+    const { canSignUp = false, signInBrand } = usePage().props;
     const [code, setCode] = useState('');
     const [usePassword, setUsePassword] = useState(false);
 
@@ -142,17 +144,25 @@ export default function Code({ email, minutesValid, canResetPassword }: Props) {
                         )}
                     </Form>
                 )}
-                <button
-                    type="button"
-                    onClick={() => setUsePassword(!usePassword)}
-                    className="text-muted-foreground underline-offset-4 hover:underline"
-                >
-                    {usePassword
-                        ? 'Use a code instead'
-                        : 'Use a password instead'}
-                </button>
+                {!signInBrand && (
+                    <button
+                        type="button"
+                        onClick={() => setUsePassword(!usePassword)}
+                        className="text-muted-foreground underline-offset-4 hover:underline"
+                    >
+                        {usePassword
+                            ? 'Use a code instead'
+                            : 'Use a password instead'}
+                    </button>
+                )}
                 <Link
-                    href={canSignUp ? signup() : login()}
+                    href={
+                        signInBrand
+                            ? login({ query: { portal: signInBrand.id } })
+                            : canSignUp
+                              ? signup()
+                              : login()
+                    }
                     className="text-muted-foreground underline-offset-4 hover:underline"
                 >
                     Use a different email

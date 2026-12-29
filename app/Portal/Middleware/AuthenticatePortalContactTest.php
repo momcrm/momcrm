@@ -41,7 +41,7 @@ it('signs out a browser that signed in before the sign-ins were ended', function
     actingAs($contact->fresh(), 'portal')
         ->withSession([PortalSession::SIGNED_IN_AT => $signedInAt])
         ->get(route('portal.assets.index'))
-        ->assertRedirect(route('login'))
+        ->assertRedirect(route('login', ['portal' => $contact->team_id]))
         ->assertSessionHasErrors(['email' => 'Sign in again to keep using the company portal.']);
 
     assertGuest('portal');

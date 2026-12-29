@@ -26,7 +26,8 @@ type Props = {
  * One email field for both signing up and logging in, as in Notion. We email a
  * code either way, so the page never says whether an account exists. On an
  * invite-only MomCRM it asks for the address an invitation was sent to and
- * stops offering sign-up to anyone else.
+ * stops offering sign-up to anyone else. For a team's customers it carries the
+ * team's name, and leaves out what only staff use.
  */
 export default function Continue({
     mode,
@@ -35,7 +36,7 @@ export default function Continue({
     signUpRefused,
     socialProviders,
 }: Props) {
-    const { canSignUp = false } = usePage().props;
+    const { canSignUp = false, signInBrand } = usePage().props;
     const isSignUp = mode === 'sign_up';
 
     return (
@@ -45,16 +46,20 @@ export default function Continue({
             {/* The heading lives here, not in layout props, so it can't linger on the next page. */}
             <div className="-mt-3 text-center">
                 <h1 className="text-lg leading-snug font-semibold">
-                    {isSignUp
-                        ? 'MomCRM: every client, every ticket.'
-                        : 'Log in to MomCRM'}
+                    {signInBrand
+                        ? `Sign in to ${signInBrand.name}`
+                        : isSignUp
+                          ? 'MomCRM: every client, every ticket.'
+                          : 'Log in to MomCRM'}
                 </h1>
                 <p className="text-base text-muted-foreground">
-                    {!isSignUp
-                        ? 'Welcome back'
-                        : canSignUp
-                          ? 'Sign up with your work email'
-                          : 'Sign up with the email your invitation was sent to'}
+                    {signInBrand
+                        ? 'Your company portal'
+                        : !isSignUp
+                          ? 'Welcome back'
+                          : canSignUp
+                            ? 'Sign up with your work email'
+                            : 'Sign up with the email your invitation was sent to'}
                 </p>
             </div>
 
@@ -71,7 +76,7 @@ export default function Continue({
                 </p>
             )}
 
-            {!isSignUp && (
+            {!isSignUp && !signInBrand && (
                 <PasskeyVerify separator="Or continue with your email" />
             )}
 
@@ -121,7 +126,12 @@ export default function Continue({
             <SocialButtons providers={socialProviders} />
 
             <p className="text-center text-sm text-muted-foreground">
-                {isSignUp ? (
+                {signInBrand ? (
+                    <>
+                        Work at {signInBrand.name}?{' '}
+                        <TextLink href={login()}>Log in to MomCRM</TextLink>
+                    </>
+                ) : isSignUp ? (
                     <>
                         Existing user?{' '}
                         <TextLink href={login()}>Log in</TextLink>

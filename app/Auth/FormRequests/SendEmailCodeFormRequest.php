@@ -8,6 +8,7 @@ use App\Auth\AuthSession;
 use App\EmailCode\Actions\CreateEmailCode;
 use App\EmailCode\EmailCodePurposeEnum;
 use App\EmailCode\EmailCodeRequester;
+use App\Portal\PortalSignIn;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
@@ -43,7 +44,7 @@ final class SendEmailCodeFormRequest extends FormRequest
     {
         $email = Str::lower($this->string('email')->trim()->toString());
 
-        CreateEmailCode::send($email, EmailCodePurposeEnum::SignIn, EmailCodeRequester::for($this));
+        CreateEmailCode::send($email, EmailCodePurposeEnum::SignIn, EmailCodeRequester::for($this), PortalSignIn::senderFor($this, $email));
 
         $this->session()->put(AuthSession::PENDING_EMAIL, $email);
 

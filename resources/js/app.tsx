@@ -11,7 +11,7 @@ import PortalLayout from '@/layouts/portal-layout';
 import ServiceLayout from '@/layouts/service/layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { liveUpdates } from '@/lib/live';
-import type { PortalShared } from '@/types';
+import type { PortalShared, SignInBrand } from '@/types';
 
 const appName = import.meta.env.VITE_APP_NAME || 'MomCRM';
 
@@ -19,10 +19,15 @@ void createInertiaApp({
     title: (title, page) => {
         // A portal page is the provider's, not the app's. "Where to?" can list several providers.
         const portal = page.props.portal as PortalShared | null | undefined;
+        const signInBrand = page.props.signInBrand as
+            | SignInBrand
+            | null
+            | undefined;
         const siteName =
-            portal && !page.component.startsWith('portal/auth/')
+            signInBrand?.name ??
+            (portal && !page.component.startsWith('portal/auth/')
                 ? portal.team.name
-                : appName;
+                : appName);
 
         return title ? `${title} - ${siteName}` : siteName;
     },

@@ -21,4 +21,10 @@ final class PortalSession
      * (ContactEloquentModel) no longer counts.
      */
     public const string SIGNED_IN_AT = 'portal.signed_in_at';
+
+    /**
+     * The team whose portal someone is on their way in to, from the link that
+     * brought them to the log-in page (PortalSignIn).
+     */
+    public const string SIGNING_IN_TO = 'portal.signing_in_to';
 }
