@@ -13,6 +13,7 @@ use App\EmailCode\Properties\Email;
 use App\EmailCode\Properties\Id;
 use App\EmailCode\Properties\Purpose;
 use App\EmailCode\Properties\Requester;
+use App\Team\Team;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Support\Facades\Notification;
@@ -37,6 +38,7 @@ final readonly class CreateEmailCode
         private string $email,
         private EmailCodePurposeEnum $purpose,
         private string $requester,
+        private ?Team $sender = null,
     ) {}
 
     /**
@@ -74,17 +76,23 @@ final readonly class CreateEmailCode
 
         EmailCodeEloquentModel::query()->create($emailCode->forDatabaseCreate());
 
-        Notification::route('mail', $this->email)->notify(new EmailCodeNotification($code, $this->purpose));
+        Notification::route('mail', $this->email)->notify(new EmailCodeNotification(
+            code: $code,
+            purpose: $this->purpose,
+            teamName: $this->sender?->getName()->toString(),
+            teamLogoUrl: $this->sender?->getLogoUrl(),
+        ));
     }
 
     /**
      * @param  string  $requester  the browser asking, from EmailCodeRequester
+     * @param  ?Team  $sender  the team whose portal the code signs in to; null for MomCRM itself
      *
      * @throws ThrottleRequestsException
      */
-    public static function send(string $email, EmailCodePurposeEnum $purpose, string $requester): void
+    public static function send(string $email, EmailCodePurposeEnum $purpose, string $requester, ?Team $sender = null): void
     {
-        new self(mb_strtolower($email), $purpose, $requester)->handle();
+        new self(mb_strtolower($email), $purpose, $requester, $sender)->handle();
     }
 
     public function handle(): void

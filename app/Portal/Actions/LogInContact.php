@@ -10,6 +10,7 @@ use App\Contact\Contact;
 use App\Contact\ContactEloquentModel;
 use App\Portal\PortalAuth;
 use App\Portal\PortalSession;
+use App\Portal\PortalSignIn;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ final class LogInContact
         $contacts = FindPortalContacts::forEmail($email);
 
         if ($contacts->count() === 0) {
-            return to_route('login')->withErrors([
+            return redirect(PortalSignIn::url($request))->withErrors([
                 'email' => __("There's no company portal access for :email. Ask your provider to turn it on.", ['email' => $email]),
             ]);
         }

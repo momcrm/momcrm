@@ -10,6 +10,7 @@ use App\Auth\AuthSession;
 use App\EmailCode\Actions\CreateEmailCode;
 use App\EmailCode\EmailCodePurposeEnum;
 use App\EmailCode\EmailCodeRequester;
+use App\Portal\PortalSignIn;
 use App\SocialAccount\Actions\FindSocialAccount;
 use App\SocialAccount\SocialProviderEnum;
 use App\User\UserEloquentModel;
@@ -48,13 +49,13 @@ final class HandleProviderCallbackController
         try {
             $socialUser = Socialite::driver($found->value)->user();
         } catch (Throwable) {
-            return self::failed($found);
+            return self::failed($request, $found);
         }
 
         $email = Str::lower((string) $socialUser->getEmail());
 
         if ($email === '') {
-            return self::failed($found);
+            return self::failed($request, $found);
         }
 
         $linkedUser = FindSocialAccount::userFor($found, (string) $socialUser->getId());
@@ -78,7 +79,7 @@ final class HandleProviderCallbackController
             return SignInProvenEmail::andRedirect($request, $email);
         }
 
-        CreateEmailCode::send($email, EmailCodePurposeEnum::SignIn, EmailCodeRequester::for($request));
+        CreateEmailCode::send($email, EmailCodePurposeEnum::SignIn, EmailCodeRequester::for($request), PortalSignIn::senderFor($request, $email));
         $request->session()->put(AuthSession::PENDING_EMAIL, $email);
 
         Inertia::flash('toast', ['type' => 'info', 'message' => __('To finish with :provider, enter the code we emailed to :email.', [
@@ -122,12 +123,12 @@ final class HandleProviderCallbackController
         return is_array($raw) && ($raw['email_verified'] ?? false) === true;
     }
 
-    private static function failed(SocialProviderEnum $provider): RedirectResponse
+    private static function failed(Request $request, SocialProviderEnum $provider): RedirectResponse
     {
         Inertia::flash('toast', ['type' => 'error', 'message' => __("We couldn't sign you in with :provider. Try again, or continue with your email.", [
             'provider' => $provider->label(),
         ])]);
 
-        return to_route('login');
+        return redirect(PortalSignIn::url($request));
     }
 }

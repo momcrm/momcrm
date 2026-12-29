@@ -40,7 +40,7 @@ it('records a contact signing out against their team, but not a staff member who
     $this->flushSession();
     auth('web')->logout();
 
-    actingAs($contact, 'portal')->post(route('logout'))->assertRedirectToRoute('login');
+    actingAs($contact, 'portal')->post(route('logout'))->assertRedirectToRoute('login', ['portal' => $contact->team_id]);
 
     $activity = ActivityEloquentModel::query()->where('type', 'portal_signed_out')->sole();
 

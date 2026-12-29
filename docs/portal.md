@@ -21,8 +21,12 @@ To take someone's access away, untick **Can sign in to the company portal**. A c
 Contacts sign in on the same page as staff:
 
 1. They enter their email address and choose **Continue**.
-2. MomCRM emails them a code, which they type on **Check your email**. There is no password to remember.
+2. They are emailed a code, which they type on **Check your email**. There is no password to remember.
 3. They land on the portal's home page.
+
+The link in an invitation opens that page with your team's name and logo, and so does signing out of the portal. The address is your log-in page's with `?portal=` and your team's ID, so you can copy it from an invitation, without the `email` part, and put it on your website. The log-in page opened any other way carries MomCRM's name: it can't show a team's from the address someone types, as that would tell anyone whose customer they are.
+
+The code comes from your team when the contact opened your link, or is a contact of your team only. When their address is also a staff member's, or a contact of several teams, and they didn't open your link, it comes from MomCRM.
 
 They can also continue with Google or Microsoft, when your server has those set up.
 

@@ -6,13 +6,15 @@ namespace App\EmailCode\Notifications;
 
 use App\EmailCode\Actions\CreateEmailCode;
 use App\EmailCode\EmailCodePurposeEnum;
+use App\Inbox\InboxMail;
 use App\Shared\BrandedMailMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * Emails a short-lived code that proves the person owns the address.
+ * Emails a short-lived code that proves the person owns the address. A code
+ * for a team's customer portal comes from the team.
  */
 final class EmailCodeNotification extends Notification
 {
@@ -21,6 +23,8 @@ final class EmailCodeNotification extends Notification
     public function __construct(
         public readonly string $code,
         public readonly EmailCodePurposeEnum $purpose,
+        public readonly ?string $teamName = null,
+        public readonly ?string $teamLogoUrl = null,
     ) {}
 
     /**
@@ -35,8 +39,14 @@ final class EmailCodeNotification extends Notification
     {
         $minutes = CreateEmailCode::MINUTES_VALID;
 
-        return new BrandedMailMessage()
-            ->subject(__('Your MomCRM code is :code', ['code' => $this->code]))
+        $mail = new BrandedMailMessage;
+
+        if ($this->teamName !== null) {
+            $mail->sentBy($this->teamName, $this->teamLogoUrl);
+        }
+
+        return $mail
+            ->subject(__('Your :sender code is :code', ['sender' => $this->teamName ?? 'MomCRM', 'code' => $this->code]))
             ->greeting(match ($this->purpose) {
                 EmailCodePurposeEnum::ChangeEmail => __('Confirm your new email address'),
                 EmailCodePurposeEnum::Confirm => __('Confirm it\'s you'),
@@ -48,7 +58,7 @@ final class EmailCodeNotification extends Notification
                 __('Works for :minutes minutes, and only once.', ['minutes' => $minutes]),
                 isCode: true,
             )
-            ->line(match ($this->purpose) {
+            ->line($this->teamName !== null ? __("Enter it to open :team's company portal.", ['team' => InboxMail::plain($this->teamName)]) : match ($this->purpose) {
                 EmailCodePurposeEnum::ChangeEmail => __('Enter it in MomCRM to make this your email address there.'),
                 EmailCodePurposeEnum::Confirm => __('Enter it in MomCRM to confirm it\'s you.'),
                 EmailCodePurposeEnum::SignIn => __('Enter it in MomCRM to continue.'),

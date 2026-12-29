@@ -6,6 +6,7 @@ namespace App\Auth\Controllers;
 
 use App\Auth\AuthSession;
 use App\EmailCode\Actions\CreateEmailCode;
+use App\Portal\PortalSignIn;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -24,6 +25,7 @@ final class ShowEmailCodeController
 
         return Inertia::render('auth/code', [
             'email' => $email,
+            'signInBrand' => PortalSignIn::brand($request),
             'minutesValid' => CreateEmailCode::MINUTES_VALID,
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
         ]);

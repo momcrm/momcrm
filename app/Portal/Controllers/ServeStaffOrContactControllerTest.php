@@ -40,9 +40,11 @@ it("keeps the app's own middleware for staff", function (): void {
 });
 
 it("keeps the portal's own middleware for contacts", function (): void {
-    actingAs(portalContact(['portal_access' => false]), 'portal')
+    $contact = portalContact(['portal_access' => false]);
+
+    actingAs($contact, 'portal')
         ->get(route('tickets.index'))
-        ->assertRedirectToRoute('login')
+        ->assertRedirectToRoute('login', ['portal' => $contact->team_id])
         ->assertSessionHasErrors('email');
 
     assertGuest('portal');
@@ -62,9 +64,11 @@ it('serves a staff member viewing as a contact the portal, read-only', function 
 });
 
 it('signs a contact out at the same address staff use', function (): void {
-    actingAs(portalContact(), 'portal')
+    $contact = portalContact();
+
+    actingAs($contact, 'portal')
         ->post(route('logout'))
-        ->assertRedirectToRoute('login');
+        ->assertRedirectToRoute('login', ['portal' => $contact->team_id]);
 
     assertGuest('portal');
 });

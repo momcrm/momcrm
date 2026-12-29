@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Contact\Notifications;
 
 use App\Inbox\InboxMail;
+use App\Portal\PortalSignIn;
 use App\Shared\BrandedMailMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -24,6 +25,7 @@ final class PortalInvitationNotification extends Notification
         public readonly string $email,
         public readonly ?string $invitedByName = null,
         public readonly ?string $teamLogoUrl = null,
+        public readonly ?string $teamId = null,
     ) {}
 
     /**
@@ -44,7 +46,7 @@ final class PortalInvitationNotification extends Notification
                 ? __(':team has given you access to their company portal for :customer.', ['team' => InboxMail::plain($this->teamName), 'customer' => InboxMail::plain($this->customerName)])
                 : __(':name at :team has given you access to their company portal for :customer.', ['name' => InboxMail::plain($this->invitedByName), 'team' => InboxMail::plain($this->teamName), 'customer' => InboxMail::plain($this->customerName)]))
             ->line(__('There you can raise and follow tickets, and see what your access allows, such as invoices and services.'))
-            ->action(__('Open the company portal'), route('login', ['email' => $this->email]))
+            ->action(__('Open the company portal'), PortalSignIn::urlFor($this->teamId, $this->email))
             ->line(__("You sign in with a code we email you, so there's no password to remember."))
             ->salutation(__('Thanks, :team', ['team' => InboxMail::plain($this->teamName)]));
     }
