@@ -157,6 +157,7 @@ final class StoreCommentFormRequest extends FormRequest
                 authorName: (string) $this->user()?->name,
                 body: $comment->getBody()->toString(),
                 teamLogoUrl: $team->getLogoUrl(),
+                teamId: $team->getId()->toString(),
             ));
         });
 

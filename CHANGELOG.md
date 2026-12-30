@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Your team's logo is on its invoice, receipt and statement PDFs, and beside its name in the customer portal.
-- Your customers sign in to the portal under your team's name and logo when they open the link in a portal invitation, and again after they sign out. Their sign-in code comes from your team too. Invitations sent before this version open the page with MomCRM's name, as does the log-in page opened any other way. See [Customer portal](docs/portal.md#signing-in).
+- Your customers sign in to the portal under your team's name and logo when they open the link in a portal invitation or a ticket reply, and again after they sign out. Their sign-in code comes from your team too. Emails sent before this version open the page with MomCRM's name, as does the log-in page opened any other way. See [Customer portal](docs/portal.md#signing-in).
 
 ### Changed
 

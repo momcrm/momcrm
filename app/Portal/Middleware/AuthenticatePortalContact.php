@@ -44,7 +44,7 @@ final class AuthenticatePortalContact
         if ($contact === null) {
             return Auth::guard('web')->check()
                 ? to_route('dashboard')
-                : redirect()->guest(route('login'));
+                : redirect()->guest(PortalSignIn::urlForGuest($request));
         }
 
         if (! $contact->portal_access) {
