@@ -263,7 +263,8 @@ it("tells a portal contact about a reply when there's no mailbox to send it from
     Notification::assertSentOnDemand(
         TicketReplyInPortalNotification::class,
         fn (TicketReplyInPortalNotification $notification, array $channels, object $notifiable): bool => $notifiable->routes['mail'] === 'mark@coastal.test'
-            && $notification->body === 'We have ordered a part.',
+            && $notification->body === 'We have ordered a part.'
+            && $notification->toMail($notifiable)->actionUrl === route('tickets.show', ['ticket' => $ticket->id, 'portal' => $contact->team_id]),
     );
     expect(MailboxMessageEloquentModel::query()->withoutGlobalScopes()->exists())->toBeFalse();
 });

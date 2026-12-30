@@ -6,6 +6,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Installation\CopyFromMysqlCommand;
 use App\Installation\InstallCommand;
 use App\Portal\PortalAuth;
+use App\Portal\PortalSignIn;
 use App\Release\UpdateCommand;
 use App\Team\Middleware\EnsureCurrentTeam;
 use App\Team\Middleware\KeepSuspendedTeamReadOnly;
@@ -35,8 +36,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // address of the request that asked for them.
         $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
 
-        // A customer's contact who opens a staff page goes to the portal's home.
-        $middleware->redirectGuestsTo(fn (): string => PortalAuth::isSignedInAsContact() ? route('home') : route('login'));
+        // A customer's contact who opens a staff page goes to the portal's home. A link in an
+        // email a team sent its customer brings them to the team's own sign-in page.
+        $middleware->redirectGuestsTo(fn (Request $request): string => PortalAuth::isSignedInAsContact() ? route('home') : PortalSignIn::urlForGuest($request));
 
         $middleware->web(append: [
             HandleAppearance::class,

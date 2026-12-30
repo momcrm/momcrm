@@ -25,7 +25,8 @@ use Illuminate\Support\Str;
 final class PortalSignIn
 {
     /**
-     * What names the team in a link to the log-in page.
+     * What names the team in a link to the log-in page, or to a portal page
+     * that whoever opens it may have to sign in for.
      */
     public const string PARAMETER = 'portal';
 
@@ -35,9 +36,9 @@ final class PortalSignIn
      */
     public static function rememberTeam(Request $request): void
     {
-        $id = $request->query(self::PARAMETER);
+        $id = self::linkedTeamId($request);
 
-        if (is_string($id) && Str::isUuid($id) && FindTeam::byId($id)->isNotNull()) {
+        if ($id !== null && FindTeam::byId($id)->isNotNull()) {
             $request->session()->put(PortalSession::SIGNING_IN_TO, $id);
 
             return;
@@ -75,6 +76,15 @@ final class PortalSignIn
         return self::urlFor(self::teamId($request));
     }
 
+    /**
+     * Where someone who is not signed in goes to open the page they asked
+     * for: the log-in page, for the team its link names, if any.
+     */
+    public static function urlForGuest(Request $request): string
+    {
+        return self::urlFor(self::linkedTeamId($request));
+    }
+
     public static function urlFor(?string $teamId, ?string $email = null): string
     {
         return route('login', array_filter([
@@ -104,6 +114,13 @@ final class PortalSignIn
         $isStaff = UserEloquentModel::query()->where(Email::getDatabaseTableColumnName(), mb_strtolower($email))->exists();
 
         return count($teamIds) === 1 && ! $isStaff ? FindTeam::byId($teamIds[0]) : null;
+    }
+
+    private static function linkedTeamId(Request $request): ?string
+    {
+        $id = $request->query(self::PARAMETER);
+
+        return is_string($id) && Str::isUuid($id) ? $id : null;
     }
 
     private static function teamId(Request $request): ?string

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Auth\AuthSession;
+use App\Comment\Notifications\TicketReplyInPortalNotification;
 use App\Contact\ContactEloquentModel;
 use App\EmailCode\Actions\VerifyEmailCode;
 use App\EmailCode\EmailCodeEloquentModel;
@@ -144,3 +145,34 @@ it("signs a contact in from the team's page", function (): void {
 
     expect(auth('portal')->id())->toBe($contact->id);
 });
+
+it("takes a signed-out contact from a reply's email through their team's sign-in page to the ticket", function (): void {
+    $contact = portalContact();
+    portalTeam($contact, 'Acme Support');
+    $ticket = portalTicket($contact, ['contact_id' => $contact->id]);
+    EmailCodeEloquentModel::factory()->create(['email' => 'mark@coastal.test', 'code_hash' => VerifyEmailCode::hash('123456')]);
+    $link = new TicketReplyInPortalNotification($ticket->id, 1, 'Printer jam', 'Acme Support', 'Sam', 'Done.', teamId: $contact->team_id)->toMail(new stdClass)->actionUrl;
+
+    get($link)->assertRedirectToRoute('login', ['portal' => $contact->team_id]);
+    get(route('login', ['portal' => $contact->team_id]))->assertInertia(fn (Assert $page) => $page->where('signInBrand.name', 'Acme Support'));
+
+    withSession([...emailCodeBrowser(), AuthSession::PENDING_EMAIL => 'mark@coastal.test'])
+        ->post(route('auth.code.verify'), ['code' => '123456'])
+        ->assertRedirect($link);
+    get($link)->assertOk()->assertInertia(fn (Assert $page) => $page->component('portal/tickets/show'));
+});
+
+it('links to the ticket alone in a reply queued before emails named the team', function (): void {
+    $queued = unserialize(str_replace('s:6:"teamId";N;', '', preg_replace_callback(
+        '/^(O:\d+:"[^"]+":)(\d+)/',
+        fn (array $match): string => $match[1].((int) $match[2] - 1),
+        serialize(new TicketReplyInPortalNotification('01a2c41b-fb92-7dba-9854-4bcd435d9bc8', 1, 'Printer jam', 'Acme', 'Sam', 'Done.')),
+    )));
+
+    expect($queued->toMail(new stdClass)->actionUrl)->toBe(route('tickets.show', '01a2c41b-fb92-7dba-9854-4bcd435d9bc8'));
+});
+
+it("sends a guest to the usual log-in page when the page's link names no team", function (mixed $portal): void {
+    get(route('tickets.index', ['portal' => $portal]))->assertRedirect(route('login'));
+    get(route('portal.assets.index', ['portal' => $portal]))->assertRedirect(route('login'));
+})->with(['none' => [null], 'not an id' => ['acme'], 'a list' => [['acme']]]);
