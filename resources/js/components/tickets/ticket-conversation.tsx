@@ -48,26 +48,7 @@ export default function TicketConversation({
 }) {
     const [tab, setTab] = useState<Tab>('comments');
 
-    // A reply being emailed shows as "Sending" until the page hears how it
-    // went: live updates tell it, otherwise it checks every few seconds.
-    const isSending = comments.some(
-        (comment) => comment.delivery?.status === 'pending',
-    );
-    const { start, stop } = usePoll(
-        3000,
-        { only: reload },
-        { autoStart: false },
-    );
-
-    useEffect(() => {
-        if (!isSending || isLive) {
-            return;
-        }
-
-        start();
-
-        return stop;
-    }, [isSending, start, stop]);
+    useSendingPoll(comments, reload);
 
     return (
         <section className="space-y-3">
@@ -146,6 +127,35 @@ export default function TicketConversation({
             )}
         </section>
     );
+}
+
+/**
+ * Keeps a reply that is being emailed up to date: it shows as "Sending"
+ * until the page hears how it went. Live updates tell it; without them it
+ * checks every few seconds.
+ */
+export function useSendingPoll(
+    comments: TicketComment[],
+    reload: string[],
+): void {
+    const isSending = comments.some(
+        (comment) => comment.delivery?.status === 'pending',
+    );
+    const { start, stop } = usePoll(
+        3000,
+        { only: reload },
+        { autoStart: false },
+    );
+
+    useEffect(() => {
+        if (!isSending || isLive) {
+            return;
+        }
+
+        start();
+
+        return stop;
+    }, [isSending, start, stop]);
 }
 
 /**
@@ -292,7 +302,11 @@ export function describe(item: ActivityItem): string {
     }
 }
 
-function CommentBody({
+/**
+ * A comment's text, with the teammates it mentions marked and its web
+ * addresses as links.
+ */
+export function CommentBody({
     comment,
     members,
 }: {
@@ -334,7 +348,7 @@ function CommentBody({
  * How a reply emailed to the customer fared; nothing for internal notes and
  * for what the customer wrote.
  */
-function Delivery({ comment }: { comment: TicketComment }) {
+export function Delivery({ comment }: { comment: TicketComment }) {
     if (comment.visibility !== 'public' || comment.sender_email) {
         return null;
     }
@@ -391,7 +405,10 @@ function addressesIn(value: string): string[] {
         .filter(Boolean);
 }
 
-function Composer({
+/**
+ * Where a comment, or an emailed reply to the customer, is written.
+ */
+export function Composer({
     storeUrl,
     members,
     reload,

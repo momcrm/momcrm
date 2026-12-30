@@ -30,6 +30,53 @@ export function timeAgo(iso: string | null): string {
     return 'just now';
 }
 
+const clockFormatter = new Intl.DateTimeFormat(undefined, {
+    hour: 'numeric',
+    minute: '2-digit',
+});
+
+const dayFormatter = new Intl.DateTimeFormat(undefined, {
+    day: 'numeric',
+    month: 'short',
+});
+
+const dayAndYearFormatter = new Intl.DateTimeFormat(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+});
+
+/**
+ * When something was sent, as a mail list shows it: the time for today,
+ * "Yesterday", or else the date, with its year when that isn't this one.
+ */
+export function sentAt(iso: string | null): string {
+    if (!iso) {
+        return '';
+    }
+
+    const date = new Date(iso);
+    const now = new Date();
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+
+    if (date.toDateString() === now.toDateString()) {
+        return clockFormatter.format(date);
+    }
+
+    if (date.toDateString() === yesterday.toDateString()) {
+        return relativeFormatter
+            .format(-1, 'day')
+            .replace(/^./, (letter) => letter.toUpperCase());
+    }
+
+    return (
+        date.getFullYear() === now.getFullYear()
+            ? dayFormatter
+            : dayAndYearFormatter
+    ).format(date);
+}
+
 /**
  * A file size such as "820 KB" or "4.2 MB".
  */

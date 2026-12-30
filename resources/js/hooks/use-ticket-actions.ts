@@ -7,9 +7,18 @@ import { archive, move, patch } from '@/routes/tickets';
 import { store as storeSubtask } from '@/routes/tickets/subtasks';
 
 /**
- * The props a page hosting ticket views reloads after a change.
+ * The props a page hosting ticket views reloads after a change. The inbox
+ * holds its open ticket as `selected`.
  */
-const RELOAD = ['tickets', 'drawer', 'favoriteTicketIds', 'sidebarCounts'];
+const RELOAD = [
+    'tickets',
+    'drawer',
+    'favoriteTicketIds',
+    'sidebarCounts',
+    'selected',
+    'notifications',
+    'openDeal',
+];
 
 const showFirstError = (errors: Record<string, string>) => {
     const message = Object.values(errors)[0];

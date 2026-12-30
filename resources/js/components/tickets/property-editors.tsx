@@ -28,6 +28,8 @@ export function Picker({
     value,
     choices,
     onChange,
+    label,
+    className,
     children,
 }: {
     value: string;
@@ -39,11 +41,17 @@ export function Picker({
         section?: string;
     }[];
     onChange: (value: string) => void;
+    /** What it picks, for a picker with no name beside it. */
+    label?: string;
+    className?: string;
     children: ReactNode;
 }) {
     return (
         <DropdownMenu>
-            <DropdownMenuTrigger className={triggerClass}>
+            <DropdownMenuTrigger
+                title={label}
+                className={cn(triggerClass, className)}
+            >
                 {children}
             </DropdownMenuTrigger>
             <DropdownMenuContent

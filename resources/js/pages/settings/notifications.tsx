@@ -1,7 +1,7 @@
 import { Bell } from 'lucide-react';
 import { SettingsHeader } from '@/components/settings-section';
 import { Head, router } from '@inertiajs/react';
-import { kindIcons } from '@/components/inbox/notification-line';
+import { kindIcons } from '@/components/inbox/notification-row';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
     edit as editNotificationSettings,

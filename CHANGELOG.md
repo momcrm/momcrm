@@ -10,9 +10,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Your team's logo is on its invoice, receipt and statement PDFs, and beside its name in the customer portal.
 - Your customers sign in to the portal under your team's name and logo when they open the link in a portal invitation or a ticket reply, and again after they sign out. Their sign-in code comes from your team too. Emails sent before this version open the page with MomCRM's name, as does the log-in page opened any other way. See [Customer portal](docs/portal.md#signing-in).
+- You can search your notifications in the inbox.
+- Beside a ticket in the inbox are its contact and how to reach them, the open deal with them or their company, the latest changes and the ticket's files. See [Inbox and messages](docs/inbox-and-messages.md#replying-from-the-inbox).
 
 ### Changed
 
+- The inbox has a new layout in three columns: the list, the conversation and the ticket's details. Each notification shows its ticket's company and assignee, older messages are folded to a line, the box to answer in is always in view, and the ticket's assignee, company and status can be changed there. **Notifications** and **Messages** are now in a menu beside the title.
 - Invoices, receipts, statements, portal invitations and portal ticket replies come from your team by name, not from MomCRM. The address they come from is the same.
 - In the customer portal, the browser tab shows your team's name instead of MomCRM's, and error pages stay inside the portal, in words meant for customers.
 

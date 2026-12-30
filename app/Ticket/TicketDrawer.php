@@ -126,6 +126,7 @@ final class TicketDrawer
             'project_hue' => $project->getHue()->toNullableInteger(),
             'contact' => $contact->isNull() ? null : [
                 'name' => $contact->getFullName(),
+                'position' => $contact->getPosition()->toNullableString(),
                 'email' => $contact->getEmail()->toNullableString(),
                 'phone' => $contact->getWorkPhone()->toNullableString() ?? $contact->getMobilePhone()->toNullableString(),
             ],

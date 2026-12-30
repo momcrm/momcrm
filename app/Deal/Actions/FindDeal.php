@@ -15,6 +15,7 @@ use App\Deal\Deal;
 use App\Deal\DealCollection;
 use App\Deal\DealEloquentModel;
 use App\Deal\DealListFilters;
+use App\Deal\DealStatusCategoryEnum;
 use App\Deal\Properties\ContactId;
 use App\Deal\Properties\CreatedAt;
 use App\Deal\Properties\CustomerId;
@@ -107,6 +108,34 @@ final class FindDeal
             ->get();
 
         return Deal::collect($deals->all(), 'fromEloquentModel');
+    }
+
+    /**
+     * The open deal to show beside something else about a company, such as a
+     * ticket: the contact's own newest one, or else the company's. Empty when
+     * neither has one.
+     */
+    public static function openFor(?string $customerId, ?string $contactId, string $teamId): Deal
+    {
+        $parties = array_filter([
+            ContactId::getDatabaseTableColumnName() => $contactId,
+            CustomerId::getDatabaseTableColumnName() => $customerId,
+        ]);
+
+        foreach ($parties as $column => $id) {
+            $deal = self::query($teamId)
+                ->where($column, $id)
+                ->whereIn(StatusId::getDatabaseTableColumnName(), DealStatusCategoryEnum::Open->statusIds())
+                ->orderByDesc(CreatedAt::getDatabaseTableColumnName())
+                ->orderBy(Id::getDatabaseTableColumnName())
+                ->first();
+
+            if ($deal !== null) {
+                return Deal::fromEloquentModel($deal);
+            }
+        }
+
+        return Deal::new();
     }
 
     /**

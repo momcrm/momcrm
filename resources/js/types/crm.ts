@@ -702,6 +702,7 @@ export type TicketDrawerData = Omit<
     is_favorite: boolean;
     contact: {
         name: string;
+        position: string | null;
         email: string | null;
         phone: string | null;
     } | null;
@@ -832,6 +833,12 @@ export type NotificationItem = {
     read_at: string | null;
     created_at: string | null;
     url: string;
+    /** The ticket it is about, as it is now; null for anything else. */
+    ticket: {
+        customer_name: string | null;
+        assignee_name: string | null;
+        has_files: boolean;
+    } | null;
 };
 
 export type TicketPickerOptions = {

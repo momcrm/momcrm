@@ -52,7 +52,7 @@ The calendar puts tickets on the day they're due and shows who is on leave; drag
 
 ### Inbox and messages
 
-Mentions, assignments, comments and new customer tickets land in your inbox, with the ticket's conversation beside it so you can reply straight away. Message one teammate or several from the Messages tab. Each person chooses which notifications are also emailed to them, and pages update live as teammates work.
+Mentions, assignments, comments and new customer tickets land in your inbox, with the ticket's conversation beside it so you can reply straight away. Message one teammate or several from Messages, in the same place. Each person chooses which notifications are also emailed to them, and pages update live as teammates work.
 
 <p>
   <img src=".github/screenshots/inbox.webp" alt="The inbox with a ticket's conversation open" width="49%">
