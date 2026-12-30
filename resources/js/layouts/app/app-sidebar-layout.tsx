@@ -11,6 +11,11 @@ import { CreateInvoiceProvider } from '@/components/invoices/create-invoice-dial
 import { CreateTicketProvider } from '@/components/tickets/create-ticket-dialog';
 import type { AppLayoutProps } from '@/types';
 
+/**
+ * The app around a page. A page whose columns scroll by themselves marks its
+ * outermost element `data-fills-page` and makes it `min-h-0 flex-1`: it then
+ * gets exactly the room left under the bar and any banners.
+ */
 export default function AppSidebarLayout({
     children,
     breadcrumbs = [],
@@ -25,7 +30,7 @@ export default function AppSidebarLayout({
                                 <AppSidebar />
                                 <AppContent
                                     variant="sidebar"
-                                    className="min-w-0 overflow-x-clip"
+                                    className="min-w-0 overflow-x-clip has-data-fills-page:h-svh"
                                 >
                                     <AppSidebarHeader
                                         breadcrumbs={breadcrumbs}

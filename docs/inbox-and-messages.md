@@ -8,11 +8,11 @@ What lands in your inbox and how to reply from it, My tickets, private messages 
 
 Open the inbox from **Inbox** in the sidebar, or with G then I. Its badge counts the notifications and messages you haven't read. When the sidebar is out of sight, a bell in the top bar does the same job.
 
-The inbox has two views, switched at the top: **Notifications** and **Messages**, each with its own unread count. It shows what belongs to the team you're in; switch teams to see another team's.
+The inbox has two views, **Notifications** and **Messages**. Switch between them with the menu beside the title; a number on it says how many are unread in the other view. It shows what belongs to the team you're in; switch teams to see another team's.
 
 ### What lands in the inbox
 
-Notifications are sorted into tabs by kind. **All** shows every kind together.
+Notifications are listed on the left, with who each is from, what it is about, and its ticket's company and assignee. They are sorted into tabs by kind. **All** shows every kind together. **Search notifications** looks at titles, names, projects and what was written.
 
 **New tickets.** A customer raised a ticket, by email or in the portal. It goes to the ticket's watchers. While nobody is assigned the ticket, it also goes to the people who should pick it up: the members of the ticket's group, and everyone who starred its company. If that is nobody, it goes to everyone in the team.
 
@@ -37,16 +37,27 @@ Being assigned or starring a ticket makes you one of its watchers. Star a ticket
 
 Click a notification to open it. It is marked read as you open it.
 
-- A notification about a ticket opens the ticket's conversation on the right, so you can reply without leaving the inbox.
+- A notification about a ticket opens the ticket's conversation beside the list, so you can reply without leaving the inbox.
 - Any other notification, such as a leave request or a project at risk, opens its page.
 
-Hover over a notification for two buttons: **Mark read** or **Mark unread**, and **Clear**, which removes it from the inbox. At the top, **Unread only** hides what you've read, and the double tick (**Mark all read**) marks everything read.
+Hover over a notification for two buttons: **Mark read** or **Mark unread**, and **Clear**, which removes it from the inbox. **Unread only**, beside the tabs, hides what you've read, and the double tick above the list (**Mark all read**) marks everything read.
 
 On a phone, the list fills the screen; opening a ticket shows its conversation, and **Inbox** takes you back.
 
 ### Replying from the inbox
 
-The right side shows the ticket's number, its project or company, its title, status and due date, and its description. A ticket opened by an email shows the email as it was sent, with **Email** and **Text** to switch to its text. **Open ticket** opens it on the Tickets page, with all its details. Below is the conversation, with two tabs: **Comments**, and **Activity** for the history of changes.
+The middle shows the ticket's title and number, its project and due date, and its messages. Change its assignee, company or status from the buttons under the title, or finish it with the tick (**Mark complete**). **Open ticket** opens it on the Tickets page, with everything else about it, and the ⋯ menu stars it or copies its link.
+
+The newest message is open and the ones before it are folded to a line. Click a message to open or fold it. The first is the email or description that opened the ticket.
+
+On the right are the ticket's details:
+
+- **Contact**: the ticket's contact, or else the person who wrote in, with their email address, phone number, company and location.
+- **Open deal**: the newest open deal with that contact, or else with the company, with its amount, stage and expected close date. It is left out when there is none.
+- **Recent activity**: the latest changes to the ticket.
+- **Files in this ticket**: click one to download it.
+
+On a smaller screen, **Details** at the top of the conversation opens them.
 
 Write in the box at the bottom. Type @ and a name to mention a teammate; pick them from the list with the arrow keys and ↵ or Tab. Choose **Comment**, or press ⌘ Enter (Ctrl Enter on Windows and Linux), to send.
 
@@ -55,7 +66,7 @@ When the ticket can be answered by email, the box has two choices:
 - **Internal note**: only your team sees it.
 - **Reply to customer**: emailed to the person who wrote in, or else the ticket's contact, from the team's mailbox. The box shows both addresses before you send, and the button reads **Send reply**.
 
-These choices only appear when the team has a connected mailbox and the ticket has someone to write to. Otherwise every comment is an internal note. A reply shows **Sending** until it goes, then **Sent to customer**, or **Not sent** if it failed. What the customer wrote is marked **Customer**, or **Customer · portal** when it came from the portal. A reply that came in by email is shown as it was sent; **Show text** shows it as plain text instead, and **Show email** goes back.
+These choices only appear when the team has a connected mailbox and the ticket has someone to write to. Otherwise every comment is an internal note. A reply shows **Sending** until it goes, then **Sent to customer**, or **Not sent** if it failed. What the customer wrote is marked **Customer**, or **Customer · portal** when it came from the portal. A message that came in by email is shown as it was sent; **Show text** in its ⋯ menu shows it as plain text instead, and **Show email** goes back. You can delete your own comments from the same menu.
 
 Setting up mailboxes is covered in [Email and connectors](connectors.md), and comments and replies in [Tickets](tickets.md).
 
@@ -71,7 +82,7 @@ Home also shows your tickets, as Upcoming, Overdue and Completed. See [Home](get
 
 ![Direct messages](../.github/screenshots/messages.webp)
 
-Messages are private conversations with teammates in your team. Only the people in a conversation see it. Open them with **Messages** at the top of the inbox.
+Messages are private conversations with teammates in your team. Only the people in a conversation see it. Open them with **Messages** in the menu at the top of the inbox.
 
 ### Starting a conversation
 

@@ -7,6 +7,7 @@ namespace App\Inbox\Actions;
 use App\Inbox\InboxKindEnum;
 use App\Inbox\InboxLink;
 use App\Inbox\InboxNotifications;
+use App\Inbox\InboxTickets;
 use App\Shared\Types;
 use App\User\UserEloquentModel;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,20 +21,33 @@ final class FindNotifications
 {
     public const int LIMIT = 100;
 
+    /** The parts of a notification's payload a search looks at. */
+    private const array SEARCHED = ['title', 'actor_name', 'project_name', 'excerpt'];
+
     /**
-     * Newest first, optionally of one kind or only unread ones.
+     * Newest first, optionally of one kind, only unread ones, or those whose
+     * title, sender, project or excerpt contains the search.
      *
      * @return Collection<int, array<string, mixed>>
      */
-    public static function forUser(UserEloquentModel $user, ?InboxKindEnum $kind = null, bool $unreadOnly = false): Collection
+    public static function forUser(UserEloquentModel $user, ?InboxKindEnum $kind = null, bool $unreadOnly = false, ?string $search = null): Collection
     {
-        return InboxNotifications::query($user)
+        $notifications = InboxNotifications::query($user)
             ->when($kind, fn (Builder $query, InboxKindEnum $kind) => $query->where('data->kind', $kind->value))
             ->when($unreadOnly, fn (Builder $query) => $query->whereNull('read_at'))
+            ->when($search, fn (Builder $query, string $search) => $query->where(function (Builder $query) use ($search): void {
+                foreach (self::SEARCHED as $key) {
+                    $query->orWhere("data->{$key}", 'ilike', "%{$search}%");
+                }
+            }))
             ->latest()
             ->limit(self::LIMIT)
-            ->get()
-            ->map(fn (DatabaseNotification $notification): array => self::listItem($notification))
+            ->get();
+        $tickets = InboxTickets::for($user, $notifications);
+
+        return $notifications
+            ->toBase()
+            ->map(fn (DatabaseNotification $notification): array => self::listItem($notification, $tickets))
             ->values();
     }
 
@@ -66,9 +80,10 @@ final class FindNotifications
     }
 
     /**
+     * @param  array<string, array{customer_name: ?string, assignee_name: ?string, has_files: bool}>  $tickets  By ticket id.
      * @return array<string, mixed>
      */
-    private static function listItem(DatabaseNotification $notification): array
+    private static function listItem(DatabaseNotification $notification, array $tickets): array
     {
         /** @var array<string, mixed> $data */
         $data = $notification->data;
@@ -79,6 +94,7 @@ final class FindNotifications
             'read_at' => $notification->read_at?->toIso8601String(),
             'created_at' => $notification->created_at?->toIso8601String(),
             'url' => InboxLink::for($data),
+            'ticket' => $tickets[InboxTickets::idFrom($notification)] ?? null,
         ];
     }
 }

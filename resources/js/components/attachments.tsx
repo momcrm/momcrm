@@ -8,6 +8,7 @@ import {
     Trash2,
     Upload,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { DragEvent } from 'react';
 import { toast } from 'sonner';
@@ -15,6 +16,17 @@ import { formatBytes, timeAgo } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { destroy, update } from '@/routes/attachments';
 import type { Abilities, AttachmentItem } from '@/types';
+
+/** The icon for a kind of file: a picture, a PDF or anything else. */
+export function attachmentIcon({
+    mime_type,
+}: Pick<AttachmentItem, 'mime_type'>): LucideIcon {
+    if (mime_type.startsWith('image/')) {
+        return Image;
+    }
+
+    return mime_type === 'application/pdf' ? FileText : Paperclip;
+}
 
 /**
  * A ticket's or project's files, with a drop zone that uploads straight away.
@@ -75,11 +87,7 @@ export default function Attachments({
             {attachments.length > 0 && (
                 <ul className="space-y-1">
                     {attachments.map((attachment) => {
-                        const Icon = attachment.mime_type.startsWith('image/')
-                            ? Image
-                            : attachment.mime_type === 'application/pdf'
-                              ? FileText
-                              : Paperclip;
+                        const Icon = attachmentIcon(attachment);
 
                         return (
                             <li

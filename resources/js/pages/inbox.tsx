@@ -1,29 +1,21 @@
 import { Head, Link, router } from '@inertiajs/react';
-import {
-    Check,
-    CheckCheck,
-    ChevronLeft,
-    Mail,
-    Maximize2,
-    Trash2,
-} from 'lucide-react';
+import { Check, CheckCheck, Mail, PenSquare, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import EmptyState from '@/components/empty-state';
-import InboxViews from '@/components/inbox/inbox-views';
-import NotificationLine from '@/components/inbox/notification-line';
-import LinkedText from '@/components/linked-text';
-import EmailFrame from '@/components/tickets/email-frame';
-import EmailViewToggle from '@/components/tickets/email-view-toggle';
-import TicketConversation from '@/components/tickets/ticket-conversation';
-import {
-    DueChip,
-    ProjectTag,
-    TicketStatusPill,
-    useIsClosedStatus,
-} from '@/components/tickets/ticket-meta';
+import InboxHeader from '@/components/inbox/inbox-header';
+import NotificationRow from '@/components/inbox/notification-row';
+import TicketDetailsPanel from '@/components/inbox/ticket-details-panel';
+import TicketThread from '@/components/inbox/ticket-thread';
+import SearchInput from '@/components/search-input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetTitle,
+} from '@/components/ui/sheet';
 import {
     Tooltip,
     TooltipContent,
@@ -31,11 +23,11 @@ import {
 } from '@/components/ui/tooltip';
 import { visitWithQuery } from '@/lib/query';
 import { cn } from '@/lib/utils';
-import { store as storeComment } from '@/routes/comments';
 import { inbox } from '@/routes';
+import { index as messagesIndex } from '@/routes/messages';
 import { destroy, read, readAll } from '@/routes/notifications';
-import { index as ticketsIndex } from '@/routes/tickets';
 import type {
+    DealListItem,
     InboxKind,
     NotificationItem,
     TicketDrawerData,
@@ -56,21 +48,24 @@ const RELOAD = [
     'counts',
     'filters',
     'selected',
+    'openDeal',
     'sidebarCounts',
 ];
 
 const inPlace = { only: RELOAD, preserveScroll: true, preserveState: true };
 
 /**
- * One of the small buttons that appear over a notification's row.
+ * One of the list's small icon buttons, named when pointed at.
  */
-function RowAction({
+function IconAction({
     label,
     onClick,
+    disabled = false,
     children,
 }: {
     label: string;
     onClick: () => void;
+    disabled?: boolean;
     children: ReactNode;
 }) {
     return (
@@ -81,6 +76,7 @@ function RowAction({
                     size="icon"
                     className="size-7"
                     aria-label={label}
+                    disabled={disabled}
                     onClick={onClick}
                 >
                     {children}
@@ -97,18 +93,21 @@ export default function Inbox({
     filters,
     options,
     selected,
+    openDeal,
 }: {
     notifications: NotificationItem[];
     counts: Record<string, number>;
-    filters: { kind: InboxKind | null; unread: boolean };
+    filters: { kind: InboxKind | null; unread: boolean; search: string | null };
     options: TicketPickerOptions;
     selected: TicketDrawerData | null;
+    openDeal: DealListItem | null;
 }) {
-    const isClosed = useIsClosedStatus();
-    // The ticket whose email is shown as text; any other opens as it was sent.
-    const [textTicketId, setTextTicketId] = useState<string | null>(null);
-    const emailId = selected?.original_email_id ?? null;
-    const showsEmail = emailId !== null && textTicketId !== selected?.id;
+    // Where the details have no column of their own, they open over the page.
+    const [showsDetails, setShowsDetails] = useState(false);
+    const unread = notifications.filter(
+        (notification) => notification.read_at === null,
+    ).length;
+
     const open = (notification: NotificationItem) => {
         const go = () =>
             notification.subject_type === 'ticket'
@@ -138,16 +137,65 @@ export default function Inbox({
         <>
             <Head title="Inbox" />
 
-            <div className="sticky top-[46px] flex h-[calc(100svh-46px)] min-h-0">
-                <aside
-                    className={cn(
-                        'w-full shrink-0 flex-col border-r md:flex md:max-w-md',
-                        selected ? 'hidden' : 'flex',
-                    )}
+            <div data-fills-page className="flex min-h-0 flex-1 flex-col">
+                <InboxHeader
+                    view="notifications"
+                    hasOpened={selected !== null}
+                    actions={
+                        <>
+                            <SearchInput
+                                value={filters.search}
+                                placeholder="Search notifications"
+                                only={RELOAD}
+                            />
+                            {options.members.length > 1 && (
+                                <Button asChild>
+                                    <Link
+                                        href={messagesIndex({
+                                            query: { new: 1 },
+                                        })}
+                                    >
+                                        <PenSquare />
+                                        New message
+                                    </Link>
+                                </Button>
+                            )}
+                        </>
+                    }
                 >
-                    <div className="flex items-center gap-2 px-4 pt-4 pb-2">
-                        <h1 className="text-lg font-semibold">Inbox</h1>
-                        <label className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
+                    <div className="mt-3 flex items-center gap-4">
+                        <nav
+                            aria-label="Kinds"
+                            className="-ml-2.5 flex min-w-0 flex-1 [scrollbar-width:none] gap-1 overflow-x-auto text-sm"
+                        >
+                            {tabs.map((tab) => (
+                                <button
+                                    key={tab.label}
+                                    type="button"
+                                    aria-pressed={filters.kind === tab.value}
+                                    onClick={() =>
+                                        visitWithQuery(
+                                            { kind: tab.value },
+                                            { only: RELOAD },
+                                        )
+                                    }
+                                    className={cn(
+                                        'flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1',
+                                        filters.kind === tab.value
+                                            ? 'bg-accent font-medium'
+                                            : 'text-muted-foreground hover:text-foreground',
+                                    )}
+                                >
+                                    {tab.label}
+                                    {(counts[tab.count] ?? 0) > 0 && (
+                                        <span className="text-xs text-muted-foreground tabular-nums">
+                                            {counts[tab.count]}
+                                        </span>
+                                    )}
+                                </button>
+                            ))}
+                        </nav>
+                        <label className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
                             <Checkbox
                                 checked={filters.unread}
                                 onCheckedChange={(checked) =>
@@ -163,232 +211,162 @@ export default function Inbox({
                             />
                             Unread only
                         </label>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="size-7"
-                            aria-label="Mark all read"
-                            disabled={counts.all === 0}
-                            onClick={() =>
-                                router.post(readAll.url(), {}, inPlace)
-                            }
-                        >
-                            <CheckCheck />
-                        </Button>
                     </div>
-                    <InboxViews current="notifications" />
-                    <div className="border-b">
-                        <nav
-                            aria-label="Kinds"
-                            className="-mb-px flex [scrollbar-width:none] gap-3 overflow-x-auto px-4 text-sm"
-                        >
-                            {tabs.map((tab) => (
-                                <button
-                                    key={tab.label}
-                                    type="button"
-                                    onClick={() =>
-                                        visitWithQuery(
-                                            { kind: tab.value },
-                                            { only: RELOAD },
-                                        )
-                                    }
-                                    className={cn(
-                                        'flex shrink-0 items-center gap-1.5 border-b-2 py-2',
-                                        filters.kind === tab.value
-                                            ? 'border-foreground font-medium'
-                                            : 'border-transparent text-muted-foreground hover:text-foreground',
-                                    )}
-                                >
-                                    {tab.label}
-                                    {(counts[tab.count] ?? 0) > 0 && (
-                                        <span className="rounded-full bg-primary/10 px-1.5 text-[11px] text-primary tabular-nums">
-                                            {counts[tab.count]}
-                                        </span>
-                                    )}
-                                </button>
-                            ))}
-                        </nav>
-                    </div>
-                    <ul className="flex-1 divide-y overflow-y-auto">
-                        {notifications.length === 0 && (
-                            <li className="px-4 py-12 text-center text-sm text-muted-foreground">
-                                {filters.unread
-                                    ? 'No unread notifications.'
-                                    : 'Nothing here yet.'}
-                            </li>
-                        )}
-                        {notifications.map((notification) => (
-                            <li
-                                key={notification.id}
-                                className="group relative"
-                            >
-                                <button
-                                    type="button"
-                                    onClick={() => open(notification)}
-                                    className={cn(
-                                        'flex w-full px-4 py-3 text-left hover:bg-accent/50',
-                                        selected?.id ===
-                                            notification.subject_id &&
-                                            'bg-accent/60',
-                                    )}
-                                >
-                                    <NotificationLine
-                                        notification={notification}
-                                        compact
-                                    />
-                                </button>
-                                <div className="pointer-events-none absolute top-2 right-2 flex gap-0.5 rounded-md border bg-card p-0.5 opacity-0 shadow-xs group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100">
-                                    <RowAction
-                                        label={
-                                            notification.read_at
-                                                ? 'Mark unread'
-                                                : 'Mark read'
-                                        }
-                                        onClick={() =>
-                                            router.post(
-                                                read.url(notification.id),
-                                                {
-                                                    read:
-                                                        notification.read_at ===
-                                                        null,
-                                                },
-                                                inPlace,
-                                            )
-                                        }
-                                    >
-                                        {notification.read_at ? (
-                                            <Mail />
-                                        ) : (
-                                            <Check />
-                                        )}
-                                    </RowAction>
-                                    <RowAction
-                                        label="Clear"
-                                        onClick={() =>
-                                            router.delete(
-                                                destroy.url(notification.id),
-                                                inPlace,
-                                            )
-                                        }
-                                    >
-                                        <Trash2 />
-                                    </RowAction>
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
-                </aside>
+                </InboxHeader>
 
-                <section
-                    className={cn(
-                        'min-w-0 flex-1 overflow-y-auto md:block',
-                        selected ? 'block' : 'hidden',
-                    )}
-                >
-                    {selected ? (
-                        <div className="mx-auto max-w-2xl space-y-5 p-4 md:p-6">
-                            <button
-                                type="button"
+                <div className="flex min-h-0 flex-1">
+                    <aside
+                        className={cn(
+                            'w-full shrink-0 flex-col border-r md:flex md:w-80 2xl:w-[22.5rem]',
+                            selected ? 'hidden' : 'flex',
+                        )}
+                    >
+                        <div className="flex h-11 shrink-0 items-center gap-2 border-b pr-2 pl-4 text-xs text-muted-foreground">
+                            <span className="flex-1 tabular-nums">
+                                {notifications.length}{' '}
+                                {notifications.length === 1
+                                    ? 'notification'
+                                    : 'notifications'}
+                                {unread > 0 && `, ${unread} unread`}
+                            </span>
+                            <IconAction
+                                label="Mark all read"
+                                disabled={counts.all === 0}
                                 onClick={() =>
+                                    router.post(readAll.url(), {}, inPlace)
+                                }
+                            >
+                                <CheckCheck />
+                            </IconAction>
+                        </div>
+                        <ul className="min-h-0 flex-1 divide-y overflow-y-auto">
+                            {notifications.length === 0 && (
+                                <li className="px-4 py-12 text-center text-sm text-muted-foreground">
+                                    {filters.search
+                                        ? 'No notifications match your search.'
+                                        : filters.unread
+                                          ? 'No unread notifications.'
+                                          : 'Nothing here yet.'}
+                                </li>
+                            )}
+                            {notifications.map((notification) => (
+                                <li
+                                    key={notification.id}
+                                    className="group relative"
+                                >
+                                    <NotificationRow
+                                        notification={notification}
+                                        isSelected={
+                                            selected?.id ===
+                                            notification.subject_id
+                                        }
+                                        onOpen={() => open(notification)}
+                                    />
+                                    <div className="pointer-events-none absolute top-2 right-2 flex gap-0.5 rounded-md border bg-card p-0.5 opacity-0 shadow-xs group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100">
+                                        <IconAction
+                                            label={
+                                                notification.read_at
+                                                    ? 'Mark unread'
+                                                    : 'Mark read'
+                                            }
+                                            onClick={() =>
+                                                router.post(
+                                                    read.url(notification.id),
+                                                    {
+                                                        read:
+                                                            notification.read_at ===
+                                                            null,
+                                                    },
+                                                    inPlace,
+                                                )
+                                            }
+                                        >
+                                            {notification.read_at ? (
+                                                <Mail />
+                                            ) : (
+                                                <Check />
+                                            )}
+                                        </IconAction>
+                                        <IconAction
+                                            label="Clear"
+                                            onClick={() =>
+                                                router.delete(
+                                                    destroy.url(
+                                                        notification.id,
+                                                    ),
+                                                    inPlace,
+                                                )
+                                            }
+                                        >
+                                            <Trash2 />
+                                        </IconAction>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    </aside>
+
+                    <section
+                        aria-label="Conversation"
+                        className={cn(
+                            'min-w-0 flex-1 flex-col md:flex',
+                            selected ? 'flex' : 'hidden',
+                        )}
+                    >
+                        {selected ? (
+                            <TicketThread
+                                key={selected.id}
+                                ticket={selected}
+                                options={options}
+                                onBack={() =>
                                     visitWithQuery(
                                         { ticket: null },
                                         { only: RELOAD },
                                     )
                                 }
-                                className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground md:hidden"
+                                onShowDetails={() => setShowsDetails(true)}
+                            />
+                        ) : (
+                            <div className="flex h-full items-center justify-center p-6">
+                                <EmptyState
+                                    title="Pick a notification"
+                                    description="The conversation on its ticket opens here, so you can reply straight away."
+                                />
+                            </div>
+                        )}
+                    </section>
+
+                    {selected && (
+                        <>
+                            <aside
+                                aria-label="Details"
+                                className="hidden w-72 shrink-0 overflow-y-auto border-l xl:block"
                             >
-                                <ChevronLeft className="size-4" />
-                                Inbox
-                            </button>
-                            <header className="space-y-2">
-                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                    <span className="font-mono text-xs">
-                                        #{selected.number}
-                                    </span>
-                                    <ProjectTag
-                                        name={selected.project_name}
-                                        hue={selected.project_hue}
+                                <TicketDetailsPanel
+                                    ticket={selected}
+                                    deal={openDeal}
+                                />
+                            </aside>
+                            <Sheet
+                                open={showsDetails}
+                                onOpenChange={setShowsDetails}
+                            >
+                                <SheetContent className="w-full gap-0 overflow-y-auto p-0 sm:max-w-sm [&>button:last-child]:top-2.75">
+                                    <SheetTitle className="border-b px-4 py-3 text-sm">
+                                        Details
+                                    </SheetTitle>
+                                    <SheetDescription className="sr-only">
+                                        Who and what this ticket is about
+                                    </SheetDescription>
+                                    <TicketDetailsPanel
+                                        ticket={selected}
+                                        deal={openDeal}
                                     />
-                                    {!selected.project_name &&
-                                        selected.customer_name}
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        className="ml-auto h-7"
-                                        asChild
-                                    >
-                                        <Link
-                                            href={ticketsIndex({
-                                                query: { ticket: selected.id },
-                                            })}
-                                        >
-                                            <Maximize2 />
-                                            Open ticket
-                                        </Link>
-                                    </Button>
-                                </div>
-                                <h2 className="text-xl font-semibold">
-                                    {selected.title}
-                                </h2>
-                                <div className="flex items-center gap-3">
-                                    <TicketStatusPill
-                                        statusId={selected.status_id}
-                                    />
-                                    <DueChip
-                                        dueOn={selected.due_on}
-                                        isClosed={isClosed(selected.status_id)}
-                                    />
-                                    {emailId && (
-                                        <EmailViewToggle
-                                            value={
-                                                showsEmail ? 'email' : 'text'
-                                            }
-                                            onChange={(view) =>
-                                                setTextTicketId(
-                                                    view === 'text'
-                                                        ? selected.id
-                                                        : null,
-                                                )
-                                            }
-                                            className="ml-auto"
-                                        />
-                                    )}
-                                </div>
-                                {showsEmail ? (
-                                    <EmailFrame
-                                        key={emailId}
-                                        messageId={emailId}
-                                        canFold
-                                        className="pt-1"
-                                    />
-                                ) : (
-                                    selected.description && (
-                                        <p className="pt-1 text-sm break-words whitespace-pre-line text-muted-foreground">
-                                            <LinkedText
-                                                text={selected.description}
-                                            />
-                                        </p>
-                                    )
-                                )}
-                            </header>
-                            <TicketConversation
-                                storeUrl={storeComment.url(selected.id)}
-                                comments={selected.comments}
-                                activity={selected.activity}
-                                members={options.members}
-                                reload={['selected']}
-                                reply={selected.reply}
-                            />
-                        </div>
-                    ) : (
-                        <div className="flex h-full items-center justify-center p-6">
-                            <EmptyState
-                                title="Pick a notification"
-                                description="The conversation on its ticket opens here, so you can reply straight away."
-                            />
-                        </div>
+                                </SheetContent>
+                            </Sheet>
+                        </>
                     )}
-                </section>
+                </div>
             </div>
         </>
     );

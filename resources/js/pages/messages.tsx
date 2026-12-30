@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { toast } from 'sonner';
 import EmptyState from '@/components/empty-state';
-import InboxViews from '@/components/inbox/inbox-views';
+import InboxHeader from '@/components/inbox/inbox-header';
 import LinkedText from '@/components/linked-text';
 import { AssigneeAvatar } from '@/components/tickets/ticket-meta';
 import { Button } from '@/components/ui/button';
@@ -50,96 +50,102 @@ export default function Messages({
     selected: ConversationThread | null;
     members: CustomerOption[];
 }) {
-    const [isComposing, setIsComposing] = useState(false);
+    // The notifications' "New message" button comes here with `?new=1`.
+    const { url } = usePage();
+    const [isComposing, setIsComposing] = useState(
+        () => members.length > 0 && /[?&]new=1(&|$)/.test(url),
+    );
     const isRightPaneOpen = isComposing || selected !== null;
 
     usePoll(POLL_MS, { only: RELOAD }, { autoStart: !isLive });
 
     const open = (id: string | null) => {
         setIsComposing(false);
-        visitWithQuery({ conversation: id }, { only: RELOAD });
+        visitWithQuery({ conversation: id, new: null }, { only: RELOAD });
     };
 
     return (
         <>
             <Head title="Messages" />
 
-            <div className="sticky top-[46px] flex h-[calc(100svh-46px)] min-h-0">
-                <aside
-                    className={cn(
-                        'w-full shrink-0 flex-col border-r md:flex md:max-w-md',
-                        isRightPaneOpen ? 'hidden' : 'flex',
-                    )}
-                >
-                    <div className="flex items-center gap-2 px-4 pt-4 pb-2">
-                        <h1 className="text-lg font-semibold">Inbox</h1>
+            <div data-fills-page className="flex min-h-0 flex-1 flex-col">
+                <InboxHeader
+                    view="messages"
+                    hasOpened={isRightPaneOpen}
+                    actions={
                         <Button
-                            variant="ghost"
-                            size="sm"
-                            className="ml-auto h-7"
                             onClick={() => setIsComposing(true)}
                             disabled={members.length === 0}
                         >
                             <PenSquare />
                             New message
                         </Button>
-                    </div>
-                    <InboxViews current="messages" />
-                    <ul className="flex-1 divide-y overflow-y-auto border-t">
-                        {conversations.length === 0 && (
-                            <li className="px-4 py-12 text-center text-sm text-muted-foreground">
-                                {members.length === 0
-                                    ? 'Invite teammates to message them here.'
-                                    : 'No messages yet.'}
-                            </li>
+                    }
+                />
+                <div className="flex min-h-0 flex-1">
+                    <aside
+                        className={cn(
+                            'w-full shrink-0 flex-col border-r md:flex md:w-80 2xl:w-[22.5rem]',
+                            isRightPaneOpen ? 'hidden' : 'flex',
                         )}
-                        {conversations.map((conversation) => (
-                            <li key={conversation.id}>
-                                <button
-                                    type="button"
-                                    onClick={() => open(conversation.id)}
-                                    className={cn(
-                                        'flex w-full gap-3 px-4 py-3 text-left hover:bg-accent/50',
-                                        !isComposing &&
-                                            selected?.id === conversation.id &&
-                                            'bg-accent/60',
-                                    )}
-                                >
-                                    <ConversationLine
-                                        conversation={conversation}
-                                    />
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                </aside>
+                    >
+                        <ul className="flex-1 divide-y overflow-y-auto">
+                            {conversations.length === 0 && (
+                                <li className="px-4 py-12 text-center text-sm text-muted-foreground">
+                                    {members.length === 0
+                                        ? 'Invite teammates to message them here.'
+                                        : 'No messages yet.'}
+                                </li>
+                            )}
+                            {conversations.map((conversation) => (
+                                <li key={conversation.id}>
+                                    <button
+                                        type="button"
+                                        onClick={() => open(conversation.id)}
+                                        className={cn(
+                                            'flex w-full gap-3 px-4 py-3 text-left hover:bg-accent/50',
+                                            !isComposing &&
+                                                selected?.id ===
+                                                    conversation.id &&
+                                                'bg-primary/8',
+                                        )}
+                                    >
+                                        <ConversationLine
+                                            conversation={conversation}
+                                        />
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    </aside>
 
-                <section
-                    className={cn(
-                        'min-w-0 flex-1 flex-col md:flex',
-                        isRightPaneOpen ? 'flex' : 'hidden',
-                    )}
-                >
-                    {isComposing ? (
-                        <NewMessage
-                            members={members}
-                            onClose={() => setIsComposing(false)}
-                        />
-                    ) : selected ? (
-                        <Thread
-                            key={selected.id}
-                            thread={selected}
-                            onBack={() => open(null)}
-                        />
-                    ) : (
-                        <div className="flex h-full items-center justify-center p-6">
-                            <EmptyState
-                                title="Pick a conversation"
-                                description="Or start a new one to message a teammate privately."
+                    <section
+                        className={cn(
+                            'min-w-0 flex-1 flex-col md:flex',
+                            isRightPaneOpen ? 'flex' : 'hidden',
+                        )}
+                    >
+                        {isComposing ? (
+                            <NewMessage
+                                members={members}
+                                onClose={() => setIsComposing(false)}
                             />
-                        </div>
-                    )}
-                </section>
+                        ) : selected ? (
+                            <Thread
+                                key={selected.id}
+                                thread={selected}
+                                onBack={() => open(null)}
+                            />
+                        ) : (
+                            <div className="flex h-full items-center justify-center p-6">
+                                <EmptyState
+                                    title="Pick a conversation"
+                                    description="Or start a new one to message a teammate privately."
+                                />
+                            </div>
+                        )}
+                    </section>
+                </div>
             </div>
         </>
     );

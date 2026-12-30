@@ -168,6 +168,24 @@ final class FindAttachment
     }
 
     /**
+     * Which of several records of one kind have any files.
+     *
+     * @param  array<int, string>  $ids
+     * @return list<string>
+     */
+    public static function idsWithFiles(MorphMapKeyEnum $type, array $ids): array
+    {
+        return array_values(AttachmentEloquentModel::query()
+            ->withoutGlobalScopes()
+            ->where(AttachableType::getDatabaseTableColumnName(), $type->value)
+            ->whereIn(AttachableId::getDatabaseTableColumnName(), $ids)
+            ->distinct()
+            ->get([AttachableId::getDatabaseTableColumnName()])
+            ->map(fn (AttachmentEloquentModel $model): string => $model->attachable_id)
+            ->all());
+    }
+
+    /**
      * A customer's files in one folder, or at the top level for none, by name.
      */
     public static function inCustomerFolder(string $customerId, ?string $folderId): AttachmentCollection
