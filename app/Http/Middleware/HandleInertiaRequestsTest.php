@@ -22,12 +22,12 @@ it('shares the open ticket (not subtask) and unread notification counts shown in
     $customer = CustomerEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
     $ticket = fn (array $attributes) => TicketEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'customer_id' => $customer->id, ...$attributes]);
 
-    $ticket(['assignee_id' => $user->id]);
+    $assigned = $ticket(['assignee_id' => $user->id]);
     $ticket(['assignee_id' => null, 'status_id' => ticketStatusId($user->current_team_id, 'In progress')]);
     $ticket(['assignee_id' => $user->id, 'status_id' => ticketStatusId($user->current_team_id, 'Closed')]);
     $ticket(['parent_id' => $ticket([])->id, 'assignee_id' => $user->id]);
     TicketEloquentModel::factory()->create();
-    $user->notify(new TicketDueSoonNotification(TicketEloquentModel::query()->first()));
+    $user->notify(new TicketDueSoonNotification($assigned));
 
     actingAs($user)
         ->get(route('tickets.index'))
