@@ -6,7 +6,7 @@ Add your own fields to tickets, companies and other records, make objects of you
 
 **Settings → Objects** shows every kind of record your team works with, in one table. Only owners and admins can open it.
 
-The built-in objects are Tickets, Companies, Contacts, Projects, Assets, Locations, Services, Contracts, Invoices, Milestones and Articles. Objects you make yourself are listed beside them.
+The built-in objects are Tickets, Companies, Contacts, Projects, Assets, Locations, Services, Contracts, Invoices, Milestones, Articles, Leads and Deals. Objects you make yourself are listed beside them.
 
 The table has these columns:
 
@@ -147,6 +147,7 @@ Some lists of choices belong to your team and are edited in **Settings → Workf
 - **Labels**: tags for sorting and finding tickets, projects, assets and articles. Each record can have several.
 - **Company types**: what kind of company each one is, for sorting and filtering the companies list. A company can have none. New teams start with Business and Residential. See [companies and contacts](companies.md).
 - **Contact roles**: what a company's contact looks after. Portal access rules can give each role its own access; see [customer portal](portal.md) and [team and access](team-and-access.md). New teams start with Admin, Billing and Technical.
+- **Lead statuses**, **deal statuses**, **lead sources** and **lost reasons**: where a sale is, where it came from and why it was lost. See [leads and deals](leads-and-deals.md#statuses-sources-and-lost-reasons).
 - **Leave types**: the kinds of time off people can ask for. New teams start with Annual leave (the default), Sick leave, Personal leave and Unpaid leave. See [attendance](attendance.md).
 
 Open a list to edit it. Changes apply straight away.

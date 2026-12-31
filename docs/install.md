@@ -144,6 +144,8 @@ It runs these, in UTC:
 
 | Command                    | When                           | What it does                                                                                                                                                                                  |
 | -------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `broadcasts:run`           | Every minute                   | Starts scheduled broadcasts and sends the next emails of those going out. See [Marketing emails](marketing-emails.md).                                                                        |
+| `sequences:run`            | Every minute                   | Sends the emails of sequences that are due, and looks for people who joined or left their segments.                                                                                           |
 | `mailboxes:sync`           | Every five minutes             | Reads new mail from every connected mailbox.                                                                                                                                                  |
 | `tickets:warn-sla`         | Every five minutes             | Warns assignees before a ticket's SLA runs out.                                                                                                                                               |
 | `attendance:remind`        | Every hour                     | Reminds members who are still clocked in after their day.                                                                                                                                     |
@@ -152,6 +154,7 @@ It runs these, in UTC:
 | `momcrm:check-for-updates` | Daily at 04:17                 | Asks GitHub for the newest release, unless `MOMCRM_CHECK_FOR_UPDATES=false`.                                                                                                                  |
 | `services:invoice`         | The 2nd of each month at 00:00 | Invoices customers' services that are due, emailing those of companies billed Automatic. See [Services and billing](billing.md#the-monthly-run).                                              |
 | `services:expire`          | Daily at 01:00                 | Moves on the expiry date of services that renew by themselves, and turns off the others once they have expired and been billed. See [Services and billing](billing.md#expiry-and-auto-renew). |
+| `horizon:snapshot`         | Every five minutes             | Keeps the queue's figures for Horizon, when the queue is on Redis.                                                                                                                            |
 
 ### Live updates (optional)
 

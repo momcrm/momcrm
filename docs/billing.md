@@ -15,11 +15,11 @@ Billing details, rates, products and bank feeds are set up in the Billing part o
 
 ## Billing details
 
-**Settings → Billing details** says who your invoices are from. These show at the top of every invoice and its PDF.
+**Settings → Billing details** says who your invoices are from. These show at the top of every invoice and its PDF. The PDF also has [your team's logo](team-and-access.md#your-teams-logo), if there is one.
 
 - **Business name**: your registered or trading name. Leave it blank to use your team name.
 - **Tax ID**: what it is called (for example ABN, VAT or GST No.) and the number. With a tax ID, invoices that charge tax are headed "Tax invoice", or "VAT invoice" when the label starts with VAT. Otherwise they are headed "Invoice".
-- **Email**, **Phone** and **Address**.
+- **Email**, **Phone** and **Address**. The address is also the postal address on your [marketing emails](marketing-emails.md#before-you-send), which aren't sent without one.
 - **How to pay**: bank details or a payment link. Shown on invoices that are still to be paid.
 - **BPAY biller code**: if companies can pay you by BPAY. Invoices then show the code with the company's reference number, and BPAY payments match to them when you import them. See [bank feeds](bank-feeds.md).
 - **Days to pay**: how long after an invoice is issued it is due. It starts at 14. A company can have its own.

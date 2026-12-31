@@ -59,7 +59,7 @@ A step is done when the thing it asks for exists. Sample data doesn't count, so 
 
 ## Inviting people
 
-Owners and admins invite people by email, from **Settings → Team**, from **Invite member** on the Members page or the **New** menu, or during setup. Type one or more addresses, separated by commas, spaces or new lines, and pick a role, Member or Admin. Each person gets an email with a link to join; invitations expire after 7 days.
+Owners and admins invite people by email, from **Settings → Team**, from **Invite member** on the Members page or the **New** menu, or during setup. Type one or more addresses, separated by commas, spaces or new lines, and pick a role, Member or Admin; only the owner can invite an admin. Each person gets an email with a link to join; invitations expire after 7 days.
 
 Roles, groups and what each person may do are covered in [Team and access](team-and-access.md).
 
@@ -74,7 +74,7 @@ The sidebar on the left takes you to every part of MomCRM. By default it has the
 - **Home**, **Inbox** and **My tickets** at the top. Inbox shows how many notifications and messages you haven't read, and My tickets how many open tickets are assigned to you.
 - **Favorites**: what you starred. See [Favorites](#favorites).
 - **Workspace**: Overview, Projects, Tickets, Calendar, Timeline, Knowledge base, Attendance and Members.
-- **CRM**: Companies, Contacts and Services.
+- **CRM**: Companies, Contacts, Leads, Deals, Segments, Broadcasts, Sequences and Services. See [Leads and deals](leads-and-deals.md) and [Marketing emails](marketing-emails.md).
 - **Billing**: Invoices, Payments and Bank feeds.
 - **Projects**: the most recently updated projects that aren't already in Favorites. The project you're in opens out into its views.
 - **Groups**: a link to each of the team's groups.
@@ -126,7 +126,7 @@ With nothing typed, it shows:
 - **Recent tickets**.
 - **Navigation**: "Go to" every page, with its shortcut.
 
-Type to search the team's tickets, projects, companies, contacts, records of your own objects and knowledge base articles. Invoices are searched by number when what you type has a digit in it. Each group shows up to five results. Articles only show if your role may read them.
+Type to search the team's tickets, projects, companies, contacts, leads, deals, records of your own objects and knowledge base articles. Invoices are searched by number when what you type has a digit in it. Each group shows up to five results. Articles only show if your role may read them.
 
 Use ↑ and ↓ to move, ↵ to open, and Esc to close.
 

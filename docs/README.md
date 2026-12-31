@@ -12,6 +12,8 @@ How to use MomCRM, and how to run it on your own server. The same app runs at [m
 - [Time on tickets](time.md)
 - [Projects and planning](projects.md)
 - [Companies and contacts](companies.md)
+- [Leads and deals](leads-and-deals.md)
+- [Marketing emails](marketing-emails.md)
 - [Knowledge base](knowledge-base.md)
 - [Customer portal](portal.md)
 - [Services and billing](billing.md)

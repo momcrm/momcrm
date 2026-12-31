@@ -102,7 +102,7 @@ Below them come the team's pages. Everyone sees **Team**; the rest only show to 
 
 Choose **Save** to keep changes.
 
-If you change your email address, the new one has to be confirmed. Until it is, MomCRM shows **Check your inbox**; choose **Send it again** for an email with a link, and open it.
+Changing your email address takes two steps. First [confirm it's you](#confirming-its-you), if you haven't just done so, and save the new address. Then type the code MomCRM emails to it and choose **Confirm new email**. Until then you keep signing in with the old address; **Send a new code** sends another, and **Keep my current email** drops the change. The old address is told once it has changed.
 
 ### Deleting your account
 
@@ -139,7 +139,7 @@ Everything that happens for you shows in your inbox. **Settings → Notification
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **New tickets**     | A customer raises a ticket by email or in the portal, and nobody is assigned it yet.                                                                                                                                                   |
 | **Mentions**        | Someone @mentions you in a comment.                                                                                                                                                                                                    |
-| **Assignments**     | A ticket is assigned to you, or someone asks you to approve leave or a timesheet.                                                                                                                                                      |
+| **Assignments**     | A ticket, lead, deal or task is given to you, a lead comes in from the web form, or someone asks you to approve leave or a timesheet.                                                                                                  |
 | **Comments**        | Someone comments on, or a customer replies to, a ticket you are assigned or have starred.                                                                                                                                              |
 | **Updates**         | A ticket you watch changes status, a ticket of yours is due tomorrow or near its SLA deadline, a project you're in is at risk, your leave or timesheet is reviewed, or you are still clocked in long after your day should have ended. |
 | **Direct messages** | A teammate messages you. Sent five minutes later, and only if you haven't read it by then.                                                                                                                                             |
