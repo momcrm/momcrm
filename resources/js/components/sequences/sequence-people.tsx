@@ -150,6 +150,7 @@ function memberColumns({
         }),
         column.accessor('emails_had', {
             header: 'Steps',
+            meta: { className: 'whitespace-nowrap' },
             cell: (info) => (
                 <span className="text-muted-foreground tabular-nums">
                     {Math.min(info.getValue(), steps)} of {steps}
@@ -158,6 +159,7 @@ function memberColumns({
         }),
         column.accessor('next_send_at', {
             header: 'Next email',
+            meta: { className: 'whitespace-nowrap' },
             cell: (info) => (
                 <span className="text-muted-foreground">
                     {formatDateTime(info.getValue()) || '—'}
@@ -166,6 +168,7 @@ function memberColumns({
         }),
         column.accessor('joined_at', {
             header: 'Joined',
+            meta: { className: 'whitespace-nowrap' },
             cell: (info) => (
                 <span className="text-muted-foreground">
                     {formatDateTime(info.getValue()) || '—'}
