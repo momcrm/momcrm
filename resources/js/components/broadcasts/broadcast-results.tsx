@@ -113,6 +113,7 @@ const columns = column.columns([
     }),
     column.accessor('sent_at', {
         header: 'Sent',
+        meta: { className: 'whitespace-nowrap' },
         cell: (info) => (
             <span className="text-muted-foreground">
                 {formatDateTime(info.getValue()) || '—'}
@@ -121,6 +122,7 @@ const columns = column.columns([
     }),
     column.accessor('opened_at', {
         header: 'Opened',
+        meta: { className: 'whitespace-nowrap' },
         cell: (info) => (
             <span className="text-muted-foreground">
                 {formatDateTime(info.getValue()) || '—'}
@@ -129,6 +131,7 @@ const columns = column.columns([
     }),
     column.accessor('clicked_at', {
         header: 'Clicked',
+        meta: { className: 'whitespace-nowrap' },
         cell: (info) => (
             <span className="text-muted-foreground">
                 {formatDateTime(info.getValue()) || '—'}
