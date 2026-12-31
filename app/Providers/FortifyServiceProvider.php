@@ -82,10 +82,16 @@ class FortifyServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($request->session()->get('login.id'));
         });
 
+        // The limit per sender covers every email address they try, so trying
+        // one password on many accounts is stopped too. It leaves room for an
+        // office whose people share one IP address.
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->string(Fortify::username())->toString()).'|'.$request->ip());
 
-            return Limit::perMinute(5)->by($throttleKey);
+            return [
+                Limit::perMinute(5)->by($throttleKey),
+                Limit::perMinute(20)->by('ip|'.$request->ip()),
+            ];
         });
 
         // Someone signed in is sent codes at their own address, whatever the

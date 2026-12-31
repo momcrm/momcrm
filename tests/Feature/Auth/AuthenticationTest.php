@@ -89,4 +89,30 @@ class AuthenticationTest extends TestCase
 
         $response->assertTooManyRequests();
     }
+
+    public function test_one_sender_is_rate_limited_across_email_addresses()
+    {
+        $user = UserEloquentModel::factory()->create();
+
+        foreach (range(1, 20) as $number) {
+            $this->post(route('login.store'), [
+                'email' => "person{$number}@acme.test",
+                'password' => 'wrong-password',
+            ])->assertSessionHasErrors('email');
+        }
+
+        $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertTooManyRequests();
+
+        $this->assertGuest();
+
+        $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.7'])->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+    }
 }
