@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Dates and steps in a sequence's **People** table stay on one line.
+- Dates in a broadcast's table of recipients stay on one line.
 
 ### Security
 
