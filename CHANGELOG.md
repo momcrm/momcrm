@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Docs for [leads and deals](docs/leads-and-deals.md) and for [marketing emails](docs/marketing-emails.md): segments, broadcasts, sequences and email scores. The other pages are brought up to date with what changed since 1.0.0, such as the team's logo, copying people in on a reply and changing your email address.
 
+### Security
+
+- Logging in with a password is limited to 20 tries a minute from one IP address, whichever accounts they are for. Before, only tries at the same account were limited, so one sender could go through many. If MomCRM runs behind a proxy, set `TRUSTED_PROXIES`, or everyone shares the proxy's address and this limit.
+
 ## [5.0.1] - 2026-12-31
 
 Nothing needs doing by hand.
