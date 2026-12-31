@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Security
+
+- The build tool, `vite-plus`, is updated past five published advisories.
+
 ## [5.0.0] - 2026-12-30
 
 This is a new major version because installs without Docker have a step of their own. They need PHP's `gd` extension before updating: `composer install` stops without it. Docker, Coolify and Railway installs need nothing by hand.
