@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The build tool, `vite-plus`, is updated past five published advisories.
 - `ws`, a WebSocket package the development tools use, is updated past two published advisories.
+- Six PHP packages are updated past ten published advisories. The most serious are in the ones that check email addresses and read HTML.
 
 ## [5.0.0] - 2026-12-30
 
