@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Security
 
 - The build tool, `vite-plus`, is updated past five published advisories.
+- `ws`, a WebSocket package the development tools use, is updated past two published advisories.
 
 ## [5.0.0] - 2026-12-30
 
