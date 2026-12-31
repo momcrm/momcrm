@@ -68,6 +68,10 @@ The businesses you work for, with their contacts, locations, assets, services, c
   <img src=".github/screenshots/customer.webp" alt="A customer's dashboard" width="49%">
 </p>
 
+### Leads, deals and marketing
+
+Keep the people who might buy as leads, by hand or from a form on your website, and turn them into deals with an amount, a probability and an expected close date. Both come as a list or a board, with tasks, notes and files. Save any filtered list of leads or contacts as a segment, then send it a broadcast or a sequence of emails and see who opened them and followed a link.
+
 ### Services and billing
 
 Keep a list of rates, each priced in every currency you bill in, and products for one-off sales. A customer's services are billed from those rates each month, prorated when they start partway through, with payment terms, one-off charges and time logged on tickets at an hourly price. Bill one customer now or run billing for everyone at once.

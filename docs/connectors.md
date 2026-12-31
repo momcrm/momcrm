@@ -47,6 +47,8 @@ Click Set up and fill in:
 - **Incoming mail (IMAP)**: server, port (993 by default), encryption (SSL/TLS, STARTTLS or None), username and password.
 - **Outgoing mail (SMTP)**: server, port (587 by default), encryption, username and password. Leave the SMTP username and password empty to use the incoming ones.
 
+Only the ports mail servers use are taken: 143 or 993 for IMAP, and 25, 465, 587 or 2525 for SMTP.
+
 Your mail provider lists these settings, often under "mail client setup". MomCRM signs in to both servers before it saves the connector, and says which one turned it away and why.
 
 A server on the same machine or a private network is refused unless your server allows it (see below).

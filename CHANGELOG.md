@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Docs for [leads and deals](docs/leads-and-deals.md) and for [marketing emails](docs/marketing-emails.md): segments, broadcasts, sequences and email scores. The other pages are brought up to date with what changed since 1.0.0, such as the team's logo, copying people in on a reply and changing your email address.
+
 ## [5.0.1] - 2026-12-31
 
 Nothing needs doing by hand.

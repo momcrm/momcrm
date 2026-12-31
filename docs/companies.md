@@ -67,7 +67,7 @@ Each company gets a number, shown as #12 on its page. Company types are your tea
 
 Opening a company shows its prefix, name, number, type, billing and, when set, an Inactive or Sample badge. Down the side are its tabs, each with a count:
 
-Dashboard, Tickets, Projects, Contacts, Locations, Assets, Services, Contracts, Files, Secrets, Articles, Invoices, Billing, Payments, Statement and Settings.
+Dashboard, Tickets, Projects, Contacts, Locations, Assets, Services, Deals, Contracts, Files, Secrets, Articles, Invoices, Billing, Payments, Statement and Settings.
 
 ![A company's dashboard](../.github/screenshots/customer.webp)
 
@@ -86,6 +86,7 @@ Dashboard, Tickets, Projects, Contacts, Locations, Assets, Services, Contracts, 
 - **Tickets**: the company's tickets, with **Open ticket**. See [tickets](tickets.md).
 - **Projects**: projects for the company and how far along each is. See [projects and planning](projects.md).
 - **Services**: what they get from you, as a table of rate, quantity, rental, status, auto-renew, next invoice, location and last update. See [services and billing](billing.md).
+- **Deals**: the sales you are working towards with them, as a table or a board. See [leads and deals](leads-and-deals.md#the-deals-list).
 - **Articles**: knowledge base articles about this company. See [knowledge base](knowledge-base.md#articles-for-a-company).
 - **Invoices**, **Billing**, **Payments** and **Statement**: what you bill them, what they paid and their account over a period. See [services and billing](billing.md).
 
@@ -122,7 +123,7 @@ The tab lists the company's contacts with their position, email and phone. The m
 
 Click a contact to open it in a resizable sheet beside the list, with two tabs:
 
-- **Overview**: the company, position, email and phones with copy buttons, contact role, Primary contact and Gets invoices badges, custom fields, when they were added and changed, the records that link to them, and the **Company portal** section.
+- **Overview**: the company, position, email and phones with copy buttons, contact role, Primary contact and Gets invoices badges, whether they get your [marketing emails](marketing-emails.md#who-gets-them) and their email score, custom fields, when they were added and changed, the deals they are the contact for, the records that link to them, and the **Company portal** section.
 - **Settings**: the same fields as above, and deleting the contact.
 
 The Company portal section says whether they can sign in and when they were last there. It has **Invite to portal** (or **Invite again**), and **View as contact** for owners and admins when the contact has portal access. See [customer portal](portal.md#how-contacts-get-access).
@@ -131,12 +132,13 @@ The Company portal section says whether they can sign in and when they were last
 
 **Contacts** in the sidebar lists the contacts of every company, in the same spreadsheet-style table as the Companies list, with the same bar, column menus, resizing, hidden columns and footer figures.
 
-- Its columns are Name, Email, Company, Position, Work phone, Mobile, Primary contact, Gets invoices, Portal role, Portal access, Last in portal, Created, Updated and your custom fields.
+- Its columns are Name, Email, Company, Position, Work phone, Mobile, Primary contact, Gets invoices, Portal role, Portal access, Last in portal, Marketing emails, Email score, Created, Updated and your custom fields.
 - **Search** finds contacts by name, email or company.
-- **Filter** narrows it by portal role, primary contact, portal access or a custom field.
+- **Filter** narrows it by portal role, primary contact, portal access, marketing emails, email score or a custom field.
 - It can be sorted by most columns, including the company's name.
+- **Options → Save as segment** keeps the search and filters as an audience for marketing emails. See [segments](marketing-emails.md#segments).
 
-If you may update a contact, click a cell to change it: the first and last name side by side, email, company, position, phones, primary contact, gets invoices, portal role, portal access and custom fields. The name's cell has a pencil to rename the contact and a ↗ button that opens it on its company's Contacts tab.
+If you may update a contact, click a cell to change it: the first and last name side by side, email, company, position, phones, primary contact, gets invoices, portal role, portal access and custom fields. The name's cell has a pencil to rename the contact and a ↗ button that opens it in a sheet over the list.
 
 ## Locations
 

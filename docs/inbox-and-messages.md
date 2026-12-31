@@ -18,7 +18,7 @@ Notifications are listed on the left, with who each is from, what it is about, a
 
 **Mentions.** Someone @mentioned you in a comment on a ticket, or on a record of one of the team's own objects.
 
-**Assignments.** Someone assigned a ticket to you, either when creating it or later. Assigning a ticket to yourself doesn't notify you. Requests to approve leave or a timesheet land here too.
+**Assignments.** Someone assigned a ticket to you, either when creating it or later. Assigning a ticket to yourself doesn't notify you. Being given a [lead, a deal](leads-and-deals.md) or a task on one, a new lead from your web form, and requests to approve leave or a timesheet land here too.
 
 **Comments.** Someone commented on a ticket you're assigned or have starred, or a customer replied to it. Your own comments don't notify you, and someone @mentioned in a comment gets the mention in its place. A customer's reply to a ticket nobody is assigned also goes to the people who should pick it up, as for new tickets.
 
@@ -64,9 +64,9 @@ Write in the box at the bottom. Type @ and a name to mention a teammate; pick th
 When the ticket can be answered by email, the box has two choices:
 
 - **Internal note**: only your team sees it.
-- **Reply to customer**: emailed to the person who wrote in, or else the ticket's contact, from the team's mailbox. The box shows both addresses before you send, and the button reads **Send reply**.
+- **Reply to customer**: emailed to the person who wrote in, or else the ticket's contact, from the team's mailbox. Change or add addresses under **To**, and use **Cc** to copy others in. The box shows which mailbox it goes from, and the button reads **Send reply**.
 
-These choices only appear when the team has a connected mailbox and the ticket has someone to write to. Otherwise every comment is an internal note. A reply shows **Sending** until it goes, then **Sent to customer**, or **Not sent** if it failed. What the customer wrote is marked **Customer**, or **Customer · portal** when it came from the portal. A message that came in by email is shown as it was sent; **Show text** in its ⋯ menu shows it as plain text instead, and **Show email** goes back. You can delete your own comments from the same menu.
+These choices only appear when the team has a connected mailbox. Otherwise every comment is an internal note. A reply shows **Sending** until it goes, then **Sent to customer**, or **Not sent** if it failed. What the customer wrote is marked **Customer**, or **Customer · portal** when it came from the portal. A message that came in by email is shown as it was sent; **Show text** in its ⋯ menu shows it as plain text instead, and **Show email** goes back. You can delete your own comments from the same menu.
 
 Setting up mailboxes is covered in [Email and connectors](connectors.md), and comments and replies in [Tickets](tickets.md).
 

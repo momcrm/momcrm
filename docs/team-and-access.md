@@ -6,7 +6,17 @@ Inviting people, roles and groups, access rules for staff and for contacts in th
 
 Everyone in a team shares the same companies, contacts, tickets and settings. A new account starts with a team of its own, named after you, and you are its owner. You can belong to more than one team: the team's name at the top of the sidebar opens a list of your teams, and picking one switches to it.
 
-**Settings → Team** shows the team's name, its members with their role, and, for owners and admins, the pending invitations and a form to invite people. Only the owner can rename the team.
+**Settings → Team** shows the team's name, its members with their role, and, for owners and admins, the pending invitations and a form to invite people. Only the owner can rename the team or change its logo.
+
+### Your team's logo
+
+The owner uploads a logo with **Upload logo** in **Settings → Team**, and can **Replace** or **Remove** it there. It is saved as soon as you pick it. Your customers see it beside your team's name:
+
+- in the emails your team sends them: invoices, receipts, statements, portal invitations, portal ticket replies and [marketing emails](marketing-emails.md)
+- on invoice, receipt and statement PDFs
+- in the [customer portal](portal.md), and on its sign-in page when they come from one of your emails
+
+Use a PNG or JPG of up to 1 MB, between 56 and 4,000 pixels wide and high. It can be up to 5 times as wide as it is high, or twice as high as it is wide.
 
 ## Members
 
@@ -25,7 +35,7 @@ The ⋯ menu on a member has View profile, View their tickets, Assign a ticket, 
 Owners and admins can invite people, from **Invite member** on the Members page or from **Settings → Team**.
 
 1. Type one or more addresses under Email addresses, separated by commas or spaces. You can invite up to 20 people at a time.
-2. Pick a Role: Member or Admin.
+2. Pick a Role: Member or Admin. Only the owner can invite someone as an admin.
 3. Optionally pick a Group to put them in when they join.
 4. Click **Send invites**.
 
@@ -63,12 +73,13 @@ Owners and admins, and nobody else:
 - remove the sample data
 - see everyone's time and correct shifts
 - see every project, with its tickets, milestones and activity, including projects they aren't a member of that are set to **Members, owners and admins**
-- open the team's settings pages: Sidebar, Workflow, SLAs, Objects, Knowledge base, Attendance, Billing details, Rates, Products, Bank feeds, Email and Connectors
+- write and send [marketing emails](marketing-emails.md)
+- open the team's settings pages: Sidebar, Workflow, SLAs, Objects, Lead form, Knowledge base, Attendance, Billing details, Rates, Products, Bank feeds, Email and Connectors
 
 Only the owner can:
 
-- rename the team
-- change members' roles
+- rename the team and change its logo
+- invite someone as an admin, and change members' roles
 - see the team's activity and audit trail
 
 Owners remove admins and members; admins remove members. Nobody can remove themselves or the owner.
@@ -112,11 +123,11 @@ Click **Add rule**, or the pencil on a rule to edit it.
 - **Effect**: Allow or Deny.
 - **Records**: the kinds of record it covers. Pick none to cover every kind.
 - **Actions**: what it allows or denies. Pick none to cover every action.
-- **Conditions**: when it applies. Click **Add condition**, then pick what to look at, a comparison (is, is not, is any of, is none of, is yes, is no) and a value. All of a rule's conditions must hold. With none, the rule applies to everyone, or to every contact with portal access.
+- **Conditions**: when it applies. Click **Add condition**, then pick what to look at, a comparison (is, is not, is any of, is none of, is yes, is no) and a value. All of a rule's conditions must hold. With none, the rule applies to everyone, or to every contact with portal access. "Is not" and "is none of" also hold when the field is empty: a rule for tickets whose group is not Support covers a ticket with no group.
 
 A rule is shown as a sentence, such as "Archive on tickets", with its conditions below it ("When they are the assignee is yes").
 
-The kinds of record staff rules can cover are articles, assets, bank feeds, comments, companies, contacts, contracts, custom object records, files, groups, invoices, locations, milestones, one-off charges, payments, projects, secrets, services and tickets. The actions depend on the kind, and include Create, Edit, Delete, Archive, Restore, Import, Close, Reopen, Move, Change status, Change visibility, Manage members and Reveal (for secrets).
+The kinds of record staff rules can cover are articles, assets, bank feeds, comments, companies, contacts, contracts, custom object records, deals, files, groups, invoices, leads, locations, milestones, one-off charges, payments, projects, secrets, services and tickets. The actions depend on the kind, and include Create, Edit, Delete, Archive, Restore, Import, Close, Reopen, Move, Change status, Change visibility, Manage members and Reveal (for secrets).
 
 Conditions can look at the person acting: their team role, who they are, the groups they are in and the groups they lead. When a rule covers one kind of record, conditions can also look at that record. For tickets that includes its status, priority, type, labels, group and project, whether it is archived, and whether the person is its assignee, in or leading its group, or a member or lead of its project. Projects, groups, companies, invoices, assets and custom object records have conditions of their own.
 

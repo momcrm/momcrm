@@ -127,9 +127,9 @@ If your team has record links that point at tickets, the records that link to th
 The conversation at the foot of a ticket shows its comments and its history of changes, oldest first. Write in the box and click **Comment**, or press ⌘ Enter (Ctrl Enter on Windows and Linux).
 
 - An **Internal note** is seen only by your team.
-- **Reply to customer** emails the comment to whoever wrote in, or else to the ticket's contact, from the mailbox the ticket came in through, or else from your team's first connected mailbox. The box says who it goes to and from where. These choices appear when the ticket has an address to reply to and your team has a mailbox connected in **Settings → Email**. See [replying from the same address](connectors.md#replying-from-the-same-address).
+- **Reply to customer** emails the comment to whoever wrote in, or else to the ticket's contact, from the mailbox the ticket came in through, or else from your team's first connected mailbox. **To** starts with their address: change it, or add more with commas between them. **Cc** adds a field for people to copy in. The box says which mailbox it goes from. These choices appear when your team has a mailbox connected in **Settings → Email**, even when the ticket has no address of its own yet: type one under **To**. See [replying from the same address](connectors.md#replying-from-the-same-address).
 
-A reply shows whether it was **Sent to customer**, is **Sending**, or was **Not sent**. Replies are also shown to the company's contacts in the portal; internal notes never are. A member's first reply to the customer is the ticket's first response for its [SLA](slas.md).
+A reply shows whether it was **Sent to customer**, is **Sending**, or was **Not sent**, and who it went to and was copied to. Replies are also shown to the company's contacts in the portal; internal notes never are. A member's first reply to the customer is the ticket's first response for its [SLA](slas.md).
 
 The assignee and anyone who starred the ticket are told about new comments.
 
@@ -156,7 +156,7 @@ Owners and admins set up the lists tickets choose from in **Settings → Workflo
 - **Ticket types**: what kind of request a ticket is. A ticket can have none. New teams start with Incident, Service request, Question and Task.
 - **Labels**: tags shared by tickets, projects, assets and articles. A record can have several.
 
-The same page holds company types, contact roles and leave types; see [fields and objects](objects.md#editable-choices).
+The same page holds the lists for [leads and deals](leads-and-deals.md#statuses-sources-and-lost-reasons), company types, contact roles and leave types; see [fields and objects](objects.md#editable-choices).
 
 In a list:
 

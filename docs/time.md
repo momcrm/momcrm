@@ -66,6 +66,6 @@ Each entry lists who logged it, the note (or "worked on this"), the day, how lon
 
 Click the bin on an entry to delete it. Billable time is deleted with its charge.
 
-Time that is on an invoice can't be deleted. Void that invoice first; the message names it. Anyone who may change the ticket can delete its time.
+Time that is on an invoice can't be deleted. Void that invoice first; the message names it. You can delete your own time. Deleting someone else's takes an owner or admin, who must also be allowed to delete its charge if it was billable.
 
 Time logged on tickets isn't shown in the [customer portal](portal.md).
