@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Dates and steps in a sequence's **People** table stay on one line.
+
 ### Security
 
 - The build tool, `vite-plus`, is updated past five published advisories.
