@@ -18,6 +18,7 @@ services:
             - APP_URL=${SERVICE_URL_MOMCRM}
             - APP_KEY=base64:${SERVICE_REALBASE64_APPKEY}
             - TRUSTED_PROXIES=*
+            - AUTH_CONFIRMATION_TIMEOUT=${AUTH_CONFIRMATION_TIMEOUT:-600}
             - ADMIN_EMAIL=${ADMIN_EMAIL:?}
             - ADMIN_FIRST_NAME=${ADMIN_FIRST_NAME:-Admin}
             - ADMIN_LAST_NAME=${ADMIN_LAST_NAME:-User}
