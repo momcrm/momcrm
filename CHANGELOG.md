@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [5.1.0] - 2027-01-01
+
+Nothing needs doing by hand. Revealing secrets, opening **Settings → Security** and deleting an account now take more than a password. People without a passkey or two-factor authentication get a code by email instead, so check that MomCRM can send email.
+
 ### Added
 
 - Docs for [leads and deals](docs/leads-and-deals.md) and for [marketing emails](docs/marketing-emails.md): segments, broadcasts, sequences and email scores. The other pages are brought up to date with what changed since 1.0.0, such as the team's logo, copying people in on a reply and changing your email address.
@@ -408,7 +412,8 @@ The first release of MomCRM, an open-source CRM for service businesses built wit
 - **Installing and running.** `php artisan momcrm:install` sets up `.env`, the database and the first account, with or without questions. Deploy with the Railway template, on Coolify or with Docker Compose. Platform admins edit the `.env` from Settings. `TRUSTED_PROXIES` for running behind a proxy, uploads on any filesystem disk such as S3, structured JSON logs with a request id, and audit and activity retention pruned daily.
 - **Extending.** Packages can add pages to the Settings menu, suspend teams (a suspended team is read-only and scheduled work skips it) and link the suspended banner to what to do about it.
 
-[Unreleased]: https://github.com/momcrm/momcrm/compare/v5.0.1...HEAD
+[Unreleased]: https://github.com/momcrm/momcrm/compare/v5.1.0...HEAD
+[5.1.0]: https://github.com/momcrm/momcrm/compare/v5.0.1...v5.1.0
 [5.0.1]: https://github.com/momcrm/momcrm/compare/v5.0.0...v5.0.1
 [5.0.0]: https://github.com/momcrm/momcrm/compare/v4.1.0...v5.0.0
 [4.1.0]: https://github.com/momcrm/momcrm/compare/v4.0.0...v4.1.0
