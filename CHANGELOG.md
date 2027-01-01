@@ -9,14 +9,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Docs for [leads and deals](docs/leads-and-deals.md) and for [marketing emails](docs/marketing-emails.md): segments, broadcasts, sequences and email scores. The other pages are brought up to date with what changed since 1.0.0, such as the team's logo, copying people in on a reply and changing your email address.
+- The team's owner can choose how long people can reveal the team's secrets before they confirm it's them again, from 5 minutes to an hour, in **Settings → Team**.
 
 ### Changed
 
-- **Settings → Security**, a new email address and a new password ask you to confirm it's you more often: ten minutes after you last did, where it was three hours. On your own server, `AUTH_PASSWORD_TIMEOUT` changes how long.
+- **Settings → Security**, a new email address and a new password ask you to confirm it's you more often: ten minutes after you last did, where it was three hours. On your own server, `AUTH_CONFIRMATION_TIMEOUT` changes how long. It was called `AUTH_PASSWORD_TIMEOUT`, and that name still works.
 
 ### Security
 
-- Revealing a company's secret or an environment variable asks you to confirm it's you, unless you did in the last ten minutes. So does changing, adding, removing or applying environment variables. See [Confirming it's you](docs/signing-in.md#confirming-its-you).
+- Revealing a company's secret or an environment variable asks you to confirm it's you, unless you did in the last ten minutes, or the time the team chose for its secrets. So does changing, adding, removing or applying environment variables. See [Confirming it's you](docs/signing-in.md#confirming-its-you).
 - Your password no longer confirms it's you, since whoever stole it has it too. Use a passkey, your authenticator app or, without two-factor authentication, an emailed code. A server that only writes its emails to the log still takes the password, until it sends them.
 - Deleting your account asks you to confirm it's you in the same way, where it took the password.
 - Changing or resetting your password signs out every other browser. Setting a first one doesn't.

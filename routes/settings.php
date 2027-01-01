@@ -89,6 +89,7 @@ use App\Team\Controllers\EditSidebarController;
 use App\Team\Controllers\EditTeamController;
 use App\Team\Controllers\ResetSidebarController;
 use App\Team\Controllers\UpdateBillingDetailsController;
+use App\Team\Controllers\UpdateSecretConfirmationController;
 use App\Team\Controllers\UpdateSidebarController;
 use App\Team\Controllers\UpdateTeamController;
 use App\Team\Controllers\UpdateTeamLogoController;
@@ -147,6 +148,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('settings/team', UpdateTeamController::class)->name('team.update');
     Route::post('settings/team/logo', UpdateTeamLogoController::class)->name('team.logo.update');
     Route::delete('settings/team/logo', DeleteTeamLogoController::class)->name('team.logo.destroy');
+    // Or a browser left signed in could make its last confirmation last longer.
+    Route::patch('settings/team/secret-confirmation', UpdateSecretConfirmationController::class)
+        ->middleware('password.confirm')
+        ->name('team.secret-confirmation.update');
     // Invitations email whoever the team names, so each person only sends so many an hour.
     Route::post('settings/team/invitations', StoreTeamInvitationController::class)
         ->middleware('throttle:10,60')

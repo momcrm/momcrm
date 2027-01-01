@@ -328,7 +328,7 @@ Route::middleware(StaffOrContact::STAFF_MIDDLEWARE)->group(function () {
     Route::post('customers/{customer}/secrets', StoreSecretController::class)->whereUuid('customer')->name('secrets.store');
     Route::put('secrets/{secret}', UpdateSecretController::class)->whereUuid('secret')->name('secrets.update');
     Route::delete('secrets/{secret}', DeleteSecretController::class)->whereUuid('secret')->name('secrets.destroy');
-    Route::post('secrets/{secret}/reveal', RevealSecretController::class)->whereUuid('secret')->middleware(['password.confirm', 'throttle:reveal-secret'])->name('secrets.reveal');
+    Route::post('secrets/{secret}/reveal', RevealSecretController::class)->whereUuid('secret')->middleware(['password.confirm:secrets', 'throttle:reveal-secret'])->name('secrets.reveal');
     Route::get('customers/{customer}/contracts', ListCustomerContractsController::class)->whereUuid('customer')->name('customers.contracts');
     Route::post('customers/{customer}/contracts', StoreContractController::class)->whereUuid('customer')->name('contracts.store');
     Route::put('contracts/{contract}', UpdateContractController::class)->whereUuid('contract')->name('contracts.update');

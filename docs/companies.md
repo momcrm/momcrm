@@ -173,7 +173,7 @@ The Secrets tab keeps a company's logins, keys and codes, such as admin logins, 
 A secret has a **Title**, a **Description**, an **Asset** (or the whole company) and one or more keys with values, such as username and password. A new secret starts with those two keys; **Add value** adds another, up to 50.
 
 - The values are stored encrypted. The list, search and audit trail only ever see the title, description and asset.
-- Values stay hidden until someone reveals them. They [confirm it's them](signing-in.md#confirming-its-you) first, unless they did in the last ten minutes. Each person can reveal 10 a minute and 60 an hour. Each reveal is recorded in the audit trail, with who and when. See [team and access](team-and-access.md#activity-and-audit-trail).
+- Values stay hidden until someone reveals them. They [confirm it's them](signing-in.md#confirming-its-you) first, unless they did in the last ten minutes, or [the time your team chose](team-and-access.md#how-long-secrets-can-be-revealed). Each person can reveal 10 a minute and 60 an hour. Each reveal is recorded in the audit trail, with who and when. See [team and access](team-and-access.md#activity-and-audit-trail).
 - Revealing is an access rule action of its own. A team starts with a rule that lets everyone reveal secrets; change it in **Settings → Access rules** to limit who may. See [team and access](team-and-access.md#access-rules).
 
 On your own server, values are encrypted with the app key, `APP_KEY`. Keep it, and keep it the same on every server, or saved secrets can't be read.

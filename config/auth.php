@@ -120,10 +120,15 @@ return [
     |
     | How many seconds someone who confirmed it's them can reveal secrets and
     | change how their account signs in before they are asked again. It is kept
-    | short: a browser left signed in can do both until it runs out.
+    | short: a browser left signed in can do both until it runs out. A team can
+    | choose its own time for its secrets.
+    |
+    | A password no longer confirms anything. The key keeps Laravel's name
+    | because Fortify reads it, and AUTH_PASSWORD_TIMEOUT is what the setting
+    | was called before, so installs that set it keep their time.
     |
     */
 
-    'password_timeout' => (int) env('AUTH_PASSWORD_TIMEOUT', 600),
+    'password_timeout' => (int) (env('AUTH_CONFIRMATION_TIMEOUT') ?: env('AUTH_PASSWORD_TIMEOUT') ?: 600),
 
 ];

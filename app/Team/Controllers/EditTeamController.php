@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Team\Controllers;
 
+use App\Auth\RecentConfirmation;
 use App\Shared\Table;
 use App\Team\Actions\FindTeam;
 use App\Team\Exceptions\CouldNotViewTeam;
+use App\Team\Properties\SecretConfirmationMinutes;
 use App\TeamInvitation\Actions\FindTeamInvitation;
 use App\TeamInvitation\TeamInvitation;
 use App\TeamUser\Properties\Role;
@@ -44,6 +46,11 @@ final class EditTeamController
             'logoUrl' => $team->getLogoUrl(),
             'canUpdateTeam' => Gate::allows('update', $team),
             'canInvite' => $canInvite,
+            'secretConfirmation' => [
+                'minutes' => $team->getSecretConfirmationMinutes()->toNullableInteger(),
+                'options' => SecretConfirmationMinutes::OPTIONS,
+                'server_duration' => RecentConfirmation::duration($request),
+            ],
             'members' => UserEloquentModel::query()
                 ->join(Table::TeamUser->value, UserId::getDatabaseTableColumnNameWithTable(Table::TeamUser), '=', Id::getDatabaseTableColumnNameWithTable(Table::Users))
                 ->where(TeamId::getDatabaseTableColumnNameWithTable(Table::TeamUser), $team->getId()->toString())
