@@ -13,6 +13,8 @@ import {
     SettingsSection,
 } from '@/components/settings-section';
 import SoftBadge from '@/components/soft-badge';
+import SecretConfirmationForm from '@/components/secret-confirmation-form';
+import type { SecretConfirmation } from '@/components/secret-confirmation-form';
 import StatusPill from '@/components/status-pill';
 import { SubmitButton } from '@/components/submit-button';
 import { AssigneeAvatar, nameHue } from '@/components/tickets/ticket-meta';
@@ -53,6 +55,7 @@ export default function Team({
     logoUrl,
     canUpdateTeam,
     canInvite,
+    secretConfirmation,
     members,
     invitations,
 }: {
@@ -61,6 +64,7 @@ export default function Team({
     logoUrl: string | null;
     canUpdateTeam: boolean;
     canInvite: boolean;
+    secretConfirmation: SecretConfirmation;
     members: Member[];
     invitations: Invitation[];
 }) {
@@ -154,6 +158,10 @@ export default function Team({
                 <TeamLogoForm
                     teamName={team.name}
                     logoUrl={logoUrl}
+                    canUpdate={canUpdateTeam}
+                />
+                <SecretConfirmationForm
+                    secretConfirmation={secretConfirmation}
                     canUpdate={canUpdateTeam}
                 />
             </SettingsSection>

@@ -64,7 +64,7 @@ async function copy(text: string, what: string) {
  */
 function useReveal() {
     const http = useHttp<Record<string, never>, { values: SecretPair[] }>();
-    const confirmIdentity = useConfirmIdentity();
+    const confirmIdentity = useConfirmIdentity('secrets');
 
     return async (secretId: string): Promise<SecretPair[] | null> => {
         if (!(await confirmIdentity())) {

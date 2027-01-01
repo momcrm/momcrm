@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Team\TeamEloquentModel;
 use App\User\UserEloquentModel;
 
 use function Pest\Laravel\actingAs;
@@ -11,6 +12,7 @@ it('never offers a password where emails are sent', function (): void {
         ->getJson(route('password.confirm.status'))
         ->assertExactJson([
             'confirmed' => false,
+            'duration' => '10 minutes',
             'methods' => ['passkey' => false, 'authenticator' => false, 'emailed_code' => true, 'password' => false],
             'email' => 'sam@acme.test',
         ]);
@@ -46,4 +48,13 @@ it('says when someone confirmed a moment ago', function (): void {
         ->withSession(confirmedIdentity())
         ->getJson(route('password.confirm.status'))
         ->assertJsonPath('confirmed', true);
+});
+
+it("gives the team's time for its secrets and the server's for everything else", function (): void {
+    config(['auth.password_timeout' => 5400]);
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    TeamEloquentModel::query()->findOrFail($user->current_team_id)->update(['secret_confirmation_minutes' => 30]);
+
+    actingAs($user)->getJson(route('password.confirm.status', ['purpose' => 'secrets']))->assertJsonPath('duration', '30 minutes');
+    actingAs($user)->getJson(route('password.confirm.status', ['purpose' => 'account']))->assertJsonPath('duration', '1 hour 30 minutes');
 });

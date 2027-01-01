@@ -20,6 +20,7 @@ use App\Team\Properties\LogoPath;
 use App\Team\Properties\Name;
 use App\Team\Properties\OwnerId;
 use App\Team\Properties\PaymentDetails;
+use App\Team\Properties\SecretConfirmationMinutes;
 use App\Team\Properties\SidebarLayout;
 use App\Team\Properties\SuspendedAt;
 use App\Team\Properties\TaxId;
@@ -55,6 +56,7 @@ final class Team extends AbstractData
         public LogoPath $logoPath,
         public Name $name,
         public OwnerId $ownerId,
+        public SecretConfirmationMinutes $secretConfirmationMinutes,
         public SidebarLayout $sidebarLayout,
         public SuspendedAt $suspendedAt,
         public TimesheetPeriod $timesheetPeriod,
@@ -378,6 +380,18 @@ final class Team extends AbstractData
     public function setDaysToPay(mixed $daysToPay): self
     {
         $this->daysToPay = new DaysToPay($daysToPay instanceof AbstractValue ? $daysToPay->toValue() : $daysToPay);
+
+        return $this;
+    }
+
+    public function getSecretConfirmationMinutes(): SecretConfirmationMinutes
+    {
+        return $this->secretConfirmationMinutes;
+    }
+
+    public function setSecretConfirmationMinutes(mixed $secretConfirmationMinutes): self
+    {
+        $this->secretConfirmationMinutes = new SecretConfirmationMinutes($secretConfirmationMinutes instanceof AbstractValue ? $secretConfirmationMinutes->toValue() : $secretConfirmationMinutes);
 
         return $this;
     }

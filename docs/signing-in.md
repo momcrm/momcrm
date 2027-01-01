@@ -96,7 +96,7 @@ How you confirm depends on your account:
 
 Your password isn't enough, because someone who stole it would have it too. The exception is a server that doesn't send email yet and only writes it to the log: there, people without a passkey or two-factor authentication can use their password.
 
-You aren't asked again for ten minutes.
+The dialog says how long until you're asked again: ten minutes, unless your server sets another time with [`AUTH_CONFIRMATION_TIMEOUT`](configuration.md#the-app). For revealing a company's secrets, a team can [choose its own time](team-and-access.md#how-long-secrets-can-be-revealed).
 
 ## Your settings
 

@@ -6,7 +6,7 @@ Inviting people, roles and groups, access rules for staff and for contacts in th
 
 Everyone in a team shares the same companies, contacts, tickets and settings. A new account starts with a team of its own, named after you, and you are its owner. You can belong to more than one team: the team's name at the top of the sidebar opens a list of your teams, and picking one switches to it.
 
-**Settings → Team** shows the team's name, its members with their role, and, for owners and admins, the pending invitations and a form to invite people. Only the owner can rename the team or change its logo.
+**Settings → Team** shows the team's name, its members with their role, and, for owners and admins, the pending invitations and a form to invite people. Only the owner can rename the team, change its logo or choose how long its secrets can be revealed.
 
 ### Your team's logo
 
@@ -17,6 +17,12 @@ The owner uploads a logo with **Upload logo** in **Settings → Team**, and can 
 - in the [customer portal](portal.md), and on its sign-in page when they come from one of your emails
 
 Use a PNG or JPG of up to 1 MB, between 56 and 4,000 pixels wide and high. It can be up to 5 times as wide as it is high, or twice as high as it is wide.
+
+### How long secrets can be revealed
+
+People [confirm it's them](signing-in.md#confirming-its-you) before they reveal a company's secret, and can then reveal more for a while without being asked again. The owner chooses how long under **Ask again before revealing secrets** in **Settings → Team**: 5, 10, 15 or 30 minutes, an hour, or the server's own time, which is ten minutes unless whoever runs the server changed it. It applies to everyone in the team.
+
+It only covers the team's secrets. Changing how you sign in, deleting your account and the server's environment settings always use the server's time, as they don't belong to a team.
 
 ## Members
 
@@ -79,6 +85,7 @@ Owners and admins, and nobody else:
 Only the owner can:
 
 - rename the team and change its logo
+- choose how long the team's secrets can be revealed
 - invite someone as an admin, and change members' roles
 - see the team's activity and audit trail
 
