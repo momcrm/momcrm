@@ -1,3 +1,4 @@
+import { ConfirmIdentityProvider } from '@/components/auth/confirm-identity-dialog';
 import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
 import { AppSidebar } from '@/components/app-sidebar';
@@ -37,7 +38,9 @@ export default function AppSidebarLayout({
                                     />
                                     <SuspendedTeamBanner />
                                     <SampleDataBanner />
-                                    {children}
+                                    <ConfirmIdentityProvider>
+                                        {children}
+                                    </ConfirmIdentityProvider>
                                 </AppContent>
                             </CommandPaletteProvider>
                         </CreateInvoiceProvider>

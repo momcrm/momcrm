@@ -12,6 +12,7 @@ import {
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { toast } from 'sonner';
+import { useConfirmIdentity } from '@/components/auth/confirm-identity-dialog';
 import { SubmitButton } from '@/components/submit-button';
 import { TabHeader } from '@/components/customers/workspace-tab';
 import EmptyState from '@/components/empty-state';
@@ -29,6 +30,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { isTooManyRequests } from '@/lib/http-errors';
 import { useWorkspaceBreadcrumbs } from '@/layouts/customer/layout';
 import { timeAgo } from '@/lib/format';
 import { visitWithQuery } from '@/lib/query';
@@ -57,20 +59,31 @@ async function copy(text: string, what: string) {
 }
 
 /**
- * Fetches one secret's values on demand. The server logs every reveal.
+ * Fetches one secret's values on demand, once whoever asks confirmed it's
+ * them. The server logs every reveal.
  */
 function useReveal() {
     const http = useHttp<Record<string, never>, { values: SecretPair[] }>();
+    const confirmIdentity = useConfirmIdentity();
 
-    return (secretId: string): Promise<SecretPair[] | null> =>
-        http
+    return async (secretId: string): Promise<SecretPair[] | null> => {
+        if (!(await confirmIdentity())) {
+            return null;
+        }
+
+        return http
             .post(reveal.url(secretId))
             .then((response) => response.values)
-            .catch(() => {
-                toast.error("You can't reveal this secret.");
+            .catch((error: unknown) => {
+                toast.error(
+                    isTooManyRequests(error)
+                        ? "You've revealed a lot of secrets. Wait a while, then try again."
+                        : "You can't reveal this secret.",
+                );
 
                 return null;
             });
+    };
 }
 
 function isTotp(key: string): boolean {

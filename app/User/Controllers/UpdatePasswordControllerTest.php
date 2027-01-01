@@ -6,9 +6,19 @@ use App\Activity\ActivityEloquentModel;
 use App\Activity\ActivityTypeEnum;
 use App\Auth\AuthSession;
 use App\User\UserEloquentModel;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\flushSession;
+use function Pest\Laravel\get;
+use function Pest\Laravel\post;
+use function Pest\Laravel\put;
+use function Pest\Laravel\withSession;
+
+beforeEach(function (): void {
+    withSession(confirmedIdentity());
+});
 
 it('updates the password', function (): void {
     $user = UserEloquentModel::factory()->create();
@@ -70,6 +80,7 @@ it("sends someone without a password to confirm it's them before they set a firs
     $user = UserEloquentModel::factory()->withPersonalTeam()->create(['password' => null]);
 
     actingAs($user)
+        ->withSession([AuthSession::PASSWORD_CONFIRMED_AT => 0])
         ->from(route('security.edit'))
         ->put(route('user-password.update'), [
             'password' => 'a-long-passphrase',
@@ -90,4 +101,54 @@ it('still needs the current password to change an existing one', function (): vo
             'password_confirmation' => 'a-long-passphrase',
         ])
         ->assertSessionHasErrors(['current_password' => 'The current password field is required.']);
+});
+
+it("sends someone who only knows the password to confirm it's them", function (): void {
+    $user = UserEloquentModel::factory()->create();
+
+    actingAs($user)
+        ->withSession([AuthSession::PASSWORD_CONFIRMED_AT => 0])
+        ->put(route('user-password.update'), [
+            'current_password' => 'password',
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
+        ])
+        ->assertRedirect(route('password.confirm'));
+
+    expect(Hash::check('password', (string) $user->fresh()?->password))->toBeTrue();
+});
+
+it('signs every other browser out, and not this one', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+
+    $signIn = function () use ($user): array {
+        Auth::forgetGuards();
+        flushSession();
+        post(route('login'), ['email' => $user->email, 'password' => 'password'])->assertSessionHasNoErrors();
+        get(route('profile.edit'))->assertOk();
+
+        return session()->all();
+    };
+    $useBrowser = function (array $session): void {
+        Auth::forgetGuards();
+        flushSession();
+        withSession($session);
+    };
+
+    $intruder = $signIn();
+    $signIn();
+
+    withSession(confirmedIdentity());
+    put(route('user-password.update'), [
+        'current_password' => 'password',
+        'password' => 'new-password',
+        'password_confirmation' => 'new-password',
+    ])->assertSessionHasNoErrors();
+    $mine = session()->all();
+
+    $useBrowser($mine);
+    get(route('profile.edit'))->assertOk();
+
+    $useBrowser($intruder);
+    get(route('profile.edit'))->assertRedirect(route('login'));
 });

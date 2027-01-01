@@ -3,14 +3,17 @@
 declare(strict_types=1);
 
 use App\Activity\ActivityEloquentModel;
+use App\Auth\AuthSession;
 use App\Environment\EnvironmentFile;
 use App\UpdateConnection\UpdateConnectionEloquentModel;
 use App\User\UserEloquentModel;
 use Illuminate\Support\Facades\Http;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\withSession;
 
 beforeEach(function (): void {
+    withSession(confirmedIdentity());
     temporaryEnvironmentFile("APP_KEY=base64:secret\nMAIL_PASSWORD=hunter2\n");
 });
 
@@ -60,4 +63,12 @@ it('records who revealed a secret, and nothing for a refused reveal', function (
 
     expect($activity->user_id)->toBe($admin->id)
         ->and($activity->details)->toEqual(['fields' => ['MAIL_PASSWORD']]);
+});
+
+it("reveals nothing until whoever asks confirmed it's them", function (): void {
+    actingAs(UserEloquentModel::factory()->platformAdmin()->create())
+        ->withSession([AuthSession::PASSWORD_CONFIRMED_AT => 0])
+        ->postJson(route('environment.variables.reveal', 'MAIL_PASSWORD'))
+        ->assertStatus(423)
+        ->assertJsonMissing(['value' => 'hunter2']);
 });

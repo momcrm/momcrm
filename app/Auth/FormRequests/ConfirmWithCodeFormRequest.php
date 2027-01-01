@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace App\Auth\FormRequests;
 
-use App\Auth\AuthSession;
+use App\Auth\ConfirmationMethods;
+use App\Auth\RecentConfirmation;
 use App\EmailCode\Actions\VerifyEmailCode;
 use App\EmailCode\EmailCodeCheckEnum;
 use App\EmailCode\EmailCodePurposeEnum;
 use App\EmailCode\EmailCodeRequester;
+use App\User\UserEloquentModel;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Confirms it's you with an emailed code instead of a password, for the same
- * protected pages Laravel's password confirmation guards.
+ * Confirms it's you with an emailed code, for accounts without two-factor
+ * authentication (see ConfirmationMethods).
  */
 final class ConfirmWithCodeFormRequest extends FormRequest
 {
@@ -43,16 +46,25 @@ final class ConfirmWithCodeFormRequest extends FormRequest
     /**
      * @throws ValidationException
      */
-    public function process(): RedirectResponse
+    public function process(): JsonResponse|RedirectResponse
     {
-        $result = VerifyEmailCode::check((string) $this->user()?->email, EmailCodePurposeEnum::Confirm, $this->string('code')->toString(), EmailCodeRequester::for($this));
+        /** @var UserEloquentModel $user */
+        $user = $this->user();
+
+        if (! ConfirmationMethods::for($user)->acceptsEmailedCode) {
+            throw ValidationException::withMessages(['code' => __("Use your authenticator app or a passkey to confirm it's you.")]);
+        }
+
+        $result = VerifyEmailCode::check($user->email, EmailCodePurposeEnum::Confirm, $this->string('code')->toString(), EmailCodeRequester::for($this));
 
         if ($result !== EmailCodeCheckEnum::Valid) {
             throw ValidationException::withMessages(['code' => $result->message()]);
         }
 
-        $this->session()->put(AuthSession::PASSWORD_CONFIRMED_AT, time());
+        RecentConfirmation::record($this);
 
-        return redirect()->intended(route('dashboard'));
+        return $this->expectsJson()
+            ? new JsonResponse(['confirmed' => true])
+            : redirect()->intended(route('dashboard'));
     }
 }

@@ -3,14 +3,18 @@
 declare(strict_types=1);
 
 use App\Activity\ActivityEloquentModel;
+use App\Auth\AuthSession;
+use App\Environment\EnvironmentFile;
 use App\UpdateConnection\UpdateConnectionEloquentModel;
 use App\User\UserEloquentModel;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\withSession;
 
 beforeEach(function (): void {
+    withSession(confirmedIdentity());
     $this->file = temporaryEnvironmentFile("APP_KEY=base64:secret\nMAIL_HOST=smtp.example.com\nMAIL_PASSWORD=hunter2\n");
 });
 
@@ -81,4 +85,14 @@ it('records who changed the variable, without its value', function (): void {
 
     expect($activity->user_id)->toBe($admin->id)
         ->and($activity->details)->toEqual(['fields' => ['MAIL_PASSWORD']]);
+});
+
+it("changes nothing until whoever asks confirmed it's them", function (): void {
+    actingAs(UserEloquentModel::factory()->platformAdmin()->create())
+        ->withSession([AuthSession::PASSWORD_CONFIRMED_AT => 0])
+        ->from(route('environment.edit'))
+        ->patch(route('environment.variables.update', 'MAIL_HOST'), ['value' => 'thief.example'])
+        ->assertRedirect(route('password.confirm'));
+
+    expect(app(EnvironmentFile::class)->get('MAIL_HOST'))->not->toBe('thief.example');
 });

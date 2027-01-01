@@ -15,6 +15,8 @@ type Props = {
     label?: string;
     loadingLabel?: string;
     separator?: string;
+    /** Called instead of opening the page the server names. */
+    onVerified?: () => void;
 };
 
 export default function PasskeyVerify({
@@ -22,6 +24,7 @@ export default function PasskeyVerify({
     label,
     loadingLabel,
     separator,
+    onVerified,
 }: Props = {}) {
     const { verify, isLoading, error, isSupported } = usePasskeyVerify({
         ...(routes && {
@@ -31,6 +34,12 @@ export default function PasskeyVerify({
             },
         }),
         onSuccess: (response) => {
+            if (onVerified) {
+                onVerified();
+
+                return;
+            }
+
             router.visit(response.redirect ?? '/dashboard');
         },
     });

@@ -35,3 +35,14 @@ it('does not accept a sign-in code for confirming', function (): void {
         ->assertSessionHasErrors(['code' => 'That code has expired. Send a new one.'])
         ->assertSessionMissing(AuthSession::PASSWORD_CONFIRMED_AT);
 });
+
+it('does not accept an emailed code from someone with two-factor authentication', function (): void {
+    $user = UserEloquentModel::factory()->withTwoFactor()->create(['email' => 'sam@acme.test']);
+    EmailCodeEloquentModel::factory()->create(['email' => 'sam@acme.test', 'purpose' => EmailCodePurposeEnum::Confirm->value, 'code_hash' => VerifyEmailCode::hash('123456')]);
+
+    actingAs($user)
+        ->withSession(emailCodeBrowser())
+        ->postJson(route('password.confirm.code'), ['code' => '123456'])
+        ->assertJsonValidationErrorFor('code')
+        ->assertSessionMissing(AuthSession::PASSWORD_CONFIRMED_AT);
+});

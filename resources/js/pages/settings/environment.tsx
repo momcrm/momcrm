@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { useConfirmIdentity } from '@/components/auth/confirm-identity-dialog';
 import ConnectHost from '@/components/environment/connect-host';
 import ReleaseStatusCard from '@/components/environment/release-status';
 import type { ReleaseStatus } from '@/components/environment/release-status';
@@ -33,6 +34,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
+import { isTooManyRequests } from '@/lib/http-errors';
 import { timeAgo } from '@/lib/format';
 import { apply } from '@/routes/environment';
 import { destroy, reveal, store, update } from '@/routes/environment/variables';
@@ -92,21 +94,32 @@ const referenceHints = {
 } as const;
 
 /**
- * Reads one value, secrets included. The value stays in the component that
- * asked and never reaches the page's props.
+ * Reads one value, secrets included, once whoever asks confirmed it's them.
+ * The value stays in the component that asked and never reaches the page's
+ * props.
  */
 function useReveal() {
     const http = useHttp<Record<string, never>, { value: string }>();
+    const confirmIdentity = useConfirmIdentity();
 
-    return (key: string): Promise<string | null> =>
-        http
+    return async (key: string): Promise<string | null> => {
+        if (!(await confirmIdentity())) {
+            return null;
+        }
+
+        return http
             .post(reveal.url(key))
             .then((response) => response.value)
-            .catch(() => {
-                toast.error(`Couldn't reveal ${key}.`);
+            .catch((error: unknown) => {
+                toast.error(
+                    isTooManyRequests(error)
+                        ? "You've revealed a lot of values. Wait a while, then try again."
+                        : `Couldn't reveal ${key}.`,
+                );
 
                 return null;
             });
+    };
 }
 
 /**
@@ -470,6 +483,14 @@ export default function Environment({
     const [adding, setAdding] = useState(false);
     const [removing, setRemoving] = useState<EnvironmentVariable | null>(null);
     const [applying, setApplying] = useState(false);
+    const confirmIdentity = useConfirmIdentity();
+
+    // Asked before a dialog opens, so nothing typed in it is lost to the check.
+    const onceConfirmed = async (open: () => void) => {
+        if (await confirmIdentity()) {
+            open();
+        }
+    };
 
     // Secrets are searched by name only; their values never reach the page.
     const shown = useMemo(() => {
@@ -507,7 +528,11 @@ export default function Environment({
                                             ? 'default'
                                             : 'outline'
                                     }
-                                    onClick={() => setApplying(true)}
+                                    onClick={() =>
+                                        void onceConfirmed(() =>
+                                            setApplying(true),
+                                        )
+                                    }
                                 >
                                     <RotateCw />
                                     {meta.has_pending_changes
@@ -516,7 +541,11 @@ export default function Environment({
                                 </Button>
                                 <Button
                                     size="sm"
-                                    onClick={() => setAdding(true)}
+                                    onClick={() =>
+                                        void onceConfirmed(() =>
+                                            setAdding(true),
+                                        )
+                                    }
                                 >
                                     <Plus />
                                     Add variable
@@ -616,7 +645,11 @@ export default function Environment({
                                             variant="ghost"
                                             size="icon-xs"
                                             aria-label={`Edit ${variable.key}`}
-                                            onClick={() => setEditing(variable)}
+                                            onClick={() =>
+                                                void onceConfirmed(() =>
+                                                    setEditing(variable),
+                                                )
+                                            }
                                         >
                                             <Pencil />
                                         </Button>
@@ -626,7 +659,9 @@ export default function Environment({
                                             className="text-destructive hover:text-destructive"
                                             aria-label={`Remove ${variable.key}`}
                                             onClick={() =>
-                                                setRemoving(variable)
+                                                void onceConfirmed(() =>
+                                                    setRemoving(variable),
+                                                )
                                             }
                                         >
                                             <Trash2 />

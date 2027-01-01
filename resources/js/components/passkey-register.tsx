@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import { usePasskeyRegister } from '@laravel/passkeys/react';
 import { useState } from 'react';
 import { SubmitButton } from '@/components/submit-button';
+import { useConfirmIdentity } from '@/components/auth/confirm-identity-dialog';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +36,7 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
     });
 
     const [showForm, setShowForm] = useState(false);
+    const confirmIdentity = useConfirmIdentity();
     const { register, isLoading, error, isSupported } = usePasskeyRegister({
         onSuccess: () => {
             setName('');
@@ -50,7 +52,9 @@ export default function PasskeyRegistration({ onSuccess }: Props) {
             return;
         }
 
-        await register(name);
+        if (await confirmIdentity()) {
+            await register(name);
+        }
     };
 
     const handleCancel = () => {

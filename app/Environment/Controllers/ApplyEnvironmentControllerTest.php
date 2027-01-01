@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\withSession;
+
+beforeEach(function (): void {
+    withSession(confirmedIdentity());
+});
 
 it('restarts the queue workers and clears the pending changes', function (): void {
     EnvironmentVariables::markChanged();

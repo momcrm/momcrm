@@ -6,8 +6,10 @@ use App\Activity\ActivityEloquentModel;
 use App\User\UserEloquentModel;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\withSession;
 
 beforeEach(function (): void {
+    withSession(confirmedIdentity());
     $this->file = temporaryEnvironmentFile("APP_KEY=base64:secret\nMAIL_HOST=smtp.example.com\n");
 });
 

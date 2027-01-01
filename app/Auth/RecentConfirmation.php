@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Date;
 
 /**
- * Whether someone confirmed it's them a moment ago, with their password or
- * an emailed code: the same check Laravel's RequirePassword middleware makes,
- * for a request that only needs it some of the time.
+ * Whether someone confirmed it's them a moment ago, in one of the ways
+ * ConfirmationMethods allows. Revealing a secret and changing how an account
+ * signs in need it.
  */
 final class RecentConfirmation
 {
@@ -21,7 +21,12 @@ final class RecentConfirmation
         $confirmedAt = $request->session()->get(AuthSession::PASSWORD_CONFIRMED_AT, 0);
         $secondsAgo = Date::now()->unix() - (is_int($confirmedAt) ? $confirmedAt : 0);
 
-        return $secondsAgo <= Config::integer('auth.password_timeout', 10800);
+        return $secondsAgo <= Config::integer('auth.password_timeout');
+    }
+
+    public static function record(Request $request): void
+    {
+        $request->session()->put(AuthSession::PASSWORD_CONFIRMED_AT, Date::now()->unix());
     }
 
     /**

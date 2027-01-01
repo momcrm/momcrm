@@ -10,15 +10,16 @@ If you cache the config (`php artisan optimize` or `php artisan config:cache`), 
 
 ## The app
 
-| Variable            | Default            | What it is                                                                                                                                                                                                                         |
-| ------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `APP_NAME`          | `Laravel`          | The app's name, used as the sender's name in emails. `.env.example` sets `MomCRM`.                                                                                                                                                 |
-| `APP_URL`           | `http://localhost` | The address people open MomCRM at, such as `https://crm.example.com`. Links in emails are built from it.                                                                                                                           |
-| `APP_KEY`           |                    | The encryption key, `base64:` followed by 32 random bytes in base64. The installer generates it into `.env`. In the Docker image it has to be set in the environment, or the installer stops.                                      |
-| `APP_PREVIOUS_KEYS` |                    | Earlier keys, comma-separated, so values encrypted with them can still be read after you change `APP_KEY`.                                                                                                                         |
-| `APP_ENV`           | `production`       | `production` for a live install, which asks for strong passwords. On anything else, a password needs only 8 characters.                                                                                                            |
-| `APP_DEBUG`         | `false`            | `true` shows error details. Keep it `false` on a live install.                                                                                                                                                                     |
-| `TRUSTED_PROXIES`   |                    | Behind a load balancer or a host's proxy: `*` for whatever is in front of the app, or a comma-separated list of addresses and ranges. Leave it empty when people reach the app directly, or anyone could claim another IP address. |
+| Variable                | Default            | What it is                                                                                                                                                                                                                         |
+| ----------------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_NAME`              | `Laravel`          | The app's name, used as the sender's name in emails. `.env.example` sets `MomCRM`.                                                                                                                                                 |
+| `APP_URL`               | `http://localhost` | The address people open MomCRM at, such as `https://crm.example.com`. Links in emails are built from it.                                                                                                                           |
+| `APP_KEY`               |                    | The encryption key, `base64:` followed by 32 random bytes in base64. The installer generates it into `.env`. In the Docker image it has to be set in the environment, or the installer stops.                                      |
+| `APP_PREVIOUS_KEYS`     |                    | Earlier keys, comma-separated, so values encrypted with them can still be read after you change `APP_KEY`.                                                                                                                         |
+| `APP_ENV`               | `production`       | `production` for a live install, which asks for strong passwords. On anything else, a password needs only 8 characters.                                                                                                            |
+| `APP_DEBUG`             | `false`            | `true` shows error details. Keep it `false` on a live install.                                                                                                                                                                     |
+| `TRUSTED_PROXIES`       |                    | Behind a load balancer or a host's proxy: `*` for whatever is in front of the app, or a comma-separated list of addresses and ranges. Leave it empty when people reach the app directly, or anyone could claim another IP address. |
+| `AUTH_PASSWORD_TIMEOUT` | `600`              | How many seconds someone isn't asked again after [confirming it's them](signing-in.md#confirming-its-you).                                                                                                                         |
 
 Keep `APP_KEY` safe and don't change it. It encrypts company secrets, connector credentials and the tokens for one-click updates, and signs sessions; with a different key those can't be read and everyone is signed out. For the same reason **Settings → Environment** never shows it or lets anyone change it.
 
@@ -227,7 +228,7 @@ On the page you can:
 
 - **Search** the variables. Secrets are searched by name only.
 - **Add**, **edit** and **remove** a variable. Keys are upper case letters, digits and underscores, starting with a letter. Type values unquoted; they are quoted as needed.
-- **Reveal** a secret. Values whose names mention `KEY`, `SECRET`, `PASSWORD`, `TOKEN`, `WEBHOOK`, `PRIVATE`, `CREDENTIAL` and the like are hidden until revealed, one at a time.
+- **Reveal** a secret. Values whose names mention `KEY`, `SECRET`, `PASSWORD`, `TOKEN`, `WEBHOOK`, `PRIVATE`, `CREDENTIAL` and the like are hidden until revealed, one at a time. You [confirm it's you](signing-in.md#confirming-its-you) before revealing or changing anything.
 - **Apply** the changes.
 
 `APP_KEY` is never shown, changed or removed.
