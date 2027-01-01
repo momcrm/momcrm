@@ -6,9 +6,6 @@ use App\Activity\Actions\RecordActivity;
 use App\Activity\ActivityEloquentModel;
 use App\Activity\ActivityTypeEnum;
 use App\AuditLog\AuditLogEloquentModel;
-use App\EmailCode\Actions\VerifyEmailCode;
-use App\EmailCode\EmailCodeEloquentModel;
-use App\EmailCode\EmailCodePurposeEnum;
 use App\Shared\MorphMapKeyEnum;
 use App\Team\BeforeTeamIsDeleted;
 use App\Team\TeamEloquentModel;
@@ -24,7 +21,8 @@ it('deletes the account and logs the user out', function (): void {
     $user = UserEloquentModel::factory()->create();
 
     actingAs($user)
-        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->withSession(confirmedIdentity())
+        ->delete(route('profile.destroy'))
         ->assertSessionHasNoErrors()
         ->assertRedirect(route('home'));
 
@@ -37,22 +35,23 @@ it('deletes the teams the user owns', function (): void {
     $personalTeam = TeamEloquentModel::query()->findOrFail($user->current_team_id);
 
     actingAs($user)
-        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->withSession(confirmedIdentity())
+        ->delete(route('profile.destroy'))
         ->assertSessionHasNoErrors();
 
     assertModelMissing($personalTeam);
 });
 
-it('requires the correct password to delete the account', function (): void {
-    $user = UserEloquentModel::factory()->create();
+it('keeps the account until they confirm it is them, whatever password is sent', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
 
     actingAs($user)
         ->from(route('profile.edit'))
-        ->delete(route('profile.destroy'), ['password' => 'wrong-password'])
-        ->assertSessionHasErrors('password')
-        ->assertRedirect(route('profile.edit'));
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertRedirect(route('password.confirm'));
 
-    expect($user->fresh())->not->toBeNull();
+    expect($user->fresh())->not->toBeNull()
+        ->and(TeamEloquentModel::query()->find($user->current_team_id))->not->toBeNull();
 });
 
 it('removes the users account activity and audit rows but keeps team history', function (): void {
@@ -63,7 +62,8 @@ it('removes the users account activity and audit rows but keeps team history', f
     $teamActivity = RecordActivity::for(type: ActivityTypeEnum::TeamSwitched, userId: $user->id, teamId: $sharedTeam->id);
 
     actingAs($user)
-        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->withSession(confirmedIdentity())
+        ->delete(route('profile.destroy'))
         ->assertSessionHasNoErrors();
 
     expect(ActivityEloquentModel::query()->whereNull('team_id')->exists())->toBeFalse()
@@ -71,25 +71,15 @@ it('removes the users account activity and audit rows but keeps team history', f
         ->and(ActivityEloquentModel::query()->findOrFail($teamActivity->getId()->toString())->user_id)->toBeNull();
 });
 
-it('deletes a passwordless account once an emailed code confirms it', function (): void {
-    $user = UserEloquentModel::factory()->withPersonalTeam()->create(['email' => 'sam@acme.test', 'password' => null]);
-    EmailCodeEloquentModel::factory()->create(['email' => 'sam@acme.test', 'purpose' => EmailCodePurposeEnum::Confirm->value, 'code_hash' => VerifyEmailCode::hash('123456')]);
-
-    actingAs($user)->withSession(emailCodeBrowser())->delete(route('profile.destroy'), ['code' => '123456'])->assertRedirect('/');
-
-    expect(UserEloquentModel::query()->whereKey($user->id)->exists())->toBeFalse();
-});
-
-it('keeps a passwordless account when the code is wrong', function (): void {
-    $user = UserEloquentModel::factory()->withPersonalTeam()->create(['email' => 'sam@acme.test', 'password' => null]);
-    EmailCodeEloquentModel::factory()->create(['email' => 'sam@acme.test', 'purpose' => EmailCodePurposeEnum::Confirm->value, 'code_hash' => VerifyEmailCode::hash('123456')]);
+it('deletes a passwordless account', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create(['password' => null]);
 
     actingAs($user)
-        ->withSession(emailCodeBrowser())
-        ->delete(route('profile.destroy'), ['code' => '000000'])
-        ->assertSessionHasErrors(['code' => "That code isn't right. Check the email and try again."]);
+        ->withSession(confirmedIdentity())
+        ->delete(route('profile.destroy'))
+        ->assertRedirect('/');
 
-    expect($user->fresh())->not->toBeNull();
+    expect($user->fresh())->toBeNull();
 });
 
 it('deletes the files of the teams the user owns, and not of a team they are only in', function (): void {
@@ -102,7 +92,8 @@ it('deletes the files of the teams the user owns, and not of a team they are onl
     Storage::disk('local')->put("attachments/{$sharedTeam->id}/invoice.pdf", 'invoice');
 
     actingAs($user)
-        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->withSession(confirmedIdentity())
+        ->delete(route('profile.destroy'))
         ->assertSessionHasNoErrors();
 
     Storage::disk('local')->assertMissing("attachments/{$ownTeamId}/quote.pdf");
@@ -114,8 +105,9 @@ it('keeps the account and its teams, and says so, when what must happen to a tea
     $user = UserEloquentModel::factory()->withPersonalTeam()->create();
 
     actingAs($user)
+        ->withSession(confirmedIdentity())
         ->from(route('profile.edit'))
-        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->delete(route('profile.destroy'))
         ->assertRedirect(route('profile.edit'))
         ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Your account could not be deleted just now, so nothing was removed. Try again in a moment.']);
 

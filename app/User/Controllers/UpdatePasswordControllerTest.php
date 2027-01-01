@@ -71,7 +71,8 @@ it('lets someone who signs in with codes set a first password without a current 
             'password' => 'a-long-passphrase',
             'password_confirmation' => 'a-long-passphrase',
         ])
-        ->assertSessionHasNoErrors();
+        ->assertSessionHasNoErrors()
+        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Password set.']);
 
     expect(Hash::check('a-long-passphrase', (string) $user->fresh()->password))->toBeTrue();
 });

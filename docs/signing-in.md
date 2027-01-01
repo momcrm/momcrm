@@ -86,6 +86,7 @@ MomCRM asks you to confirm it's you before you:
 - open **Settings → Security**, where you change your password, two-factor authentication and passkeys
 - change your email address
 - add, change, remove or apply environment variables
+- delete your account
 
 How you confirm depends on your account:
 
@@ -121,7 +122,7 @@ Changing your email address takes two steps. First [confirm it's you](#confirmin
 
 ### Deleting your account
 
-**Delete account** is at the bottom of **Settings → Profile**. MomCRM asks for your password, or emails you a code if you have none.
+**Delete account** is at the bottom of **Settings → Profile**. You [confirm it's you](#confirming-its-you) first, if you haven't just done so.
 
 This can't be undone. Any team you own is deleted with your account, with everything in it and the files it uploaded. Teams you only belong to stay, without you.
 
@@ -129,7 +130,7 @@ This can't be undone. Any team you own is deleted with your account, with everyt
 
 **Settings → Security** has three parts:
 
-- **Update password** changes your password; you type the current one first. Every other browser you're signed in on is signed out. If you sign in with codes only, the heading reads **Set a password** and adds one.
+- **Update password** changes your password; you type the current one first. Every other browser you're signed in on is signed out. If you sign in with codes only, the heading reads **Set a password** and adds one; other browsers stay signed in.
 - **Two-factor authentication**; see [Two-factor authentication](#two-factor-authentication).
 - **Passkeys**.
 

@@ -43,17 +43,19 @@ final class UpdatePasswordFormRequest extends FormRequest
             return RecentConfirmation::ask();
         }
 
+        $hadPassword = $this->user()?->hasPassword() === true;
         $password = $this->string(Password::getNameForValidation())->toString();
         $user = UpdateUserPassword::fromUser(User::fromEloquentModel($this->user())->setPassword($password));
 
         // Other browsers are signed out by the password they remember no
-        // longer matching. This one has to learn the new one to stay.
+        // longer matching. This one has to learn the new one to stay. Browsers
+        // signed in before a first password remember none, so they stay too.
         $this->user()?->refresh();
         Auth::guard('web')->logoutOtherDevices($password);
 
         RecordActivity::for(type: ActivityTypeEnum::PasswordChanged, userId: $user->getId()->toString());
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Password changed. Other browsers are signed out.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => $hadPassword ? __('Password changed. Other browsers are signed out.') : __('Password set.')]);
 
         return back();
     }

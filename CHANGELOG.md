@@ -18,7 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Revealing a company's secret or an environment variable asks you to confirm it's you, unless you did in the last ten minutes. So does changing, adding, removing or applying environment variables. See [Confirming it's you](docs/signing-in.md#confirming-its-you).
 - Your password no longer confirms it's you, since whoever stole it has it too. Use a passkey, your authenticator app or, without two-factor authentication, an emailed code. A server that only writes its emails to the log still takes the password, until it sends them.
-- Changing or resetting your password signs out every other browser.
+- Deleting your account asks you to confirm it's you in the same way, where it took the password.
+- Changing or resetting your password signs out every other browser. Setting a first one doesn't.
 - Each person can reveal 10 secrets a minute and 60 an hour, environment variables included.
 - Logging in with a password is limited to 20 tries a minute from one IP address, whichever accounts they are for. Before, only tries at the same account were limited, so one sender could go through many. If MomCRM runs behind a proxy, set `TRUSTED_PROXIES`, or everyone shares the proxy's address and this limit.
 

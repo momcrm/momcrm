@@ -13,7 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 
 /**
- * Emails a code so someone without a password can confirm it's them.
+ * Emails a code to someone signed in, to confirm it's them.
  */
 final class SendConfirmationCodeFormRequest extends FormRequest
 {

@@ -128,7 +128,9 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::delete('settings/profile', DeleteProfileController::class)->name('profile.destroy');
+    Route::delete('settings/profile', DeleteProfileController::class)
+        ->middleware('password.confirm')
+        ->name('profile.destroy');
 
     Route::get('settings/security', EditSecurityController::class)
         ->middleware('password.confirm')

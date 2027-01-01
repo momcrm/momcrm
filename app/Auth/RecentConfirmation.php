@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Date;
 
 /**
  * Whether someone confirmed it's them a moment ago, in one of the ways
- * ConfirmationMethods allows. Revealing a secret and changing how an account
- * signs in need it.
+ * ConfirmationMethods allows. Revealing a secret, changing how an account
+ * signs in and deleting it need it.
  */
 final class RecentConfirmation
 {
