@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use App\Auth\ConfirmationMethods;
 use App\Auth\Controllers\ShowContinueController;
 use App\Auth\SameAnswerForUnknownAddress;
+use App\Shared\Types;
 use App\User\Actions\ResetUserPassword;
+use App\User\UserEloquentModel;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -41,6 +44,7 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureActions(): void
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+        Fortify::confirmPasswordsUsing(ConfirmationMethods::passwordConfirms(...));
     }
 
     /**
@@ -67,10 +71,16 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::twoFactorChallengeView(fn () => Inertia::render('auth/two-factor-challenge'));
 
-        Fortify::confirmPasswordView(fn (Request $request) => Inertia::render('auth/confirm-password', [
-            'hasPassword' => $request->user()?->password !== null,
-            'email' => $request->user()?->email,
-        ]));
+        Fortify::confirmPasswordView(function (Request $request) {
+            /** @var UserEloquentModel $user */
+            $user = $request->user();
+
+            return Inertia::render('auth/confirm-password', [
+                'methods' => ConfirmationMethods::for($user)->toArray(),
+                'email' => $user->email,
+                'continueTo' => $request->session()->get('url.intended', route('dashboard')),
+            ]);
+        });
     }
 
     /**
@@ -85,6 +95,28 @@ class FortifyServiceProvider extends ServiceProvider
         // The limit per sender covers every email address they try, so trying
         // one password on many accounts is stopped too. It leaves room for an
         // office whose people share one IP address.
+        // Someone signed in could otherwise try codes at the account's
+        // authenticator app, or its recovery codes, for as long as they like.
+        RateLimiter::for('confirm-with-authenticator', function (Request $request) {
+            $userId = Types::string($request->user()?->getAuthIdentifier());
+
+            return [
+                Limit::perMinute(5)->by('minute|'.$userId),
+                Limit::perHour(30)->by('hour|'.$userId),
+            ];
+        });
+
+        // Enough for a day's work, too few to copy out every secret at once.
+        // Company secrets and environment variables count together.
+        RateLimiter::for('reveal-secret', function (Request $request) {
+            $userId = Types::string($request->user()?->getAuthIdentifier());
+
+            return [
+                Limit::perMinute(10)->by('minute|'.$userId),
+                Limit::perHour(60)->by('hour|'.$userId),
+            ];
+        });
+
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->string(Fortify::username())->toString()).'|'.$request->ip());
 

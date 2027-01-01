@@ -109,7 +109,6 @@ use App\WorkSchedule\Controllers\DeleteWorkScheduleController;
 use App\WorkSchedule\Controllers\MakeDefaultWorkScheduleController;
 use App\WorkSchedule\Controllers\StoreWorkScheduleController;
 use App\WorkSchedule\Controllers\UpdateWorkScheduleController;
-use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -129,10 +128,12 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::delete('settings/profile', DeleteProfileController::class)->name('profile.destroy');
+    Route::delete('settings/profile', DeleteProfileController::class)
+        ->middleware('password.confirm')
+        ->name('profile.destroy');
 
     Route::get('settings/security', EditSecurityController::class)
-        ->middleware(RequirePassword::class)
+        ->middleware('password.confirm')
         ->name('security.edit');
 
     Route::get('settings/notifications', EditNotificationEmailsController::class)->name('notification-settings.edit');
@@ -259,11 +260,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('settings/environment/update/railway', ConnectRailwayController::class)->name('environment.update.railway');
     Route::post('settings/environment/update/coolify', ConnectCoolifyController::class)->name('environment.update.coolify');
     Route::delete('settings/environment/update/{method}', DisconnectUpdateHostController::class)->whereIn('method', ['railway', 'coolify'])->name('environment.update.disconnect');
-    Route::post('settings/environment/apply', ApplyEnvironmentController::class)->name('environment.apply');
-    Route::post('settings/environment/variables', StoreEnvironmentVariableController::class)->name('environment.variables.store');
-    Route::patch('settings/environment/variables/{variable}', UpdateEnvironmentVariableController::class)->where('variable', '[A-Za-z_][A-Za-z0-9_.]*')->name('environment.variables.update');
-    Route::delete('settings/environment/variables/{variable}', DeleteEnvironmentVariableController::class)->where('variable', '[A-Za-z_][A-Za-z0-9_.]*')->name('environment.variables.destroy');
-    Route::post('settings/environment/variables/{variable}/reveal', RevealEnvironmentVariableController::class)->where('variable', '[A-Za-z_][A-Za-z0-9_.]*')->name('environment.variables.reveal');
+    // Changing a variable needs it as much as revealing one: a new mail
+    // server would be sent everyone's codes.
+    Route::middleware('password.confirm')->group(function () {
+        Route::post('settings/environment/apply', ApplyEnvironmentController::class)->name('environment.apply');
+        Route::post('settings/environment/variables', StoreEnvironmentVariableController::class)->name('environment.variables.store');
+        Route::patch('settings/environment/variables/{variable}', UpdateEnvironmentVariableController::class)->where('variable', '[A-Za-z_][A-Za-z0-9_.]*')->name('environment.variables.update');
+        Route::delete('settings/environment/variables/{variable}', DeleteEnvironmentVariableController::class)->where('variable', '[A-Za-z_][A-Za-z0-9_.]*')->name('environment.variables.destroy');
+        Route::post('settings/environment/variables/{variable}/reveal', RevealEnvironmentVariableController::class)
+            ->where('variable', '[A-Za-z_][A-Za-z0-9_.]*')
+            ->middleware('throttle:reveal-secret')
+            ->name('environment.variables.reveal');
+    });
 
     Route::get('settings/activity', ListAccountActivityController::class)->name('activity.index');
 

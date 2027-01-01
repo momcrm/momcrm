@@ -64,7 +64,7 @@ Two-factor authentication asks for a second code from an authenticator app on yo
 ### Turning it on
 
 1. Open **Settings → Security** and choose **Enable 2FA**.
-2. Confirm it's you, with your password or an emailed code.
+2. [Confirm it's you](#confirming-its-you), if you're asked to.
 3. Scan the QR code with your authenticator app, or type the setup key into it by hand.
 4. Type the code the app shows, and confirm.
 
@@ -80,7 +80,23 @@ Choose **Disable 2FA** in **Settings → Security**.
 
 ## Confirming it's you
 
-Some changes, such as turning on two-factor authentication or adding a passkey, first ask you to confirm it's you. Type your password, or choose **Email me a code instead** and type the code MomCRM emails you. If you have no password, the code is the only way.
+MomCRM asks you to confirm it's you before you:
+
+- reveal a company's secret, or an environment variable
+- open **Settings → Security**, where you change your password, two-factor authentication and passkeys
+- change your email address
+- add, change, remove or apply environment variables
+- delete your account
+
+How you confirm depends on your account:
+
+- **A passkey**, if you have one.
+- **Your authenticator app**, if two-factor authentication is on. A recovery code works too, and is then used up.
+- **An emailed code**, if two-factor authentication is off.
+
+Your password isn't enough, because someone who stole it would have it too. The exception is a server that doesn't send email yet and only writes it to the log: there, people without a passkey or two-factor authentication can use their password.
+
+You aren't asked again for ten minutes.
 
 ## Your settings
 
@@ -106,7 +122,7 @@ Changing your email address takes two steps. First [confirm it's you](#confirmin
 
 ### Deleting your account
 
-**Delete account** is at the bottom of **Settings → Profile**. MomCRM asks for your password, or emails you a code if you have none.
+**Delete account** is at the bottom of **Settings → Profile**. You [confirm it's you](#confirming-its-you) first, if you haven't just done so.
 
 This can't be undone. Any team you own is deleted with your account, with everything in it and the files it uploaded. Teams you only belong to stay, without you.
 
@@ -114,7 +130,7 @@ This can't be undone. Any team you own is deleted with your account, with everyt
 
 **Settings → Security** has three parts:
 
-- **Update password** changes your password; you type the current one first. If you sign in with codes only, the heading reads **Set a password** and adds one.
+- **Update password** changes your password; you type the current one first. Every other browser you're signed in on is signed out. If you sign in with codes only, the heading reads **Set a password** and adds one; other browsers stay signed in.
 - **Two-factor authentication**; see [Two-factor authentication](#two-factor-authentication).
 - **Passkeys**.
 

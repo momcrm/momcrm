@@ -17,7 +17,6 @@ final class EditProfileController
     {
         return Inertia::render('settings/profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
-            'hasPassword' => $request->user()?->hasPassword() ?? false,
             'requestedEmail' => Types::nullableString($request->session()->pull(UpdateProfileFormRequest::REQUESTED_EMAIL)),
             'status' => $request->session()->get('status'),
         ]);

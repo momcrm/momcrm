@@ -7,6 +7,11 @@ use App\Environment\EnvironmentVariables;
 use App\User\UserEloquentModel;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\withSession;
+
+beforeEach(function (): void {
+    withSession(confirmedIdentity());
+});
 
 it('appends a variable, which then waits to be applied', function (): void {
     $file = temporaryEnvironmentFile("MAIL_HOST=smtp.example.com\n");

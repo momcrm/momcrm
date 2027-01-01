@@ -27,12 +27,10 @@ const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export default function Profile({
     mustVerifyEmail,
-    hasPassword,
     requestedEmail,
     status,
 }: {
     mustVerifyEmail: boolean;
-    hasPassword: boolean;
     /** The address they typed before being sent to confirm it's them. */
     requestedEmail?: string | null;
     status?: string;
@@ -189,7 +187,7 @@ export default function Profile({
                 <ConfirmEmailChange pendingEmail={auth.user.pending_email} />
             )}
 
-            <DeleteUser hasPassword={hasPassword} />
+            <DeleteUser />
         </>
     );
 }

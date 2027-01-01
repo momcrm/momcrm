@@ -30,4 +30,25 @@ class PasswordConfirmationTest extends TestCase
 
         $response->assertRedirect(route('login'));
     }
+
+    public function test_a_password_does_not_confirm_who_someone_is()
+    {
+        $this->actingAs(UserEloquentModel::factory()->create())
+            ->postJson(route('password.confirm.store'), ['password' => 'password'])
+            ->assertJsonValidationErrorFor('password')
+            ->assertSessionMissing('auth.password_confirmed_at');
+    }
+
+    public function test_a_password_confirms_who_someone_is_until_emails_are_sent()
+    {
+        config(['mail.default' => 'log']);
+
+        $this->actingAs(UserEloquentModel::factory()->create())
+            ->postJson(route('password.confirm.store'), ['password' => 'wrong'])
+            ->assertJsonValidationErrorFor('password');
+
+        $this->postJson(route('password.confirm.store'), ['password' => 'password'])
+            ->assertCreated()
+            ->assertSessionHas('auth.password_confirmed_at');
+    }
 }

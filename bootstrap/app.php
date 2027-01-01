@@ -1,5 +1,6 @@
 <?php
 
+use App\Auth\Middleware\RequireRecentConfirmation;
 use App\Http\Middleware\AddRequestContext;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -39,6 +40,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // A customer's contact who opens a staff page goes to the portal's home. A link in an
         // email a team sent its customer brings them to the team's own sign-in page.
         $middleware->redirectGuestsTo(fn (Request $request): string => PortalAuth::isSignedInAsContact() ? route('home') : PortalSignIn::urlForGuest($request));
+
+        // Changing a password signs out every other browser: each session
+        // keeps a hash of the password it was last used with.
+        $middleware->authenticateSessions();
+
+        // Takes the place of Laravel's, so the two-factor and passkey routes
+        // Fortify registers ask for more than a password too.
+        $middleware->alias(['password.confirm' => RequireRecentConfirmation::class]);
 
         $middleware->web(append: [
             HandleAppearance::class,

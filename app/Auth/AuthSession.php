@@ -46,7 +46,8 @@ final class AuthSession
     public const string SIGN_UP_REFUSED = 'auth.sign_up_refused';
 
     /**
-     * The key Laravel's RequirePassword middleware reads to know someone recently confirmed it's them.
+     * When someone last confirmed it's them. Fortify and the passkeys package
+     * write it too, which is why it has Laravel's name for it.
      */
     public const string PASSWORD_CONFIRMED_AT = 'auth.password_confirmed_at';
 }

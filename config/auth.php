@@ -115,15 +115,15 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Password Confirmation Timeout
+    | Confirmation Timeout
     |--------------------------------------------------------------------------
     |
-    | Here you may define the number of seconds before a password confirmation
-    | window expires and users are asked to re-enter their password via the
-    | confirmation screen. By default, the timeout lasts for three hours.
+    | How many seconds someone who confirmed it's them can reveal secrets and
+    | change how their account signs in before they are asked again. It is kept
+    | short: a browser left signed in can do both until it runs out.
     |
     */
 
-    'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
+    'password_timeout' => (int) env('AUTH_PASSWORD_TIMEOUT', 600),
 
 ];

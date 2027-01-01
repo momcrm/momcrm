@@ -1,12 +1,14 @@
 <?php
 
 use App\Auth\Controllers\ChooseWorkspaceController;
+use App\Auth\Controllers\ConfirmWithAuthenticatorController;
 use App\Auth\Controllers\ConfirmWithCodeController;
 use App\Auth\Controllers\CreateAccountController;
 use App\Auth\Controllers\HandleProviderCallbackController;
 use App\Auth\Controllers\RedirectToProviderController;
 use App\Auth\Controllers\SendConfirmationCodeController;
 use App\Auth\Controllers\SendEmailCodeController;
+use App\Auth\Controllers\ShowConfirmationStatusController;
 use App\Auth\Controllers\ShowContinueController;
 use App\Auth\Controllers\ShowCreateAccountController;
 use App\Auth\Controllers\ShowEmailCodeController;
@@ -54,4 +56,8 @@ Route::middleware('auth')->group(function () {
     Route::post('user/confirm-with-code', ConfirmWithCodeController::class)
         ->middleware('throttle:email-code-verify')
         ->name('password.confirm.code');
+    Route::post('user/confirm-with-authenticator', ConfirmWithAuthenticatorController::class)
+        ->middleware('throttle:confirm-with-authenticator')
+        ->name('password.confirm.authenticator');
+    Route::get('user/confirmation', ShowConfirmationStatusController::class)->name('password.confirm.status');
 });

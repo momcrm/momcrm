@@ -1,6 +1,7 @@
 <?php
 
 use App\AuditLog\AuditLogEloquentModel;
+use App\Auth\AuthSession;
 use App\Choice\Actions\FindChoice;
 use App\Choice\ChoiceListEnum;
 use App\Connector\Actions\FindConnector;
@@ -85,6 +86,18 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * The session of someone who confirmed it's them a moment ago, for
+ * withSession(). Revealing secrets and changing how an account signs in
+ * need it.
+ *
+ * @return array<string, int>
+ */
+function confirmedIdentity(): array
+{
+    return [AuthSession::PASSWORD_CONFIRMED_AT => time()];
 }
 
 /**
