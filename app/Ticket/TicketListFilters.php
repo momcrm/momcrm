@@ -23,7 +23,6 @@ use App\Ticket\Properties\ProjectId;
 use App\Ticket\Properties\ResolutionDueAt;
 use App\Ticket\Properties\ResponseDueAt;
 use App\Ticket\Properties\StatusId;
-use App\Ticket\Properties\Title;
 use App\Ticket\Properties\TypeId;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -75,6 +74,7 @@ final readonly class TicketListFilters
      * @param  'asc'|'desc'  $direction
      * @param  array<string, string>  $customFields  Filters on custom fields, by field id.
      * @param  ?CustomFieldCollection  $fields  The team's live ticket fields, which the custom field filters and sort are read against.
+     * @param  ?string  $unsearchedConnectorType  A kind of account whose emails' subjects the search leaves out (TicketSearch).
      */
     public function __construct(
         public string $view = self::VIEW_LIST,
@@ -92,6 +92,7 @@ final readonly class TicketListFilters
         public string $direction = 'desc',
         public array $customFields = [],
         public ?CustomFieldCollection $fields = null,
+        public ?string $unsearchedConnectorType = null,
     ) {}
 
     /**
@@ -149,6 +150,7 @@ final readonly class TicketListFilters
             direction: $this->direction,
             customFields: $this->customFields,
             fields: $this->fields,
+            unsearchedConnectorType: $this->unsearchedConnectorType,
         );
     }
 
@@ -173,6 +175,7 @@ final readonly class TicketListFilters
             direction: $this->direction,
             customFields: $this->customFields,
             fields: $this->fields,
+            unsearchedConnectorType: $this->unsearchedConnectorType,
         );
     }
 
@@ -197,6 +200,7 @@ final readonly class TicketListFilters
             direction: $this->direction,
             customFields: $this->customFields,
             fields: $this->fields,
+            unsearchedConnectorType: $this->unsearchedConnectorType,
         );
     }
 
@@ -255,9 +259,7 @@ final readonly class TicketListFilters
                 : $query->where(GroupId::getDatabaseTableColumnName(), $group))
             ->when($this->customer, fn (Builder $query, string $customer) => $query->where(CustomerId::getDatabaseTableColumnName(), $customer))
             ->when($this->sla, fn (Builder $query, string $sla) => self::narrowToSla($query, $sla))
-            ->when($this->search, fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
-                ->where(Title::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
-                ->when(Ticket::numberIn($search), fn (Builder $query, int $number) => $query->orWhere(Number::getDatabaseTableColumnName(), $number))));
+            ->when($this->search, fn (Builder $query, string $search) => TicketSearch::narrow($query, $search, $this->unsearchedConnectorType));
 
         foreach ($this->fields ?? [] as $field) {
             $value = $this->customFields[$field->getId()->toString()] ?? null;

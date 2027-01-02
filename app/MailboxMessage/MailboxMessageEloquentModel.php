@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $body_html
  * @property string|null $body_text
  * @property string|null $comment_id
+ * @property string|null $connector_type
  * @property CarbonImmutable|null $created_at
  * @property string $direction
  * @property string|null $error

@@ -25,7 +25,7 @@ final class SavedTicket
         return [
             'id' => $ticket->getId()->toString(),
             'number' => $ticket->getNumber()->toInteger(),
-            'title' => $ticket->getTitle()->toString(),
+            ...GmailTickets::among([$ticket->getId()->toString()], $teamId)->title($ticket->getId()->toString(), $ticket->getTitle()->toString()),
             'status' => $names->named($ticket->getStatusId()->toNullableString()),
             'priority' => $names->named($ticket->getPriorityId()->toNullableString()),
             'type' => $names->named($ticket->getTypeId()->toNullableString()),

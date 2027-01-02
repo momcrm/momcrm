@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\MailboxMessage\Actions;
 
 use App\Comment\Comment;
+use App\Connector\Actions\FindConnector;
 use App\MailboxMessage\Jobs\SendMailboxMessageJob;
 use App\MailboxMessage\MailboxMessage;
 use App\MailboxMessage\MailboxMessageDirectionEnum;
@@ -33,6 +34,7 @@ final readonly class QueueCommentEmail
                 ->setId($id)
                 ->setTeamId($this->comment->getTeamId())
                 ->setMailboxId($this->route->mailbox->getId())
+                ->setConnectorType(FindConnector::byId($this->route->mailbox->getConnectorId()->toNullableString())->getType())
                 ->setDirection(MailboxMessageDirectionEnum::Outbound)
                 ->setStatus(MailboxMessageStatusEnum::Pending)
                 // Every message needs an id of its own; Microsoft gives the real one when it is drafted.

@@ -132,6 +132,11 @@ export default function ConnectAiApp({
                             It can't see secrets, reply to customers, delete
                             anything or change billing.
                         </li>
+                        <li className="flex gap-2">
+                            <X className="mt-0.5 size-4 shrink-0 text-foreground" />
+                            It can't see what people write to a connected Gmail
+                            mailbox.
+                        </li>
                     </ul>
                 </form>
             ) : (

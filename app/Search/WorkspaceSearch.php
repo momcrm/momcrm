@@ -38,12 +38,13 @@ final class WorkspaceSearch
     private const int RESULTS_PER_GROUP = 5;
 
     /**
+     * @param  ?string  $unsearchedConnectorType  A kind of account whose emails' subjects the search leaves out (TicketSearch).
      * @return array{tickets: array<int, TicketHit>, projects: array<int, SearchHit>, customers: array<int, SearchHit>, contacts: array<int, SearchHit>, leads: array<int, SearchHit>, deals: array<int, SearchHit>, records: array<int, SearchHit>, articles: array<int, SearchHit>, invoices: array<int, SearchHit>}
      */
-    public static function for(string $teamId, string $userId, string $term): array
+    public static function for(string $teamId, string $userId, string $term, ?string $unsearchedConnectorType = null): array
     {
         return [
-            'tickets' => self::tickets($teamId, $term),
+            'tickets' => self::tickets($teamId, $term, $unsearchedConnectorType),
             'projects' => FindProject::listForTeam($teamId, $userId, $term)
                 ->take(self::RESULTS_PER_GROUP)
                 ->map(fn (Project $project): array => [
@@ -156,9 +157,9 @@ final class WorkspaceSearch
      *
      * @return array<int, TicketHit>
      */
-    public static function tickets(string $teamId, ?string $term): array
+    public static function tickets(string $teamId, ?string $term, ?string $unsearchedConnectorType = null): array
     {
-        return FindTicket::paginateForTeam($teamId, FindTicket::FILTER_ALL, $term, perPage: self::RESULTS_PER_GROUP)
+        return FindTicket::paginateForTeam($teamId, FindTicket::FILTER_ALL, $term, perPage: self::RESULTS_PER_GROUP, unsearchedConnectorType: $unsearchedConnectorType)
             ->getCollection()
             ->map(fn (Ticket $ticket): array => [
                 'id' => $ticket->getId()->toString(),
