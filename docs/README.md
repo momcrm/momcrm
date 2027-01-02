@@ -22,6 +22,7 @@ How to use MomCRM, and how to run it on your own server. The same app runs at [m
 - [Team and access](team-and-access.md)
 - [Fields and objects](objects.md)
 - [Email and connectors](connectors.md)
+- [AI apps](ai-apps.md)
 
 ## Running your own server
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Activity\ActivityEloquentModel;
+use App\AiConnection\Actions\PruneAiApps;
 use App\AuditLog\AuditLogEloquentModel;
 use App\EmailBroadcast\Actions\RunEmailBroadcasts;
 use App\EmailSequence\Actions\RunEmailSequences;
@@ -169,6 +170,18 @@ Artisan::command('users:platform-admin {email} {--revoke : Stop them being a pla
 
     return Command::SUCCESS;
 })->purpose('Make someone a platform admin, who can manage the environment');
+
+// Clears what AI apps signed in with once it has run out, and forgets the apps
+// nobody has connected for a month. Any app can make itself known to MomCRM,
+// so without this the list only grows.
+Artisan::command('ai-apps:prune', function (): int {
+    $this->call('passport:purge');
+    $this->components->info(trans_choice('{0} No AI apps to forget.|{1} 1 AI app forgotten.|[2,*] :count AI apps forgotten.', PruneAiApps::run()));
+
+    return Command::SUCCESS;
+})->purpose('Clear expired AI app sign-ins and apps nobody connected');
+
+Schedule::command('ai-apps:prune')->dailyAt('03:40');
 
 // Asks GitHub for MomCRM's newest release, so platform admins see on the
 // Environment page when this copy is behind. MOMCRM_CHECK_FOR_UPDATES=false

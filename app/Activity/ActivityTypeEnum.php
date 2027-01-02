@@ -10,6 +10,8 @@ enum ActivityTypeEnum: string
 {
     use Enum;
 
+    case AiAppConnected = 'ai_app_connected';
+    case AiAppDisconnected = 'ai_app_disconnected';
     case AttachmentAdded = 'attachment_added';
     case BankStatementImported = 'bank_statement_imported';
     case CustomersImported = 'customers_imported';
@@ -105,6 +107,8 @@ enum ActivityTypeEnum: string
     public function label(): string
     {
         return match ($this) {
+            self::AiAppConnected => 'Connected an AI app',
+            self::AiAppDisconnected => 'Disconnected an AI app',
             self::AttachmentAdded => 'Attached a file',
             self::BankStatementImported => 'Imported a bank statement',
             self::CustomersImported => 'Imported companies',

@@ -78,11 +78,12 @@ final class FindTicket
 
     /**
      * Live tickets for the ticket views, filtered and sorted as the toolbar
-     * says. The board orders each column by its position instead.
+     * says. The board orders each column by its position instead. The page is
+     * the one in the address, unless it is given.
      *
      * @return LengthAwarePaginator<int, Ticket>
      */
-    public static function paginateFiltered(string $teamId, string $userId, TicketListFilters $filters, int $perPage): LengthAwarePaginator
+    public static function paginateFiltered(string $teamId, string $userId, TicketListFilters $filters, int $perPage, ?int $page = null): LengthAwarePaginator
     {
         $query = self::query($teamId)
             ->with([
@@ -107,7 +108,7 @@ final class FindTicket
         }
 
         return $query
-            ->paginate($perPage)
+            ->paginate($perPage, page: $page)
             ->withQueryString()
             ->through(fn (TicketEloquentModel $model): Ticket => Ticket::fromEloquentModel($model));
     }
