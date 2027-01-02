@@ -35,6 +35,8 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Passport\Contracts\OAuthenticatable;
+use Laravel\Passport\HasApiTokens;
 
 /**
  * @property string $id
@@ -64,8 +66,10 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  */
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 #[ObservedBy(AuditObserver::class)]
-final class UserEloquentModel extends Authenticatable implements Auditable, MustVerifyEmail, PasskeyUser
+final class UserEloquentModel extends Authenticatable implements Auditable, MustVerifyEmail, OAuthenticatable, PasskeyUser
 {
+    use HasApiTokens;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory;
 

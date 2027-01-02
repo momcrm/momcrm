@@ -6,6 +6,8 @@ use App\AccessRule\Controllers\StoreAccessRuleController;
 use App\AccessRule\Controllers\UpdateAccessRuleController;
 use App\Activity\Controllers\ListAccountActivityController;
 use App\Activity\Controllers\ListTeamActivityController;
+use App\AiConnection\Controllers\DisconnectAiAppController;
+use App\AiConnection\Controllers\ListAiConnectionsController;
 use App\ArticleCategory\Controllers\DeleteArticleCategoryController;
 use App\ArticleCategory\Controllers\ListArticleCategoriesController;
 use App\ArticleCategory\Controllers\StoreArticleCategoryController;
@@ -88,6 +90,7 @@ use App\Team\Controllers\EditBillingDetailsController;
 use App\Team\Controllers\EditSidebarController;
 use App\Team\Controllers\EditTeamController;
 use App\Team\Controllers\ResetSidebarController;
+use App\Team\Controllers\UpdateAiAppsAccessController;
 use App\Team\Controllers\UpdateBillingDetailsController;
 use App\Team\Controllers\UpdateSecretConfirmationController;
 use App\Team\Controllers\UpdateSidebarController;
@@ -152,6 +155,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('settings/team/secret-confirmation', UpdateSecretConfirmationController::class)
         ->middleware('password.confirm')
         ->name('team.secret-confirmation.update');
+    Route::patch('settings/team/ai-apps', UpdateAiAppsAccessController::class)
+        ->middleware('password.confirm')
+        ->name('team.ai-apps.update');
+
+    Route::get('settings/ai-apps', ListAiConnectionsController::class)->name('ai-connections.index');
+    Route::delete('settings/ai-apps/{connection}', DisconnectAiAppController::class)
+        ->whereUuid('connection')
+        ->name('ai-connections.destroy');
     // Invitations email whoever the team names, so each person only sends so many an hour.
     Route::post('settings/team/invitations', StoreTeamInvitationController::class)
         ->middleware('throttle:10,60')

@@ -25,9 +25,11 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use League\Flysystem\Config;
 use League\Flysystem\Filesystem;
@@ -35,7 +37,12 @@ use League\Flysystem\Local\LocalFilesystemAdapter;
 use League\Flysystem\UnableToWriteFile;
 use Mom\Connectors\Mail\MailClient;
 use Mom\Microsoft\MicrosoftMailClient;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
+
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\post;
+use function Pest\Laravel\postJson;
 
 /*
 |--------------------------------------------------------------------------
@@ -496,4 +503,89 @@ function railwayEnvironment(array $images, string $environmentId = 'env-1'): arr
         'project' => ['name' => 'momcrm'],
         'environment' => ['id' => $environmentId, 'name' => 'production', 'serviceInstances' => ['edges' => $edges]],
     ]]];
+}
+
+/**
+ * Registers an AI app and asks for it to be let in, as the app itself would,
+ * up to the page that asks the person.
+ *
+ * @return array{client_id: string, redirect_uri: string, verifier: string, query: array<string, string>}
+ */
+function aiAppAsksToConnect(string $name = 'Claude', string $redirectUri = 'https://claude.ai/api/mcp/auth_callback'): array
+{
+    $clientId = postJson('/oauth/register', ['client_name' => $name, 'redirect_uris' => [$redirectUri]])
+        ->assertCreated()
+        ->json('client_id');
+    $verifier = Str::random(64);
+
+    return [
+        'client_id' => $clientId,
+        'redirect_uri' => $redirectUri,
+        'verifier' => $verifier,
+        'query' => [
+            'response_type' => 'code',
+            'client_id' => $clientId,
+            'redirect_uri' => $redirectUri,
+            'scope' => 'mcp:use',
+            'state' => 'the-apps-state',
+            'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='),
+            'code_challenge_method' => 'S256',
+        ],
+    ];
+}
+
+/**
+ * Connects an AI app the way a person does, in their browser, and gives what
+ * the app then signs in with.
+ *
+ * @param  array<string, mixed>  $answer
+ * @return array{client_id: string, access_token: string, refresh_token: string}
+ */
+function connectAiApp(UserEloquentModel $user, array $answer = []): array
+{
+    $app = aiAppAsksToConnect();
+
+    actingAs($user)->withSession(confirmedIdentity())->get(route('passport.authorizations.authorize', $app['query']))->assertOk();
+
+    $location = post(route('passport.authorizations.approve'), [
+        'auth_token' => session('authToken'),
+        'team_id' => $user->current_team_id,
+        ...$answer,
+    ])->assertRedirect()->headers->get('Location');
+
+    parse_str((string) parse_url((string) $location, PHP_URL_QUERY), $returned);
+
+    $tokens = post(route('passport.token'), [
+        'grant_type' => 'authorization_code',
+        'client_id' => $app['client_id'],
+        'redirect_uri' => $app['redirect_uri'],
+        'code_verifier' => $app['verifier'],
+        'code' => $returned['code'],
+    ])->assertOk();
+
+    return [
+        'client_id' => $app['client_id'],
+        'access_token' => $tokens->json('access_token'),
+        'refresh_token' => $tokens->json('refresh_token'),
+    ];
+}
+
+/**
+ * Calls one of the MCP server's tools over HTTP, as a connected AI app does:
+ * with its token and nothing of the browser's.
+ *
+ * @param  array<string, mixed>  $arguments
+ * @return TestResponse<Response>
+ */
+function callAiTool(string $accessToken, string $tool, array $arguments = []): TestResponse
+{
+    Auth::forgetGuards();
+    Auth::shouldUse('web');
+
+    return postJson('/mcp', [
+        'jsonrpc' => '2.0',
+        'id' => 1,
+        'method' => 'tools/call',
+        'params' => ['name' => $tool, 'arguments' => (object) $arguments],
+    ], ['Authorization' => "Bearer {$accessToken}", 'Accept' => 'application/json, text/event-stream']);
 }

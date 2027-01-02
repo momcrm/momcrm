@@ -6,6 +6,7 @@ namespace App\Team;
 
 use App\Shared\Abstracts\AbstractUuid;
 use App\Team\Factories\TeamFactory;
+use App\Team\Properties\AllowsAiApps;
 use App\Team\Properties\BillingAddress;
 use App\Team\Properties\BillingEmail;
 use App\Team\Properties\BillingName;
@@ -40,6 +41,7 @@ use Mom\Data\AbstractValue;
 final class Team extends AbstractData
 {
     public function __construct(
+        public AllowsAiApps $allowsAiApps,
         public BillingName $billingName,
         public TaxIdLabel $taxIdLabel,
         public TaxId $taxId,
@@ -380,6 +382,22 @@ final class Team extends AbstractData
     public function setDaysToPay(mixed $daysToPay): self
     {
         $this->daysToPay = new DaysToPay($daysToPay instanceof AbstractValue ? $daysToPay->toValue() : $daysToPay);
+
+        return $this;
+    }
+
+    /**
+     * Whether its members can connect AI apps, which then work in it with
+     * their access.
+     */
+    public function getAllowsAiApps(): AllowsAiApps
+    {
+        return $this->allowsAiApps;
+    }
+
+    public function setAllowsAiApps(mixed $allowsAiApps): self
+    {
+        $this->allowsAiApps = new AllowsAiApps($allowsAiApps instanceof AbstractValue ? $allowsAiApps->toValue() : $allowsAiApps);
 
         return $this;
     }

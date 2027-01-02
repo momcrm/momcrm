@@ -46,6 +46,7 @@ final class EditTeamController
             'logoUrl' => $team->getLogoUrl(),
             'canUpdateTeam' => Gate::allows('update', $team),
             'canInvite' => $canInvite,
+            'allowsAiApps' => $team->getAllowsAiApps()->toBoolean(),
             'secretConfirmation' => [
                 'minutes' => $team->getSecretConfirmationMinutes()->toNullableInteger(),
                 'options' => SecretConfirmationMinutes::OPTIONS,

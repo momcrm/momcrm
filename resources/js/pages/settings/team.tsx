@@ -1,6 +1,7 @@
 import { Activity, Check, Mail } from 'lucide-react';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import UpdateTeamController from '@/actions/App/Team/Controllers/UpdateTeamController';
+import AiAppsAccessForm from '@/components/ai-apps-access-form';
 import DeleteTeamInvitationController from '@/actions/App/TeamInvitation/Controllers/DeleteTeamInvitationController';
 import StoreTeamInvitationController from '@/actions/App/TeamInvitation/Controllers/StoreTeamInvitationController';
 import TeamLogoForm from '@/components/team-logo-form';
@@ -55,6 +56,7 @@ export default function Team({
     logoUrl,
     canUpdateTeam,
     canInvite,
+    allowsAiApps,
     secretConfirmation,
     members,
     invitations,
@@ -64,6 +66,7 @@ export default function Team({
     logoUrl: string | null;
     canUpdateTeam: boolean;
     canInvite: boolean;
+    allowsAiApps: boolean;
     secretConfirmation: SecretConfirmation;
     members: Member[];
     invitations: Invitation[];
@@ -162,6 +165,10 @@ export default function Team({
                 />
                 <SecretConfirmationForm
                     secretConfirmation={secretConfirmation}
+                    canUpdate={canUpdateTeam}
+                />
+                <AiAppsAccessForm
+                    allowsAiApps={allowsAiApps}
                     canUpdate={canUpdateTeam}
                 />
             </SettingsSection>

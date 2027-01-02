@@ -21,7 +21,7 @@ If you cache the config (`php artisan optimize` or `php artisan config:cache`), 
 | `TRUSTED_PROXIES`           |                    | Behind a load balancer or a host's proxy: `*` for whatever is in front of the app, or a comma-separated list of addresses and ranges. Leave it empty when people reach the app directly, or anyone could claim another IP address.                                                                        |
 | `AUTH_CONFIRMATION_TIMEOUT` | `600`              | How many seconds someone isn't asked again after [confirming it's them](signing-in.md#confirming-its-you). A team can choose [its own time](team-and-access.md#how-long-secrets-can-be-revealed) for revealing its secrets. It was called `AUTH_PASSWORD_TIMEOUT`, which still works when this isn't set. |
 
-Keep `APP_KEY` safe and don't change it. It encrypts company secrets, connector credentials and the tokens for one-click updates, and signs sessions; with a different key those can't be read and everyone is signed out. For the same reason **Settings → Environment** never shows it or lets anyone change it.
+Keep `APP_KEY` safe and don't change it. It encrypts company secrets, connector credentials, the tokens for one-click updates and the keys AI apps connect with, and signs sessions; with a different key those can't be read, everyone is signed out and AI apps have to be connected again. For the same reason **Settings → Environment** never shows it or lets anyone change it.
 
 ## Sign-up
 
@@ -182,6 +182,17 @@ What the mailbox connectors ask for:
 | `CLOUDFLARE_CLIENT_SECRET` |         | Its secret.                                                                              |
 
 Without them, people connect a Cloudflare account with an API token instead. The OAuth client's redirect URI is `https://crm.example.com/settings/connectors/cloudflare/callback`. Cloudflare can only hand mail to MomCRM when MomCRM's address can be reached from the internet. See [Email and connectors](connectors.md).
+
+## AI apps
+
+Nothing needs setting for [AI apps](ai-apps.md). MomCRM makes the pair of keys that signs their connections the first time it needs one, and keeps it encrypted in the database. To use your own pair, set both:
+
+| Variable               | Default | What it is                         |
+| ---------------------- | ------- | ---------------------------------- |
+| `PASSPORT_PRIVATE_KEY` |         | An RSA private key, in PEM format. |
+| `PASSPORT_PUBLIC_KEY`  |         | The public key that belongs to it. |
+
+Changing the keys disconnects every AI app.
 
 ## Updates
 
