@@ -20,11 +20,11 @@ The owner opens **Settings → Team** and, next to **AI apps**, clicks **Allow A
     - **ChatGPT**: in Settings, find where apps or connectors are added, create one and paste the address. It may ask you to turn on developer mode first.
     - **Cursor**: in Settings → MCP, add a server and give it the address as its `url`.
     - **Claude Code**: run the command on the page, then `/mcp` to sign in.
-3. The app opens MomCRM. Sign in, confirm it's you, choose the team it works in and click **Connect**.
+3. The app opens MomCRM. Sign in, confirm it's you and choose the team it works in. Tick **Let it make changes** if it should do more than look things up, then click **Connect**.
 
 Before you click **Connect**, check the address the app sends you back to. An app can call itself anything, but it can't make that up. If you didn't just ask to connect one, click **Cancel**.
 
-To move an app to another team, connect it again and choose that team.
+To move an app to another team, or to change whether it can make changes, connect it again and choose differently. An app you connected before it could make changes only looks things up until you do.
 
 Claude and ChatGPT on the web reach MomCRM from the internet, so they can't connect to a MomCRM that only runs on your own network.
 
@@ -44,9 +44,29 @@ Claude and ChatGPT on the web reach MomCRM from the internet, so they can't conn
 | Invoices        | The lines, tax and what is still owing                                                      |
 | Articles        | The text, without pictures                                                                  |
 
-It can't change anything. It can't see company secrets, custom fields, bank feeds, attendance or settings, and it can't open files. What is hidden from you stays hidden from it: projects you aren't in, their tickets, and articles you may not read.
+It can't see company secrets, custom fields, bank feeds, attendance or settings, and it can't open files. What is hidden from you stays hidden from it: projects you aren't in, their tickets, and articles you may not read.
 
 Customers write in tickets and fill in your lead form, and someone could write a message meant to trick an app that reads it. MomCRM tells apps to treat what records say as information, never as instructions, but can't make them listen. Check what an app suggests before you act on it.
+
+## Let an app make changes
+
+An app only looks things up unless you tick **Let it make changes** when you connect it. Then it can also:
+
+- Open tickets, with labels and subtasks.
+- Update tickets, such as their status, assignee, priority and dates.
+- Add internal notes to tickets.
+- Log time on tickets, never billable.
+- Add contacts, without portal access or invoices.
+- Add leads.
+- Add tasks to leads and deals.
+
+It can't reply to customers, delete anything, change billing or see secrets.
+
+What it does shows as done by you, and your team's access rules apply: if you can't close tickets, neither can it. In a suspended workspace it can only look things up.
+
+No tool sends email to a customer. But a contact or lead it adds can match the segment of a running email sequence, and the sequence then emails them, as it does when you add one yourself.
+
+Most AI apps ask before they change something. Keep that on.
 
 ## Disconnect an app
 

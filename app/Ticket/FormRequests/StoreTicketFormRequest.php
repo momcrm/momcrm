@@ -97,6 +97,26 @@ final class StoreTicketFormRequest extends FormRequest
     public function process(): RedirectResponse
     {
         $teamId = (string) $this->user()?->current_team_id;
+        $ticket = $this->save();
+
+        $for = FindCustomer::byIdForTeam($ticket->getCustomerId()->toNullableString(), $teamId)->getName()->toNullableString()
+            ?? FindProject::byIdForTeam($ticket->getProjectId()->toNullableString(), $teamId)->getName()->toNullableString();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $for === null
+            ? __('Ticket #:number opened.', ['number' => $ticket->getNumber()->toInteger()])
+            : __('Ticket #:number opened for :customer.', ['number' => $ticket->getNumber()->toInteger(), 'customer' => $for])]);
+
+        return $this->boolean(self::QUICK)
+            ? back()
+            : to_route('tickets.show', $ticket->getId()->toString());
+    }
+
+    /**
+     * Saves it without answering the browser, which is all an AI app needs.
+     */
+    public function save(): Ticket
+    {
+        $teamId = (string) $this->user()?->current_team_id;
         $userId = (string) $this->user()?->id;
         $validated = $this->validated();
 
@@ -110,16 +130,7 @@ final class StoreTicketFormRequest extends FormRequest
 
         $this->addExtras($ticket, $validated, $userId);
 
-        $for = FindCustomer::byIdForTeam($ticket->getCustomerId()->toNullableString(), $teamId)->getName()->toNullableString()
-            ?? FindProject::byIdForTeam($ticket->getProjectId()->toNullableString(), $teamId)->getName()->toNullableString();
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => $for === null
-            ? __('Ticket #:number opened.', ['number' => $ticket->getNumber()->toInteger()])
-            : __('Ticket #:number opened for :customer.', ['number' => $ticket->getNumber()->toInteger(), 'customer' => $for])]);
-
-        return $this->boolean(self::QUICK)
-            ? back()
-            : to_route('tickets.show', $ticket->getId()->toString());
+        return $ticket;
     }
 
     /**

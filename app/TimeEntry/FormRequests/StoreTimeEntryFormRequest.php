@@ -122,13 +122,29 @@ final class StoreTimeEntryFormRequest extends FormRequest
 
     public function process(): RedirectResponse
     {
+        $this->save();
+
+        $minutes = $this->integer(Minutes::getNameForValidation());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $this->boolean(Billable::getNameForValidation())
+            ? __(':time logged. It goes on :company\'s next invoice.', ['time' => Minutes::format($minutes), 'company' => $this->customer()->getName()->toString()])
+            : __(':time logged.', ['time' => Minutes::format($minutes)])]);
+
+        return back();
+    }
+
+    /**
+     * Saves it without answering the browser, which is all an AI app needs.
+     */
+    public function save(): TimeEntry
+    {
         $minutes = $this->integer(Minutes::getNameForValidation());
         $billable = $this->boolean(Billable::getNameForValidation());
 
-        DB::transaction(function () use ($minutes, $billable): void {
+        return DB::transaction(function () use ($minutes, $billable): TimeEntry {
             $charge = $billable ? $this->charge($minutes) : Charge::new();
 
-            CreateTimeEntry::fromTimeEntry(
+            return CreateTimeEntry::fromTimeEntry(
                 TimeEntry::new()
                     ->setTeamId($this->teamId())
                     ->setTicketId($this->ticket->getId()->toString())
@@ -140,12 +156,6 @@ final class StoreTimeEntryFormRequest extends FormRequest
                     ->setChargeId($charge->getId()->toNullableString()),
             );
         });
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => $billable
-            ? __(':time logged. It goes on :company\'s next invoice.', ['time' => Minutes::format($minutes), 'company' => $this->customer()->getName()->toString()])
-            : __(':time logged.', ['time' => Minutes::format($minutes)])]);
-
-        return back();
     }
 
     protected function prepareForValidation(): void

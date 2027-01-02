@@ -1,5 +1,7 @@
 <?php
 
+use App\AiConnection\AiConnection;
+use App\AiConnection\CurrentAiConnection;
 use App\AuditLog\AuditLogEloquentModel;
 use App\Auth\AuthSession;
 use App\Choice\Actions\FindChoice;
@@ -568,6 +570,15 @@ function connectAiApp(UserEloquentModel $user, array $answer = []): array
         'access_token' => $tokens->json('access_token'),
         'refresh_token' => $tokens->json('refresh_token'),
     ];
+}
+
+/**
+ * Makes an AI app that was let make changes the one asking, for a test that
+ * calls a tool of the MCP server directly.
+ */
+function letAiAppMakeChanges(): void
+{
+    CurrentAiConnection::set(request(), AiConnection::new()->setCanWrite(true));
 }
 
 /**

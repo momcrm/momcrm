@@ -26,6 +26,7 @@ it('asks the person, showing where the app is and which of their teams it can wo
             ->where('returnsTo', ['address' => 'claude.ai', 'is_this_computer' => false])
             ->where('email', $user->email)
             ->where('selectedTeamId', $team->id)
+            ->where('canWrite', false)
             ->has('teams', 2)
             ->where('teams', fn ($teams): bool => collect($teams)->firstWhere('id', $other->id)['allows_ai_apps'] === false));
 });
@@ -51,16 +52,16 @@ it('says when the app is on their own computer', function (string $redirectUri, 
     'an address only an app opens' => ['cursor://anysphere.cursor-mcp/oauth/callback', 'cursor://anysphere.cursor-mcp'],
 ]);
 
-it('asks again when the app was let in before', function (): void {
+it('asks again when the app was let in before, as they left it', function (): void {
     $user = UserEloquentModel::factory()->withPersonalTeam()->create();
     TeamEloquentModel::query()->findOrFail($user->current_team_id)->update(['allows_ai_apps' => true]);
-    $connected = connectAiApp($user);
+    $connected = connectAiApp($user, ['can_write' => '1']);
 
     actingAs($user)
         ->withSession(confirmedIdentity())
         ->get(route('passport.authorizations.authorize', [...aiAppAsksToConnect()['query'], 'client_id' => $connected['client_id']]))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('auth/connect-ai-app'));
+        ->assertInertia(fn (Assert $page) => $page->component('auth/connect-ai-app')->where('canWrite', true));
 });
 
 it('asks nobody who is signed out or has not confirmed it is them', function (): void {

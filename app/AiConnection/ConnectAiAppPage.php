@@ -72,6 +72,8 @@ final class ConnectAiAppPage
                 ->values()
                 ->all(),
             'selectedTeamId' => $selected->getId()->toNullableString(),
+            // As they left it when they connected this app before.
+            'canWrite' => $connection->getCanWrite()->toBoolean(),
         ]);
     }
 

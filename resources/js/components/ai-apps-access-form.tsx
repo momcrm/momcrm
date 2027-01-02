@@ -36,7 +36,7 @@ export default function AiAppsAccessForm({
     return (
         <SettingsRow
             label="AI apps"
-            description="Let members connect apps such as Claude or ChatGPT. An app sees what the member who connected it can see, and what it reads goes to the company that runs it."
+            description="Let members connect apps such as Claude or ChatGPT. An app sees what the member who connected it can see, and changes things only if they let it. What it reads goes to the company that runs it."
         >
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm">

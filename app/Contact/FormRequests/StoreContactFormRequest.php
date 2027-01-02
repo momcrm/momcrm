@@ -82,8 +82,21 @@ final class StoreContactFormRequest extends FormRequest
 
     public function process(): RedirectResponse
     {
+        $contact = $this->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name added.', ['name' => $contact->getFullName()])]);
+
+        return to_route('customers.contacts', $contact->getCustomerId()->toString());
+    }
+
+    /**
+     * Saves it without answering the browser, which is all an AI app needs.
+     */
+    public function save(): Contact
+    {
         $validated = $this->validated();
-        $contact = CreateContact::fromContact(
+
+        return CreateContact::fromContact(
             Contact::new()
                 ->setPropertyIfExists(Types::stringKeyed(Arr::except($validated, CustomFieldValues::getNameForValidation())))
                 ->setCustomFields(CustomFieldValueRules::merge((string) $this->user()?->current_team_id, CustomFieldTargetEnum::Contact, new CustomFieldValues(null), $validated[CustomFieldValues::getNameForValidation()] ?? []))
@@ -92,9 +105,5 @@ final class StoreContactFormRequest extends FormRequest
                 ->setPortalAccess($this->boolean(PortalAccess::getNameForValidation()))
                 ->setTeamId($this->user()?->current_team_id),
         );
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name added.', ['name' => $contact->getFullName()])]);
-
-        return to_route('customers.contacts', $contact->getCustomerId()->toString());
     }
 }
