@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [6.0.0] - 2027-01-02
+
+This is a new major version because PHP now needs the `sodium` extension. Installs without Docker should check for it before updating, with `php -m | grep sodium`: `composer install` stops without it. Most PHP installs have it already. Docker installs need nothing by hand.
+
+AI apps stay off until a team's owner allows them. If Cloudflare or a firewall sits in front of your MomCRM, they also need `/mcp`, `/oauth/*` and `/.well-known/*` let through without a browser check.
+
 ### Added
 
 - Connect Claude, ChatGPT, Cursor or another AI app to MomCRM and ask it about your tickets, projects, companies, contacts, leads, deals, invoices and articles. It works with your access, in one team you choose. If you let it make changes, it can also open and update tickets, add internal notes, log unbilled time, and add contacts, leads and tasks. AI apps are off until the team's owner allows them in **Settings → Team**. What people write to a connected Gmail mailbox stays out of them. See [AI apps](docs/ai-apps.md).
@@ -416,7 +422,8 @@ The first release of MomCRM, an open-source CRM for service businesses built wit
 - **Installing and running.** `php artisan momcrm:install` sets up `.env`, the database and the first account, with or without questions. Deploy with the Railway template, on Coolify or with Docker Compose. Platform admins edit the `.env` from Settings. `TRUSTED_PROXIES` for running behind a proxy, uploads on any filesystem disk such as S3, structured JSON logs with a request id, and audit and activity retention pruned daily.
 - **Extending.** Packages can add pages to the Settings menu, suspend teams (a suspended team is read-only and scheduled work skips it) and link the suspended banner to what to do about it.
 
-[Unreleased]: https://github.com/momcrm/momcrm/compare/v5.1.0...HEAD
+[Unreleased]: https://github.com/momcrm/momcrm/compare/v6.0.0...HEAD
+[6.0.0]: https://github.com/momcrm/momcrm/compare/v5.1.0...v6.0.0
 [5.1.0]: https://github.com/momcrm/momcrm/compare/v5.0.1...v5.1.0
 [5.0.1]: https://github.com/momcrm/momcrm/compare/v5.0.0...v5.0.1
 [5.0.0]: https://github.com/momcrm/momcrm/compare/v4.1.0...v5.0.0
