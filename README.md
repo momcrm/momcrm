@@ -278,6 +278,24 @@ composer test
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and please follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
+## Sponsors
+
+MomCRM is free and open source. If it helps your business, you can support its development through [GitHub Sponsors](https://github.com/sponsors/momcrm). Backers ($25 a month) are named here, and business sponsors ($100 a month) get their logo and a link.
+
+<!--
+When someone sponsors, add them below this comment, under a heading for their tier:
+
+### Business sponsors
+
+<a href="https://example.com"><img src=".github/sponsors/example.svg" alt="Example" height="60"></a>
+
+### Backers
+
+[Ada Lovelace](https://github.com/example)
+-->
+
+No sponsors yet. Yours could be the first name here.
+
 ## Security
 
 If you find a security vulnerability, please report it privately through [GitHub's private vulnerability reporting](https://github.com/momcrm/momcrm/security/advisories/new) instead of opening a public issue. See [SECURITY.md](SECURITY.md).
