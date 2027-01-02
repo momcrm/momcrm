@@ -13,7 +13,7 @@ If you'd rather not run a server, the same app runs at [momcrm.app](https://momc
 
 ## Requirements
 
-- PHP 8.4 or newer, with the `gd`, `intl`, `pcntl`, `posix` and `pdo_pgsql` extensions, and `redis` to keep the queue on Redis. The Docker image installs `gd`, `intl`, `opcache`, `pcntl`, `pdo_pgsql`, `redis` and `zip` (and `pdo_mysql`, only for [moving an install over from MySQL](moving-to-postgresql.md)), and PHP has `posix` already; giving your PHP the same is the safe choice. `pcntl` doesn't exist for PHP on Windows, so on Windows run MomCRM in Docker or WSL.
+- PHP 8.4 or newer, with the `gd`, `intl`, `pcntl`, `posix`, `pdo_pgsql` and `sodium` extensions, and `redis` to keep the queue on Redis. The Docker image installs `gd`, `intl`, `opcache`, `pcntl`, `pdo_pgsql`, `redis` and `zip` (and `pdo_mysql`, only for [moving an install over from MySQL](moving-to-postgresql.md)), and PHP there has `posix` and `sodium` already; giving your PHP the same is the safe choice. `pcntl` doesn't exist for PHP on Windows, so on Windows run MomCRM in Docker or WSL.
 - Composer.
 - Node.js 22 or newer, to build the front end.
 - PostgreSQL 16 or newer. MomCRM runs on no other database.
