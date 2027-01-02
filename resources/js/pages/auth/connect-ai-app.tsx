@@ -4,6 +4,7 @@ import { useState } from 'react';
 import InputError from '@/components/input-error';
 import NativeSelect from '@/components/native-select';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { edit as editTeam } from '@/routes/team';
 import { approve, deny } from '@/routes/passport/authorizations';
@@ -23,6 +24,7 @@ export default function ConnectAiApp({
     csrfToken,
     teams,
     selectedTeamId,
+    canWrite,
 }: {
     appName: string;
     /** Where the app is. Its name can be made up, this can't. */
@@ -33,6 +35,8 @@ export default function ConnectAiApp({
     teams: Team[];
     /** Null when none of their teams allows AI apps. */
     selectedTeamId: string | null;
+    /** Whether they let this app make changes when they last connected it. */
+    canWrite: boolean;
 }) {
     const { errors } = usePage().props;
     const [isAnswered, setIsAnswered] = useState(false);
@@ -90,6 +94,33 @@ export default function ConnectAiApp({
                         <InputError message={errors.team_id} />
                     </div>
 
+                    <div className="flex items-start gap-3">
+                        <Checkbox
+                            id="can_write"
+                            name="can_write"
+                            value="1"
+                            defaultChecked={canWrite}
+                            aria-describedby="can_write_description"
+                            className="mt-0.5"
+                        />
+                        <div className="grid gap-1">
+                            <Label htmlFor="can_write">
+                                Let it make changes
+                            </Label>
+                            <p
+                                id="can_write_description"
+                                className="text-sm text-muted-foreground"
+                            >
+                                It can open and update tickets, add internal
+                                notes, log unbilled time, and add contacts,
+                                leads and tasks. They show as done by you. A
+                                contact or lead it adds can start getting emails
+                                from a running sequence, as when you add one.
+                            </p>
+                            <InputError message={errors.can_write} />
+                        </div>
+                    </div>
+
                     <ul className="space-y-2 text-sm text-muted-foreground">
                         <li className="flex gap-2">
                             <Check className="mt-0.5 size-4 shrink-0 text-foreground" />
@@ -98,7 +129,8 @@ export default function ConnectAiApp({
                         </li>
                         <li className="flex gap-2">
                             <X className="mt-0.5 size-4 shrink-0 text-foreground" />
-                            It can't see secrets or change anything.
+                            It can't see secrets, reply to customers, delete
+                            anything or change billing.
                         </li>
                     </ul>
                 </form>

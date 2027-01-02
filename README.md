@@ -148,7 +148,7 @@ Connect a Microsoft 365 or Google mailbox, any IMAP/SMTP server or Cloudflare Em
 
 ### AI apps
 
-Connect Claude, ChatGPT, Cursor or another AI app over MCP and ask it about your tickets, companies, deals, invoices and articles. It works with your own access, in the one team you choose, and only once the team's owner allows AI apps. See [AI apps](docs/ai-apps.md).
+Connect Claude, ChatGPT, Cursor or another AI app over MCP and ask it about your tickets, companies, deals, invoices and articles, or have it open tickets, add notes and log time. It works with your own access, in the one team you choose, and only once the team's owner allows AI apps. See [AI apps](docs/ai-apps.md).
 
 ### Everywhere
 

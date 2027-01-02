@@ -117,15 +117,22 @@ final class StoreCommentFormRequest extends FormRequest
         ];
     }
 
+    public function process(): RedirectResponse
+    {
+        $this->save();
+
+        return back();
+    }
+
     /**
      * Saves the comment. A reply to the customer is also lined up to be
      * emailed, in the same step, so there is never one without the other.
      */
-    public function process(): RedirectResponse
+    public function save(): Comment
     {
         $mentions = array_values(array_unique(Types::stringList($this->validated()[Mentions::getNameForValidation()] ?? [])));
 
-        DB::transaction(function () use ($mentions): void {
+        return DB::transaction(function () use ($mentions): Comment {
             $comment = CreateComment::fromComment(Comment::new()
                 ->setTeamId($this->ticket->getTeamId())
                 ->setTicketId($this->ticket->getId())
@@ -135,7 +142,7 @@ final class StoreCommentFormRequest extends FormRequest
                 ->setVisibility($this->isReply() ? CommentVisibilityEnum::Public : CommentVisibilityEnum::Internal));
 
             if (! $this->isReply()) {
-                return;
+                return $comment;
             }
 
             $route = $this->replyRoute();
@@ -143,7 +150,7 @@ final class StoreCommentFormRequest extends FormRequest
             if ($route->mailbox->isNotNull()) {
                 QueueCommentEmail::forComment($comment, $route);
 
-                return;
+                return $comment;
             }
 
             $contact = FindPortalReplyRecipient::forTicket($this->ticket);
@@ -159,9 +166,9 @@ final class StoreCommentFormRequest extends FormRequest
                 teamLogoUrl: $team->getLogoUrl(),
                 teamId: $team->getId()->toString(),
             ));
-        });
 
-        return back();
+            return $comment;
+        });
     }
 
     private function isReply(): bool

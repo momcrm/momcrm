@@ -89,6 +89,16 @@ final class PatchTicketFormRequest extends FormRequest
 
     public function process(): RedirectResponse
     {
+        $this->save();
+
+        return back();
+    }
+
+    /**
+     * Saves it without answering the browser, which is all an AI app needs.
+     */
+    public function save(): Ticket
+    {
         $validated = $this->validated();
 
         $customFields = CustomFieldValues::getNameForValidation();
@@ -119,7 +129,7 @@ final class PatchTicketFormRequest extends FormRequest
             TicketChanged::later($this->ticket->getTeamId()->toString(), $this->ticket->getId()->toString());
         }
 
-        return back();
+        return $this->ticket;
     }
 
     /**

@@ -6,6 +6,7 @@ namespace App\AiConnection\Middleware;
 
 use App\AiConnection\Actions\FindAiConnection;
 use App\AiConnection\Actions\MarkAiConnectionUsed;
+use App\AiConnection\CurrentAiConnection;
 use App\Team\Actions\FindTeam;
 use App\Team\Team;
 use App\User\Properties\CurrentTeamId;
@@ -56,6 +57,7 @@ final class UseAiConnection
         $user->setAttribute($column, $team->getId()->toString());
         $user->syncOriginalAttribute($column);
 
+        CurrentAiConnection::set($request, $connection);
         MarkAiConnectionUsed::fromAiConnection($connection);
 
         return $next($request);

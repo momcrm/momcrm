@@ -65,7 +65,19 @@ final class StoreLeadTaskFormRequest extends FormRequest
 
     public function process(): RedirectResponse
     {
-        $task = CreateTask::fromTask(
+        $task = $this->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Task added: :title', ['title' => $task->getTitle()->toString()])]);
+
+        return back();
+    }
+
+    /**
+     * Saves it without answering the browser, which is all an AI app needs.
+     */
+    public function save(): Task
+    {
+        return CreateTask::fromTask(
             Task::new()
                 ->setPropertyIfExists(Types::stringKeyed(Arr::only($this->validated(), TaskValidationRules::FIELDS)))
                 ->setTeamId($this->lead->getTeamId()->toString())
@@ -73,10 +85,6 @@ final class StoreLeadTaskFormRequest extends FormRequest
                 ->setSubjectId($this->lead->getId()->toString())
                 ->setCreatedById($this->user()?->id),
         );
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Task added: :title', ['title' => $task->getTitle()->toString()])]);
-
-        return back();
     }
 
     protected function prepareForValidation(): void

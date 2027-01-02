@@ -69,19 +69,28 @@ final class StoreLeadFormRequest extends FormRequest
 
     public function process(): RedirectResponse
     {
+        $lead = $this->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name added.', ['name' => $lead->getDisplayName()])]);
+
+        return to_route('leads.show', $lead->getId()->toString());
+    }
+
+    /**
+     * Saves it without answering the browser, which is all an AI app needs.
+     */
+    public function save(): Lead
+    {
         $teamId = (string) $this->user()?->current_team_id;
         $validated = $this->validated();
-        $lead = CreateLead::fromLead(
+
+        return CreateLead::fromLead(
             Lead::new()
                 ->setPropertyIfExists(Types::stringKeyed(Arr::except($validated, CustomFieldValues::getNameForValidation())))
                 ->setCustomFields(CustomFieldValueRules::merge($teamId, CustomFieldTargetEnum::Lead, new CustomFieldValues(null), $validated[CustomFieldValues::getNameForValidation()] ?? []))
                 ->setTeamId($teamId),
             (string) $this->user()?->id,
         );
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __(':name added.', ['name' => $lead->getDisplayName()])]);
-
-        return to_route('leads.show', $lead->getId()->toString());
     }
 
     protected function prepareForValidation(): void
