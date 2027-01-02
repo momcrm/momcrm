@@ -8,8 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- Connect Claude, ChatGPT, Cursor or another AI app to MomCRM and ask it about your tickets. It works with your access, in one team you choose, and can only look things up. AI apps are off until the team's owner allows them in **Settings → Team**. See [AI apps](docs/ai-apps.md).
-- A Sponsor button on the GitHub repository, for supporting MomCRM through [GitHub Sponsors](https://github.com/sponsors/momcrm).
+- Connect Claude, ChatGPT, Cursor or another AI app to MomCRM and ask it about your tickets, projects, companies, contacts, leads, deals, invoices and articles. It works with your access, in one team you choose, and can only look things up. AI apps are off until the team's owner allows them in **Settings → Team**. See [AI apps](docs/ai-apps.md).
 
 ## [5.1.0] - 2027-01-01
 

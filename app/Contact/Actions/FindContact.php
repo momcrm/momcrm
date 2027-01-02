@@ -102,6 +102,7 @@ final class FindContact
      * @param  'asc'|'desc'  $direction
      * @param  string|null  $marketing  What they said about marketing emails, as EmailPreferenceQuery takes it.
      * @param  string|null  $score  Their email score, as EmailScoreQuery takes it.
+     * @param  int|null  $page  The one in the address when it isn't given.
      * @return LengthAwarePaginator<int, Contact>
      */
     public static function paginateForTeam(
@@ -117,6 +118,7 @@ final class FindContact
         ?string $customerId = null,
         ?string $marketing = null,
         ?string $score = null,
+        ?int $page = null,
     ): LengthAwarePaginator {
         $fields = $customFields === [] && ! str_starts_with($sort, CustomFieldQuery::SORT_PREFIX)
             ? CustomFieldCollection::make()
@@ -144,7 +146,7 @@ final class FindContact
             ->orderBy(FirstName::getDatabaseTableColumnName(), $sort === 'name' ? $direction : 'asc')
             ->orderBy(LastName::getDatabaseTableColumnName(), $sort === 'name' ? $direction : 'asc')
             ->orderBy(Id::getDatabaseTableColumnName())
-            ->paginate($perPage)
+            ->paginate($perPage, page: $page)
             ->withQueryString()
             ->through(fn (ContactEloquentModel $model): Contact => Contact::fromEloquentModel($model));
     }

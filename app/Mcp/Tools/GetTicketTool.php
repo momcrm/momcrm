@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Mcp\TicketNames;
+use App\Mcp\WorkspaceNames;
 use App\Shared\Types;
 use App\Ticket\Actions\FindTicket;
 use App\Ticket\TicketDrawer;
@@ -25,11 +25,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsOpenWorld(false)]
 final class GetTicketTool extends AbstractTool
 {
-    /**
-     * A long-running ticket can have hundreds, more than an app can take in.
-     */
-    private const int COMMENTS = 50;
-
     /**
      * @return array<string, Type>
      */
@@ -58,7 +53,7 @@ final class GetTicketTool extends AbstractTool
             return Response::error(__("There is no such ticket in this team, or this person can't see it."));
         }
 
-        return Response::structured(self::details($ticket, TicketNames::forTeam($teamId)));
+        return Response::structured(self::details($ticket, WorkspaceNames::forTickets($teamId)));
     }
 
     /**
@@ -68,20 +63,18 @@ final class GetTicketTool extends AbstractTool
      * @param  array<string, mixed>  $ticket
      * @return array<string, mixed>
      */
-    private static function details(array $ticket, TicketNames $names): array
+    private static function details(array $ticket, WorkspaceNames $names): array
     {
-        $comments = self::rows($ticket['comments']);
-
         return [
             ...self::only($ticket, ['id', 'number', 'title', 'description']),
             'status' => $names->named(Types::nullableString($ticket['status_id'])),
             'priority' => $names->named(Types::nullableString($ticket['priority_id'])),
             'type' => $names->named(Types::nullableString($ticket['type_id'])),
             'group' => $names->named(Types::nullableString($ticket['group_id'])),
-            'company' => self::linked($ticket, 'customer'),
-            'project' => self::linked($ticket, 'project'),
-            'assignee' => self::linked($ticket, 'assignee'),
-            'location' => self::linked($ticket, 'location'),
+            'company' => self::linkedTo($ticket, 'customer'),
+            'project' => self::linkedTo($ticket, 'project'),
+            'assignee' => self::linkedTo($ticket, 'assignee'),
+            'location' => self::linkedTo($ticket, 'location'),
             'contact' => $ticket['contact'],
             'requester' => $ticket['requester'],
             'labels' => array_column(self::rows($ticket['labels']), 'name'),
@@ -92,43 +85,17 @@ final class GetTicketTool extends AbstractTool
             ], self::rows($ticket['subtasks'])),
             ...self::only($ticket, ['starts_on', 'due_on', 'estimate_minutes', 'response_due_at', 'resolution_due_at', 'first_responded_at', 'closed_at', 'archived_at', 'created_at']),
             'attachments' => array_column(self::rows($ticket['attachments']), 'name'),
-            'comments' => array_map(
-                fn (array $comment): array => Arr::only($comment, ['id', 'author_name', 'visibility', 'body', 'created_at']),
-                array_slice($comments, -self::COMMENTS),
-            ),
-            'earlier_comments_left_out' => max(0, count($comments) - self::COMMENTS),
+            ...self::comments($ticket['comments']),
             'url' => route('tickets.show', Types::string($ticket['id'])),
         ];
     }
 
     /**
      * @param  array<string, mixed>  $ticket
-     * @param  list<string>  $keys
-     * @return array<string, mixed>
+     * @return array{id: string, name: string}|null
      */
-    private static function only(array $ticket, array $keys): array
+    private static function linkedTo(array $ticket, string $to): ?array
     {
-        return Types::stringKeyed(Arr::only($ticket, $keys));
-    }
-
-    /**
-     * @param  array<string, mixed>  $ticket
-     * @return array{id: string, name: ?string}|null
-     */
-    private static function linked(array $ticket, string $to): ?array
-    {
-        $id = Types::nullableString($ticket["{$to}_id"]);
-        $name = Types::nullableString($ticket["{$to}_name"]);
-
-        // Without a name it is something the person can't see.
-        return $id === null || $name === null ? null : ['id' => $id, 'name' => $name];
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private static function rows(mixed $value): array
-    {
-        return array_values(array_map(Types::stringKeyed(...), array_filter(is_array($value) ? $value : [], is_array(...))));
+        return self::linked(Types::nullableString($ticket["{$to}_id"]), Types::nullableString($ticket["{$to}_name"]));
     }
 }
