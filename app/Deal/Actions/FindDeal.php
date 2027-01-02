@@ -156,6 +156,7 @@ final class FindDeal
      * the board, newest first among equals.
      *
      * @param  'asc'|'desc'  $direction
+     * @param  int|null  $page  The one in the address when it isn't given.
      * @return LengthAwarePaginator<int, Deal>
      */
     public static function paginateForTeam(
@@ -164,6 +165,7 @@ final class FindDeal
         string $sort = 'created_at',
         string $direction = 'desc',
         int $perPage = 50,
+        ?int $page = null,
     ): LengthAwarePaginator {
         $fields = FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Deal);
 
@@ -207,7 +209,7 @@ final class FindDeal
             })
             ->orderByDesc(CreatedAt::getDatabaseTableColumnName())
             ->orderBy(Id::getDatabaseTableColumnName())
-            ->paginate($perPage)
+            ->paginate($perPage, page: $page)
             ->withQueryString()
             ->through(fn (DealEloquentModel $model): Deal => Deal::fromEloquentModel($model));
     }

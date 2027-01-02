@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Mcp\TicketNames;
+use App\Mcp\WorkspaceNames;
 use App\Shared\Types;
 use App\Ticket\Actions\FindTicket;
 use App\Ticket\Ticket;
@@ -13,7 +13,6 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
-use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -26,8 +25,6 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 #[IsOpenWorld(false)]
 final class ListTicketsTool extends AbstractTool
 {
-    private const int PER_PAGE = 25;
-
     /**
      * @var list<string>
      */
@@ -76,12 +73,12 @@ final class ListTicketsTool extends AbstractTool
             'sla' => ['nullable', Rule::in(self::SLAS)],
             'sort' => ['nullable', Rule::in(array_keys(TicketListFilters::SORTS))],
             'direction' => ['nullable', Rule::in(['asc', 'desc'])],
-            'page' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'page' => self::PAGE_RULES,
         ]);
 
         $person = $this->person($request);
         $teamId = (string) $person->current_team_id;
-        $names = TicketNames::forTeam($teamId);
+        $names = WorkspaceNames::forTickets($teamId);
         $tickets = FindTicket::paginateFiltered($teamId, $person->id, new TicketListFilters(
             status: Types::nullableString($request->get('status')) ?? FindTicket::FILTER_OPEN,
             search: Types::nullableString($request->get('query')),
@@ -94,21 +91,16 @@ final class ListTicketsTool extends AbstractTool
             customer: Types::nullableString($request->get('company_id')),
             sla: Types::nullableString($request->get('sla')),
             sort: Types::nullableString($request->get('sort')) ?? 'number',
-            direction: $request->get('direction') === 'asc' ? 'asc' : 'desc',
-        ), self::PER_PAGE, page: Types::int($request->get('page') ?? 1));
+            direction: self::directionAskedFor($request, 'desc'),
+        ), self::PER_PAGE, page: self::pageAskedFor($request));
 
-        return Response::structured([
-            'tickets' => array_map(fn (Ticket $ticket): array => self::item($ticket, $names), array_values($tickets->items())),
-            'total' => $tickets->total(),
-            'page' => $tickets->currentPage(),
-            'last_page' => $tickets->lastPage(),
-        ]);
+        return self::listing('tickets', $tickets, fn (Ticket $ticket): array => self::item($ticket, $names));
     }
 
     /**
      * @return array<string, mixed>
      */
-    private static function item(Ticket $ticket, TicketNames $names): array
+    private static function item(Ticket $ticket, WorkspaceNames $names): array
     {
         $company = $ticket->getCustomer()->toNullableData();
         $assignee = $ticket->getAssignee()->toNullableData();
@@ -131,10 +123,5 @@ final class ListTicketsTool extends AbstractTool
             'closed_at' => $ticket->getClosedAt()->toNullableISOString(),
             'url' => route('tickets.show', $ticket->getId()->toString()),
         ];
-    }
-
-    private static function idOr(string ...$words): string
-    {
-        return 'regex:/^('.implode('|', $words).'|[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})$/';
     }
 }

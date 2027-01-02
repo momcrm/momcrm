@@ -60,6 +60,7 @@ final class FindArticle
      * The articles list. Archived articles show only under their own filter.
      *
      * @param  list<string>|null  $categoryIds  a category and the ones under it
+     * @param  int|null  $page  The one in the address when it isn't given.
      * @return LengthAwarePaginator<int, Article>
      */
     public static function paginateVisible(
@@ -75,6 +76,7 @@ final class FindArticle
         string $sort = 'updated',
         string $direction = 'desc',
         int $perPage = 25,
+        ?int $page = null,
     ): LengthAwarePaginator {
         $direction = $direction === 'asc' ? 'asc' : 'desc';
 
@@ -98,7 +100,7 @@ final class FindArticle
                 fn (Builder $query) => $query->orderBy(UpdatedAt::getDatabaseTableColumnName(), $direction),
             )
             ->orderBy(Id::getDatabaseTableColumnName())
-            ->paginate($perPage)
+            ->paginate($perPage, page: $page)
             ->withQueryString()
             ->through(fn (ArticleEloquentModel $model): Article => Article::fromEloquentModel($model));
     }

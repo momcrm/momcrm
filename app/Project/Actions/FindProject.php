@@ -72,14 +72,16 @@ final class FindProject
 
     /**
      * The team's live projects someone may see, with their lead, customer,
-     * members, labels and ticket counts, optionally only those with a label.
+     * members, labels and ticket counts, optionally only those with a label
+     * or for one customer.
      */
-    public static function listForTeam(string $teamId, string $userId, ?string $search = null, ?string $status = null, string $sort = 'name', string $direction = 'asc', ?string $labelId = null): ProjectCollection
+    public static function listForTeam(string $teamId, string $userId, ?string $search = null, ?string $status = null, string $sort = 'name', string $direction = 'asc', ?string $labelId = null, ?string $customerId = null): ProjectCollection
     {
         $query = self::withListDetails(self::visibleQuery($teamId, $userId))
             ->whereNull(ArchivedAt::getDatabaseTableColumnName())
             ->when($search, fn (Builder $query, string $search) => $query->where(Name::getDatabaseTableColumnName(), 'ilike', "%{$search}%"))
             ->when($status, fn (Builder $query, string $status) => $query->where(Status::getDatabaseTableColumnName(), $status))
+            ->when($customerId, fn (Builder $query, string $customerId) => $query->where(CustomerId::getDatabaseTableColumnName(), $customerId))
             ->when($labelId, fn (Builder $query, string $labelId) => $query->whereHas(ProjectRelationship::Labels->value, fn (Builder $query) => $query->whereKey($labelId)));
 
         $query = match ($sort) {

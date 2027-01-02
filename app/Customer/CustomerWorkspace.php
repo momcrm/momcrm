@@ -44,14 +44,21 @@ final readonly class CustomerWorkspace
      */
     public static function open(Request $request, string $customerId): self
     {
-        $teamId = (string) $request->user()?->current_team_id;
+        return self::forUser((string) $request->user()?->id, (string) $request->user()?->current_team_id, $customerId);
+    }
+
+    /**
+     * @throws CouldNotFindCustomer
+     */
+    public static function forUser(string $userId, string $teamId, string $customerId): self
+    {
         $customer = FindCustomer::byIdForTeam($customerId, $teamId);
 
         if ($customer->isNull()) {
             throw CouldNotFindCustomer::notFound();
         }
 
-        return new self($customer, $teamId, (string) $request->user()?->id);
+        return new self($customer, $teamId, $userId);
     }
 
     public function customerId(): string

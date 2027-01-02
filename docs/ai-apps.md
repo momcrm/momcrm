@@ -1,6 +1,6 @@
 # AI apps
 
-Connect Claude, ChatGPT, Cursor or another AI app to MomCRM, then ask it about your work: "what's waiting on me?", "sum up ticket 123". It works through MCP, the way AI apps connect to other services.
+Connect Claude, ChatGPT, Cursor or another AI app to MomCRM, then ask it about your work: "what's waiting on me?", "sum up ticket 123", "which of Harbour Dental's invoices are overdue?". It works through MCP, the way AI apps connect to other services.
 
 An app works as you, in one team. It sees what you can see there and nothing more.
 
@@ -30,14 +30,23 @@ Claude and ChatGPT on the web reach MomCRM from the internet, so they can't conn
 
 ## What an app can do
 
-- See the team's members, groups, labels, and ticket statuses, priorities and types.
+- See the team's members, groups and labels, and its own statuses, types, sources and categories.
 - Search for tickets, projects, companies, contacts, leads, deals, articles, invoices and your own record types by name or number.
-- List tickets with the same filters as the Tickets page.
-- Read a ticket with its contact, subtasks and comments, internal notes included.
+- List each of those except your own record types, with most of the filters their pages have, and open one:
 
-It can't change anything, and it can't see company secrets or open files. Tickets in projects you aren't in stay hidden from it, as they are from you.
+| Record          | What it reads                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------- |
+| Tickets         | The description, contact, subtasks and comments, internal notes included                    |
+| Projects        | The description, members, milestones and how many tickets are in each status                |
+| Companies       | Their details and notes, what they owe, and their locations, assets, services and contracts |
+| Contacts        | Their details, company and deals                                                            |
+| Leads and deals | Their details, comments, notes and tasks                                                    |
+| Invoices        | The lines, tax and what is still owing                                                      |
+| Articles        | The text, without pictures                                                                  |
 
-Customers write in tickets, and someone could write a message meant to trick an app that reads it. MomCRM tells apps to treat what tickets say as information, never as instructions, but can't make them listen. Check what an app suggests before you act on it.
+It can't change anything. It can't see company secrets, custom fields, bank feeds, attendance or settings, and it can't open files. What is hidden from you stays hidden from it: projects you aren't in, their tickets, and articles you may not read.
+
+Customers write in tickets and fill in your lead form, and someone could write a message meant to trick an app that reads it. MomCRM tells apps to treat what records say as information, never as instructions, but can't make them listen. Check what an app suggests before you act on it.
 
 ## Disconnect an app
 

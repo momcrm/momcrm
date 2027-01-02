@@ -92,6 +92,7 @@ final class FindCustomer
      *
      * @param  array<string, string>  $customFields  Filters on custom fields, by field id.
      * @param  'asc'|'desc'  $direction
+     * @param  int|null  $page  The one in the address when it isn't given.
      * @return LengthAwarePaginator<int, Customer>
      */
     public static function paginateForTeam(
@@ -104,6 +105,7 @@ final class FindCustomer
         array $customFields = [],
         string $sort = 'name',
         string $direction = 'asc',
+        ?int $page = null,
     ): LengthAwarePaginator {
         $fields = $customFields === [] && ! str_starts_with($sort, CustomFieldQuery::SORT_PREFIX)
             ? CustomFieldCollection::make()
@@ -120,7 +122,7 @@ final class FindCustomer
                 }
             })
             ->orderBy(Name::getDatabaseTableColumnName(), $sort === 'name' ? $direction : 'asc')
-            ->paginate($perPage)
+            ->paginate($perPage, page: $page)
             ->withQueryString()
             ->through(fn (CustomerEloquentModel $model): Customer => Customer::fromEloquentModel($model));
     }
