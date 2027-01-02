@@ -8,6 +8,7 @@ enum Table: string
 {
     case AccessRules = 'access_rules';
     case Activities = 'activities';
+    case AiConnections = 'ai_connections';
     case ArticleCategories = 'article_categories';
     case ArticleLinks = 'article_links';
     case ArticleVersions = 'article_versions';
@@ -63,6 +64,7 @@ enum Table: string
     case Passkeys = 'passkeys';
     case PaymentAllocations = 'payment_allocations';
     case Payments = 'payments';
+    case OauthKeys = 'oauth_keys';
     case ProjectUser = 'project_user';
     case Products = 'products';
     case Projects = 'projects';

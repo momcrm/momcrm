@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\User\Actions;
 
 use App\Activity\Actions\PurgeAccountActivities;
+use App\AiConnection\Actions\DisconnectAiApp;
+use App\AiConnection\Actions\FindAiConnection;
 use App\Attachment\Actions\CreateAttachment;
 use App\AuditLog\Actions\PurgeAccountAuditLogs;
 use App\Team\Actions\FindTeam;
@@ -40,7 +42,14 @@ final readonly class DeleteUser
         $userId = $this->user->getId()->toString();
         $ownedTeams = self::prepareTeamsOwnedBy($this->user);
 
-        DB::transaction(function () use ($userId): void {
+        DB::transaction(function () use ($userId, $ownedTeams): void {
+            // Theirs, and the ones others connected to the teams that go.
+            DisconnectAiApp::fromAiConnections(FindAiConnection::allForUser($userId));
+
+            foreach ($ownedTeams as $team) {
+                DisconnectAiApp::fromAiConnections(FindAiConnection::allForTeam($team->getId()->toString()));
+            }
+
             PurgeAccountActivities::fromUserId($userId);
             PurgeAccountAuditLogs::fromUserId($userId);
 

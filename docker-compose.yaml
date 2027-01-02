@@ -61,6 +61,8 @@ services:
             - MARKETING_SES_IDENTITY_ARN=${MARKETING_SES_IDENTITY_ARN:-}
             - MARKETING_SES_KEY=${MARKETING_SES_KEY:-}
             - MARKETING_SES_SECRET=${MARKETING_SES_SECRET:-}
+            - PASSPORT_PRIVATE_KEY=${PASSPORT_PRIVATE_KEY:-}
+            - PASSPORT_PUBLIC_KEY=${PASSPORT_PUBLIC_KEY:-}
         volumes:
             - momcrm-files:/app/storage/app
         depends_on:
@@ -130,6 +132,8 @@ services:
             - MARKETING_SES_IDENTITY_ARN=${MARKETING_SES_IDENTITY_ARN:-}
             - MARKETING_SES_KEY=${MARKETING_SES_KEY:-}
             - MARKETING_SES_SECRET=${MARKETING_SES_SECRET:-}
+            - PASSPORT_PRIVATE_KEY=${PASSPORT_PRIVATE_KEY:-}
+            - PASSPORT_PUBLIC_KEY=${PASSPORT_PUBLIC_KEY:-}
         volumes:
             - momcrm-files:/app/storage/app
         depends_on:
@@ -185,6 +189,8 @@ services:
             - MARKETING_SES_IDENTITY_ARN=${MARKETING_SES_IDENTITY_ARN:-}
             - MARKETING_SES_KEY=${MARKETING_SES_KEY:-}
             - MARKETING_SES_SECRET=${MARKETING_SES_SECRET:-}
+            - PASSPORT_PRIVATE_KEY=${PASSPORT_PRIVATE_KEY:-}
+            - PASSPORT_PUBLIC_KEY=${PASSPORT_PUBLIC_KEY:-}
         volumes:
             - momcrm-files:/app/storage/app
         depends_on:

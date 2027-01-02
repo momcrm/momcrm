@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Activity\Actions\RecordActivity;
 use App\Activity\ActivityEloquentModel;
 use App\Activity\ActivityTypeEnum;
+use App\AiConnection\AiConnectionEloquentModel;
 use App\AuditLog\AuditLogEloquentModel;
 use App\Shared\MorphMapKeyEnum;
 use App\Team\BeforeTeamIsDeleted;
@@ -12,6 +13,9 @@ use App\Team\TeamEloquentModel;
 use App\TeamUser\Actions\CreateTeamUser;
 use App\User\UserEloquentModel;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Laravel\Passport\RefreshToken;
+use Laravel\Passport\Token;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertGuest;
@@ -113,4 +117,21 @@ it('keeps the account and its teams, and says so, when what must happen to a tea
 
     expect($user->fresh())->not->toBeNull()
         ->and(TeamEloquentModel::query()->find($user->current_team_id))->not->toBeNull();
+});
+
+it('disconnects every AI app of theirs, and those others connected to a team that goes with them', function (): void {
+    $user = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $theirs = AiConnectionEloquentModel::factory()->create(['user_id' => $user->id]);
+    $teammates = AiConnectionEloquentModel::factory()->create(['team_id' => $user->current_team_id]);
+
+    foreach ([$theirs, $teammates] as $connection) {
+        $token = Token::query()->forceCreate(['id' => Str::random(80), 'user_id' => $connection->user_id, 'client_id' => $connection->client_id, 'revoked' => false, 'expires_at' => now()->addHour()]);
+        RefreshToken::query()->forceCreate(['id' => Str::random(80), 'access_token_id' => $token->getKey(), 'revoked' => false, 'expires_at' => now()->addMonth()]);
+    }
+
+    actingAs($user)->withSession(confirmedIdentity())->delete(route('profile.destroy'))->assertSessionHasNoErrors();
+
+    expect(AiConnectionEloquentModel::query()->count())->toBe(0)
+        ->and(Token::query()->sole())->client_id->toBe($teammates->client_id)->revoked->toBeTrue()
+        ->and(RefreshToken::query()->where('revoked', false)->count())->toBe(0);
 });

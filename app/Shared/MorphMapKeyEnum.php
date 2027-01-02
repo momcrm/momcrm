@@ -6,6 +6,7 @@ namespace App\Shared;
 
 use App\AccessRule\AccessRuleEloquentModel;
 use App\Activity\ActivityEloquentModel;
+use App\AiConnection\AiConnectionEloquentModel;
 use App\Article\ArticleEloquentModel;
 use App\ArticleCategory\ArticleCategoryEloquentModel;
 use App\ArticleLink\ArticleLinkEloquentModel;
@@ -92,6 +93,7 @@ enum MorphMapKeyEnum: string
 
     case AccessRule = 'access_rule';
     case Activity = 'activity';
+    case AiConnection = 'ai_connection';
     case Article = 'article';
     case ArticleCategory = 'article_category';
     case ArticleLink = 'article_link';
@@ -191,6 +193,7 @@ enum MorphMapKeyEnum: string
         return match ($this) {
             self::AccessRule => AccessRuleEloquentModel::class,
             self::Activity => ActivityEloquentModel::class,
+            self::AiConnection => AiConnectionEloquentModel::class,
             self::Article => ArticleEloquentModel::class,
             self::ArticleCategory => ArticleCategoryEloquentModel::class,
             self::ArticleLink => ArticleLinkEloquentModel::class,

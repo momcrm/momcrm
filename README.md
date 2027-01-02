@@ -19,6 +19,7 @@ MomCRM keeps a service business in one place: the customers you look after, the 
 - [Team and access](#team-and-access)
 - [Make it yours](#make-it-yours)
 - [Email and connectors](#email-and-connectors)
+- [AI apps](#ai-apps)
 - [Everywhere](#everywhere)
 
 ### Tickets
@@ -144,6 +145,10 @@ Add your own fields to any built-in record, such as tickets, customers or invoic
 Connect a Microsoft 365 or Google mailbox, any IMAP/SMTP server or Cloudflare Email Routing, and emails sent to it become tickets. Replies go back from the same address, and an email is shown just as it was sent.
 
 ![Connectors](.github/screenshots/connectors.webp)
+
+### AI apps
+
+Connect Claude, ChatGPT, Cursor or another AI app over MCP and ask it about your tickets. It works with your own access, in the one team you choose, and only once the team's owner allows AI apps. See [AI apps](docs/ai-apps.md).
 
 ### Everywhere
 

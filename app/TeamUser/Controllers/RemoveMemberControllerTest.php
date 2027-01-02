@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\AiConnection\AiConnectionEloquentModel;
 use App\Favorite\FavoriteEloquentModel;
 use App\Group\GroupEloquentModel;
 use App\Project\ProjectEloquentModel;
@@ -9,6 +10,8 @@ use App\TeamUser\TeamUserEloquentModel;
 use App\Ticket\TicketEloquentModel;
 use App\Ticket\TicketStatusCategoryEnum;
 use App\User\UserEloquentModel;
+use Illuminate\Support\Str;
+use Laravel\Passport\Token;
 
 use function Pest\Laravel\actingAs;
 
@@ -121,4 +124,21 @@ it('drops what the member starred in the team, and nothing they starred elsewher
 
     expect(FavoriteEloquentModel::query()->withoutGlobalScopes()->where('team_id', $owner->current_team_id)->pluck('user_id')->all())->toBe([$owner->id])
         ->and($elsewhere->fresh())->not->toBeNull();
+});
+
+it('disconnects the AI apps the member connected to the team, and nothing they connected elsewhere', function (): void {
+    $owner = UserEloquentModel::factory()->withPersonalTeam()->create();
+    $member = addToTeam($owner);
+    $here = AiConnectionEloquentModel::factory()->create(['user_id' => $member->id, 'team_id' => $owner->current_team_id]);
+    $owners = AiConnectionEloquentModel::factory()->create(['user_id' => $owner->id, 'team_id' => $owner->current_team_id]);
+    $elsewhere = AiConnectionEloquentModel::factory()->create(['user_id' => $member->id]);
+
+    foreach ([$here, $owners, $elsewhere] as $connection) {
+        Token::query()->forceCreate(['id' => Str::random(80), 'user_id' => $connection->user_id, 'client_id' => $connection->client_id, 'revoked' => false, 'expires_at' => now()->addHour()]);
+    }
+
+    actingAs($owner)->delete(route('members.destroy', $member->id))->assertSessionHasNoErrors();
+
+    expect(AiConnectionEloquentModel::query()->pluck('id')->all())->toEqualCanonicalizing([$owners->id, $elsewhere->id])
+        ->and(Token::query()->where('revoked', true)->pluck('client_id')->all())->toBe([$here->client_id]);
 });

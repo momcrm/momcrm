@@ -3,6 +3,7 @@ import {
     Activity,
     Bell,
     BookOpen,
+    Bot,
     Boxes,
     Building2,
     ClipboardList,
@@ -27,6 +28,7 @@ import {
 import type { NavSection } from '@/lib/workspace-navigation';
 import { index as accessRulesIndex } from '@/routes/access-rules';
 import { index as activityIndex } from '@/routes/activity';
+import { index as aiConnectionsIndex } from '@/routes/ai-connections';
 import { edit as editAppearance } from '@/routes/appearance';
 import { index as articleCategoriesIndex } from '@/routes/article-categories';
 import { edit as editAttendanceSettings } from '@/routes/attendance-settings';
@@ -98,6 +100,7 @@ export function useSettingsNavigation(): NavSection[] {
             items: [
                 { title: 'Profile', href: editProfile(), icon: UserRound },
                 { title: 'Security', href: editSecurity(), icon: Shield },
+                { title: 'AI apps', href: aiConnectionsIndex(), icon: Bot },
                 { title: 'Activity', href: activityIndex(), icon: Activity },
             ],
         },

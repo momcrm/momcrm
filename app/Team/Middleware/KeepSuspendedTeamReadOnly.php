@@ -42,6 +42,8 @@ final class KeepSuspendedTeamReadOnly
         'portal.choose.store',
         'portal.view-as.stop',
         'environment.*',
+        'ai-connections.*',
+        'passport.*',
     ];
 
     /**

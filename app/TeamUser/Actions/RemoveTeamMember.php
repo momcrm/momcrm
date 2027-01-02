@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\TeamUser\Actions;
 
+use App\AiConnection\Actions\DisconnectAiApp;
+use App\AiConnection\Actions\FindAiConnection;
 use App\AuditLog\Actions\SyncAuditedRelation;
 use App\Favorite\FavoriteEloquentModel;
 use App\Group\GroupEloquentModel;
@@ -17,7 +19,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Takes a person out of a team: out of its groups and projects, off its open
- * tickets and project leads, and finally out of the team itself. Their closed
+ * tickets and project leads, and finally out of the team itself. The AI apps
+ * they connected to it are disconnected. Their closed
  * tickets, comments and activity stay as they were.
  */
 final readonly class RemoveTeamMember
@@ -70,6 +73,8 @@ final readonly class RemoveTeamMember
                 ->where('team_id', $teamId)
                 ->where('user_id', $userId)
                 ->delete();
+
+            DisconnectAiApp::fromAiConnections(FindAiConnection::allForUser($userId, $teamId));
 
             TeamUserEloquentModel::query()
                 ->find($this->membership->getId()->toString())

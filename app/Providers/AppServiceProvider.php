@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Activity\Listeners\RecordAccountActivity;
+use App\AiConnection\ConnectAiAppPage;
+use App\AiConnection\SigningKeys;
 use App\Article\Article;
 use App\Article\ArticlePolicy;
 use App\Asset\Asset;
@@ -78,6 +80,7 @@ use App\User\Properties\IsPlatformAdmin;
 use App\User\UserEloquentModel;
 use Aws\SesV2\SesV2Client;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterval;
 use Closure;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -102,7 +105,10 @@ use Inertia\Inertia;
 use Laravel\Horizon\Horizon;
 use Laravel\Passkeys\Http\Requests\PasskeyVerificationRequest;
 use Laravel\Passkeys\Passkeys;
+use Laravel\Passport\Passport;
 use Laravel\Socialite\Socialite;
+use League\OAuth2\Server\AuthorizationServer;
+use League\OAuth2\Server\ResourceServer;
 use Mom\Connectors\Capability;
 use Mom\Connectors\ConnectorRegistry;
 use Mom\Microsoft\MicrosoftConnector;
@@ -142,6 +148,11 @@ class AppServiceProvider extends ServiceProvider
             path: $this->app->environmentFilePath(),
             backupDirectory: storage_path('app/private/environment-backups'),
         ));
+        // routes/ai.php has the few routes AI apps need, and the rest are off.
+        Passport::ignoreRoutes();
+        Passport::$deviceCodeGrantEnabled = false;
+        $this->app->beforeResolving(AuthorizationServer::class, SigningKeys::load(...));
+        $this->app->beforeResolving(ResourceServer::class, SigningKeys::load(...));
         $this->app->bind(EnvironmentStore::class, fn (): EnvironmentStore => HostEnvironment::store($this->app->make(EnvironmentFile::class)));
     }
 
@@ -163,6 +174,19 @@ class AppServiceProvider extends ServiceProvider
         $this->configureErrorPages();
         $this->configureRateLimiting();
         $this->configureHorizon();
+        $this->configureAiApps();
+    }
+
+    /**
+     * How AI apps are let in, through Passport: for an hour at a time, which
+     * the app renews by itself for as long as it is used every month.
+     */
+    protected function configureAiApps(): void
+    {
+        Passport::tokensExpireIn(CarbonInterval::hour());
+        Passport::refreshTokensExpireIn(CarbonInterval::days(30));
+
+        Passport::authorizationView(ConnectAiAppPage::fromPassport(...));
     }
 
     /**
@@ -179,6 +203,10 @@ class AppServiceProvider extends ServiceProvider
     /**
      * A lead form takes a few enquiries a minute from one address, and only
      * so many an hour in all, so a bot can't flood a team with leads.
+     *
+     * An AI app asks many things to answer one question, so each person gets
+     * plenty. Signing in is counted by address, and everyone who uses the
+     * same AI service can come from the same few.
      */
     protected function configureRateLimiting(): void
     {
@@ -186,6 +214,12 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by('lead-form-ip:'.$request->ip()),
             Limit::perHour(300)->by('lead-form:'.Types::string($request->route('token'))),
         ]);
+
+        RateLimiter::for('mcp', fn (Request $request): Limit => Limit::perMinute(120)->by('mcp:'.($request->user()->id ?? $request->ip())));
+
+        RateLimiter::for('ai-app-sign-in', fn (Request $request): Limit => $request->routeIs('mcp.oauth.register')
+            ? Limit::perMinute(30)->by('ai-app-register:'.$request->ip())
+            : Limit::perMinute(300)->by('ai-app-sign-in:'.$request->ip()));
     }
 
     /**

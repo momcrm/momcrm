@@ -41,6 +41,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string|null $payment_details
  * @property int $days_to_pay
  * @property string|null $bpay_biller_code
+ * @property bool $allows_ai_apps
  * @property bool $personal_team
  * @property int|null $secret_confirmation_minutes
  * @property array<string, mixed>|null $sidebar_layout

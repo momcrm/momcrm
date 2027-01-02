@@ -48,6 +48,12 @@ return [
             'driver' => 'session',
             'provider' => 'contacts',
         ],
+
+        // AI apps someone connected, over MCP.
+        'api' => [
+            'driver' => 'passport',
+            'provider' => 'users',
+        ],
     ],
 
     /*
