@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A Sponsor button on the GitHub repository, for supporting MomCRM through [GitHub Sponsors](https://github.com/sponsors/momcrm).
+
 ## [5.1.0] - 2027-01-01
 
 Nothing needs doing by hand. Revealing secrets, opening **Settings → Security** and deleting an account now take more than a password. People without a passkey or two-factor authentication get a code by email instead, so check that MomCRM can send email.
