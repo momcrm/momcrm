@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Mcp\GmailTickets;
 use App\Mcp\SavedTicket;
 use App\Ticket\FormRequests\PatchTicketFormRequest;
 use App\User\UserEloquentModel;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
+use Illuminate\Validation\ValidationException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -73,7 +75,14 @@ final class UpdateTicketTool extends AbstractChangeTool
     protected function change(Request $request, UserEloquentModel $person): array
     {
         $ticketId = self::ticketId($request, $person);
+        $form = self::filledIn(PatchTicketFormRequest::class, $person, self::sent($request, $person, self::FIELDS), ['ticket' => $ticketId]);
+        $unseen = array_intersect(['title', 'description'], array_keys($request->all()));
 
-        return SavedTicket::summary(self::filledIn(PatchTicketFormRequest::class, $person, self::sent($request, $person, self::FIELDS), ['ticket' => $ticketId])->save());
+        // It can't see what it would write over.
+        if ($unseen !== [] && GmailTickets::among([$ticketId], (string) $person->current_team_id)->opened($ticketId)) {
+            throw ValidationException::withMessages(array_fill_keys($unseen, __("This ticket came in through Gmail, so its title and description aren't shown to AI apps and can only be changed in MomCRM.")));
+        }
+
+        return SavedTicket::summary($form->save());
     }
 }

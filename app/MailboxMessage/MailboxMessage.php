@@ -9,6 +9,7 @@ use App\MailboxMessage\Properties\BodyHtml;
 use App\MailboxMessage\Properties\BodyText;
 use App\MailboxMessage\Properties\CcRecipients;
 use App\MailboxMessage\Properties\CommentId;
+use App\MailboxMessage\Properties\ConnectorType;
 use App\MailboxMessage\Properties\CreatedAt;
 use App\MailboxMessage\Properties\Direction;
 use App\MailboxMessage\Properties\Error;
@@ -46,6 +47,7 @@ final class MailboxMessage extends AbstractData
         public BodyText $bodyText,
         public CcRecipients $ccRecipients,
         public CommentId $commentId,
+        public ConnectorType $connectorType,
         public CreatedAt $createdAt,
         public Direction $direction,
         public Error $error,
@@ -180,6 +182,18 @@ final class MailboxMessage extends AbstractData
     public function setCommentId(mixed $commentId): self
     {
         $this->commentId = new CommentId($commentId instanceof AbstractValue ? $commentId->toValue() : $commentId);
+
+        return $this;
+    }
+
+    public function getConnectorType(): ConnectorType
+    {
+        return $this->connectorType;
+    }
+
+    public function setConnectorType(mixed $connectorType): self
+    {
+        $this->connectorType = new ConnectorType($connectorType instanceof AbstractValue ? $connectorType->toValue() : $connectorType);
 
         return $this;
     }

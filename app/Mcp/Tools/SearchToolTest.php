@@ -27,6 +27,13 @@ it('finds records by name, calls customers companies and leaves out what the per
         ]]]);
 });
 
+it('says so when nothing matches', function (): void {
+    MomCrmServer::actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
+        ->tool(SearchTool::class, ['query' => 'harbour'])
+        ->assertOk()
+        ->assertSee('Nothing in this team matches that.');
+});
+
 it('needs something to look for', function (): void {
     MomCrmServer::actingAs(UserEloquentModel::factory()->withPersonalTeam()->create())
         ->tool(SearchTool::class)

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Mcp\GmailTickets;
 use App\Mcp\WorkspaceNames;
 use App\Shared\Types;
 use App\Ticket\Actions\FindTicket;
@@ -92,15 +93,18 @@ final class ListTicketsTool extends AbstractTool
             sla: Types::nullableString($request->get('sla')),
             sort: Types::nullableString($request->get('sort')) ?? 'number',
             direction: self::directionAskedFor($request, 'desc'),
+            unsearchedConnectorType: GmailTickets::CONNECTOR_TYPE,
         ), self::PER_PAGE, page: self::pageAskedFor($request));
 
-        return self::listing('tickets', $tickets, fn (Ticket $ticket): array => self::item($ticket, $names));
+        $gmail = GmailTickets::among(array_values(array_map(fn (Ticket $ticket): string => $ticket->getId()->toString(), $tickets->items())), $teamId);
+
+        return self::listing('tickets', $tickets, fn (Ticket $ticket): array => self::item($ticket, $names, $gmail));
     }
 
     /**
      * @return array<string, mixed>
      */
-    private static function item(Ticket $ticket, WorkspaceNames $names): array
+    private static function item(Ticket $ticket, WorkspaceNames $names, GmailTickets $gmail): array
     {
         $company = $ticket->getCustomer()->toNullableData();
         $assignee = $ticket->getAssignee()->toNullableData();
@@ -109,7 +113,7 @@ final class ListTicketsTool extends AbstractTool
         return [
             'id' => $ticket->getId()->toString(),
             'number' => $ticket->getNumber()->toInteger(),
-            'title' => $ticket->getTitle()->toString(),
+            ...$gmail->title($ticket->getId()->toString(), $ticket->getTitle()->toString()),
             'status' => $names->named($ticket->getStatusId()->toNullableString()),
             'priority' => $names->named($ticket->getPriorityId()->toNullableString()),
             'type' => $names->named($ticket->getTypeId()->toNullableString()),

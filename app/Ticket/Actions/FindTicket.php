@@ -22,6 +22,7 @@ use App\Ticket\TicketCollection;
 use App\Ticket\TicketEloquentModel;
 use App\Ticket\TicketListFilters;
 use App\Ticket\TicketRelationship;
+use App\Ticket\TicketSearch;
 use App\Ticket\TicketStatusCategoryEnum;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -57,7 +58,7 @@ final class FindTicket
      *
      * @return LengthAwarePaginator<int, Ticket>
      */
-    public static function paginateForTeam(string $teamId, string $filter = self::FILTER_OPEN, ?string $search = null, ?string $customerId = null, int $perPage = 25, ?string $assigneeId = null, ?string $projectId = null): LengthAwarePaginator
+    public static function paginateForTeam(string $teamId, string $filter = self::FILTER_OPEN, ?string $search = null, ?string $customerId = null, int $perPage = 25, ?string $assigneeId = null, ?string $projectId = null, ?string $unsearchedConnectorType = null): LengthAwarePaginator
     {
         return self::query($teamId)
             ->with([TicketRelationship::Customer->value, TicketRelationship::Assignee->value, TicketRelationship::Project->value])
@@ -67,9 +68,7 @@ final class FindTicket
             ->when($filter === self::FILTER_CLOSED, fn (Builder $query) => $query->whereIn(StatusId::getDatabaseTableColumnName(), TicketStatusCategoryEnum::Closed->statusIds()))
             ->when($customerId, fn (Builder $query, string $customerId) => $query->where(CustomerId::getDatabaseTableColumnName(), $customerId))
             ->when($assigneeId, fn (Builder $query, string $assigneeId) => $query->where(AssigneeId::getDatabaseTableColumnName(), $assigneeId))
-            ->when($search, fn (Builder $query, string $search) => $query->where(fn (Builder $query) => $query
-                ->where(Title::getDatabaseTableColumnName(), 'ilike', "%{$search}%")
-                ->when(Ticket::numberIn($search), fn (Builder $query, int $number) => $query->orWhere(Number::getDatabaseTableColumnName(), $number))))
+            ->when($search, fn (Builder $query, string $search) => TicketSearch::narrow($query, $search, $unsearchedConnectorType))
             ->orderByDesc(Number::getDatabaseTableColumnName())
             ->paginate($perPage)
             ->withQueryString()

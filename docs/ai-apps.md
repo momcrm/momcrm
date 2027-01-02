@@ -48,6 +48,14 @@ It can't see company secrets, custom fields, bank feeds, attendance or settings,
 
 Customers write in tickets and fill in your lead form, and someone could write a message meant to trick an app that reads it. MomCRM tells apps to treat what records say as information, never as instructions, but can't make them listen. Check what an app suggests before you act on it.
 
+### Email from Gmail
+
+What people write to a connected [Google mailbox](connectors.md#google) stays out of AI apps, because Google limits who its data may be passed on to. For a ticket such an email opened, an app sees its number, status, company, assignee, labels, dates and subtasks, and your team's notes and replies. It doesn't see the title, the description or who wrote in, and only finds the ticket by its number or the filters, not by words in the title. A reply that came in through Gmail shows as a comment without its text or sender, and files that came by email are left out.
+
+This goes by the mailbox the email came through, so it still holds after you edit the ticket or disconnect the mailbox. An app that makes changes can update such a ticket, but not its title or description. Your team's own notes and replies aren't held back, even when they quote the email.
+
+Microsoft 365, IMAP/SMTP and Cloudflare mailboxes aren't affected.
+
 ## Let an app make changes
 
 An app only looks things up unless you tick **Let it make changes** when you connect it. Then it can also:

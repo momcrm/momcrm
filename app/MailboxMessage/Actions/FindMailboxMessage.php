@@ -9,6 +9,7 @@ use App\MailboxMessage\MailboxMessageDirectionEnum;
 use App\MailboxMessage\MailboxMessageEloquentModel;
 use App\MailboxMessage\Properties\BodyHtml;
 use App\MailboxMessage\Properties\CommentId;
+use App\MailboxMessage\Properties\ConnectorType;
 use App\MailboxMessage\Properties\Direction;
 use App\MailboxMessage\Properties\ExternalId;
 use App\MailboxMessage\Properties\FromAddress;
@@ -165,6 +166,30 @@ final class FindMailboxMessage
         }
 
         return $originals;
+    }
+
+    /**
+     * The emails a kind of account took in on these tickets, by the ticket
+     * and, for one that came as a reply, its comment.
+     *
+     * @param  list<string>  $ticketIds
+     * @return list<array{ticket_id: string, comment_id: ?string}>
+     */
+    public static function takenInOnTickets(array $ticketIds, string $teamId, string $connectorType): array
+    {
+        if ($ticketIds === []) {
+            return [];
+        }
+
+        return array_values(
+            self::query($teamId)
+                ->whereIn(TicketId::getDatabaseTableColumnName(), $ticketIds)
+                ->where(Direction::getDatabaseTableColumnName(), MailboxMessageDirectionEnum::Inbound->value)
+                ->where(ConnectorType::getDatabaseTableColumnName(), $connectorType)
+                ->get([TicketId::getDatabaseTableColumnName(), CommentId::getDatabaseTableColumnName()])
+                ->map(fn (MailboxMessageEloquentModel $message): array => ['ticket_id' => (string) $message->ticket_id, 'comment_id' => $message->comment_id])
+                ->all(),
+        );
     }
 
     /**

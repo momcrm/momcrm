@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\MailboxMessage\Factories;
 
+use App\Connector\Types\Google\GoogleConnector;
 use App\Mailbox\MailboxEloquentModel;
 use App\MailboxMessage\MailboxMessageDirectionEnum;
 use App\MailboxMessage\MailboxMessageEloquentModel;
 use App\MailboxMessage\MailboxMessageStatusEnum;
 use App\MailboxMessage\Properties\BodyText;
+use App\MailboxMessage\Properties\ConnectorType;
 use App\MailboxMessage\Properties\Direction;
 use App\MailboxMessage\Properties\ExternalId;
 use App\MailboxMessage\Properties\FromAddress;
@@ -48,6 +50,14 @@ final class MailboxMessageFactory extends Factory
             BodyText::getDatabaseTableColumnName() => fake()->paragraph(),
             ReceivedAt::getDatabaseTableColumnName() => now(),
         ];
+    }
+
+    /**
+     * An email a connected Gmail mailbox took in.
+     */
+    public function fromGmail(): static
+    {
+        return $this->state([ConnectorType::getDatabaseTableColumnName() => GoogleConnector::KEY]);
     }
 
     public function outbound(): static

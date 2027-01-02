@@ -139,7 +139,7 @@ abstract class AbstractTool extends Tool
 
         return [
             'comments' => array_map(
-                fn (array $comment): array => self::only($comment, ['id', 'author_name', 'visibility', 'body', 'created_at']),
+                fn (array $comment): array => self::only($comment, ['id', 'author_name', 'visibility', 'body', 'from_gmail', 'created_at']),
                 array_slice($comments, -self::COMMENTS),
             ),
             'earlier_comments_left_out' => max(0, count($comments) - self::COMMENTS),

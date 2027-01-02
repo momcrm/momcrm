@@ -9,6 +9,7 @@ use App\Choice\ChoiceListEnum;
 use App\Comment\Actions\CreateComment;
 use App\Comment\Comment;
 use App\Comment\CommentVisibilityEnum;
+use App\Connector\Actions\FindConnector;
 use App\Contact\Actions\FindContact;
 use App\Inbox\Actions\NotifyTicketWatchers;
 use App\Mailbox\Actions\FindMailbox;
@@ -78,6 +79,7 @@ final readonly class ProcessInboundMessage
             $this->message
                 ->setTeamId($teamId)
                 ->setMailboxId($this->mailbox->getId())
+                ->setConnectorType(FindConnector::byId($this->mailbox->getConnectorId()->toNullableString())->getType())
                 ->setInternetMessageId($internetMessageId)
                 ->setDirection(MailboxMessageDirectionEnum::Inbound)
                 ->setStatus(MailboxMessageStatusEnum::Ignored);
