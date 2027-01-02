@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\ArticleCategory\ArticleCategoryEloquentModel;
 use App\Choice\ChoiceEloquentModel;
 use App\Group\GroupEloquentModel;
 use App\Mcp\MomCrmServer;
@@ -12,6 +13,8 @@ use Illuminate\Testing\Fluent\AssertableJson;
 it("gives the team's own lists and ids, and nobody else's", function (): void {
     $user = UserEloquentModel::factory()->withPersonalTeam()->create(['name' => 'Sam Lee']);
     $group = GroupEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'name' => 'Field crew']);
+    $category = ArticleCategoryEloquentModel::factory()->create(['team_id' => $user->current_team_id, 'name' => 'Networking']);
+    ArticleCategoryEloquentModel::factory()->create();
     UserEloquentModel::factory()->withPersonalTeam()->create();
 
     $open = ChoiceEloquentModel::query()->withoutGlobalScopes()
@@ -26,5 +29,8 @@ it("gives the team's own lists and ids, and nobody else's", function (): void {
             ->where('groups', [['id' => $group->id, 'name' => 'Field crew']])
             ->where('ticket_statuses', fn ($statuses): bool => collect($statuses)->contains(['id' => $open->id, 'name' => $open->name, 'category' => 'open', 'is_default' => true]))
             ->has('ticket_priorities.0.id')
+            ->has('lead_statuses.0.id')
+            ->has('deal_statuses.0.id')
+            ->where('article_categories', [['id' => $category->id, 'name' => 'Networking']])
             ->etc());
 });

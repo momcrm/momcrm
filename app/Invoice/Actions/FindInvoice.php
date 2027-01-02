@@ -41,10 +41,11 @@ final class FindInvoice
 
     /**
      * Invoices newest first, optionally with one status or for one customer.
+     * The page is the one in the address, unless it is given.
      *
      * @return LengthAwarePaginator<int, Invoice>
      */
-    public static function paginateForTeam(string $teamId, ?InvoiceStatusEnum $status = null, ?string $search = null, ?string $customerId = null, int $perPage = 25): LengthAwarePaginator
+    public static function paginateForTeam(string $teamId, ?InvoiceStatusEnum $status = null, ?string $search = null, ?string $customerId = null, int $perPage = 25, ?int $page = null): LengthAwarePaginator
     {
         return self::query($teamId)
             ->with([InvoiceRelationship::Customer->value, InvoiceRelationship::Items->value])
@@ -52,7 +53,7 @@ final class FindInvoice
             ->when($customerId, fn (Builder $query, string $customerId) => $query->where(CustomerId::getDatabaseTableColumnName(), $customerId))
             ->when($search, fn (Builder $query, string $search) => $query->where(Number::getDatabaseTableColumnName(), Invoice::numberIn($search) ?? 0))
             ->orderByDesc(Number::getDatabaseTableColumnName())
-            ->paginate($perPage)
+            ->paginate($perPage, page: $page)
             ->withQueryString()
             // The open invoice dialog (?invoice=) stays on this page; a null
             // value leaves it out of the next and previous page links.

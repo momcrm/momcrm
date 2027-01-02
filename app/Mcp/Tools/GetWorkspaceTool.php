@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\ArticleCategory\Actions\FindArticleCategory;
 use App\Choice\Actions\FindChoice;
 use App\Choice\Choice;
 use App\Choice\ChoiceListEnum;
@@ -19,7 +20,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsOpenWorld;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get_workspace')]
-#[Description('Get the team this connection works in and who it works for, with the ids other tools take: members, groups, labels, and the ticket statuses, priorities and types. Call it once, before anything else.')]
+#[Description('Get the team this connection works in and who it works for, with the ids other tools take: members, groups, labels, and the statuses, types, sources and categories of its tickets, companies, contacts, leads, deals and articles. Call it once, before anything else.')]
 #[IsReadOnly]
 #[IsOpenWorld(false)]
 final class GetWorkspaceTool extends AbstractTool
@@ -44,6 +45,15 @@ final class GetWorkspaceTool extends AbstractTool
             'ticket_priorities' => self::choices($teamId, ChoiceListEnum::TicketPriority),
             'ticket_types' => self::choices($teamId, ChoiceListEnum::TicketType),
             'labels' => self::choices($teamId, ChoiceListEnum::Label),
+            'company_types' => self::choices($teamId, ChoiceListEnum::CustomerType),
+            'contact_roles' => self::choices($teamId, ChoiceListEnum::ContactRole),
+            'lead_statuses' => self::choices($teamId, ChoiceListEnum::LeadStatus),
+            'deal_statuses' => self::choices($teamId, ChoiceListEnum::DealStatus),
+            'lead_sources' => self::choices($teamId, ChoiceListEnum::LeadSource),
+            'article_categories' => array_map(
+                fn (array $category): array => ['id' => $category['id'], 'name' => $category['path']],
+                FindArticleCategory::listForTeam($teamId)->toSummaries(),
+            ),
         ]);
     }
 

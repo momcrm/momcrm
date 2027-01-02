@@ -93,6 +93,7 @@ final class FindLead
      * the board, newest first among equals.
      *
      * @param  'asc'|'desc'  $direction
+     * @param  int|null  $page  The one in the address when it isn't given.
      * @return LengthAwarePaginator<int, Lead>
      */
     public static function paginateForTeam(
@@ -101,6 +102,7 @@ final class FindLead
         string $sort = 'created_at',
         string $direction = 'desc',
         int $perPage = 50,
+        ?int $page = null,
     ): LengthAwarePaginator {
         $fields = FindCustomField::listForTeam($teamId, CustomFieldTargetEnum::Lead);
 
@@ -130,7 +132,7 @@ final class FindLead
             })
             ->orderByDesc(CreatedAt::getDatabaseTableColumnName())
             ->orderBy(Id::getDatabaseTableColumnName())
-            ->paginate($perPage)
+            ->paginate($perPage, page: $page)
             ->withQueryString()
             ->through(fn (LeadEloquentModel $model): Lead => Lead::fromEloquentModel($model));
     }
